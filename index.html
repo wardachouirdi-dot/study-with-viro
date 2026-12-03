@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff5ef">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Viro">
+<title>Study with Viro</title>
+<style>
+:root{
+ --bg:#fff7f2;--paper:#fffdfb;--ink:#453b3a;--muted:#8e7772;
+ --pink:#e9a4ad;--pink2:#f5c5c7;--peach:#ffd2bb;--orange:#f5a06f;
+ --coral:#e98578;--line:#efdcd3;--shadow:0 12px 32px #9d65521a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+button{font:inherit}
+.page{max-width:1040px;margin:auto;padding:26px 22px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px}
+.brand{font-weight:850;letter-spacing:-1.5px;font-size:clamp(27px,5vw,42px);color:#554442}
+.brand span{color:#e68d76}
+.tagline{font-size:13px;color:var(--muted);margin-top:3px}
+.tools{display:flex;gap:9px}
+.iconbtn{width:42px;height:42px;border:1px solid var(--line);background:#fffaf7;border-radius:50%;color:#735c56;cursor:pointer}
+.intro{text-align:center;margin:15px 0 22px}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
+.trans{color:var(--muted);font-size:14px;margin:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.topline h2{font-size:17px;margin:0}
+.small{font-size:12px;color:var(--muted)}
+.play-area{display:grid;grid-template-columns:minmax(0,1fr) 142px;gap:18px;align-items:start}.deck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;min-height:150px;position:relative;transition:all .35s}
+.deck:not(.spread){display:block;height:230px;min-height:230px}
+.deck:not(.spread) .card{position:absolute;left:50%;top:8px;width:112px;transform:translateX(-50%) rotate(var(--tilt)) translate(var(--x),var(--y));transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.deck:not(.spread) .card:nth-child(1){--tilt:-18deg;--x:-18px;--y:6px}
+.deck:not(.spread) .card:nth-child(2){--tilt:-13deg;--x:-14px;--y:3px}
+.deck:not(.spread) .card:nth-child(3){--tilt:-8deg;--x:-10px;--y:0}
+.deck:not(.spread) .card:nth-child(4){--tilt:-3deg;--x:-6px;--y:-2px}
+.deck:not(.spread) .card:nth-child(5){--tilt:2deg;--x:-2px;--y:-3px}
+.deck:not(.spread) .card:nth-child(6){--tilt:7deg;--x:2px;--y:-2px}
+.deck:not(.spread) .card:nth-child(7){--tilt:12deg;--x:6px;--y:0}
+.deck:not(.spread) .card:nth-child(8){--tilt:17deg;--x:10px;--y:3px}
+.deck:not(.spread) .card:nth-child(9){--tilt:22deg;--x:14px;--y:6px}
+.deck:not(.spread) .card:nth-child(10){--tilt:27deg;--x:18px;--y:9px}
+.deck:not(.spread) .card-label{display:none}
+.deck:not(.spread) .card-inner{box-shadow:0 8px 15px #7b4c3d20}
+.deck:not(.spread) .card:not(:last-child) .front{display:none}
+.deck:not(.spread) .card:not(:last-child) .back{background:linear-gradient(145deg,#f9d8cd,#eeb4a9)}
+.deck:not(.spread) .card:not(:last-child) .fox{opacity:.55}
+.deck.shuffling .card{animation:shuffleWiggle .18s ease-in-out 8 alternate}
+@keyframes shuffleWiggle{from{margin-left:-13px}to{margin-left:13px}}
+.deck.spread .card{animation:deal .42s both}
+@keyframes deal{from{opacity:.2;transform:translateY(-24px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+.card{border:0;padding:0;background:none;cursor:pointer;perspective:800px;min-width:0}
+.card-inner{position:relative;display:block;aspect-ratio: .72;transition:transform .25s;transform-style:preserve-3d;border-radius:15px}
+.card:hover .card-inner{transform:translateY(-4px)}
+.card.selected .card-inner{outline:3px solid #e68d76;outline-offset:3px;transform:translateY(-5px)}
+.face{position:absolute;inset:0;border-radius:15px;backface-visibility:hidden;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.back{background:linear-gradient(145deg,#fff0e8,#f8d9ce);border:2px solid #e8a18e}
+.back:before{content:"";position:absolute;inset:6px;border:1px solid #e9a997;border-radius:10px}
+.fox{width:77%;height:77%;position:relative;z-index:1}
+.front{transform:rotateY(180deg);color:white;font-weight:950;font-size:clamp(30px,5vw,48px);-webkit-text-stroke:1.5px #fff;text-shadow:0 2px 1px #0002;border:3px solid #fff8;position:absolute}
+.front{background:var(--card-color)!important;border:3px solid #fff;box-shadow:inset 0 0 0 2px #ffffff66}.front:before{content:"";position:absolute;width:76%;height:64%;background:#fff;border-radius:50%;transform:rotate(-28deg);box-shadow:0 0 0 2px #ffffffaa}.front:after{content:attr(data-num);position:absolute;z-index:1;font-size:clamp(30px,5vw,48px);font-weight:1000;color:var(--card-color);-webkit-text-stroke:0;text-shadow:none}
+.front.c0{color:#e95a68}.front.c1{color:#e34b42}.front.c2{color:#ee8b28}.front.c3{color:#e2a13e}.front.c4{color:#bb4d79}
+.front.c5{color:#2588cf}.front.c6{color:#2777bb}.front.c7{color:#8b63bb}.front.c8{color:#269b83}.front.c9{color:#3c9d59}
+.card.revealed .card-inner{transform:rotateY(180deg)}
+.card:focus-visible{outline:3px solid #e68d76;outline-offset:5px;border-radius:16px}
+.card-label{display:block;text-align:center;margin-top:7px;font-size:12px;color:var(--muted)}\n.taken-area{background:#fff8f4;border:1px dashed #e9c9bc;border-radius:17px;padding:10px;min-height:150px;text-align:center}.taken-title{font-size:12px;font-weight:800;color:#9a6c61;margin-bottom:9px}.taken-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.taken-card{width:47px;height:68px;border-radius:9px;border:2px solid white;box-shadow:0 2px 7px #6b403322;display:grid;place-items:center;color:white;font-size:25px;font-weight:1000;position:relative;animation:slideIn .4s ease both}.taken-card:before{content:"";position:absolute;inset:8px 4px;border:1px solid #ffffffaa;border-radius:50%;transform:rotate(-28deg)}.taken-card span{position:relative;text-shadow:0 1px 2px #3335}.taken-card.special-taken{background:#e98e78;font-size:17px}.taken-empty{font-size:11px;color:#b49a91;line-height:1.5}@keyframes slideIn{from{opacity:0;transform:translate(22px,-12px) scale(.7)}to{opacity:1;transform:translate(0) scale(1)}}
+.c0{background:#e9a4ad}.c1{background:#ed8c7e}.c2{background:#f3a06f}.c3{background:#e9b1a0}.c4{background:#d98f9c}
+.c5{background:#efb68d}.c6{background:#d98f83}.c7{background:#e8a8b8}.c8{background:#e99578}.c9{background:#cb8991}
+.actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 7px}
+.primary,.secondary{border:0;border-radius:999px;padding:14px 27px;font-weight:800;cursor:pointer;transition:.18s}
+.primary{background:#e98e78;color:white;box-shadow:0 7px 0 #d97866}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.03)}
+.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.secondary{background:#fff0e8;color:#9a5c50;border:1px solid #f0c9ba}
+.result{display:none;text-align:center;margin:18px auto 0;max-width:430px;padding:18px;border-radius:20px;background:#fff3ed;border:1px solid #f0d6ca}
+.result.show{display:block;animation:pop .35s ease}
+.result.special-result{background:linear-gradient(145deg,#fff0e9,#ffe2d8);border:2px solid #efa38f;box-shadow:0 10px 28px #d8877130}
+.result.special-result .result-num{font-size:clamp(82px,14vw,112px);color:#e97861;text-shadow:0 3px 0 #fff}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.result-num{font-size:76px;font-weight:950;color:#e6816e;line-height:1.05;letter-spacing:-3px}
+.result-title{font-weight:800;font-size:19px;margin:5px 0}
+.result p{color:var(--muted);font-size:13px;margin:5px 0}
+.special{margin-top:24px}
+.special-grid{display:block}
+.special-card{display:flex;align-items:center;gap:15px;text-align:left;padding:14px;border:1px solid var(--line);background:#fffaf7;border-radius:17px;cursor:pointer}
+.special-card:disabled{opacity:.4;cursor:not-allowed}
+.special-symbol{width:62px;height:78px;border-radius:12px;display:grid;place-items:center;color:white;font-size:25px;font-weight:900;box-shadow:inset 0 0 0 3px #ffffff88}
+.plus2{background:#df91a6}.plus4{background:#ef986d}
+.secret-card{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:13px 16px;border:1px solid var(--line);background:#fffaf7;border-radius:18px;cursor:pointer}
+.secret-card:disabled{opacity:.45;cursor:not-allowed}
+.secret-back{width:78px;height:102px;flex:none;border-radius:12px;background:linear-gradient(145deg,#f4b9b0,#e58d86);border:2px solid white;box-shadow:0 0 0 1px #e8b5a8;display:grid;place-items:center;position:relative;overflow:hidden}
+.secret-back:before{content:"";position:absolute;inset:5px;border:1px solid #fff9;border-radius:8px}
+.secret-fox{font-size:27px;color:#fff8}
+.secret-copy strong{display:block;font-size:17px}.secret-copy small{display:block;color:var(--muted);font-size:12px;margin:4px 0}
+.secret-arrow{margin-left:auto;font-size:25px;color:#df8c79}
+#specialCount{display:block;font-size:12px;color:#a66e61}
+.special-card strong{display:block;font-size:16px}
+.special-card small{color:var(--muted);font-size:12px}
+.count{margin-left:auto;font-size:13px;color:#9b6b60;white-space:nowrap}
+.status{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:17px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12px;color:#806b65}
+.rules{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rule{background:#fffaf7;border:1px solid var(--line);border-radius:17px;padding:15px}
+.rule strong{font-size:14px}
+.rule p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.footer{text-align:center;color:#a48d86;font-size:11px;margin-top:25px}
+.toast{min-height:18px;text-align:center;color:#b56555;font-size:13px;margin-top:10px}
+@media(max-width:650px){
+ .page{padding:18px 13px 34px}.panel{padding:15px;border-radius:19px}
+ .play-area{grid-template-columns:1fr;gap:12px}.deck{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.taken-area{min-height:86px}.taken-cards{justify-content:flex-start}.taken-card{width:40px;height:58px}
+ .deck:not(.spread){height:205px;min-height:205px}.deck:not(.spread) .card{width:96px}
+ .face{border-radius:11px}.card-inner{border-radius:11px}
+ .special-grid{gap:8px}.special-card{padding:10px;gap:9px}.special-symbol{width:48px;height:64px}
+ .secret-back{width:62px;height:82px}.secret-card{padding:10px;gap:10px}
+ .count{font-size:11px}.rules{grid-template-columns:1fr}
+}
+@media(max-width:380px){.deck{gap:5px}.card-label{font-size:10px}.special-card{flex-wrap:wrap}.count{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+ <div><div class="brand">Study with <span>Viro</span></div><div class="tagline">Draw your hours. Make them count.</div></div>
+ <div class="tools">
+  <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
+ </div>
+</header>
+<section class="intro">
+ <h1>Choose your card</h1>
+ <p class="trans">اختر بطاقتك</p>
+</section>
+<main class="panel">
+ <div class="topline"><h2>Number cards · بطاقات الأرقام</h2><span class="small">0 — 9</span></div>
+ <div class="play-area"><div class="deck" id="deck"></div><aside class="taken-area"><div class="taken-title">YOUR CARDS · بطاقاتك</div><div class="taken-cards" id="takenCards"><div class="taken-empty">Cards you pick<br>will move here</div></div></aside></div>
+ <div class="actions">
+  <button class="primary" id="start" disabled>Start draw · ابدأ السحب</button>
+ </div>
+ <div class="result" id="result" aria-live="polite">
+  <div class="small">YOUR RESULT · نتيجتك</div>
+  <div class="result-num" id="resultNum">4</div>
+  <div class="result-title" id="resultTitle">4 hours of focus</div>
+  <p id="resultArabic">4 ساعات من التركيز</p>
+  <div class="actions" id="resultActions" style="margin-bottom:0"></div>
+ </div>
+ <div class="toast" id="toast" aria-live="polite"></div>
+ <div class="status">
+  <span class="pill" id="cooldown">Next regular draw: available now</span>
+  <span class="pill">Redraw available only for 7–9</span>
+ </div>
+ <section class="special">
+  <div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws total · سحبتان</span></div>
+  <button class="secret-card" id="specialDraw">
+   <span class="secret-back"><span class="secret-fox">狐</span></span>
+   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws left · سحبتان متبقيتان</span></span>
+   <span class="secret-arrow">↗</span>
+  </button>
+ </section>
+</main>
+<section class="rules">
+ <div class="rule"><strong>One regular draw every 4 hours</strong><p>سحب عادي واحد كل 4 ساعات.</p></div>
+ <div class="rule"><strong>One redraw if you get 7, 8 or 9</strong><p>إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9.</p></div>
+ <div class="rule"><strong>Two secret draws: each gives +2 or +4</strong><p>سحبتان سريتان، وكل واحدة تعطيك +2 أو +4.</p></div>
+
+</section>
+<div class="footer">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS</div>
+</div>
+<script>
+const KEY='studyWithViro_v1';
+const defaults={nextDraw:0,specialDraws:2,sound:true};
+let data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(typeof data.specialDraws!=='number')data.specialDraws=2;
+let selected=null, busy=false, currentResult=null, canRedraw=false, deckValues=[], deckStarted=false;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function foxSVG(){
+ return `<svg class="fox" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nine-tailed fox line art">
+ <g stroke="#B96F62" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57 96 C35 82 9 91 8 70 C7 56 20 50 35 63 C17 39 28 23 45 48 C37 19 55 11 62 43 C67 11 88 17 78 49 C101 26 113 45 88 66 C112 53 123 72 101 86 C91 93 80 96 70 98"/>
+  <path d="M54 94 C34 103 16 111 17 126 C18 137 33 136 43 120"/>
+  <path d="M58 96 C43 112 39 128 49 135 C59 141 68 128 67 111"/>
+  <path d="M62 97 C57 118 69 136 80 130 C92 123 82 108 71 98"/>
+  <path d="M66 96 C77 115 95 122 103 111 C111 100 95 91 79 91"/>
+  <path d="M51 92 C34 83 22 87 20 98 C18 109 32 113 47 103"/>
+  <path d="M47 89 C25 69 10 75 14 88 C17 98 32 98 49 97"/>
+  <path d="M71 89 C91 77 109 81 108 94 C107 105 91 106 73 98"/>
+  <path d="M75 85 C93 60 113 64 112 77 C111 88 94 94 76 96"/>
+  <path d="M48 70 L41 54 L56 60 M72 70 L82 54 L66 60"/>
+  <path d="M49 70 C49 57 55 51 62 51 C70 51 76 59 75 71 C74 84 68 91 62 91 C55 91 49 83 49 70Z"/>
+  <path d="M55 73 Q58 77 61 73 M64 73 Q67 77 70 73 M59 82 Q62 85 65 82"/>
+  <path d="M59 87 Q62 90 65 87"/>
+ </g></svg>`;
+}
+const colors=['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9'];
+function buildDeck(){
+ $('deck').innerHTML='';
+ deckValues=Array.from({length:10},(_,i)=>i).sort(()=>Math.random()-.5);
+ for(let i=0;i<10;i++){
+  const b=document.createElement('button');b.className='card';b.type='button';b.setAttribute('aria-label','Choose a hidden card');
+  b.innerHTML=`<span class="card-inner"><span class="face back">${foxSVG()}</span><span class="face front ${colors[deckValues[i]]}" data-num="${deckValues[i]}"></span></span><span class="card-label">CARD</span>`;
+  b.addEventListener('click',()=>{
+   if(!deckStarted||busy||Date.now()<data.nextDraw||currentResult!==null)return;
+   selected=i;document.querySelectorAll('.card').forEach(x=>x.classList.remove('selected'));
+   b.classList.add('selected');b.classList.add('revealed');play('draw');
+   const n=deckValues[i];addTaken(n);reveal(n);
+  });
+  $('deck').appendChild(b);
+ }
+}
+function play(kind){
+ if(!data.sound)return;
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const now=ctx.currentTime;
+  const tones=kind==='shuffle'?[330,390,460,520,440,580]:kind==='draw'?[520,760,980]:kind==='tap'?[440]:[620,820];
+  tones.forEach((f,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.075,now+i*.075+.015);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.12);o.start(now+i*.075);o.stop(now+i*.075+.14);});
+  setTimeout(()=>ctx.close(),1200);
+ }catch(e){}
+}
+function format(ms){let s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':');}
+function update(){
+ let remaining=data.nextDraw-Date.now();
+ if(remaining<=0 && data.nextDraw>0 && currentResult!==null){
+  currentResult=null;$('result').classList.remove('show');$('resultActions').innerHTML='';
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('revealed'));
+  selected=null;deckStarted=false;$('deck').classList.remove('spread');$('start').textContent='Start draw · ابدأ السحب';buildDeck();
+ }
+ $('cooldown').textContent=remaining>0?'Next regular draw: '+format(remaining):'Next regular draw: available now';
+ $('start').disabled=busy||remaining>0||deckStarted;
+ $('specialDraw').disabled=data.specialDraws<=0||busy;
+ $('specialCount').textContent=data.specialDraws+' draws left · '+(data.specialDraws===1?'سحبة متبقية':'سحبتان متبقيتان');
+}
+function addTaken(value, special=false){
+ const wrap=$('takenCards');
+ if(wrap.querySelector('.taken-empty'))wrap.innerHTML='';
+ const card=document.createElement('div');
+ card.className='taken-card'+(special?' special-taken':'');
+ if(special){card.innerHTML=`<span>+${value}</span>`;}
+ else {const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];card.style.background=palette[value];card.innerHTML=`<span>${value}</span>`;}
+ wrap.appendChild(card);
+}
+function reveal(n,kind='normal'){
+ currentResult = kind==='normal' ? n : null;
+ canRedraw = kind==='normal' && n>6;
+ $('result').classList.toggle('special-result',kind==='special');
+ $('result').classList.add('show');
+ $('resultNum').textContent = kind==='special' ? '+'+n : String(n);
+ $('resultTitle').textContent = kind==='special'
+   ? `You got +${n} hours!`
+   : `${n} ${n===1?'hour':'hours'} of focus`;
+ $('resultArabic').textContent = kind==='special'
+   ? `ربحت ${n} ساعات إضافية!`
+   : `${n} ساعات من التركيز`;
+ const actions=$('resultActions');
+ actions.innerHTML='';
+ if(canRedraw){
+  const b=document.createElement('button');
+  b.className='secondary';
+  b.textContent='Redraw · أعد السحب';
+  b.onclick=redraw;
+  actions.appendChild(b);
+ }
+ if(kind==='normal'){
+  data.nextDraw=Date.now()+4*60*60*1000;
+  save();
+ }
+ selected=null;
+ document.querySelectorAll('.card').forEach(c=>c.classList.remove('selected'));
+ update();
+}
+function animateDraw(){
+ busy=true;update();play('shuffle');$('toast').textContent='Shuffling the cards… يتم خلط البطاقات';
+ const deck=$('deck');deck.classList.add('shuffling');
+ let ticks=0;const cards=[...document.querySelectorAll('.card')];
+ const timer=setInterval(()=>{
+  cards.forEach(c=>c.classList.remove('selected'));
+  cards[Math.floor(Math.random()*cards.length)].classList.add('selected');ticks++;
+  if(ticks>=12){
+   clearInterval(timer);cards.forEach(c=>c.classList.remove('selected'));
+   deck.classList.remove('shuffling');deck.classList.add('spread');deckStarted=true;busy=false;
+   $('start').textContent='Choose a card · اختر بطاقة';$('start').disabled=true;
+   $('toast').textContent='Pick one card to reveal your hours · اختر بطاقة لاكتشاف ساعاتك';
+   play('draw');update();
+  }
+ },115);
+}
+function redraw(){
+ if(!canRedraw||busy)return;
+ canRedraw=false;
+ const btn=$('resultActions').querySelector('button');if(btn)btn.remove();
+ $('toast').textContent='Drawing again… إعادة السحب';
+ play('shuffle');busy=true;update();
+ setTimeout(()=>{
+  let n=Math.floor(Math.random()*10);
+  play('draw');busy=false;
+  $('resultNum').textContent=String(n);
+  $('resultTitle').textContent=`${n} ${n===1?'hour':'hours'} of focus`;
+  $('resultArabic').textContent=`${n} ساعات من التركيز`;
+  currentResult=n;
+  canRedraw=false;
+  if(n>6){
+   const b=document.createElement('button');b.className='secondary';
+   b.textContent='No more redraws · انتهت إعادة السحب';
+   b.disabled=true;$('resultActions').appendChild(b);
+  }
+  $('toast').textContent='';
+  update();
+ },1250);
+}
+$('start').onclick=()=>{if(Date.now()<data.nextDraw||busy||deckStarted)return;animateDraw();};
+function special(){
+ if(data.specialDraws<=0||busy)return;
+ data.specialDraws--;save();$('result').classList.remove('show');$('resultActions').innerHTML='';
+ currentResult=null;canRedraw=false;
+ $('toast').textContent='Shuffling the secret cards… يتم خلط البطاقات السرية';
+ play('shuffle');busy=true;update();
+ setTimeout(()=>{
+  const n=Math.random()<.5?2:4;busy=false;play('draw');addTaken(n,true);reveal(n,'special');
+  $('toast').textContent='';save();update();
+ },1250);
+}
+$('specialDraw').onclick=special;
+$('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
+$('soundToggle').textContent=data.sound?'♫':'♪';
+buildDeck();update();setInterval(update,1000);
+</script>
+</body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("PWA ready"))
+      .catch(error => console.error("PWA error:", error));
+  });
+}
+</script>
+</html>

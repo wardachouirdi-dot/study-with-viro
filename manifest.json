@@ -1,0 +1,20 @@
+
+{
+  "id": "./",
+  "name": "Study with Viro",
+  "short_name": "Study Viro",
+  "description": "Draw your hours. Make them count.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7f2",
+  "theme_color": "#fff5ef",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
