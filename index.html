@@ -153,43 +153,35 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
   <span class="pill">Redraw available only for 7–9</span>
  </div>
  <section class="special">
-  <div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws total · سحبتان</span></div>
+  <div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div>
   <button class="secret-card" id="specialDraw">
    <span class="secret-back"><span class="secret-fox">狐</span></span>
-   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">Every 8 hours · كل 8 ساعات</span></span>
+   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span>
    <span class="secret-arrow">↗</span>
   </button>
  </section>
 </main>
 <section class="rules">
  <div class="rule"><strong>One regular draw every 4 hours</strong><p>سحب عادي واحد كل 4 ساعات.</p></div>
- <div class="rule"><strong>3 extra redraws if you get 7, 8 or 9</strong><p>ثلاث إعادات سحب إضافية إذا حصلت على 7 أو 8 أو 9.</p></div>
- <div class="rule"><strong>Two secret draws: each gives +2 or +4</strong><p>سحبتان سريتان، وكل واحدة تعطيك +2 أو +4.</p></div>
+ <div class="rule"><strong>One redraw if you get 7, 8 or 9</strong><p>إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9.</p></div>
+ <div class="rule"><strong>Two secret draws every 8 hours: each gives +2 or +4</strong><p>جوج سحبات سرية كل 8 ساعات، وكل سحبة كتزيدك +2 أو +4.</p></div>
 
 </section>
-<div class="footer">
-  STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS
-  <br>
-  <a href="https://www.instagram.com/viro__o/"
-     target="_blank"
-     rel="noopener noreferrer"
-     style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#c56f70;text-decoration:none;font-weight:bold;font-size:13px">
-
-    <svg width="18" height="18" viewBox="0 0 24 24"
-         fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="3" y="3" width="18" height="18" rx="5"/>
-      <circle cx="12" cy="12" r="4"/>
-      <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
-    </svg>
-
-    @viro__o
-  </a>
+<div class="footer">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS</div>
 </div>
 <script>
 const KEY='studyWithViro_v1';
-const defaults={nextDraw:0,nextSpecialDraw:0,sound:true};
-let data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(typeof data.specialDraws!=='number')data.specialDraws=2;
-let selected=null, busy=false, currentResult=null, canRedraw=false, redrawsLeft=3, deckValues=[], deckStarted=false;
+const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true};
+let data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};
+if(typeof data.specialWindowStart!=='number')data.specialWindowStart=0;
+if(typeof data.specialDrawsLeft!=='number')data.specialDrawsLeft=2;
+const SPECIAL_WINDOW=8*60*60*1000;
+function refreshSpecialWindow(){
+ if(data.specialWindowStart>0 && Date.now()-data.specialWindowStart>=SPECIAL_WINDOW){
+  data.specialWindowStart=0;data.specialDrawsLeft=2;save();
+ }
+}
+let selected=null, busy=false, currentResult=null, canRedraw=false, deckValues=[], deckStarted=false;
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(data));}
 function foxSVG(){
@@ -246,13 +238,14 @@ function update(){
  }
  $('cooldown').textContent=remaining>0?'Next regular draw: '+format(remaining):'Next regular draw: available now';
  $('start').disabled=busy||remaining>0||deckStarted;
-const specialRemaining=data.nextSpecialDraw-Date.now();
-
-$('specialDraw').disabled=specialRemaining>0||busy;
-
-$('specialCount').textContent=specialRemaining>0
- ? 'Next draw in '+format(specialRemaining)+' · السحبة القادمة'
- : 'Available now · متاحة الآن';
+ refreshSpecialWindow();
+ $('specialDraw').disabled=data.specialDrawsLeft<=0||busy;
+ if(data.specialDrawsLeft>0){
+  $('specialCount').textContent=data.specialDrawsLeft+' draws available · '+(data.specialDrawsLeft===1?'سحبة متبقية':'سحبتان متبقيتان');
+ }else{
+  const wait=Math.max(0,SPECIAL_WINDOW-(Date.now()-data.specialWindowStart));
+  $('specialCount').textContent='Next 2 draws in '+format(wait)+' · السحبتان القادمتان بعد';
+ }
 }
 function addTaken(value, special=false){
  const wrap=$('takenCards');
@@ -265,8 +258,7 @@ function addTaken(value, special=false){
 }
 function reveal(n,kind='normal'){
  currentResult = kind==='normal' ? n : null;
-if(kind==='normal') redrawsLeft=3;
-canRedraw = kind==='normal' && n>=7 && redrawsLeft>0;
+ canRedraw = kind==='normal' && n>6;
  $('result').classList.toggle('special-result',kind==='special');
  $('result').classList.add('show');
  $('resultNum').textContent = kind==='special' ? '+'+n : String(n);
@@ -281,7 +273,7 @@ canRedraw = kind==='normal' && n>=7 && redrawsLeft>0;
  if(canRedraw){
   const b=document.createElement('button');
   b.className='secondary';
- b.textContent=`Redraw · أعد السحب (${redrawsLeft} left)`;
+  b.textContent='Redraw · أعد السحب';
   b.onclick=redraw;
   actions.appendChild(b);
  }
@@ -309,58 +301,35 @@ function animateDraw(){
   }
  },115);
 }
-
 function redraw(){
-  if(!canRedraw || redrawsLeft<=0 || busy) return;
-
-  redrawsLeft--;
+ if(!canRedraw||busy)return;
+ canRedraw=false;
+ const btn=$('resultActions').querySelector('button');if(btn)btn.remove();
+ $('toast').textContent='Drawing again… إعادة السحب';
+ play('shuffle');busy=true;update();
+ setTimeout(()=>{
+  let n=Math.floor(Math.random()*10);
+  play('draw');busy=false;
+  $('resultNum').textContent=String(n);
+  $('resultTitle').textContent=`${n} ${n===1?'hour':'hours'} of focus`;
+  $('resultArabic').textContent=`${n} ساعات من التركيز`;
+  currentResult=n;
   canRedraw=false;
-  $('resultActions').innerHTML='';
-  $('toast').textContent='Drawing again… إعادة السحب';
-
-  play('shuffle');
-  busy=true;
+  if(n>6){
+   const b=document.createElement('button');b.className='secondary';
+   b.textContent='No more redraws · انتهت إعادة السحب';
+   b.disabled=true;$('resultActions').appendChild(b);
+  }
+  $('toast').textContent='';
   update();
-
-  setTimeout(()=>{
-    let n=Math.floor(Math.random()*10);
-
-    play('draw');
-    busy=false;
-
-    $('resultNum').textContent=String(n);
-    $('resultTitle').textContent=`${n} ${n===1?'hour':'hours'} of focus`;
-    $('resultArabic').textContent=`${n} ساعات من التركيز`;
-
-    currentResult=n;
-    canRedraw=n>=7 && redrawsLeft>0;
-
-    if(canRedraw){
-      const b=document.createElement('button');
-      b.className='secondary';
-      b.textContent=`Redraw · أعد السحب (${redrawsLeft} left)`;
-      b.onclick=redraw;
-      $('resultActions').appendChild(b);
-    }
-    else if(n>=7 && redrawsLeft===0){
-      const b=document.createElement('button');
-      b.className='secondary';
-      b.textContent='No more redraws · انتهت إعادات السحب';
-      b.disabled=true;
-      $('resultActions').appendChild(b);
-    }
-
-    $('toast').textContent='';
-    update();
-  },1250);
+ },1250);
 }
-
 $('start').onclick=()=>{if(Date.now()<data.nextDraw||busy||deckStarted)return;animateDraw();};
 function special(){
-if(Date.now()<data.nextSpecialDraw||busy)return;
-
-data.nextSpecialDraw=Date.now()+8*60*60*1000;
-save();$('result').classList.remove('show');$('resultActions').innerHTML='';
+ refreshSpecialWindow();
+ if(data.specialDrawsLeft<=0||busy)return;
+ if(data.specialWindowStart===0)data.specialWindowStart=Date.now();
+ data.specialDrawsLeft--;save();$('result').classList.remove('show');$('resultActions').innerHTML='';
  currentResult=null;canRedraw=false;
  $('toast').textContent='Shuffling the secret cards… يتم خلط البطاقات السرية';
  play('shuffle');busy=true;update();
