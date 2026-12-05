@@ -156,7 +156,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
   <div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws total · سحبتان</span></div>
   <button class="secret-card" id="specialDraw">
    <span class="secret-back"><span class="secret-fox">狐</span></span>
-   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws left · سحبتان متبقيتان</span></span>
+   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">Every 8 hours · كل 8 ساعات</span></span>
    <span class="secret-arrow">↗</span>
   </button>
  </section>
@@ -187,7 +187,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
 </div>
 <script>
 const KEY='studyWithViro_v1';
-const defaults={nextDraw:0,specialDraws:2,sound:true};
+const defaults={nextDraw:0,nextSpecialDraw:0,sound:true};
 let data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};if(typeof data.specialDraws!=='number')data.specialDraws=2;
 let selected=null, busy=false, currentResult=null, canRedraw=false, redrawsLeft=3, deckValues=[], deckStarted=false;
 const $=id=>document.getElementById(id);
@@ -246,8 +246,13 @@ function update(){
  }
  $('cooldown').textContent=remaining>0?'Next regular draw: '+format(remaining):'Next regular draw: available now';
  $('start').disabled=busy||remaining>0||deckStarted;
- $('specialDraw').disabled=data.specialDraws<=0||busy;
- $('specialCount').textContent=data.specialDraws+' draws left · '+(data.specialDraws===1?'سحبة متبقية':'سحبتان متبقيتان');
+const specialRemaining=data.nextSpecialDraw-Date.now();
+
+$('specialDraw').disabled=specialRemaining>0||busy;
+
+$('specialCount').textContent=specialRemaining>0
+ ? 'Next draw in '+format(specialRemaining)+' · السحبة القادمة'
+ : 'Available now · متاحة الآن';
 }
 function addTaken(value, special=false){
  const wrap=$('takenCards');
@@ -352,8 +357,10 @@ function redraw(){
 
 $('start').onclick=()=>{if(Date.now()<data.nextDraw||busy||deckStarted)return;animateDraw();};
 function special(){
- if(data.specialDraws<=0||busy)return;
- data.specialDraws--;save();$('result').classList.remove('show');$('resultActions').innerHTML='';
+if(Date.now()<data.nextSpecialDraw||busy)return;
+
+data.nextSpecialDraw=Date.now()+8*60*60*1000;
+save();$('result').classList.remove('show');$('resultActions').innerHTML='';
  currentResult=null;canRedraw=false;
  $('toast').textContent='Shuffling the secret cards… يتم خلط البطاقات السرية';
  play('shuffle');busy=true;update();
