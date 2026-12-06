@@ -212,6 +212,29 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .front.c3{color:#bd8d70}.front.c4{color:#b96e89}.front.c5{color:#568eaf}
 .front.c6{color:#557fac}.front.c7{color:#8069a9}.front.c8{color:#4d9884}.front.c9{color:#6f965d}
 
+
+/* Focus timer */
+.focus-panel{display:none;margin-top:18px;background:linear-gradient(145deg,#fffaf4,#f3faf8);border:1px solid #eadfd3;border-radius:22px;padding:20px;text-align:center}
+.focus-panel.visible{display:block;animation:pop .3s ease}
+.focus-heading{font-size:17px;font-weight:850;margin:0 0 5px;color:#243247}
+.focus-sub{font-size:12px;color:#687789;margin:0 0 18px}
+.timer-ring{--progress:0deg;width:min(64vw,230px);aspect-ratio:1;border-radius:50%;margin:0 auto 15px;background:conic-gradient(#26A69A var(--progress),#e9eee9 0);display:grid;place-items:center;position:relative;box-shadow:0 10px 28px #24324712}
+.timer-ring:before{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%;box-shadow:inset 0 0 0 1px #e9eee9}
+.timer-inner{position:relative;z-index:1}
+.timer-time{font-size:clamp(30px,7vw,43px);font-weight:950;letter-spacing:-1.5px;color:#243247;font-variant-numeric:tabular-nums}
+.timer-caption{font-size:11px;color:#687789;margin-top:3px}
+.focus-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.focus-stat{background:#fff;border:1px solid #e9e5df;border-radius:13px;padding:9px 13px;min-width:112px}
+.focus-stat strong{display:block;font-size:17px;color:#243247;font-variant-numeric:tabular-nums}
+.focus-stat span{font-size:10px;color:#687789}
+.focus-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.focus-actions button{min-width:116px}
+.focus-message{min-height:18px;font-size:12px;color:#287568;margin-top:12px}
+.focus-device-note{font-size:10px;color:#87929d;margin-top:10px}
+.focus-start-btn{background:#26A69A!important;box-shadow:0 5px 0 #1c8076!important}
+.focus-stop-btn{background:#fff0df!important;color:#a85d31!important;border:1px solid #ffd8b5!important;box-shadow:none!important}
+@media(max-width:500px){.focus-panel{padding:15px}.timer-ring{width:min(62vw,205px)}.focus-stat{min-width:100px}}
+
 </style>
 </head>
 <body>
@@ -241,6 +264,29 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   <p id="resultArabic">4 ساعات من التركيز</p>
   <div class="actions" id="resultActions" style="margin-bottom:0"></div>
  </div>
+
+ <section class="focus-panel" id="focusPanel" aria-live="polite">
+  <h2 class="focus-heading" id="focusHeading">Focus session</h2>
+  <p class="focus-sub" id="focusSub">Stay focused. One moment at a time.</p>
+  <div class="timer-ring" id="timerRing" style="--progress:0deg">
+   <div class="timer-inner">
+    <div class="timer-time" id="timerTime">00:00:00</div>
+    <div class="timer-caption" id="timerCaption">TIME REMAINING</div>
+   </div>
+  </div>
+  <div class="focus-stats">
+   <div class="focus-stat"><strong id="actualTime">00:00:00</strong><span>ACTUAL STUDY</span></div>
+   <div class="focus-stat"><strong id="plannedTime">2h 00m</strong><span>PLANNED TIME</span></div>
+  </div>
+  <div class="focus-actions">
+   <button class="primary" id="pauseFocus" type="button">Pause</button>
+   <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
+   <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
+  </div>
+  <div class="focus-message" id="focusMessage"></div>
+  <div class="focus-device-note">This first timer version saves the active session in this browser on this device.</div>
+ </section>
+
  <div class="toast" id="toast" aria-live="polite"></div>
  <div class="status">
   <span class="pill" id="cooldown">Next regular draw: available now</span>
@@ -270,7 +316,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 </div>
 <script>
 const KEY='studyWithViro_v1';
-const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true};
+const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[]};
 let data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};
 if(typeof data.specialWindowStart!=='number')data.specialWindowStart=0;
 if(typeof data.specialDrawsLeft!=='number')data.specialDrawsLeft=2;
@@ -302,6 +348,101 @@ function foxSVG(){
  </g></svg>`;
 }
 const colors=['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9'];
+
+const FOCUS_DAY_CUTOFF_HOUR = 2;
+let currentPlanHours = null;
+let focusTick = null;
+function getStudyDayCutoff(now=Date.now()){
+ const d=new Date(now);
+ const cutoff=new Date(d);
+ cutoff.setHours(FOCUS_DAY_CUTOFF_HOUR,0,0,0);
+ if(now>=cutoff.getTime()) cutoff.setDate(cutoff.getDate()+1);
+ return cutoff.getTime();
+}
+function timerFormat(ms){
+ const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+ return [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function sessionElapsed(session,now=Date.now()){
+ const stop=Math.min(now,session.cutoffAt);
+ const runningExtra=session.status==='running'?Math.max(0,stop-session.lastResumedAt):0;
+ return session.accumulatedMs+runningExtra;
+}
+function saveSession(){save();}
+function finishFocus(reason='manual'){
+ const s=data.focusSession;
+ if(!s||!['running','paused'].includes(s.status))return;
+ const now=Date.now(),end=Math.min(now,s.cutoffAt);
+ if(s.status==='running')s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
+ s.status='completed';s.endedAt=end;s.endReason=reason;
+ data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
+ data.sessionHistory.push({startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,actualMs:s.accumulatedMs,reason,studyDay:s.studyDay});
+ data.focusSession=s;save();
+ if(focusTick){clearInterval(focusTick);focusTick=null;}
+ renderFocus();
+ if(reason==='day-cutoff')$('focusMessage').textContent='Daily session closed at 02:00. Your actual study time has been saved.';
+ else $('focusMessage').textContent='Session saved. Your actual study time has been recorded on this device.';
+}
+function startFocusSession(){
+ if(!Number.isFinite(currentPlanHours)||currentPlanHours<=0){
+  $('focusMessage').textContent='This card gives 0 hours. Draw another card to start a session.';
+  $('focusPanel').classList.add('visible');return;
+ }
+ const now=Date.now(),cutoff=getStudyDayCutoff(now);
+ const s={startedAt:now,lastResumedAt:now,accumulatedMs:0,plannedHours:currentPlanHours,plannedMs:currentPlanHours*3600000,cutoffAt:cutoff,status:'running',studyDay:new Date(cutoff-86400000).toISOString().slice(0,10)};
+ data.focusSession=s;save();
+ $('focusPanel').classList.add('visible');
+ $('focusPanel').scrollIntoView({behavior:'smooth',block:'center'});
+ if(focusTick)clearInterval(focusTick);
+ focusTick=setInterval(renderFocus,1000);
+ renderFocus();
+}
+function pauseFocus(){
+ const s=data.focusSession;if(!s||s.status!=='running')return;
+ const now=Date.now(),end=Math.min(now,s.cutoffAt);
+ s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);s.status='paused';s.pausedAt=now;
+ save();renderFocus();
+}
+function resumeFocus(){
+ const s=data.focusSession;if(!s||s.status!=='paused')return;
+ if(Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
+ s.status='running';s.lastResumedAt=Date.now();delete s.pausedAt;save();
+ if(focusTick)clearInterval(focusTick);
+ focusTick=setInterval(renderFocus,1000);renderFocus();
+}
+function renderFocus(){
+ const s=data.focusSession;if(!s)return;
+ if(['running','paused'].includes(s.status)&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
+ const elapsed=sessionElapsed(s),remaining=Math.max(0,s.plannedMs-elapsed);
+ const progress=s.plannedMs>0?Math.min(1,elapsed/s.plannedMs):1;
+ $('timerRing').style.setProperty('--progress',(progress*360)+'deg');
+ $('timerTime').textContent=timerFormat(remaining);
+ $('timerCaption').textContent=remaining>0?'TIME REMAINING':'GOAL TIME COMPLETED';
+ $('actualTime').textContent=timerFormat(elapsed);
+ $('plannedTime').textContent=s.plannedHours+'h';
+ $('focusHeading').textContent=s.status==='completed'?'Session finished':s.status==='paused'?'Session paused':'Focus session';
+ $('focusSub').textContent=s.status==='completed'?'Your session is saved.':s.status==='paused'?'Take your break. Resume when ready.':'Stay focused. One moment at a time.';
+ $('pauseFocus').hidden=s.status!=='running';
+ $('resumeFocus').hidden=s.status!=='paused';
+ $('pauseFocus').disabled=s.status!=='running';
+ $('endFocus').hidden=s.status==='completed';
+ if(remaining===0&&s.status==='running')$('focusMessage').textContent='Your planned time is over. You can keep studying; extra time still counts.';
+ else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
+ else if(s.status==='paused')$('focusMessage').textContent='The timer is paused. No time is being counted.';
+ if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
+}
+function restoreFocus(){
+ const s=data.focusSession;if(!s)return;
+ $('focusPanel').classList.add('visible');
+ if(['running','paused'].includes(s.status)&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
+ if(s.status==='running'){
+  // lastResumedAt is retained; elapsed time is recovered from timestamps after reload.
+  if(focusTick)clearInterval(focusTick);
+  focusTick=setInterval(renderFocus,1000);
+ }
+ renderFocus();
+}
+
 function buildDeck(){
  $('deck').innerHTML='';
  deckValues=Array.from({length:10},(_,i)=>i).sort(()=>Math.random()-.5);
@@ -356,6 +497,7 @@ function addTaken(value, special=false){
  wrap.appendChild(card);
 }
 function reveal(n,kind='normal'){
+ currentPlanHours=n;
  currentResult = kind==='normal' ? n : null;
  canRedraw = kind==='normal' && n>6;
  $('result').classList.toggle('special-result',kind==='special');
@@ -380,6 +522,12 @@ function reveal(n,kind='normal'){
   data.nextDraw=Date.now()+4*60*60*1000;
   save();
  }
+ const startBtn=document.createElement('button');
+ startBtn.className='primary focus-start-btn';
+ startBtn.type='button';
+ startBtn.textContent='Start Studying · ابدأ الدراسة';
+ startBtn.onclick=startFocusSession;
+ actions.appendChild(startBtn);
  selected=null;
  document.querySelectorAll('.card').forEach(c=>c.classList.remove('selected'));
  update();
@@ -413,6 +561,7 @@ function redraw(){
   $('resultTitle').textContent=`${n} ${n===1?'hour':'hours'} of focus`;
   $('resultArabic').textContent=`${n} ساعات من التركيز`;
   currentResult=n;
+  currentPlanHours=n;
   canRedraw=false;
   if(n>6){
    const b=document.createElement('button');b.className='secondary';
@@ -438,9 +587,12 @@ function special(){
  },1250);
 }
 $('specialDraw').onclick=special;
+$('pauseFocus').onclick=pauseFocus;
+$('resumeFocus').onclick=resumeFocus;
+$('endFocus').onclick=()=>finishFocus('manual');
 $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
 $('soundToggle').textContent=data.sound?'♫':'♪';
-buildDeck();update();setInterval(update,1000);
+buildDeck();update();restoreFocus();setInterval(update,1000);
 </script>
 
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
