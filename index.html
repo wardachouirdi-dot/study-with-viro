@@ -253,6 +253,31 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .activity-day{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}.activity-bar-wrap{height:88px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:#f5f7f5;border-radius:8px 8px 4px 4px;overflow:hidden}.activity-bar{width:65%;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#55b9a5,#26A69A)}
 .activity-day small{font-size:9px;color:#82909B}.activity-day b{font-size:9px;color:#526276}.stats-footnote,.sync-status{font-size:10px;color:#82909B;margin-top:10px}.sync-status{padding-top:9px;border-top:1px solid #f0e4d8}
 @media(max-width:500px){.progress-panel{padding:15px}.streak-row{gap:6px}.streak-row>div{padding:9px}.streak-row strong{font-size:12px}.activity-chart{gap:4px}}
+
+/* Phase 3 · Profile and achievements */
+.phase3-panel{margin:18px 0 0;background:#fff;border:1px solid #E9E5DF;border-radius:22px;padding:21px;box-shadow:0 12px 32px #2432470b}
+.profile-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.profile-avatar{width:82px;height:82px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffe4c8,#dff4ed);border:3px solid #fff;box-shadow:0 0 0 1px #e9e5df;color:#d96b30;font-size:28px;font-weight:900}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-heading{min-width:0;flex:1}.profile-heading h2{margin:0 0 4px;font-size:20px}.profile-heading p{margin:0;color:#687789;font-size:12px;overflow-wrap:anywhere}
+.profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:17px}
+.profile-field{display:block}.profile-field.full{grid-column:1/-1}.profile-field span{display:block;font-size:11px;font-weight:850;color:#526276;margin-bottom:6px}
+.profile-field input{width:100%;min-width:0;padding:11px 12px;border:1px solid #e9e5df;border-radius:11px;font:inherit;font-size:13px;color:#243247;background:#fff;outline-color:#ff8a3d}
+.profile-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}.profile-actions button{padding:10px 17px}.profile-hint{font-size:10px;color:#82909b;margin:8px 0 0}.profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
+.profile-metric{padding:12px;background:#f7faf8;border:1px solid #e6eeea;border-radius:13px;min-width:0}.profile-metric strong{display:block;font-size:19px;color:#243247;overflow-wrap:anywhere}.profile-metric span{display:block;font-size:9px;color:#687789;font-weight:850;margin-top:4px;letter-spacing:.3px}
+.profile-signed-out{padding:15px;border-radius:13px;background:#fff8f0;color:#687789;font-size:13px}
+.achievement-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 0 12px}.achievement-heading h2{font-size:17px;margin:0}.achievement-count{font-size:11px;color:#687789;font-weight:800}
+.achievement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.achievement-card{position:relative;min-width:0;padding:14px 12px;border-radius:15px;border:1px solid #e9e5df;background:#f7f9f8;display:flex;gap:10px;align-items:flex-start;transition:transform .2s,border-color .2s,background .2s}
+.achievement-card.unlocked{background:linear-gradient(145deg,#fff8ee,#eff9f5);border-color:#bfe3d7;box-shadow:0 5px 15px #24324708}
+.achievement-icon{width:39px;height:39px;flex:none;border-radius:12px;display:grid;place-items:center;background:#e9edef;color:#82909b;font-size:20px;filter:grayscale(1);opacity:.65}
+.achievement-card.unlocked .achievement-icon{background:#fff0df;color:#e87936;filter:none;opacity:1}
+.achievement-copy{min-width:0}.achievement-copy strong{display:block;font-size:12px;color:#34445a;line-height:1.35}.achievement-copy p{font-size:10px;color:#82909b;line-height:1.45;margin:4px 0}.achievement-copy small{display:block;font-size:9px;color:#a0a9ae;line-height:1.4}.achievement-card.unlocked .achievement-copy small{color:#287568}
+.achievement-toast{position:fixed;z-index:1200;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;width:min(92vw,380px);padding:13px 16px;border:1px solid #bfe3d7;border-radius:16px;background:#fff;color:#243247;box-shadow:0 14px 40px #24324724;display:flex;align-items:center;gap:12px;transition:opacity .25s,transform .25s}
+.achievement-toast.show{opacity:1;transform:translate(-50%,0)}.achievement-toast-icon{width:40px;height:40px;border-radius:12px;background:#fff0df;display:grid;place-items:center;font-size:21px;flex:none}.achievement-toast strong{display:block;font-size:12px}.achievement-toast span{display:block;color:#687789;font-size:10px;margin-top:3px}
+@media(max-width:650px){.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.phase3-panel{padding:15px}.profile-form{grid-template-columns:1fr}.profile-field.full{grid-column:auto}.achievement-grid{grid-template-columns:1fr}.achievement-card{padding:12px}.profile-avatar{width:68px;height:68px}}
+
 </style>
 </head>
 <body>
@@ -261,6 +286,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
  <div><div class="brand">Study with <span>Viro</span></div><div class="tagline">Draw your hours. Make them count.</div></div>
  <div class="tools auth-tools">
   <span class="auth-user" id="authUser"></span>
+  <button class="auth-btn" id="profileJump" type="button">Profile</button>
   <button class="auth-btn" id="authButton" type="button">Log in</button>
   <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
  </div>
@@ -332,6 +358,33 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   </button>
  </section>
 </main>
+<section class="phase3-panel" id="profilePanel" aria-labelledby="profileTitle">
+ <div class="topline"><h2 id="profileTitle">Profile · الملف الشخصي</h2><span class="small" id="profileStatus">Your study identity</span></div>
+ <div id="profileSignedOut" class="profile-signed-out">Log in to view your profile, sync your achievements, and keep your progress connected to your account.</div>
+ <div id="profileContent" hidden>
+  <div class="profile-top">
+   <div class="profile-avatar" id="profileAvatar" aria-label="Profile picture">V</div>
+   <div class="profile-heading"><h2 id="profileDisplayName">Student</h2><p id="profileEmail"></p></div>
+  </div>
+  <div class="profile-form">
+   <label class="profile-field"><span>USERNAME</span><input id="profileUsername" type="text" minlength="3" maxlength="20" autocomplete="nickname" placeholder="Your username"></label>
+   <label class="profile-field"><span>PROFILE PICTURE</span><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+  </div>
+  <div class="profile-actions"><button class="primary" id="saveProfile" type="button">Save profile</button><button class="secondary" id="uploadAvatar" type="button">Upload picture</button></div>
+  <p class="profile-hint">Username: 3–20 letters, numbers, or underscores. Picture: JPG, PNG, WEBP or GIF, max 3 MB.</p>
+  <div class="profile-metrics">
+   <div class="profile-metric"><strong id="profileJoined">—</strong><span>JOINED</span></div>
+   <div class="profile-metric"><strong id="profileHours">0h</strong><span>TOTAL FOCUS HOURS</span></div>
+   <div class="profile-metric"><strong id="profileGoalDays">0</strong><span>DAILY GOALS ACHIEVED</span></div>
+   <div class="profile-metric"><strong id="profileCurrentStreak">0 days</strong><span>CURRENT STREAK</span></div>
+   <div class="profile-metric"><strong id="profileLongestStreak">0 days</strong><span>LONGEST STREAK</span></div>
+  </div>
+  <div id="guestImportBox" class="profile-signed-out" hidden style="margin-top:14px">Guest progress from this device is available. Import it into this account only if it belongs to you. <button class="secondary" id="importGuestData" type="button" style="margin-left:8px;padding:8px 12px">Import guest progress</button></div>
+ </div>
+ <div class="achievement-heading"><h2>Achievements · الإنجازات</h2><span class="achievement-count" id="achievementCount">0 / 7 unlocked</span></div>
+ <div class="achievement-grid" id="achievementGrid"></div>
+</section>
+<div class="achievement-toast" id="achievementToast" role="status" aria-live="polite"><div class="achievement-toast-icon" id="achievementToastIcon">🏆</div><div><strong id="achievementToastTitle">Achievement unlocked</strong><span id="achievementToastText"></span></div></div>
 <section class="rules">
  <div class="rule"><strong>One regular draw every 4 hours</strong><p>سحب عادي واحد كل 4 ساعات.</p></div>
  <div class="rule"><strong>One redraw if you get 7, 8 or 9</strong><p>إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9.</p></div>
@@ -377,6 +430,8 @@ window.viroApplyCloudData=p=>{if(!p)return;data.dailyGoalMinutes=Number(p.dailyG
  data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);save();renderProgress();renderFocus();};
 window.viroSetCloudStatus=t=>{if($('syncStatus'))$('syncStatus').textContent=t;};
 window.viroGetCloudData=()=>({dailyGoalMinutes:data.dailyGoalMinutes,sessionHistory:data.sessionHistory||[]});
+window.viroHasGuestProgress=()=>{const g=readStoredState(KEY+'_guest');return !!((g.sessionHistory||[]).length||g.focusSession||g.nextDraw||g.specialWindowStart);};
+window.viroImportGuestProgress=()=>{const g=readStoredState(KEY+'_guest');const map=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('local-'+i),x]));(g.sessionHistory||[]).forEach((x,i)=>map.set(x.sessionId||('guest-'+i),x));data.sessionHistory=[...map.values()].sort((a,b)=>a.startedAt-b.startedAt);if(!data.focusSession&&g.focusSession)data.focusSession=g.focusSession;if((!data.dailyGoalMinutes||data.dailyGoalMinutes===120)&&Number(g.dailyGoalMinutes))data.dailyGoalMinutes=g.dailyGoalMinutes;data.nextDraw=Math.max(Number(data.nextDraw)||0,Number(g.nextDraw)||0);if(Number(g.specialWindowStart)>Number(data.specialWindowStart||0)){data.specialWindowStart=g.specialWindowStart;data.specialDrawsLeft=g.specialDrawsLeft;}data.sound=typeof g.sound==='boolean'?g.sound:data.sound;save();renderProgress();restoreFocus();notifyCloudChange('goal',null);(data.sessionHistory||[]).forEach(x=>notifyCloudChange('session',x));return data.sessionHistory.length;};
 function notifyCloudChange(type,record){window.dispatchEvent(new CustomEvent('viro:data-change',{detail:{type,record,payload:window.viroGetCloudData()}}));}
 function foxSVG(){
  return `<svg class="fox" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nine-tailed fox line art">
@@ -548,7 +603,14 @@ function renderProgress(){
  const max=Math.max(goal,...Array.from({length:7},(_,i)=>t[keyOffset(today,-6+i)]||0),1);$('activityChart').innerHTML='';
  for(let i=6;i>=0;i--){const k=keyOffset(today,-i),ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);}
 }
-$('saveDailyGoal').addEventListener('click',()=>{const h=Number($('dailyGoalInput').value);if(!Number.isFinite(h)||h<.25||h>24){$('goalStatus').textContent='Choose 0.25–24 hours';return;}data.dailyGoalMinutes=Math.round(h*60);save();renderProgress();notifyCloudChange('goal',null);});
+window.viroGetProfileStats=()=>{
+ const totals=dailyTotals(),goal=Math.max(15,Math.min(1440,Number(data.dailyGoalMinutes)||120))*60000;
+ const st=streakStats(totals,goal);
+ const goalDays=Object.values(totals).filter(ms=>ms>=goal).length;
+ const totalMs=Object.values(totals).reduce((a,b)=>a+b,0);
+ return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best};
+};
+$('saveDailyGoal').addEventListener('click' ,()=>{const h=Number($('dailyGoalInput').value);if(!Number.isFinite(h)||h<.25||h>24){$('goalStatus').textContent='Choose 0.25–24 hours';return;}data.dailyGoalMinutes=Math.round(h*60);save();renderProgress();notifyCloudChange('goal',null);});
 document.querySelectorAll('.stats-tab').forEach(b=>b.addEventListener('click',()=>{selectedStatsPeriod=b.dataset.period;document.querySelectorAll('.stats-tab').forEach(x=>x.classList.toggle('active',x===b));renderProgress();}));
 
 function buildDeck(){
@@ -759,122 +821,186 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = 'https://tmccfpowaxdfqxvdatat.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AdaC13_KyxRrwABykL0nJg_DiR3nCTX';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
 const $auth = id => document.getElementById(id);
 let authMode = 'login';
-let currentUser = null, cloudReady=false, cloudQueue=Promise.resolve();
-async function loadUserStudyData(uid){
- window.viroSetCloudStatus('Loading your synced study data…');
- const [g,r]=await Promise.all([supabase.from('viro_user_settings').select('daily_goal_minutes').eq('user_id',uid).maybeSingle(),supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day').eq('user_id',uid).order('started_at')]);
- if(g.error)throw g.error;if(r.error)throw r.error;
+let currentUser = null, cloudReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false;
+let profileRow=null, achievementRows=[];
+const ACHIEVEMENTS=[
+ {key:'first_focus',icon:'🎯',name:'First Focus Session',description:'Complete your first focus session.',condition:'1 completed focus session'},
+ {key:'focus_10h',icon:'⏱️',name:'10 Focus Hours',description:'Accumulate 10 hours of actual focus time.',condition:'10 total focus hours'},
+ {key:'focus_50h',icon:'🔥',name:'50 Focus Hours',description:'Accumulate 50 hours of actual focus time.',condition:'50 total focus hours'},
+ {key:'focus_100h',icon:'💎',name:'100 Focus Hours',description:'Accumulate 100 hours of actual focus time.',condition:'100 total focus hours'},
+ {key:'streak_7',icon:'🌱',name:'7 Days Streak',description:'Reach your daily goal for 7 consecutive days.',condition:'7 consecutive goal days'},
+ {key:'streak_30',icon:'🏆',name:'30 Days Streak',description:'Reach your daily goal for 30 consecutive days.',condition:'30 consecutive goal days'},
+ {key:'consistency_30',icon:'📅',name:'Consistency Master',description:'Reach your daily goal on 30 different days.',condition:'30 goal-completed days in total'}
+];
+function profileMessage(text,success=false){$auth('profileStatus').textContent=text;$auth('profileStatus').style.color=success?'#287568':'#687789';}
+function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderProfileAvatar(url,username='V'){
+ const box=$auth('profileAvatar');box.innerHTML='';
+ if(url){const img=document.createElement('img');img.src=url;img.alt='Profile picture';img.referrerPolicy='no-referrer';img.onerror=()=>{box.textContent=(username||'V').slice(0,1).toUpperCase();};box.appendChild(img);}
+ else box.textContent=(username||'V').trim().slice(0,1).toUpperCase()||'V';
+}
+function renderProfileStats(){
+ if(!currentUser)return;const x=window.viroGetProfileStats?.()||{};
+ $auth('profileHours').textContent=(Number(x.totalMs||0)/3600000).toFixed(1)+'h';
+ $auth('profileGoalDays').textContent=String(x.goalDays||0);
+ $auth('profileCurrentStreak').textContent=(x.currentStreak||0)+' days';
+ $auth('profileLongestStreak').textContent=(x.longestStreak||0)+' days';
+}
+function renderAchievements(){
+ const grid=$auth('achievementGrid');if(!grid)return;grid.innerHTML='';
+ const byKey=new Map(achievementRows.map(x=>[x.achievement_key,x]));
+ const unlocked=ACHIEVEMENTS.filter(a=>byKey.has(a.key)).length;
+ $auth('achievementCount').textContent=`${unlocked} / ${ACHIEVEMENTS.length} unlocked`;
+ ACHIEVEMENTS.forEach(a=>{
+  const record=byKey.get(a.key),card=document.createElement('article');card.className='achievement-card'+(record?' unlocked':'');
+  const icon=document.createElement('div');icon.className='achievement-icon';icon.textContent=a.icon;
+  const copy=document.createElement('div');copy.className='achievement-copy';
+  const title=document.createElement('strong');title.textContent=a.name;
+  const desc=document.createElement('p');desc.textContent=a.description;
+  const meta=document.createElement('small');meta.textContent=record?'Unlocked · '+new Date(record.unlocked_at).toLocaleDateString():'Locked · '+a.condition;
+  copy.append(title,desc,meta);card.append(icon,copy);grid.appendChild(card);
+ });
+}
+async function showNewAchievement(a){
+ $auth('achievementToastIcon').textContent=a.icon;$auth('achievementToastTitle').textContent='Achievement unlocked · '+a.name;$auth('achievementToastText').textContent=a.description;
+ const toast=$auth('achievementToast');toast.classList.add('show');await new Promise(r=>setTimeout(r,3600));toast.classList.remove('show');
+}
+async function refreshAchievements(uid,generation=authGeneration){
+ if(currentUser?.id!==uid||generation!==authGeneration)return;
+ const {error:rpcError}=await supabase.rpc('viro_refresh_achievements');if(rpcError)throw rpcError;
+ if(currentUser?.id!==uid||generation!==authGeneration)return;
+ const {data,error}=await supabase.from('viro_user_achievements').select('achievement_key,unlocked_at,notified_at').eq('user_id',uid);
+ if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;achievementRows=data||[];renderAchievements();
+ const pending=achievementRows.filter(x=>!x.notified_at);
+ for(const row of pending){
+  const def=ACHIEVEMENTS.find(a=>a.key===row.achievement_key);if(!def)continue;
+  const {data:claimed,error:updateError}=await supabase.from('viro_user_achievements').update({notified_at:new Date().toISOString()}).eq('user_id',uid).eq('achievement_key',row.achievement_key).is('notified_at',null).select('achievement_key');
+  if(updateError){console.warn('Could not mark achievement notification:',updateError.message);continue;}
+  if(!claimed?.length)continue;
+  await showNewAchievement(def);if(currentUser?.id!==uid||generation!==authGeneration)return;
+ }
+ achievementRows=achievementRows.map(x=>pending.some(p=>p.achievement_key===x.achievement_key)?{...x,notified_at:new Date().toISOString()}:x);renderAchievements();
+}
+async function loadProfile(user){
+ const {data,error}=await supabase.from('viro_profiles').select('user_id,username,avatar_url,created_at,updated_at').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;
+ if(data)profileRow=data;
+ else{
+  const prefix=(user.email||'student').split('@')[0].replace(/[^a-zA-Z0-9_]/g,'').slice(0,14)||'student';const username=(prefix+'_'+user.id.slice(0,4)).slice(0,20);
+  const {data:created,error:createError}=await supabase.from('viro_profiles').insert({user_id:user.id,username}).select().single();
+  if(createError)throw createError;profileRow=created;
+ }
+ $auth('profileUsername').value=profileRow.username||'';
+ $auth('profileDisplayName').textContent=profileRow.username||'Student';
+ $auth('profileEmail').textContent=user.email||'';
+ $auth('profileJoined').textContent=user.created_at?new Date(user.created_at).toLocaleDateString():new Date(profileRow.created_at).toLocaleDateString();
+ $auth('guestImportBox').hidden=!window.viroHasGuestProgress();
+ renderProfileAvatar(profileRow.avatar_url,profileRow.username);renderProfileStats();profileMessage('Profile loaded',true);
+}
+async function loadUserStudyData(uid,generation,user){
+ cloudReady=false;window.viroSetCloudStatus('Loading your synced study data…');
+ const [g,r]=await Promise.all([
+  supabase.from('viro_user_settings').select('daily_goal_minutes').eq('user_id',uid).maybeSingle(),
+  supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day').eq('user_id',uid).order('started_at')
+ ]);
+ if(g.error)throw g.error;if(r.error)throw r.error;if(currentUser?.id!==uid||generation!==authGeneration)return;
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day}));
  window.viroApplyCloudData({dailyGoalMinutes:g.data?.daily_goal_minutes||120,sessions});
  const local=window.viroGetCloudData();
- const rows=local.sessionHistory.filter(x=>x.sessionId).map(x=>({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes||Math.round((x.plannedHours||0)*60),actual_ms:Math.max(0,Math.round(x.actualMs||0)),end_reason:x.reason||'manual',study_day:x.studyDay}));
+ const rows=local.sessionHistory.filter(x=>x.sessionId&&x.endedAt).map(x=>({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes||Math.round((x.plannedHours||0)*60),actual_ms:Math.max(0,Math.round(x.actualMs||0)),end_reason:x.reason||'manual',study_day:x.studyDay}));
  if(rows.length){const {error}=await supabase.from('viro_focus_sessions').upsert(rows,{onConflict:'session_id'});if(error)throw error;}
+ if(currentUser?.id!==uid||generation!==authGeneration)return;
  if(!g.data){const {error}=await supabase.from('viro_user_settings').upsert({user_id:uid,daily_goal_minutes:local.dailyGoalMinutes,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;}
+ if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus('Synced with Supabase · account data loaded');
+ await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();
 }
-async function syncChange(d,uid){if(!cloudReady||!uid)return;cloudQueue=cloudQueue.then(async()=>{
- if(d.type==='goal'){const {error}=await supabase.from('viro_user_settings').upsert({user_id:uid,daily_goal_minutes:d.payload.dailyGoalMinutes,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;}
- if(d.type==='session'&&d.record){const x=d.record;const {error}=await supabase.from('viro_focus_sessions').upsert({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes,actual_ms:Math.round(x.actualMs),end_reason:x.reason,study_day:x.studyDay},{onConflict:'session_id'});if(error)throw error;}
- window.viroSetCloudStatus('Synced with Supabase · changes saved');
-}).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;}
+async function syncChange(d,uid){
+ if(!cloudReady||!uid)return;
+ cloudQueue=cloudQueue.then(async()=>{
+  if(!cloudReady||currentUser?.id!==uid)return;
+  if(d.type==='goal'){
+   const {error}=await supabase.from('viro_user_settings').upsert({user_id:uid,daily_goal_minutes:d.payload.dailyGoalMinutes,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;
+  }
+  if(d.type==='session'&&d.record){const x=d.record;const {error}=await supabase.from('viro_focus_sessions').upsert({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes,actual_ms:Math.round(x.actualMs),end_reason:x.reason,study_day:x.studyDay},{onConflict:'session_id'});if(error)throw error;}
+  if(d.type==='goal'||d.type==='session'){if(currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();}}
+  window.viroSetCloudStatus('Synced with Supabase · changes saved');
+ }).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;
+}
 window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detail,currentUser.id);});
 
-function authMessage(message, success=false) {
-  $auth('authMessage').textContent = message;
-  $auth('authMessage').classList.toggle('success', success);
+async function saveProfile(){
+ if(!currentUser)return;const username=$auth('profileUsername').value.trim();
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){profileMessage('Use 3–20 letters, numbers, or underscores.');return;}
+ const {data,error}=await supabase.from('viro_profiles').upsert({user_id:currentUser.id,username,avatar_url:profileRow?.avatar_url||null,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single();
+ if(error){profileMessage(error.message);return;}profileRow=data;$auth('profileDisplayName').textContent=username;renderProfileAvatar(profileRow.avatar_url,username);profileMessage('Profile saved',true);
 }
-function setAuthMode(mode) {
-  authMode = mode;
-  const login = mode === 'login';
-  $auth('loginTab').classList.toggle('active', login);
-  $auth('signupTab').classList.toggle('active', !login);
-  $auth('authSubmit').textContent = login ? 'Log in' : 'Create account';
-  $auth('authPassword').autocomplete = login ? 'current-password' : 'new-password';
-  authMessage('');
+async function uploadAvatar(){
+ if(!currentUser)return;const file=$auth('profileAvatarFile').files?.[0];if(!file){profileMessage('Choose an image first.');return;}
+ if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>3*1024*1024){profileMessage('Use JPG, PNG, WEBP or GIF up to 3 MB.');return;}
+ const button=$auth('uploadAvatar');button.disabled=true;button.textContent='Uploading…';
+ try{
+  const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
+  const path=`${currentUser.id}/avatar.${ext}`;
+  const {error:uploadError}=await supabase.storage.from('viro-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(uploadError)throw uploadError;
+  const {data:publicData}=supabase.storage.from('viro-avatars').getPublicUrl(path);const avatarUrl=publicData.publicUrl+'?v='+Date.now();
+  const {data,error}=await supabase.from('viro_profiles').upsert({user_id:currentUser.id,username:profileRow?.username||'student',avatar_url:avatarUrl,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single();if(error)throw error;
+  profileRow=data;renderProfileAvatar(avatarUrl,profileRow.username);profileMessage('Profile picture updated',true);$auth('profileAvatarFile').value='';
+ }catch(e){profileMessage('Upload failed: '+e.message);}
+ finally{button.disabled=false;button.textContent='Upload picture';}
 }
-function openAuth() {
-  $auth('authModal').classList.add('open');
-  setTimeout(() => $auth('authEmail').focus(), 30);
-}
-function renderAuth(user) {
-  currentUser = user || null;
-  $auth('authUser').textContent = currentUser ? currentUser.email : '';
-  $auth('authUser').title = currentUser ? currentUser.email : '';
-  $auth('authButton').textContent = currentUser ? 'Log out' : 'Log in';
-}
+$auth('saveProfile').addEventListener('click',saveProfile);
+$auth('uploadAvatar').addEventListener('click',uploadAvatar);
+$auth('importGuestData').addEventListener('click',()=>{const count=window.viroImportGuestProgress();$auth('guestImportBox').hidden=true;renderProfileStats();profileMessage(`Guest progress imported · ${count} focus sessions`,true);});
 
-$auth('authButton').addEventListener('click', async () => {
-  if (!currentUser) {
-    setAuthMode('login');
-    openAuth();
-    return;
-  }
-  $auth('authButton').disabled = true;
-  const { error } = await supabase.auth.signOut();
-  $auth('authButton').disabled = false;
-  if (error) {
-    openAuth();
-    authMessage('Could not log out: ' + error.message);
-  }
+function authMessage(message, success=false) {$auth('authMessage').textContent=message;$auth('authMessage').classList.toggle('success',success);}
+function setAuthMode(mode) {authMode=mode;const login=mode==='login';$auth('loginTab').classList.toggle('active',login);$auth('signupTab').classList.toggle('active',!login);$auth('authSubmit').textContent=login?'Log in':'Create account';$auth('authPassword').autocomplete=login?'current-password':'new-password';authMessage('');}
+function openAuth() {$auth('authModal').classList.add('open');setTimeout(()=>$auth('authEmail').focus(),30);}
+async function renderAuth(user){
+ const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
+ currentUser=nextUser;
+ $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';
+ if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
+ initializedAuth=true;
+ const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
+ window.viroSwitchStudyUser(newId);
+ $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
+ if(!currentUser){$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');return;}
+ profileMessage('Connecting your profile…');renderAchievements();
+ try{await loadUserStudyData(newId,generation,nextUser);if(generation!==authGeneration)return;}
+ catch(e){if(generation!==authGeneration)return;console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}
+}
+$auth('profileJump').addEventListener('click',()=>$auth('profilePanel').scrollIntoView({behavior:'smooth',block:'start'}));
+$auth('authButton').addEventListener('click',async()=>{
+ if(!currentUser){setAuthMode('login');openAuth();return;}
+ $auth('authButton').disabled=true;const {error}=await supabase.auth.signOut();$auth('authButton').disabled=false;
+ if(error){openAuth();authMessage('Could not log out: '+error.message);}
 });
-$auth('authClose').addEventListener('click', () => $auth('authModal').classList.remove('open'));
-$auth('authModal').addEventListener('click', e => {
-  if (e.target === $auth('authModal')) $auth('authModal').classList.remove('open');
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') $auth('authModal').classList.remove('open');
-});
-$auth('loginTab').addEventListener('click', () => setAuthMode('login'));
-$auth('signupTab').addEventListener('click', () => setAuthMode('signup'));
-
-$auth('authForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const email = $auth('authEmail').value.trim();
-  const password = $auth('authPassword').value;
-  if (password.length < 8) {
-    authMessage('Password must contain at least 8 characters.');
-    return;
-  }
-  const submit = $auth('authSubmit');
-  submit.disabled = true;
-  submit.textContent = authMode === 'login' ? 'Logging in…' : 'Creating account…';
-  authMessage('');
-  try {
-    if (authMode === 'signup') {
-      const { data, error } = await supabase.auth.signUp({
-        email, password,
-        options: {
-           // Always return confirmation links to the published GitHub Pages app.
-           emailRedirectTo: 'https://wardachouirdi-dot.github.io/study-with-viro/'
-         }
-      });
-      if (error) throw error;
-      if (data.session) {
-        authMessage('Account created. You are now signed in.', true);
-        setTimeout(() => $auth('authModal').classList.remove('open'), 900);
-      } else {
-        authMessage('Account created. Check your email, confirm your address, then log in.', true);
-      }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      authMessage('Login successful.', true);
-      setTimeout(() => $auth('authModal').classList.remove('open'), 700);
-    }
-  } catch (err) {
-    authMessage(err.message || 'Something went wrong. Please try again.');
-  } finally {
-    submit.disabled = false;
-    submit.textContent = authMode === 'login' ? 'Log in' : 'Create account';
-  }
+$auth('authClose').addEventListener('click',()=>$auth('authModal').classList.remove('open'));
+$auth('authModal').addEventListener('click',e=>{if(e.target===$auth('authModal'))$auth('authModal').classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$auth('authModal').classList.remove('open');});
+$auth('loginTab').addEventListener('click',()=>setAuthMode('login'));
+$auth('signupTab').addEventListener('click',()=>setAuthMode('signup'));
+$auth('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const email=$auth('authEmail').value.trim(),password=$auth('authPassword').value;
+ if(password.length<8){authMessage('Password must contain at least 8 characters.');return;}
+ const submit=$auth('authSubmit');submit.disabled=true;submit.textContent=authMode==='login'?'Logging in…':'Creating account…';authMessage('');
+ try{
+  if(authMode==='signup'){
+   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://wardachouirdi-dot.github.io/study-with-viro/'}});if(error)throw error;
+   if(data.session){authMessage('Account created. You are now signed in.',true);setTimeout(()=>$auth('authModal').classList.remove('open'),900);}
+   else authMessage('Account created. Check your email, confirm your address, then log in.',true);
+  }else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;authMessage('Login successful.',true);setTimeout(()=>$auth('authModal').classList.remove('open'),700);}
+ }catch(err){authMessage(err.message||'Something went wrong. Please try again.');}
+ finally{submit.disabled=false;submit.textContent=authMode==='login'?'Log in':'Create account';}
 });
 
-const { data: { session } } = await supabase.auth.getSession();
-renderAuth(session?.user || null);
-supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => renderAuth(session?.user || null), 0); });
+const {data:{session},error:sessionError}=await supabase.auth.getSession();
+if(sessionError)console.error(sessionError);
+await renderAuth(session?.user||null);
+supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>renderAuth(session?.user||null),0);});
 </script>
 
 </html>
