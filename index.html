@@ -548,7 +548,10 @@ $auth('authForm').addEventListener('submit', async e => {
     if (authMode === 'signup') {
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        options: {
+           // Always return confirmation links to the published GitHub Pages app.
+           emailRedirectTo: 'https://wardachouirdi-dot.github.io/study-with-viro/'
+         }
       });
       if (error) throw error;
       if (data.session) {
