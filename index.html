@@ -121,13 +121,39 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
  .count{font-size:11px}.rules{grid-template-columns:1fr}
 }
 @media(max-width:380px){.deck{gap:5px}.card-label{font-size:10px}.special-card{flex-wrap:wrap}.count{margin-left:0}}
+
+/* Supabase account controls */
+.auth-tools{display:flex;align-items:center;gap:8px}
+.auth-btn{border:1px solid var(--line);background:#fffaf7;color:#8b5d54;border-radius:999px;padding:10px 15px;font-weight:800;cursor:pointer}
+.auth-user{font-size:12px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-modal{display:none;position:fixed;inset:0;background:#3b292866;z-index:1000;padding:18px;align-items:center;justify-content:center}
+.auth-modal.open{display:flex}
+.auth-box{width:min(100%,420px);background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:24px;box-shadow:0 20px 60px #43251f35;position:relative}
+.auth-box h2{margin:0 0 6px;font-size:23px}
+.auth-sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.auth-close{position:absolute;right:14px;top:12px;border:0;background:#fff0e8;color:#8b5d54;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tab{flex:1;border:1px solid var(--line);background:#fff8f4;color:#8b5d54;padding:10px;border-radius:12px;font-weight:800;cursor:pointer}
+.auth-tab.active{background:#e98e78;color:white;border-color:#e98e78}
+.auth-field{display:block;margin:12px 0}
+.auth-field span{display:block;font-size:12px;color:#806b65;font-weight:700;margin-bottom:6px}
+.auth-field input{width:100%;border:1px solid var(--line);background:#fffaf7;border-radius:12px;padding:13px;font:inherit;color:var(--ink);outline-color:#e98e78}
+.auth-submit{width:100%;border:0;border-radius:999px;padding:13px;background:#e98e78;color:white;font-weight:850;cursor:pointer;margin-top:8px}
+.auth-submit:disabled{opacity:.55;cursor:wait}
+.auth-message{min-height:20px;font-size:12px;line-height:1.5;color:#a45e50;margin:12px 0 0}
+.auth-message.success{color:#43836c}
+.auth-note{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+@media(max-width:500px){.auth-user{display:none}.auth-box{padding:21px}}
+
 </style>
 </head>
 <body>
 <div class="page">
 <header>
  <div><div class="brand">Study with <span>Viro</span></div><div class="tagline">Draw your hours. Make them count.</div></div>
- <div class="tools">
+ <div class="tools auth-tools">
+  <span class="auth-user" id="authUser"></span>
+  <button class="auth-btn" id="authButton" type="button">Log in</button>
   <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
  </div>
 </header>
@@ -349,6 +375,26 @@ $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').tex
 $('soundToggle').textContent=data.sound?'♫':'♪';
 buildDeck();update();setInterval(update,1000);
 </script>
+
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="auth-box">
+  <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button>
+  <h2 id="authTitle">Your Study with Viro account</h2>
+  <p class="auth-sub">Sign in to connect your account and keep building your study history.</p>
+  <div class="auth-tabs">
+   <button class="auth-tab active" id="loginTab" type="button">Log in</button>
+   <button class="auth-tab" id="signupTab" type="button">Create account</button>
+  </div>
+  <form id="authForm">
+   <label class="auth-field"><span>Email address</span><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+   <button class="auth-submit" id="authSubmit" type="submit">Log in</button>
+  </form>
+  <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+  <p class="auth-note">If email confirmation is enabled, check your inbox after creating your account.</p>
+ </div>
+</div>
+
 </body>
 <script>
 if ("serviceWorker" in navigator) {
@@ -359,4 +405,108 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://tmccfpowaxdfqxvdatat.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AdaC13_KyxRrwABykL0nJg_DiR3nCTX';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const $auth = id => document.getElementById(id);
+let authMode = 'login';
+let currentUser = null;
+
+function authMessage(message, success=false) {
+  $auth('authMessage').textContent = message;
+  $auth('authMessage').classList.toggle('success', success);
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  const login = mode === 'login';
+  $auth('loginTab').classList.toggle('active', login);
+  $auth('signupTab').classList.toggle('active', !login);
+  $auth('authSubmit').textContent = login ? 'Log in' : 'Create account';
+  $auth('authPassword').autocomplete = login ? 'current-password' : 'new-password';
+  authMessage('');
+}
+function openAuth() {
+  $auth('authModal').classList.add('open');
+  setTimeout(() => $auth('authEmail').focus(), 30);
+}
+function renderAuth(user) {
+  currentUser = user || null;
+  $auth('authUser').textContent = currentUser ? currentUser.email : '';
+  $auth('authUser').title = currentUser ? currentUser.email : '';
+  $auth('authButton').textContent = currentUser ? 'Log out' : 'Log in';
+}
+
+$auth('authButton').addEventListener('click', async () => {
+  if (!currentUser) {
+    setAuthMode('login');
+    openAuth();
+    return;
+  }
+  $auth('authButton').disabled = true;
+  const { error } = await supabase.auth.signOut();
+  $auth('authButton').disabled = false;
+  if (error) {
+    openAuth();
+    authMessage('Could not log out: ' + error.message);
+  }
+});
+$auth('authClose').addEventListener('click', () => $auth('authModal').classList.remove('open'));
+$auth('authModal').addEventListener('click', e => {
+  if (e.target === $auth('authModal')) $auth('authModal').classList.remove('open');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $auth('authModal').classList.remove('open');
+});
+$auth('loginTab').addEventListener('click', () => setAuthMode('login'));
+$auth('signupTab').addEventListener('click', () => setAuthMode('signup'));
+
+$auth('authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $auth('authEmail').value.trim();
+  const password = $auth('authPassword').value;
+  if (password.length < 8) {
+    authMessage('Password must contain at least 8 characters.');
+    return;
+  }
+  const submit = $auth('authSubmit');
+  submit.disabled = true;
+  submit.textContent = authMode === 'login' ? 'Logging in…' : 'Creating account…';
+  authMessage('');
+  try {
+    if (authMode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({
+        email, password,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) throw error;
+      if (data.session) {
+        authMessage('Account created. You are now signed in.', true);
+        setTimeout(() => $auth('authModal').classList.remove('open'), 900);
+      } else {
+        authMessage('Account created. Check your email, confirm your address, then log in.', true);
+      }
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      authMessage('Login successful.', true);
+      setTimeout(() => $auth('authModal').classList.remove('open'), 700);
+    }
+  } catch (err) {
+    authMessage(err.message || 'Something went wrong. Please try again.');
+  } finally {
+    submit.disabled = false;
+    submit.textContent = authMode === 'login' ? 'Log in' : 'Create account';
+  }
+});
+
+const { data: { session } } = await supabase.auth.getSession();
+renderAuth(session?.user || null);
+supabase.auth.onAuthStateChange((_event, session) => renderAuth(session?.user || null));
+</script>
+
 </html>
