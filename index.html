@@ -239,6 +239,20 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .duration-picker input{margin-top:9px}
 @media(max-width:500px){.focus-panel{padding:15px}.timer-ring{width:min(62vw,205px)}.focus-stat{min-width:100px}}
 
+/* Daily goal / streak / statistics */
+.progress-panel{margin-top:18px;background:#fff;border:1px solid #E9E5DF;border-radius:22px;padding:21px;box-shadow:0 12px 32px #2432470b}
+.goal-editor{max-width:360px;margin:5px 0 16px}.goal-editor label{display:block;font-size:12px;font-weight:800;color:#526276;margin-bottom:7px}.goal-controls{display:flex;gap:8px}
+.goal-controls input{min-width:0;flex:1;padding:11px 12px;border:1px solid #E9E5DF;border-radius:11px;font:inherit;color:#243247}.goal-controls button{padding:10px 17px}
+.goal-progress-track{height:13px;background:#edf2ef;border-radius:99px;overflow:hidden}.goal-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#26A69A,#65bca7);transition:width .4s}
+.goal-numbers{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#687789}.goal-numbers strong{font-size:15px;color:#243247}
+.goal-congrats{margin-top:14px;padding:13px 15px;border-radius:13px;background:#eaf7f1;border:1px solid #bfe6d3;color:#24745e;font-weight:800;font-size:13px}.goal-congrats[hidden]{display:none}
+.streak-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:17px}.streak-row>div{padding:12px;background:#fff8f0;border:1px solid #f0e4d8;border-radius:13px}.streak-row small{display:block;color:#82909B;font-size:9px;font-weight:850;margin-bottom:5px}.streak-row strong{font-size:14px;color:#34445A}
+.stats-heading{margin-top:25px!important;margin-bottom:10px!important}.stats-tabs{display:flex;gap:7px;flex-wrap:wrap}.stats-tab{border:1px solid #e9e5df;background:#f7f9f8;color:#526276;padding:8px 15px;border-radius:999px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.stats-tab.active{background:#f47735;color:white;border-color:#f47735}
+.stats-total{margin:14px 0;padding:15px;border-radius:15px;background:linear-gradient(120deg,#fff4e7,#eff9f6);display:flex;align-items:baseline;gap:10px}.stats-total strong{font-size:30px;color:#243247}.stats-total span{font-size:12px;color:#687789}
+.activity-title{font-size:12px;font-weight:850;color:#526276;margin-bottom:10px}.activity-chart{height:124px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:5px 0}
+.activity-day{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}.activity-bar-wrap{height:88px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:#f5f7f5;border-radius:8px 8px 4px 4px;overflow:hidden}.activity-bar{width:65%;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#55b9a5,#26A69A)}
+.activity-day small{font-size:9px;color:#82909B}.activity-day b{font-size:9px;color:#526276}.stats-footnote,.sync-status{font-size:10px;color:#82909B;margin-top:10px}.sync-status{padding-top:9px;border-top:1px solid #f0e4d8}
+@media(max-width:500px){.progress-panel{padding:15px}.streak-row{gap:6px}.streak-row>div{padding:9px}.streak-row strong{font-size:12px}.activity-chart{gap:4px}}
 </style>
 </head>
 <body>
@@ -289,9 +303,21 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
   </div>
   <div class="focus-message" id="focusMessage"></div>
-  <div class="focus-device-note">This first timer version saves the active session in this browser on this device.</div>
+  <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
 
+ <section class="progress-panel" id="progressPanel">
+  <div class="topline"><h2>Daily goal · الهدف اليومي</h2><span class="small" id="goalStatus">Daily progress</span></div>
+  <div class="goal-editor"><label for="dailyGoalInput">Your daily target (hours)</label><div class="goal-controls"><input id="dailyGoalInput" type="number" min="0.25" max="24" step="0.25" value="2"><button class="secondary" id="saveDailyGoal" type="button">Save goal</button></div></div>
+  <div class="goal-progress-track"><span id="goalProgressFill"></span></div><div class="goal-numbers"><strong id="goalTodayTime">0m</strong><span id="goalRemaining">2h remaining</span></div>
+  <div class="goal-congrats" id="goalCongrats" role="status" hidden>Daily goal completed. Excellent work — you reached your target today!</div>
+  <div class="streak-row"><div><small>DAILY STREAK</small><strong id="streakCount">0 days</strong></div><div><small>BEST STREAK</small><strong id="bestStreak">0 days</strong></div><div><small>ACHIEVEMENT</small><strong id="blackFlameStatus">Locked</strong></div></div>
+  <div class="topline stats-heading"><h2>Statistics · الإحصائيات</h2><span class="small">Actual focus time</span></div>
+  <div class="stats-tabs"><button class="stats-tab active" data-period="daily">Daily</button><button class="stats-tab" data-period="weekly">Weekly</button><button class="stats-tab" data-period="monthly">Monthly</button><button class="stats-tab" data-period="total">Total</button></div>
+  <div class="stats-total"><strong id="periodTotal">0h</strong><span id="periodCaption">Focused today</span></div>
+  <div class="activity-title">Recent daily activity · آخر 7 أيام</div><div class="activity-chart" id="activityChart"></div>
+  <div class="stats-footnote">Only recorded focus time is counted. Paused time is excluded.</div><div class="sync-status" id="syncStatus">Local data · sign in to sync across devices</div>
+ </section>
  <div class="toast" id="toast" aria-live="polite"></div>
  <div class="status">
   <span class="pill" id="cooldown">Next regular draw: available now</span>
@@ -320,11 +346,15 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 </div>
 </div>
 <script>
-const KEY='studyWithViro_v1';
-const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[]};
-let data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};
+const KEY='studyWithViro_v2';
+const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],dailyGoalMinutes:120};
+let activeStorageKey=KEY+'_guest';
+function readStoredState(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){return {};}}
+let data={...defaults,...readStoredState(activeStorageKey)};
 if(typeof data.specialWindowStart!=='number')data.specialWindowStart=0;
 if(typeof data.specialDrawsLeft!=='number')data.specialDrawsLeft=2;
+if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];
+if(!Number.isFinite(Number(data.dailyGoalMinutes)))data.dailyGoalMinutes=120;
 const SPECIAL_WINDOW=8*60*60*1000;
 function refreshSpecialWindow(){
  if(data.specialWindowStart>0 && Date.now()-data.specialWindowStart>=SPECIAL_WINDOW){
@@ -333,7 +363,21 @@ function refreshSpecialWindow(){
 }
 let selected=null, busy=false, currentResult=null, canRedraw=false, deckValues=[], deckStarted=false;
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function save(){try{localStorage.setItem(activeStorageKey,JSON.stringify(data));}catch(e){console.error('Local save failed',e);}}
+function switchStudyUser(userId){
+ const key=userId?KEY+'_user_'+userId:KEY+'_guest';if(key===activeStorageKey)return;save();activeStorageKey=key;
+ const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];
+ if(!Number.isFinite(Number(data.dailyGoalMinutes)))data.dailyGoalMinutes=120;
+ currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
+ $('takenCards').innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';buildDeck();update();restoreFocus();renderProgress();
+}
+window.viroSwitchStudyUser=switchStudyUser;
+window.viroApplyCloudData=p=>{if(!p)return;data.dailyGoalMinutes=Number(p.dailyGoalMinutes)||120;
+ const m=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('legacy-'+i),x]));(p.sessions||[]).forEach(x=>{if(x.sessionId)m.set(x.sessionId,x);});
+ data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);save();renderProgress();renderFocus();};
+window.viroSetCloudStatus=t=>{if($('syncStatus'))$('syncStatus').textContent=t;};
+window.viroGetCloudData=()=>({dailyGoalMinutes:data.dailyGoalMinutes,sessionHistory:data.sessionHistory||[]});
+function notifyCloudChange(type,record){window.dispatchEvent(new CustomEvent('viro:data-change',{detail:{type,record,payload:window.viroGetCloudData()}}));}
 function foxSVG(){
  return `<svg class="fox" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nine-tailed fox line art">
  <g stroke="#B96F62" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -397,8 +441,8 @@ function finishFocus(reason='manual'){
  if(s.status==='running')s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
  s.status='completed';s.endedAt=end;s.endReason=reason;
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
- data.sessionHistory.push({startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,actualMs:s.accumulatedMs,reason,studyDay:s.studyDay});
- data.focusSession=s;save();
+ const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason,studyDay:s.studyDay};
+ s.sessionId=completed.sessionId;data.sessionHistory.push(completed);data.focusSession=s;save();notifyCloudChange('session',completed);renderProgress();
  if(focusTick){clearInterval(focusTick);focusTick=null;}
  renderFocus();
  if(reason==='day-cutoff')$('focusMessage').textContent='Daily session closed at 02:00. Your actual study time has been saved.';
@@ -418,7 +462,7 @@ function startFocusSession(){
   return;
  }
  const now=Date.now();
- const s={startedAt:now,lastResumedAt:now,accumulatedMs:0,plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now)};
+ const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now)};
  data.focusSession=s;save();
  $('focusMessage').textContent='';
  $('focusPanel').classList.add('visible');
@@ -485,6 +529,27 @@ function restoreFocus(){
  }
  renderFocus();
 }
+
+let selectedStatsPeriod='daily';
+function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
+function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
+function dailyTotals(){const t={};(data.sessionHistory||[]).forEach(x=>{if(x.studyDay)t[x.studyDay]=(t[x.studyDay]||0)+(Number(x.actualMs)||0);});const s=data.focusSession;if(s&&['running','paused'].includes(s.status)&&s.studyDay)t[s.studyDay]=(t[s.studyDay]||0)+sessionElapsed(s);return t;}
+function streakStats(t,g){const days=Object.keys(t).filter(k=>t[k]>=g).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,k=(t[localStudyDayKey()]||0)>=g?localStudyDayKey():keyOffset(localStudyDayKey(),-1);while((t[k]||0)>=g){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30};}
+function renderProgress(){
+ if(!$('progressPanel'))return;const goal=Math.max(15,Math.min(1440,Number(data.dailyGoalMinutes)||120))*60000,t=dailyTotals(),today=localStudyDayKey(),v=t[today]||0;
+ $('dailyGoalInput').value=String(goal/3600000);$('goalTodayTime').textContent=formatDuration(v);$('goalRemaining').textContent=v>=goal?'Goal completed':formatDuration(goal-v)+' remaining';
+ $('goalProgressFill').style.width=Math.min(100,v/goal*100)+'%';$('goalStatus').textContent=v>=goal?'Completed today':'Daily progress';$('goalCongrats').hidden=v<goal;
+ const st=streakStats(t,goal);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';
+ const td=keyDate(today);let from=null,to=null,cap='All recorded focus time';
+ if(selectedStatsPeriod==='daily'){from=td;to=td;cap='Focused today';}
+ if(selectedStatsPeriod==='weekly'){from=new Date(td);from.setDate(from.getDate()-(from.getDay()+6)%7);to=td;cap='Focused this week';}
+ if(selectedStatsPeriod==='monthly'){from=new Date(td.getFullYear(),td.getMonth(),1);to=td;cap='Focused this month';}
+ let sum=0;Object.entries(t).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});$('periodTotal').textContent=formatDuration(sum);$('periodCaption').textContent=cap;
+ const max=Math.max(goal,...Array.from({length:7},(_,i)=>t[keyOffset(today,-6+i)]||0),1);$('activityChart').innerHTML='';
+ for(let i=6;i>=0;i--){const k=keyOffset(today,-i),ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);}
+}
+$('saveDailyGoal').addEventListener('click',()=>{const h=Number($('dailyGoalInput').value);if(!Number.isFinite(h)||h<.25||h>24){$('goalStatus').textContent='Choose 0.25–24 hours';return;}data.dailyGoalMinutes=Math.round(h*60);save();renderProgress();notifyCloudChange('goal',null);});
+document.querySelectorAll('.stats-tab').forEach(b=>b.addEventListener('click',()=>{selectedStatsPeriod=b.dataset.period;document.querySelectorAll('.stats-tab').forEach(x=>x.classList.toggle('active',x===b));renderProgress();}));
 
 function buildDeck(){
  $('deck').innerHTML='';
@@ -655,7 +720,7 @@ $('resumeFocus').onclick=resumeFocus;
 $('endFocus').onclick=()=>finishFocus('manual');
 $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
 $('soundToggle').textContent=data.sound?'♫':'♪';
-buildDeck();update();restoreFocus();setInterval(update,1000);
+buildDeck();update();restoreFocus();renderProgress();setInterval(update,1000);
 </script>
 
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -697,7 +762,25 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const $auth = id => document.getElementById(id);
 let authMode = 'login';
-let currentUser = null;
+let currentUser = null, cloudReady=false, cloudQueue=Promise.resolve();
+async function loadUserStudyData(uid){
+ window.viroSetCloudStatus('Loading your synced study data…');
+ const [g,r]=await Promise.all([supabase.from('viro_user_settings').select('daily_goal_minutes').eq('user_id',uid).maybeSingle(),supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day').eq('user_id',uid).order('started_at')]);
+ if(g.error)throw g.error;if(r.error)throw r.error;
+ const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day}));
+ window.viroApplyCloudData({dailyGoalMinutes:g.data?.daily_goal_minutes||120,sessions});
+ const local=window.viroGetCloudData();
+ const rows=local.sessionHistory.filter(x=>x.sessionId).map(x=>({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes||Math.round((x.plannedHours||0)*60),actual_ms:Math.max(0,Math.round(x.actualMs||0)),end_reason:x.reason||'manual',study_day:x.studyDay}));
+ if(rows.length){const {error}=await supabase.from('viro_focus_sessions').upsert(rows,{onConflict:'session_id'});if(error)throw error;}
+ if(!g.data){const {error}=await supabase.from('viro_user_settings').upsert({user_id:uid,daily_goal_minutes:local.dailyGoalMinutes,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;}
+ cloudReady=true;window.viroSetCloudStatus('Synced with Supabase · account data loaded');
+}
+async function syncChange(d,uid){if(!cloudReady||!uid)return;cloudQueue=cloudQueue.then(async()=>{
+ if(d.type==='goal'){const {error}=await supabase.from('viro_user_settings').upsert({user_id:uid,daily_goal_minutes:d.payload.dailyGoalMinutes,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;}
+ if(d.type==='session'&&d.record){const x=d.record;const {error}=await supabase.from('viro_focus_sessions').upsert({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes,actual_ms:Math.round(x.actualMs),end_reason:x.reason,study_day:x.studyDay},{onConflict:'session_id'});if(error)throw error;}
+ window.viroSetCloudStatus('Synced with Supabase · changes saved');
+}).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;}
+window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detail,currentUser.id);});
 
 function authMessage(message, success=false) {
   $auth('authMessage').textContent = message;
@@ -791,7 +874,7 @@ $auth('authForm').addEventListener('submit', async e => {
 
 const { data: { session } } = await supabase.auth.getSession();
 renderAuth(session?.user || null);
-supabase.auth.onAuthStateChange((_event, session) => renderAuth(session?.user || null));
+supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => renderAuth(session?.user || null), 0); });
 </script>
 
 </html>
