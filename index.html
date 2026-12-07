@@ -344,7 +344,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 </section>
 <main class="panel">
  <div class="topline"><h2>Number cards · بطاقات الأرقام</h2><span class="small">0 — 9</span></div>
- <div class="play-area"><div class="deck" id="deck"></div><aside class="taken-area"><div class="taken-title">YOUR CARDS · بطاقاتك</div><div class="taken-cards" id="takenCards"><div class="taken-empty">Cards you pick<br>will move here</div></div></aside></div>
+ <div class="play-area"><div class="deck" id="deck"></div><aside class="taken-area"><div class="taken-title">YOUR CARDS TODAY · بطاقات اليوم</div><div class="taken-cards" id="takenCards"><div class="taken-empty">Cards you pick<br>will move here</div></div></aside></div>
  <div class="actions">
   <button class="primary" id="start" disabled>Start draw · ابدأ السحب</button>
  </div>
@@ -376,14 +376,22 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
    <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
   </div>
+  <div class="duration-picker" id="nextSessionPicker" hidden>
+   <label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label>
+   <select id="nextFocusDuration">
+    <option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option>
+   </select>
+   <input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
+   <button class="primary focus-start-btn" id="startNextSession" type="button" style="margin-top:10px">Start new session</button>
+  </div>
   <div class="focus-message" id="focusMessage"></div>
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
 
  <section class="progress-panel" id="progressPanel">
   <div class="topline"><h2>Daily goal · الهدف اليومي</h2><span class="small" id="goalStatus">Daily progress</span></div>
-  <div class="goal-editor"><label for="dailyGoalInput">Your daily target (hours)</label><div class="goal-controls"><input id="dailyGoalInput" type="number" min="0.25" max="24" step="0.25" value="2"><button class="secondary" id="saveDailyGoal" type="button">Save goal</button></div></div>
-  <div class="goal-progress-track"><span id="goalProgressFill"></span></div><div class="goal-numbers"><strong id="goalTodayTime">0m</strong><span id="goalRemaining">2h remaining</span></div>
+  <div class="goal-editor"><label>Today's target · calculated from your UNO cards</label><strong id="goalCardTotal" style="font-size:24px;color:#243247">0h</strong><p class="small" id="goalCardBreakdown">Draw cards to build today's target.</p></div>
+  <div class="goal-progress-track"><span id="goalProgressFill"></span></div><div class="goal-numbers"><strong id="goalTodayTime">0m studied</strong><span id="goalRemaining">Draw cards to set a goal</span></div>
   <div class="goal-congrats" id="goalCongrats" role="status" hidden>Daily goal completed. Excellent work — you reached your target today!</div>
   <div class="streak-row"><div><small>DAILY STREAK</small><strong id="streakCount">0 days</strong></div><div><small>BEST STREAK</small><strong id="bestStreak">0 days</strong></div><div><small>ACHIEVEMENT</small><strong id="blackFlameStatus">Locked</strong></div></div>
   <div class="topline stats-heading"><h2>Statistics · الإحصائيات</h2><span class="small">Actual focus time</span></div>
@@ -534,14 +542,14 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 </div>
 <script>
 const KEY='studyWithViro_v2';
-const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],dailyGoalMinutes:120};
+const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],cardHistory:[]};
 let activeStorageKey=KEY+'_guest';
 function readStoredState(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){return {};}}
 let data={...defaults,...readStoredState(activeStorageKey)};
 if(typeof data.specialWindowStart!=='number')data.specialWindowStart=0;
 if(typeof data.specialDrawsLeft!=='number')data.specialDrawsLeft=2;
 if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];
-if(!Number.isFinite(Number(data.dailyGoalMinutes)))data.dailyGoalMinutes=120;
+if(!Array.isArray(data.cardHistory))data.cardHistory=[];
 const SPECIAL_WINDOW=8*60*60*1000;
 function refreshSpecialWindow(){
  if(data.specialWindowStart>0 && Date.now()-data.specialWindowStart>=SPECIAL_WINDOW){
@@ -553,21 +561,23 @@ const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem(activeStorageKey,JSON.stringify(data));}catch(e){console.error('Local save failed',e);}}
 function switchStudyUser(userId){
  const key=userId?KEY+'_user_'+userId:KEY+'_guest';if(key===activeStorageKey)return;save();activeStorageKey=key;
- const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];
- if(!Number.isFinite(Number(data.dailyGoalMinutes)))data.dailyGoalMinutes=120;
+ const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
- $('takenCards').innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';buildDeck();update();restoreFocus();renderProgress();
+ if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('focusMessage').textContent='';
+ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
 }
 window.viroSwitchStudyUser=switchStudyUser;
-window.viroApplyCloudData=p=>{if(!p)return;data.dailyGoalMinutes=Number(p.dailyGoalMinutes)||120;
+window.viroApplyCloudData=p=>{if(!p)return;
  const m=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('legacy-'+i),x]));(p.sessions||[]).forEach(x=>{if(x.sessionId)m.set(x.sessionId,x);});
- data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);save();renderProgress();renderFocus();};
+ data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);
+ const cards=new Map((data.cardHistory||[]).map((x,i)=>[x.drawId||('local-card-'+i),x]));(p.cardDraws||[]).forEach(x=>{if(x.drawId)cards.set(x.drawId,x);});
+ data.cardHistory=[...cards.values()].sort((a,b)=>a.drawnAt-b.drawnAt);save();renderTakenCards();renderProgress();renderFocus();};
 window.viroSetCloudStatus=t=>{if($('syncStatus'))$('syncStatus').textContent=t;};
-window.viroGetCloudData=()=>({dailyGoalMinutes:data.dailyGoalMinutes,sessionHistory:data.sessionHistory||[]});
+window.viroGetCloudData=()=>({sessionHistory:data.sessionHistory||[],cardHistory:data.cardHistory||[]});
 window.viroRoomFocusActive=false;
 window.viroHasActiveLocalFocus=()=>!!(data.focusSession&&['running','paused'].includes(data.focusSession.status));
-window.viroHasGuestProgress=()=>{const g=readStoredState(KEY+'_guest');return !!((g.sessionHistory||[]).length||g.focusSession||g.nextDraw||g.specialWindowStart);};
-window.viroImportGuestProgress=()=>{const g=readStoredState(KEY+'_guest');const map=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('local-'+i),x]));(g.sessionHistory||[]).forEach((x,i)=>map.set(x.sessionId||('guest-'+i),x));data.sessionHistory=[...map.values()].sort((a,b)=>a.startedAt-b.startedAt);if(!data.focusSession&&g.focusSession)data.focusSession=g.focusSession;if((!data.dailyGoalMinutes||data.dailyGoalMinutes===120)&&Number(g.dailyGoalMinutes))data.dailyGoalMinutes=g.dailyGoalMinutes;data.nextDraw=Math.max(Number(data.nextDraw)||0,Number(g.nextDraw)||0);if(Number(g.specialWindowStart)>Number(data.specialWindowStart||0)){data.specialWindowStart=g.specialWindowStart;data.specialDrawsLeft=g.specialDrawsLeft;}data.sound=typeof g.sound==='boolean'?g.sound:data.sound;save();renderProgress();restoreFocus();notifyCloudChange('goal',null);(data.sessionHistory||[]).forEach(x=>notifyCloudChange('session',x));return data.sessionHistory.length;};
+window.viroHasGuestProgress=()=>{const g=readStoredState(KEY+'_guest');return !!((g.sessionHistory||[]).length||(g.cardHistory||[]).length||g.focusSession||g.nextDraw||g.specialWindowStart);};
+window.viroImportGuestProgress=()=>{const g=readStoredState(KEY+'_guest');const map=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('local-'+i),x]));(g.sessionHistory||[]).forEach((x,i)=>map.set(x.sessionId||('guest-'+i),x));data.sessionHistory=[...map.values()].sort((a,b)=>a.startedAt-b.startedAt);if(!data.focusSession&&g.focusSession)data.focusSession=g.focusSession;const cards=new Map((data.cardHistory||[]).map((x,i)=>[x.drawId||('local-card-'+i),x]));(g.cardHistory||[]).forEach((x,i)=>cards.set(x.drawId||('guest-card-'+i),x));data.cardHistory=[...cards.values()].sort((a,b)=>a.drawnAt-b.drawnAt);data.nextDraw=Math.max(Number(data.nextDraw)||0,Number(g.nextDraw)||0);if(Number(g.specialWindowStart)>Number(data.specialWindowStart||0)){data.specialWindowStart=g.specialWindowStart;data.specialDrawsLeft=g.specialDrawsLeft;}data.sound=typeof g.sound==='boolean'?g.sound:data.sound;save();renderTakenCards();renderProgress();restoreFocus();(data.sessionHistory||[]).forEach(x=>notifyCloudChange('session',x));(data.cardHistory||[]).forEach(x=>notifyCloudChange('card',x));return data.sessionHistory.length;};
 function notifyCloudChange(type,record){window.dispatchEvent(new CustomEvent('viro:data-change',{detail:{type,record,payload:window.viroGetCloudData()}}));}
 function foxSVG(){
  return `<svg class="fox" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nine-tailed fox line art">
@@ -619,6 +629,23 @@ function formatDuration(ms){
  if(hours)return `${hours}h`;
  return `${minutes} min`;
 }
+function dailyCardGoals(){const totals={};(data.cardHistory||[]).forEach(x=>{if(!x.studyDay)return;totals[x.studyDay]=(totals[x.studyDay]||0)+(Number(x.value)||0);});return totals;}
+function renderTakenCards(){
+ const wrap=$('takenCards');if(!wrap)return;wrap.innerHTML='';
+ const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>x.studyDay===today).sort((a,b)=>a.drawnAt-b.drawnAt);
+ if(!cards.length){wrap.innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
+ const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];
+ cards.forEach(x=>{const card=document.createElement('div');card.className='taken-card'+(x.isSpecial?' special-taken':'');card.style.background=x.isSpecial?'#F07836':palette[Number(x.value)]||'#829fc5';card.innerHTML=`<span>${x.isSpecial?'+':''}${Number(x.value)||0}</span>`;wrap.appendChild(card);});
+}
+function recordCardDraw(value,isSpecial=false){
+ const drawnAt=Date.now();const record={drawId:crypto.randomUUID(),drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(value)||0,isSpecial:!!isSpecial};
+ data.cardHistory=Array.isArray(data.cardHistory)?data.cardHistory:[];data.cardHistory.push(record);save();renderTakenCards();renderProgress();notifyCloudChange('card',record);
+}
+function replaceLastRegularCard(value){
+ const today=localStudyDayKey();const last=[...(data.cardHistory||[])].reverse().find(x=>x.studyDay===today&&!x.isSpecial);
+ if(!last){recordCardDraw(value,false);return;}
+ last.value=Number(value)||0;last.drawnAt=Date.now();save();renderTakenCards();renderProgress();notifyCloudChange('card',last);
+}
 function sessionElapsed(session,now=Date.now()){
  const stop=Math.min(now,session.cutoffAt||now);
  const runningExtra=session.status==='running'?Math.max(0,stop-session.lastResumedAt):0;
@@ -638,15 +665,13 @@ function finishFocus(reason='manual'){
  renderFocus();
  if(reason==='day-cutoff')$('focusMessage').textContent='Daily session closed at 02:00. Your actual study time has been saved.';
  else $('focusMessage').textContent='Session saved. Your actual study time has been recorded on this device.';
+ $('nextSessionPicker').hidden=false;
 }
-function startFocusSession(){
+function startFocusSession(fromNextPicker=false){
  if(window.viroRoomFocusActive){$('focusMessage').textContent='You are already focusing in a Study Room. Stop that room focus before starting a personal timer.';$('focusPanel').classList.add('visible');return;}
- if(!Number.isFinite(currentPlanHours)||currentPlanHours<=0){
-  $('focusMessage').textContent='This card gives 0 hours. Draw another card to start a session.';
-  $('focusPanel').classList.add('visible');return;
- }
- const durationSelect=$('focusDuration');
- const customInput=$('customDuration');
+ const useNextPicker=!!fromNextPicker;
+ const durationSelect=useNextPicker?$('nextFocusDuration'):$('focusDuration');
+ const customInput=useNextPicker?$('nextCustomDuration'):$('customDuration');
  let durationMinutes=durationSelect?Number(durationSelect.value):60;
  if(durationSelect&&durationSelect.value==='custom')durationMinutes=Number(customInput.value);
  if(!Number.isFinite(durationMinutes)||durationMinutes<1||durationMinutes>720){
@@ -656,9 +681,9 @@ function startFocusSession(){
  const now=Date.now();
  const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:$('focusSubject')?.value||'Other'};
  data.focusSession=s;save();
+ $('nextSessionPicker').hidden=true;
  $('focusMessage').textContent='';
  $('focusPanel').classList.add('visible');
- $('focusPanel').scrollIntoView({behavior:'smooth',block:'center'});
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);
  renderFocus();
@@ -706,13 +731,14 @@ function renderFocus(){
  $('resumeFocus').hidden=s.status!=='paused';
  $('pauseFocus').disabled=s.status!=='running';
  $('endFocus').hidden=s.status==='completed';
+ $('nextSessionPicker').hidden=s.status!=='completed';
  if(remaining===0&&s.status==='running')$('focusMessage').textContent='Your planned time is over. You can keep studying; extra time still counts.';
  else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
  else if(s.status==='paused')$('focusMessage').textContent='The timer is paused. No time is being counted.';
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
 }
 function restoreFocus(){
- const s=data.focusSession;if(!s)return;
+ const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
  if(['running','paused'].includes(s.status)&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  if(s.status==='running'){
@@ -721,18 +747,20 @@ function restoreFocus(){
   focusTick=setInterval(renderFocus,1000);
  }
  renderFocus();
+ if(s.status==='completed')$('nextSessionPicker').hidden=false;
 }
 
 let selectedStatsPeriod='daily';
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
 function dailyTotals(){const t={};(data.sessionHistory||[]).forEach(x=>{if(x.studyDay)t[x.studyDay]=(t[x.studyDay]||0)+(Number(x.actualMs)||0);});const s=data.focusSession;if(s&&['running','paused'].includes(s.status)&&s.studyDay)t[s.studyDay]=(t[s.studyDay]||0)+sessionElapsed(s);return t;}
-function streakStats(t,g){const days=Object.keys(t).filter(k=>t[k]>=g).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,k=(t[localStudyDayKey()]||0)>=g?localStudyDayKey():keyOffset(localStudyDayKey(),-1);while((t[k]||0)>=g){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30};}
+function streakStats(actual,goals){const days=Object.keys(goals).filter(k=>(goals[k]||0)>0&&(actual[k]||0)>=goals[k]*3600000).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,today=localStudyDayKey(),k=days.includes(today)?today:keyOffset(today,-1);while(days.includes(k)){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30};}
 function renderProgress(){
- if(!$('progressPanel'))return;const goal=Math.max(15,Math.min(1440,Number(data.dailyGoalMinutes)||120))*60000,t=dailyTotals(),today=localStudyDayKey(),v=t[today]||0;
- $('dailyGoalInput').value=String(goal/3600000);$('goalTodayTime').textContent=formatDuration(v);$('goalRemaining').textContent=v>=goal?'Goal completed':formatDuration(goal-v)+' remaining';
- $('goalProgressFill').style.width=Math.min(100,v/goal*100)+'%';$('goalStatus').textContent=v>=goal?'Completed today':'Daily progress';$('goalCongrats').hidden=v<goal;
- const st=streakStats(t,goal);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';
+ if(!$('progressPanel'))return;const t=dailyTotals(),goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0,goalHours=goals[today]||0,goal=goalHours*3600000;
+ $('goalCardTotal').textContent=goalHours+'h';$('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>x.studyDay===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:"Draw cards to build today’s target.";
+ $('goalTodayTime').textContent=formatDuration(v)+' studied';$('goalRemaining').textContent=!goal?'Draw cards to set a goal':v>=goal?'Goal completed':formatDuration(goal-v)+' remaining';
+ $('goalProgressFill').style.width=goal?Math.min(100,v/goal*100)+'%':'0%';$('goalStatus').textContent=!goal?'Waiting for cards':v>=goal?'Completed today':'Daily progress';$('goalCongrats').hidden=!goal||v<goal;
+ const st=streakStats(t,goals);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';
  const td=keyDate(today);let from=null,to=null,cap='All recorded focus time';
  if(selectedStatsPeriod==='daily'){from=td;to=td;cap='Focused today';}
  if(selectedStatsPeriod==='weekly'){from=new Date(td);from.setDate(from.getDate()-(from.getDay()+6)%7);to=td;cap='Focused this week';}
@@ -742,13 +770,11 @@ function renderProgress(){
  for(let i=6;i>=0;i--){const k=keyOffset(today,-i),ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);}
 }
 window.viroGetProfileStats=()=>{
- const totals=dailyTotals(),goal=Math.max(15,Math.min(1440,Number(data.dailyGoalMinutes)||120))*60000;
- const st=streakStats(totals,goal);
- const goalDays=Object.values(totals).filter(ms=>ms>=goal).length;
+ const totals=dailyTotals(),goals=dailyCardGoals(),st=streakStats(totals,goals);
+ const goalDays=Object.keys(goals).filter(k=>goals[k]>0&&(totals[k]||0)>=goals[k]*3600000).length;
  const totalMs=Object.values(totals).reduce((a,b)=>a+b,0);
  return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best};
 };
-$('saveDailyGoal').addEventListener('click' ,()=>{const h=Number($('dailyGoalInput').value);if(!Number.isFinite(h)||h<.25||h>24){$('goalStatus').textContent='Choose 0.25–24 hours';return;}data.dailyGoalMinutes=Math.round(h*60);save();renderProgress();notifyCloudChange('goal',null);});
 document.querySelectorAll('.stats-tab').forEach(b=>b.addEventListener('click',()=>{selectedStatsPeriod=b.dataset.period;document.querySelectorAll('.stats-tab').forEach(x=>x.classList.toggle('active',x===b));renderProgress();}));
 
 function buildDeck(){
@@ -795,15 +821,7 @@ function update(){
   $('specialCount').textContent='Next 2 draws in '+format(wait)+' · السحبتان القادمتان بعد';
  }
 }
-function addTaken(value, special=false){
- const wrap=$('takenCards');
- if(wrap.querySelector('.taken-empty'))wrap.innerHTML='';
- const card=document.createElement('div');
- card.className='taken-card'+(special?' special-taken':'');
- if(special){card.innerHTML=`<span>+${value}</span>`;}
- else {const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];card.style.background=palette[value];card.innerHTML=`<span>${value}</span>`;}
- wrap.appendChild(card);
-}
+function addTaken(value, special=false){recordCardDraw(value,special);}
 function reveal(n,kind='normal'){
  currentPlanHours=n;
  currentResult = kind==='normal' ? n : null;
@@ -854,7 +872,7 @@ function reveal(n,kind='normal'){
  startBtn.className='primary focus-start-btn';
  startBtn.type='button';
  startBtn.textContent='Start Studying · ابدأ الدراسة';
- startBtn.onclick=startFocusSession;
+ startBtn.onclick=()=>startFocusSession(false);
  actions.appendChild(startBtn);
  selected=null;
  document.querySelectorAll('.card').forEach(c=>c.classList.remove('selected'));
@@ -888,6 +906,7 @@ function redraw(){
   $('resultNum').textContent=String(n);
   $('resultTitle').textContent=`${n} ${n===1?'hour':'hours'} of focus`;
   $('resultArabic').textContent=`${n} ساعات من التركيز`;
+  replaceLastRegularCard(n);
   currentResult=n;
   currentPlanHours=n;
   canRedraw=false;
@@ -918,9 +937,11 @@ $('specialDraw').onclick=special;
 $('pauseFocus').onclick=pauseFocus;
 $('resumeFocus').onclick=resumeFocus;
 $('endFocus').onclick=()=>finishFocus('manual');
+$('nextFocusDuration').addEventListener('change',()=>{$('nextCustomDuration').style.display=$('nextFocusDuration').value==='custom'?'block':'none';});
+$('startNextSession').onclick=()=>startFocusSession(true);
 $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
 $('soundToggle').textContent=data.sound?'♫':'♪';
-buildDeck();update();restoreFocus();renderProgress();setInterval(update,1000);
+renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInterval(update,1000);
 </script>
 
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
@@ -961,7 +982,7 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AdaC13_KyxRrwABykL0nJg_DiR3nCTX
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $auth = id => document.getElementById(id);
 let authMode = 'login';
-let currentUser = null, cloudReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false;
+let currentUser = null, cloudReady=false, cardSyncReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false;
 let profileRow=null, achievementRows=[];
 const ACHIEVEMENTS=[
  {key:'first_focus',icon:'🎯',name:'First Focus Session',description:'Complete your first focus session.',condition:'1 completed focus session'},
@@ -1040,33 +1061,32 @@ async function loadProfile(user){
  renderProfileAvatar(profileRow.avatar_url,profileRow.username);renderProfileStats();profileMessage('Profile loaded',true);
 }
 async function loadUserStudyData(uid,generation,user){
- cloudReady=false;window.viroSetCloudStatus('Loading your synced study data…');
- const [g,r]=await Promise.all([
-  supabase.from('viro_user_settings').select('daily_goal_minutes').eq('user_id',uid).maybeSingle(),
-  supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name').eq('user_id',uid).order('started_at')
+ cloudReady=false;cardSyncReady=false;window.viroSetCloudStatus('Loading your synced study data…');
+ const [r,c]=await Promise.all([
+  supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name').eq('user_id',uid).order('started_at'),
+  supabase.from('viro_card_draws').select('draw_id,drawn_at,study_day,value,is_special').eq('user_id',uid).order('drawn_at')
  ]);
- if(g.error)throw g.error;if(r.error)throw r.error;if(currentUser?.id!==uid||generation!==authGeneration)return;
+ if(r.error)throw r.error;cardSyncReady=!c.error;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);if(currentUser?.id!==uid||generation!==authGeneration)return;
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other'}));
- window.viroApplyCloudData({dailyGoalMinutes:g.data?.daily_goal_minutes||120,sessions});
+ const cardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>({drawId:x.draw_id,drawnAt:Date.parse(x.drawn_at),studyDay:x.study_day,value:Number(x.value),isSpecial:!!x.is_special}));
+ window.viroApplyCloudData({sessions,cardDraws});
  const local=window.viroGetCloudData();
  const rows=local.sessionHistory.filter(x=>x.sessionId&&x.endedAt).map(x=>({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes||Math.round((x.plannedHours||0)*60),actual_ms:Math.max(0,Math.round(x.actualMs||0)),end_reason:x.reason||'manual',study_day:x.studyDay,subject_name:x.subjectName||'Other'}));
  if(rows.length){for(const row of rows){const {error}=await supabase.rpc('viro_record_focus_session_v5',{p_session_id:row.session_id,p_started_at:row.started_at,p_ended_at:row.ended_at,p_planned_minutes:row.planned_minutes,p_actual_ms:row.actual_ms,p_end_reason:row.end_reason,p_study_day:row.study_day,p_subject_name:row.subject_name});if(error)throw error;}}
+ const cardRows=(window.viroGetCloudData().cardHistory||[]).map(x=>({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial}));
+ if(cardSyncReady&&cardRows.length){const {error}=await supabase.from('viro_card_draws').upsert(cardRows,{onConflict:'draw_id'});if(error)throw error;}
  if(currentUser?.id!==uid||generation!==authGeneration)return;
- if(!g.data){const {error}=await supabase.from('viro_user_settings').upsert({user_id:uid,daily_goal_minutes:local.dailyGoalMinutes,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;}
- if(currentUser?.id!==uid||generation!==authGeneration)return;
- cloudReady=true;window.viroSetCloudStatus('Synced with Supabase · account data loaded');
+ cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
  await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();
 }
 async function syncChange(d,uid){
  if(!cloudReady||!uid)return;
  cloudQueue=cloudQueue.then(async()=>{
   if(!cloudReady||currentUser?.id!==uid)return;
-  if(d.type==='goal'){
-   const {error}=await supabase.from('viro_user_settings').upsert({user_id:uid,daily_goal_minutes:d.payload.dailyGoalMinutes,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;
-  }
   if(d.type==='session'&&d.record){const x=d.record;const {error}=await supabase.rpc('viro_record_focus_session_v5',{p_session_id:x.sessionId,p_started_at:new Date(x.startedAt).toISOString(),p_ended_at:new Date(x.endedAt).toISOString(),p_planned_minutes:x.plannedMinutes,p_actual_ms:Math.max(0,Math.round(x.actualMs)),p_end_reason:x.reason||'manual',p_study_day:x.studyDay,p_subject_name:x.subjectName||'Other'});if(error)throw error;}
-  if(d.type==='goal'||d.type==='session'){if(currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();if(d.type==='session')renderSubjectStats();}}
-  window.viroSetCloudStatus('Synced with Supabase · changes saved');
+  if(d.type==='card'&&d.record&&cardSyncReady){const x=d.record;const {error}=await supabase.from('viro_card_draws').upsert({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial},{onConflict:'draw_id'});if(error)throw error;}
+  if(d.type==='session'||(d.type==='card'&&cardSyncReady)){if(currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();if(d.type==='session')renderSubjectStats();}}
+  window.viroSetCloudStatus(d.type==='card'&&!cardSyncReady?'Card saved on this device · run the card-goals SQL migration to sync across devices':'Synced with Supabase · changes saved');
  }).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;
 }
 window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detail,currentUser.id);});
@@ -1123,7 +1143,12 @@ async function searchUsers(){if(!currentUser)return;const q=$auth('friendSearchI
 }
 async function loadFriends(){if(!currentUser)return;
  const [f,r]=await Promise.all([supabase.rpc('viro_list_friends'),supabase.rpc('viro_list_friend_requests')]);
- if(f.error||r.error){communityMessage('friendsMessage',(f.error||r.error).message,'error');return;}
+ if(f.error||r.error){
+  const details=[f.error&&('Friends list: '+f.error.message),r.error&&('Requests list: '+r.error.message)].filter(Boolean).join(' · ');
+  const message='Could not load friends: '+details+' · Verify the Phase 4 SQL is installed in the same Supabase project used by this page.';
+  ['friendsList','incomingRequests','outgoingRequests'].forEach(id=>{$auth(id).innerHTML='<div class="community-empty">'+safeText(message)+'</div>';});
+  communityMessage('friendsMessage',message,'error');console.error('Friend loading failed',{friendsError:f.error,requestsError:r.error});return;
+ }
  const friends=$auth('friendsList');friends.innerHTML='';if(!f.data?.length)friends.innerHTML='<div class="community-empty">No friends yet. Search for a username and send a request to get started.</div>';
  (f.data||[]).forEach(u=>{const status=u.is_online?'Online':'Offline';const row=makeUserRow(u,'Remove','remove',status);const dot=document.createElement('span');dot.className='presence-dot'+(u.is_online?' online':'');row.querySelector('.community-user-copy small').prepend(dot);friends.appendChild(row);});
  const incoming=$auth('incomingRequests'),outgoing=$auth('outgoingRequests');incoming.innerHTML='';outgoing.innerHTML='';const ins=(r.data||[]).filter(x=>x.direction==='incoming'),outs=(r.data||[]).filter(x=>x.direction==='outgoing');
@@ -1179,7 +1204,7 @@ function renderRoomMessages(){const box=$auth('roomMessages');box.innerHTML='';i
 function showRoomNotification(message){const toast=$auth('roomNotificationToast');if(!toast||roomMuted)return;toast.textContent=message;toast.hidden=false;clearTimeout(window.viroRoomToastTimer);window.viroRoomToastTimer=setTimeout(()=>toast.hidden=true,3500);}
 function subscribeRoom(){if(roomChannel)supabase.removeChannel(roomChannel);if(!activeRoomId)return;const id=activeRoomId;roomChannel=supabase.channel('viro-room-'+id).on('postgres_changes',{event:'*',schema:'public',table:'viro_rooms',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'viro_room_members',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'viro_room_sessions',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'viro_room_session_participants',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_room_messages',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).subscribe();if(roomPoll)clearInterval(roomPoll);roomPoll=setInterval(()=>{if(activeRoomId===id)refreshRoomFromRealtime();},12000);if(roomPingTimer)clearInterval(roomPingTimer);roomPingTimer=setInterval(()=>{if(activeRoomId===id)roomHeartbeat();},45000);roomHeartbeat();if(roomTimer)clearInterval(roomTimer);roomTimer=setInterval(renderRoomSession,1000);}
 let roomRefreshBusy=false;async function refreshRoomFromRealtime(){if(roomRefreshBusy||!activeRoomId)return;roomRefreshBusy=true;try{await loadRoomDetail();}catch(e){console.warn('Room refresh failed:',e.message);}finally{roomRefreshBusy=false;}}
-async function refreshPersonalFocusData(){if(!currentUser)return;const {data,error}=await supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name').eq('user_id',currentUser.id).order('started_at');if(error){console.warn('Personal room focus sync failed:',error.message);return;}const sessions=(data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other'}));window.viroApplyCloudData({dailyGoalMinutes:window.viroGetCloudData().dailyGoalMinutes,sessions});await refreshAchievements(currentUser.id);renderProfileStats();await loadSubjects();renderSubjectStats();}
+async function refreshPersonalFocusData(){if(!currentUser)return;const {data,error}=await supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name').eq('user_id',currentUser.id).order('started_at');if(error){console.warn('Personal room focus sync failed:',error.message);return;}const sessions=(data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other'}));window.viroApplyCloudData({sessions});await refreshAchievements(currentUser.id);renderProfileStats();await loadSubjects();renderSubjectStats();}
 async function roomAction(rpc,args={},messageId='roomSessionMessage'){const {error}=await supabase.rpc(rpc,args);if(error){roomError(messageId,error);return false;}try{await loadRoomDetail();await refreshPersonalFocusData();phase5Msg(messageId,'Saved. Room state is synchronized.','success');return true;}catch(e){roomError(messageId,e);return false;}}
 $auth('startRoomSession').addEventListener('click',()=>roomAction('viro_start_room_session',{p_room_id:activeRoomId}));
 $auth('joinRoomFocus').addEventListener('click',()=>{if(window.viroHasActiveLocalFocus?.()){phase5Msg('roomSessionMessage','Finish or keep paused your personal Focus Timer before joining room focus. This prevents counting the same time twice.','error');return;}roomAction('viro_join_room_focus',{p_room_id:activeRoomId,p_study_day:studyDateKey()});});
