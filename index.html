@@ -451,7 +451,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   <div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div>
   <button class="secret-card" id="specialDraw">
    <span class="secret-back"><span class="secret-fox">狐</span></span>
-   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية لتحصل على +2</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span>
+   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span>
    <span class="secret-arrow">↗</span>
   </button>
  </section>
@@ -574,7 +574,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 <section class="rules nav-page" data-nav-page="home">
  <div class="rule"><strong>One regular draw every 4 hours</strong><p>سحب عادي واحد كل 4 ساعات.</p></div>
  <div class="rule"><strong>One redraw if you get 7, 8 or 9</strong><p>إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9.</p></div>
- <div class="rule"><strong>Two secret draws every 8 hours: each gives +2</strong><p>جوج سحبات سرية كل 8 ساعات، كل سحبة كتزيدك +2.</p></div>
+ <div class="rule"><strong>Two secret draws every 8 hours: each gives +2 or +4</strong><p>جوج سحبات سرية كل 8 ساعات، وكل سحبة كتزيدك +2 أو +4.</p></div>
 
 </section>
 <div class="footer nav-page" data-nav-page="home">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS<br>
@@ -1026,7 +1026,7 @@ function special(){
  $('toast').textContent='Shuffling the secret cards… يتم خلط البطاقات السرية';
  play('shuffle');busy=true;update();
  setTimeout(()=>{
-  const n=2;busy=false;play('draw');addTaken(n,true);reveal(n,'special');
+  const n=Math.random()<.5?2:4;busy=false;play('draw');addTaken(n,true);reveal(n,'special');
   $('toast').textContent='';save();update();
  },1250);
 }
@@ -1146,7 +1146,7 @@ if ("serviceWorker" in navigator) {
  Object.assign(dictionaries.fr,{
   "One regular draw every 4 hours":"Un tirage normal toutes les 4 heures",
   "One redraw if you get 7, 8 or 9":"Un nouveau tirage si tu obtiens 7, 8 ou 9",
-  "Two secret draws every 8 hours: each gives +2":"Deux tirages secrets toutes les 8 heures : chacun donne +2",
+  "Two secret draws every 8 hours: each gives +2 or +4":"Deux tirages secrets toutes les 8 heures : chacun donne +2 ou +4",
   "STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS":"STUDY WITH VIRO · UN PETIT TIRAGE, BEAUCOUP DE CONCENTRATION",
   "Username: 3–20 letters, numbers, or underscores. Picture: JPG, PNG, WEBP or GIF, max 3 MB.":"Nom d’utilisateur : 3 à 20 lettres, chiffres ou tirets bas. Image : JPG, PNG, WEBP ou GIF, 3 Mo maximum.",
   "Privacy changes are applied when you press Save profile.":"Les changements de confidentialité sont appliqués lorsque tu enregistres le profil.",
@@ -1166,7 +1166,7 @@ if ("serviceWorker" in navigator) {
  Object.assign(dictionaries.ar,{
   "One regular draw every 4 hours":"سحب عادي واحد كل 4 ساعات",
   "One redraw if you get 7, 8 or 9":"إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9",
-  "Two secret draws every 8 hours: each gives +2":"سحبتان سريتان كل 8 ساعات، تمنح كل واحدة +2",
+  "Two secret draws every 8 hours: each gives +2 or +4":"سحبتان سريتان كل 8 ساعات، تمنح كل واحدة +2 أو +4",
   "STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS":"STUDY WITH VIRO · سحب بسيط وتركيز كبير",
   "Username: 3–20 letters, numbers, or underscores. Picture: JPG, PNG, WEBP or GIF, max 3 MB.":"اسم المستخدم: من 3 إلى 20 حرفاً أو رقماً أو شرطة سفلية. الصورة: JPG أو PNG أو WEBP أو GIF، بحد أقصى 3 ميغابايت.",
   "Privacy changes are applied when you press Save profile.":"تُطبّق تغييرات الخصوصية عند الضغط على حفظ الملف الشخصي.",
