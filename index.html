@@ -1116,6 +1116,20 @@ if ("serviceWorker" in navigator) {
  function translateValue(value){
   const raw=String(value??'');let key=raw;
   for(const lang of Object.keys(reverse)){if(reverse[lang][raw]){key=reverse[lang][raw];break;}}
+  let dynamic=key.match(/^(.+) a terminé une session de concentration \\((\\d+) min\\)\\.$/);
+  if(dynamic)key=dynamic[1]+' completed a focus session ('+dynamic[2]+' min).';
+  dynamic=key.match(/^(.+) أكمل جلسة تركيز \\((\\d+) دقيقة\\)\\.$/);
+  if(dynamic)key=dynamic[1]+' completed a focus session ('+dynamic[2]+' min).';
+  dynamic=key.match(/^(.+) est maintenant n°1 aujourd’hui avec (.+) de concentration\\.$/);
+  if(dynamic)key=dynamic[1]+' is now #1 today with '+dynamic[2]+' of focus time.';
+  dynamic=key.match(/^(.+) أصبح الأول اليوم بـ (.+) من التركيز\\.$/);
+  if(dynamic)key=dynamic[1]+' is now #1 today with '+dynamic[2]+' of focus time.';
+  dynamic=key.match(/^Objectif quotidien atteint par (.+) \\((.+) étudiées\\)\\.$/);
+  if(dynamic)key='Daily goal completed by '+dynamic[1]+' ('+dynamic[2]+' studied).';
+  dynamic=key.match(/^أكمل (.+) الهدف اليومي \\((.+) من الدراسة\\)\\.$/);
+  if(dynamic)key='Daily goal completed by '+dynamic[1]+' ('+dynamic[2]+' studied).';
+  const away=key.match(/^While you were away: (.+)$/);
+  if(away)return (current==='fr'?'Pendant ton absence : ':current==='ar'?'أثناء غيابك: ':'While you were away: ')+translateValue(away[1]);
   if(current==='en')return key;
   if(/^(.+) completed a focus session \((\d+) min\)\.$/.test(key)){const m=key.match(/^(.+) completed a focus session \((\d+) min\)\.$/);return current==='fr'?m[1]+' a terminé une session de concentration ('+m[2]+' min).':m[1]+' أكمل جلسة تركيز ('+m[2]+' دقيقة).';}
   let m=key.match(/^(.+) is now #1 today with (.+) of focus time\.$/);if(m)return current==='fr'?m[1]+' est maintenant n°1 aujourd’hui avec '+m[2]+' de concentration.':m[1]+' أصبح الأول اليوم بـ '+m[2]+' من التركيز.';
