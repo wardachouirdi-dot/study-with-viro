@@ -432,7 +432,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
    <span class="secret-arrow">↗</span>
   </button>
  </section>
- <section class="phase5-subject-panel" id="subjectStatsPanel">
+ <section class="phase5-subject-panel nav-page" data-nav-page="home" id="subjectStatsPanel">
   <div class="topline"><h2>Subjects · المواد الدراسية</h2><span class="small">Your actual focus time by subject</span></div>
   <div class="subject-add-row"><input id="customSubjectInput" maxlength="32" placeholder="Add a custom subject…"><button class="secondary" id="addCustomSubject" type="button">Add subject</button></div>
   <div class="subject-stats-controls"><label for="subjectStatsSelect">Subject</label><select id="subjectStatsSelect"><option value="all">All subjects</option></select><div class="subject-period-tabs"><button class="subject-period active" data-period="daily" type="button">Daily</button><button class="subject-period" data-period="weekly" type="button">Weekly</button><button class="subject-period" data-period="monthly" type="button">Monthly</button><button class="subject-period" data-period="total" type="button">Total</button></div></div>
@@ -568,6 +568,33 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
  <button type="button" data-page="profile"><span class="nav-icon" aria-hidden="true">◉</span><span>Profile</span></button>
 </nav>
 
+<script>
+(function(){
+ window.viroSwitchTab=function(page){
+  const valid=['home','community','leaderboard','rooms','profile'];
+  if(!valid.includes(page))return;
+  document.body.dataset.activePage=page;
+  document.querySelectorAll('[data-nav-page]').forEach(el=>{
+   const show=el.getAttribute('data-nav-page')===((page==='leaderboard')?'community':page);
+   el.style.setProperty('display',show?'':'none','important');
+  });
+  document.querySelectorAll('#bottomNav button').forEach(btn=>{
+   const active=btn.dataset.page===page;
+   btn.classList.toggle('active',active);
+   if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+  });
+  const friends=document.getElementById('friendsView'),board=document.getElementById('leaderboardView');
+  const ft=document.getElementById('friendsTab'),lt=document.getElementById('leaderboardTab');
+  if(friends&&board){friends.hidden=page==='leaderboard';board.hidden=page!=='leaderboard';}
+  if(ft&&lt){ft.classList.toggle('active',page!=='leaderboard');lt.classList.toggle('active',page==='leaderboard');}
+  window.scrollTo({top:0,behavior:'instant'});
+  if(page==='rooms'&&typeof window.viroLoadRooms==='function')window.viroLoadRooms();
+  if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
+ };
+ document.querySelectorAll('#bottomNav button').forEach(btn=>btn.addEventListener('click',()=>window.viroSwitchTab(btn.dataset.page)));
+ window.viroSwitchTab('home');
+})();
+</script>
 <script>
 const KEY='studyWithViro_v2';
 const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],cardHistory:[]};
@@ -1267,18 +1294,8 @@ $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$
 $auth('friendsTab').addEventListener('click',()=>{$auth('friendsTab').classList.add('active');$auth('leaderboardTab').classList.remove('active');$auth('friendsView').hidden=false;$auth('leaderboardView').hidden=true;});
 $auth('leaderboardTab').addEventListener('click',()=>{$auth('leaderboardTab').classList.add('active');$auth('friendsTab').classList.remove('active');$auth('friendsView').hidden=true;$auth('leaderboardView').hidden=false;loadLeaderboard(activeLeaderboardPeriod);});
 document.querySelectorAll('.leaderboard-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.leaderboard-tab').forEach(x=>x.classList.toggle('active',x===b));loadLeaderboard(b.dataset.period);}));
-function switchMainTab(page){
- const valid=['home','community','leaderboard','rooms','profile'];if(!valid.includes(page))return;
- document.body.dataset.activePage=page;
- document.querySelectorAll('#bottomNav button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
- window.scrollTo({top:0,behavior:'smooth'});
- if(page==='leaderboard')$auth('leaderboardTab').click();
- if(page==='community')$auth('friendsTab').click();
- if(page==='rooms'&&currentUser)loadRooms();
-}
-document.querySelectorAll('#bottomNav button').forEach(b=>b.addEventListener('click',()=>switchMainTab(b.dataset.page)));
-$auth('communityJump').addEventListener('click',()=>switchMainTab('community'));
-$auth('leaderboardJump').addEventListener('click',()=>switchMainTab('leaderboard'));
+$auth('communityJump').addEventListener('click',()=>window.viroSwitchTab('community'));
+$auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('leaderboard'));
 
 // Phase 5 · Subjects, Study Rooms and server-timed group sessions
 const DEFAULT_SUBJECTS=['Mathematics','Programming','Languages','Physics','Other'];
@@ -1423,8 +1440,8 @@ async function renderAuth(user){
  try{await loadUserStudyData(newId,generation,nextUser);if(generation!==authGeneration)return;const activeRoomFocus=await supabase.rpc('viro_my_active_room_focus');if(activeRoomFocus.error)throw activeRoomFocus.error;window.viroRoomFocusActive=!!(activeRoomFocus.data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');await startCommunityPresence();await loadFriends();await loadLeaderboard(activeLeaderboardPeriod);await loadSubjects();await loadRooms();}
  catch(e){if(generation!==authGeneration)return;console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}
 }
-$auth('roomsJump').addEventListener('click',()=>switchMainTab('rooms'));
-$auth('profileJump').addEventListener('click',()=>switchMainTab('profile'));
+$auth('roomsJump').addEventListener('click',()=>window.viroSwitchTab('rooms'));
+$auth('profileJump').addEventListener('click',()=>window.viroSwitchTab('profile'));
 $auth('authButton').addEventListener('click',async()=>{
  if(!currentUser){setAuthMode('login');openAuth();return;}
  $auth('authButton').disabled=true;const {error}=await supabase.auth.signOut();$auth('authButton').disabled=false;
