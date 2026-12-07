@@ -1443,8 +1443,18 @@ async function renderAuth(user){
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
  if(!currentUser){stopCommunityPresence();closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();return;}
  profileMessage('Connecting your profile…');renderAchievements();
- try{await loadUserStudyData(newId,generation,nextUser);if(generation!==authGeneration)return;const activeRoomFocus=await supabase.rpc('viro_my_active_room_focus');if(activeRoomFocus.error)throw activeRoomFocus.error;window.viroRoomFocusActive=!!(activeRoomFocus.data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');await startCommunityPresence();await loadFriends();await loadLeaderboard(activeLeaderboardPeriod);await loadSubjects();await loadRooms();}
- catch(e){if(generation!==authGeneration)return;console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}
+ const tasks=[
+  ['study sync',async()=>{try{await loadUserStudyData(newId,generation,nextUser);}catch(e){if(generation===authGeneration){console.error('Study sync failed:',e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}throw e;}}],
+  ['room focus status',async()=>{const {data,error}=await supabase.rpc('viro_my_active_room_focus');if(error)throw error;if(generation!==authGeneration)return;window.viroRoomFocusActive=!!(data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');}],
+  ['community presence',async()=>{if(generation===authGeneration)startCommunityPresence();}],
+  ['friend requests',async()=>{if(generation===authGeneration)await loadFriends();}],
+  ['leaderboard',async()=>{if(generation===authGeneration)await loadLeaderboard(activeLeaderboardPeriod);}],
+  ['subjects',async()=>{if(generation===authGeneration)await loadSubjects();}],
+  ['study rooms',async()=>{if(generation===authGeneration)await loadRooms();}]
+ ];
+ const results=await Promise.allSettled(tasks.map(([,run])=>run()));
+ if(generation!==authGeneration)return;
+ results.forEach((result,i)=>{if(result.status==='rejected')console.error('Independent app section failed ('+tasks[i][0]+'):',result.reason);});
 }
 $auth('roomsJump').addEventListener('click',()=>window.viroSwitchTab('rooms'));
 $auth('profileJump').addEventListener('click',()=>window.viroSwitchTab('profile'));
