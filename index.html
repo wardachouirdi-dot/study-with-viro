@@ -618,6 +618,19 @@ function getStudyDayCutoff(now=Date.now()){
  if(now>=cutoff.getTime()) cutoff.setDate(cutoff.getDate()+1);
  return cutoff.getTime();
 }
+function selectedSubject(selectId,inputId){
+ const select=$(selectId),input=$(inputId);
+ if(!select)return '';
+ return select.value==='Other'?(input?.value||'').trim():select.value;
+}
+function bindOtherSubject(selectId,inputId){
+ const select=$(selectId),input=$(inputId);
+ if(!select||!input)return;
+ const update=()=>{const isOther=select.value==='Other';input.hidden=!isOther;if(!isOther)input.value='';};
+ select.addEventListener('change',update);update();
+}
+bindOtherSubject('focusSubject','focusOtherSubject');
+bindOtherSubject('roomSubjectInput','roomOtherSubject');
 function timerFormat(ms){
  const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
  return [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':');
@@ -1005,7 +1018,7 @@ function renderProfileAvatar(url,username='V'){
 }
 function renderProfileStats(){
  if(!currentUser)return;const x=window.viroGetProfileStats?.()||{};
- $auth('profileHours').textContent=(Number(x.totalMs||0)/3600000).toFixed(1)+'h';
+ $auth('profileHours').textContent=formatDuration(x.totalMs);
  $auth('profileGoalDays').textContent=String(x.goalDays||0);
  $auth('profileCurrentStreak').textContent=(x.currentStreak||0)+' days';
  $auth('profileLongestStreak').textContent=(x.longestStreak||0)+' days';
