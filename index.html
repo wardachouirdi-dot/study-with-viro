@@ -1077,8 +1077,7 @@ if ("serviceWorker" in navigator) {
  let current='en';
  function translateValue(value){
   const raw=String(value??'');let key=raw;
-  if(current!=='en')key=reverse[current][raw]||raw;
-  else {for(const lang of Object.keys(reverse)){if(reverse[lang][raw]){key=reverse[lang][raw];break;}}}
+  for(const lang of Object.keys(reverse)){if(reverse[lang][raw]){key=reverse[lang][raw];break;}}
   if(current==='en')return key;
   if(/^(.+) completed a focus session \((\d+) min\)\.$/.test(key)){const m=key.match(/^(.+) completed a focus session \((\d+) min\)\.$/);return current==='fr'?m[1]+' a terminé une session de concentration ('+m[2]+' min).':m[1]+' أكمل جلسة تركيز ('+m[2]+' دقيقة).';}
   let m=key.match(/^(.+) is now #1 today with (.+) of focus time\.$/);if(m)return current==='fr'?m[1]+' est maintenant n°1 aujourd’hui avec '+m[2]+' de concentration.':m[1]+' أصبح الأول اليوم بـ '+m[2]+' من التركيز.';
