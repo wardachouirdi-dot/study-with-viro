@@ -1130,7 +1130,7 @@ function makeUserRow(user,actionLabel,action,extra=''){
  return row;
 }
 async function actionHandler(action,userId,button){if(!currentUser)return;button.disabled=true;try{
- if(action==='send'){const {error}=await supabase.rpc('viro_send_friend_request',{p_target_user:userId});if(error)throw error;communityMessage('friendSearchMessage','Friend request sent.','success');}
+ if(action==='send'){const {error}=await supabase.rpc('viro_send_friend_request',{p_target_user:userId});if(error)throw error;communityMessage('friendSearchMessage','Request sent. It will appear in your friends list after the recipient accepts.','success');}
  if(action==='accept'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:true});if(error)throw error;}
  if(action==='decline'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:false});if(error)throw error;}
  if(action==='remove'){const {error}=await supabase.rpc('viro_remove_friend',{p_friend_user:userId});if(error)throw error;}
@@ -1198,7 +1198,83 @@ $auth('createRoomForm').addEventListener('submit',createRoom);
 $auth('joinRoomCode').addEventListener('click',async()=>{const code=$auth('roomCodeInput').value.trim().toUpperCase();if(code.length!==12){phase5Msg('roomsMessage','Enter the complete 12-character private room code.','error');return;}const {data,error}=await supabase.rpc('viro_join_private_room',{p_room_code:code});if(error){roomError('roomsMessage',error);return;}const id=Array.isArray(data)?data[0]?.room_id:data?.room_id;if(!id){phase5Msg('roomsMessage','Room code was not recognized.','error');return;}$auth('roomCodeInput').value='';await loadRooms();await openRoom(id);});
 $auth('refreshRooms').addEventListener('click',loadRooms);
 async function openRoom(roomId){if(!currentUser)return;activeRoomId=roomId;$auth('roomsBrowseView').hidden=true;$auth('roomDetailView').hidden=false;const ping=await supabase.rpc('viro_room_ping',{p_room_id:roomId});if(ping.error)throw ping.error;await loadRoomDetail();subscribeRoom();}
-async function loadRoomDetail(){if(!activeRoomId||!currentUser)return;const id=activeRoomId;const [r,m,s,msg]=await Promise.all([supabase.rpc('viro_get_room',{p_room_id:id}),supabase.rpc('viro_room_members',{p_room_id:id}),supabase.rpc('viro_room_active_session',{p_room_id:id}),supabase.rpc('viro_room_messages',{p_room_id:id})]);for(const x of [r,m,s,msg])if(x.error)throw x.error;if(activeRoomId!==id)return;activeRoom=(Array.isArray(r.data)?r.data[0]:r.data);if(!activeRoom){throw new Error('Room not found or access denied.');}const members=m.data||[];roomSession=Array.isArray(s.data)?s.data[0]:s.data;window.viroRoomFocusActive=!!roomSession?.my_is_focusing;roomLastMessages=msg.data||[];if(roomSession?.server_now)roomServerOffsetMs=Date.parse(roomSession.server_now)-Date.now();if(!roomInitialMessagesLoaded){roomSeenMessageIds=new Set(roomLastMessages.map(x=>x.message_id));roomInitialMessagesLoaded=true;} $auth('muteRoomNotifications').checked=localStorage.getItem(`viro-room-mute-${currentUser.id}-${id}`)==='1';roomMuted=$auth('muteRoomNotifications').checked;$auth('roomDetailName').textContent=activeRoom.name;$auth('roomDetailDescription').textContent=activeRoom.description||'Study together.';$auth('roomDetailSubject').textContent=activeRoom.subject;$auth('roomMemberCount').textContent=`${members.length} members`;$auth('roomMembers').innerHTML='';members.forEach(u=>{const row=document.createElement('div');row.className='room-member-row';row.appendChild(roomAvatar(u.avatar_url,u.username));const copy=document.createElement('div');const name=document.createElement('strong');name.textContent=u.username;const small=document.createElement('small');small.textContent=u.is_online?'Online':'Offline';copy.append(name,small);row.appendChild(copy);if(u.is_focusing){const badge=document.createElement('span');badge.className='focus-badge';badge.textContent='Focusing';row.appendChild(badge);} $auth('roomMembers').appendChild(row);});renderRoomMessages();renderRoomSession();const isOwner=activeRoom.is_owner===true;const isMember=activeRoom.is_member===true;$auth('startRoomSession').hidden=!isOwner||!!(roomSession&&roomSession.status!=='ended')||!isMember;$auth('joinRoomFocus').hidden=!roomSession||roomSession.status==='ended'||!isMember||!!roomSession.my_is_focusing;$auth('leaveRoomFocus').hidden=!roomSession||roomSession.status==='ended'||!roomSession.my_is_focusing;$auth('pauseRoomSession').hidden=!isOwner||!roomSession||roomSession.status!=='running';$auth('resumeRoomSession').hidden=!isOwner||!roomSession||roomSession.status!=='paused';$auth('endRoomSession').hidden=!isOwner||!roomSession||roomSession.status==='ended';$auth('deleteRoom').hidden=!isOwner;$auth('leaveRoom').hidden=!isMember;}
+async function loadRoomDetail(){
+ if(!activeRoomId||!currentUser)return;
+ const id=activeRoomId;
+ const results=await Promise.allSettled([
+  supabase.rpc('viro_get_room',{p_room_id:id}),
+  supabase.rpc('viro_room_members',{p_room_id:id}),
+  supabase.rpc('viro_room_active_session',{p_room_id:id}),
+  supabase.rpc('viro_room_messages',{p_room_id:id})
+ ]);
+ if(activeRoomId!==id)return;
+ const required=[['room',results[0]],['members',results[1]],['messages',results[3]]];
+ for(const [label,result] of required){
+  if(result.status==='rejected')throw new Error('Could not load room '+label+': '+(result.reason?.message||String(result.reason)));
+  if(result.value.error)throw new Error('Could not load room '+label+': '+result.value.error.message);
+ }
+ const roomResult=results[0].value;
+ const membersResult=results[1].value;
+ const sessionResult=results[2];
+ const messagesResult=results[3].value;
+ activeRoom=Array.isArray(roomResult.data)?roomResult.data[0]:roomResult.data;
+ if(!activeRoom)throw new Error('Room not found or access denied.');
+ const members=membersResult.data||[];
+ if(sessionResult.status==='fulfilled'&&!sessionResult.value.error){
+  const data=sessionResult.value.data;
+  roomSession=Array.isArray(data)?data[0]:data;
+  phase5Msg('roomSessionMessage','','');
+ }else{
+  roomSession=null;
+  const reason=sessionResult.status==='rejected'?sessionResult.reason?.message:sessionResult.value.error?.message;
+  phase5Msg('roomSessionMessage','Shared timer unavailable: '+(reason||'Could not load session data'),'error');
+ }
+ window.viroRoomFocusActive=!!roomSession?.my_is_focusing;
+ roomLastMessages=messagesResult.data||[];
+ if(roomSession?.server_now)roomServerOffsetMs=Date.parse(roomSession.server_now)-Date.now();
+ if(!roomInitialMessagesLoaded){
+  roomSeenMessageIds=new Set(roomLastMessages.map(x=>x.message_id));
+  roomInitialMessagesLoaded=true;
+ }
+ $auth('muteRoomNotifications').checked=localStorage.getItem(`viro-room-mute-${currentUser.id}-${id}`)==='1';
+ roomMuted=$auth('muteRoomNotifications').checked;
+ $auth('roomDetailName').textContent=activeRoom.name;
+ $auth('roomDetailDescription').textContent=activeRoom.description||'Study together.';
+ $auth('roomDetailSubject').textContent=activeRoom.subject;
+ $auth('roomMemberCount').textContent=`${members.length} members`;
+ $auth('roomMembers').innerHTML='';
+ members.forEach(u=>{
+  const row=document.createElement('div');
+  row.className='room-member-row';
+  row.appendChild(roomAvatar(u.avatar_url,u.username));
+  const copy=document.createElement('div');
+  const name=document.createElement('strong');
+  name.textContent=u.username;
+  const small=document.createElement('small');
+  small.textContent=u.is_online?'Online':'Offline';
+  copy.append(name,small);
+  row.appendChild(copy);
+  if(u.is_focusing){
+   const badge=document.createElement('span');
+   badge.className='focus-badge';
+   badge.textContent='Focusing';
+   row.appendChild(badge);
+  }
+  $auth('roomMembers').appendChild(row);
+ });
+ renderRoomMessages();
+ renderRoomSession();
+ const isOwner=activeRoom.is_owner===true;
+ const isMember=activeRoom.is_member===true;
+ $auth('startRoomSession').hidden=!isOwner||!!(roomSession&&roomSession.status!=='ended')||!isMember;
+ $auth('joinRoomFocus').hidden=!roomSession||roomSession.status==='ended'||!isMember||!!roomSession.my_is_focusing;
+ $auth('leaveRoomFocus').hidden=!roomSession||roomSession.status==='ended'||!roomSession.my_is_focusing;
+ $auth('pauseRoomSession').hidden=!isOwner||!roomSession||roomSession.status!=='running';
+ $auth('resumeRoomSession').hidden=!isOwner||!roomSession||roomSession.status!=='paused';
+ $auth('endRoomSession').hidden=!isOwner||!roomSession||roomSession.status==='ended';
+ $auth('deleteRoom').hidden=!isOwner;
+ $auth('leaveRoom').hidden=!isMember;
+}
 function renderRoomSession(){const s=roomSession;if(!s){$auth('roomSharedTimer').textContent='00:00:00';$auth('roomSessionStatus').textContent='No active group session.';$auth('roomGroupTotal').textContent='0h';return;}const live=s.status==='running'?Math.max(0,(Date.now()+roomServerOffsetMs)-Date.parse(s.last_resumed_at)):0;const elapsed=Number(s.accumulated_ms||0)+live;$auth('roomSharedTimer').textContent=timerFormat(elapsed);$auth('roomSessionStatus').textContent=s.status==='ended'?'Group session ended':s.status==='paused'?'Paused by room owner':`${s.active_focusers||0} member(s) focusing · ${s.status==='running'?'Live shared timer':'Session active'}`;$auth('roomGroupTotal').textContent=formatDuration(Number(s.group_actual_ms||0)+(s.status==='running'?Number(s.live_participant_ms||0):0));}
 function renderRoomMessages(){const box=$auth('roomMessages');box.innerHTML='';if(!roomLastMessages.length){box.innerHTML='<div class="community-empty">No messages yet. Send a short encouragement.</div>';return;}roomLastMessages.forEach(m=>{if(roomInitialMessagesLoaded&&!roomSeenMessageIds.has(m.message_id)&&m.user_id!==currentUser?.id&&!roomMuted)showRoomNotification(`${m.username}: ${m.body}`);roomSeenMessageIds.add(m.message_id);const el=document.createElement('div');el.className='room-message'+(m.kind==='encouragement'?' encouragement':m.kind==='event'?' event':'');const body=document.createElement('div');body.textContent=`${m.username}: ${m.body}`;const time=document.createElement('small');time.textContent=new Date(m.created_at).toLocaleString();el.append(body,time);box.appendChild(el);});box.scrollTop=box.scrollHeight;}
 function showRoomNotification(message){const toast=$auth('roomNotificationToast');if(!toast||roomMuted)return;toast.textContent=message;toast.hidden=false;clearTimeout(window.viroRoomToastTimer);window.viroRoomToastTimer=setTimeout(()=>toast.hidden=true,3500);}
