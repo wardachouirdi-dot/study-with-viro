@@ -651,8 +651,8 @@ window.viroSwitchStudyUser=switchStudyUser;
 window.viroApplyCloudData=p=>{if(!p)return;
  const m=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('legacy-'+i),x]));(p.sessions||[]).forEach(x=>{if(x.sessionId)m.set(x.sessionId,x);});
  data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);
- const cards=new Map((data.cardHistory||[]).map((x,i)=>[x.drawId||('local-card-'+i),x]));(p.cardDraws||[]).forEach(x=>{if(x.drawId)cards.set(x.drawId,x);});
- data.cardHistory=[...cards.values()].sort((a,b)=>a.drawnAt-b.drawnAt);save();renderTakenCards();renderProgress();renderFocus();};
+ if(Array.isArray(p.cardDraws)){data.cardHistory=p.cardDraws.filter(x=>x&&x.drawId).slice().sort((a,b)=>a.drawnAt-b.drawnAt);}
+ save();renderTakenCards();renderProgress();renderFocus();};
 window.viroSetCloudStatus=t=>{if($('syncStatus'))$('syncStatus').textContent=t;};
 window.viroGetCloudData=()=>({sessionHistory:data.sessionHistory||[],cardHistory:data.cardHistory||[]});
 window.viroRoomFocusActive=false;
