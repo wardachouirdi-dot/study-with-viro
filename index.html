@@ -1111,7 +1111,7 @@ if ("serviceWorker" in navigator) {
  });
 
  const reverse={};
- Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>reverse[lang][tr]=en);});
+ Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
  function translateValue(value){
   const raw=String(value??'');let key=raw;
