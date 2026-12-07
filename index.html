@@ -1153,7 +1153,8 @@ if ("serviceWorker" in navigator) {
 
  Object.assign(dictionaries.fr,{"Delete this room and its messages?":"Supprimer cette salle et tous ses messages ?","Room deleted successfully.":"Salle supprimée avec succès."});
  Object.assign(dictionaries.ar,{"Delete this room and its messages?":"هل تريد حذف هذه الغرفة وجميع رسائلها؟","Room deleted successfully.":"تم حذف الغرفة بنجاح."});
-\n const reverse={};
+
+ const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
  function translateValue(value){
