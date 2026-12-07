@@ -20,6 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Treb
 .bottom-nav button.active{background:#f5e8dc;color:#b87545}
 .bottom-nav button:focus-visible{outline:2px solid #d69b6b;outline-offset:2px}
 body{padding-bottom:100px}
+[data-nav-page][hidden]{display:none!important}
 body[data-active-page="profile"] .nav-page:not([data-nav-page="profile"]),
 body[data-active-page="community"] .nav-page:not([data-nav-page="community"]),
 body[data-active-page="leaderboard"] .nav-page:not([data-nav-page="community"]),
@@ -576,7 +577,8 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   document.body.dataset.activePage=page;
   document.querySelectorAll('[data-nav-page]').forEach(el=>{
    const show=el.getAttribute('data-nav-page')===((page==='leaderboard')?'community':page);
-   el.style.setProperty('display',show?'':'none','important');
+   el.hidden=!show;
+   el.style.removeProperty('display');
   });
   document.querySelectorAll('#bottomNav button').forEach(btn=>{
    const active=btn.dataset.page===page;
