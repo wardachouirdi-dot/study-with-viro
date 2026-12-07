@@ -1110,6 +1110,46 @@ if ("serviceWorker" in navigator) {
   "No messages yet. Send a short encouragement.":"لا توجد رسائل بعد. أرسل عبارة تشجيعية قصيرة."
  });
 
+
+ Object.assign(dictionaries.fr,{
+  "One regular draw every 4 hours":"Un tirage normal toutes les 4 heures",
+  "One redraw if you get 7, 8 or 9":"Un nouveau tirage si tu obtiens 7, 8 ou 9",
+  "Two secret draws every 8 hours: each gives +2 or +4":"Deux tirages secrets toutes les 8 heures : chacun donne +2 ou +4",
+  "STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS":"STUDY WITH VIRO · UN PETIT TIRAGE, BEAUCOUP DE CONCENTRATION",
+  "Username: 3–20 letters, numbers, or underscores. Picture: JPG, PNG, WEBP or GIF, max 3 MB.":"Nom d’utilisateur : 3 à 20 lettres, chiffres ou tirets bas. Image : JPG, PNG, WEBP ou GIF, 3 Mo maximum.",
+  "Privacy changes are applied when you press Save profile.":"Les changements de confidentialité sont appliqués lorsque tu enregistres le profil.",
+  "Guest progress from this device is available. Import it into this account only if it belongs to you.":"La progression locale est disponible. Importe-la dans ce compte uniquement si elle t’appartient.",
+  "The room owner controls the shared timer. Each member opts in to personal focus tracking.":"Le propriétaire contrôle le minuteur partagé. Chaque membre choisit d’activer son propre suivi.",
+  "Your study identity":"Ton identité d’étudiant","Your Study with Viro account":"Ton compte Study with Viro",
+  "Sign in to connect your account and keep building your study history.":"Connecte-toi pour relier ton compte et conserver ton historique d’étude.",
+  "If email confirmation is enabled, check your inbox after creating your account.":"Si la confirmation par e-mail est activée, vérifie ta boîte de réception après la création du compte.",
+  "Achievement unlocked · ":"Succès débloqué · ","Your account":"Ton compte","Focus leaderboard":"Classement de concentration",
+  "Session finished":"Session terminée","Session paused":"Session en pause","Your session is saved.":"Ta session est enregistrée.","Take your break. Resume when ready.":"Prends une pause. Reprends lorsque tu es prêt.",
+  "Your planned time is over. You can keep studying; extra time still counts.":"La durée prévue est écoulée. Tu peux continuer : le temps supplémentaire sera comptabilisé.",
+  "You are already focusing in a Study Room. Stop that room focus before starting a personal timer.":"Tu es déjà en session dans une salle d’étude. Termine cette session avant de lancer ton minuteur personnel.",
+  "When you choose Other, type a subject name between 2 and 32 characters.":"Si tu choisis Autre, saisis un nom de matière entre 2 et 32 caractères.",
+  "Daily session closed at 02:00. Your actual study time has been saved.":"La session quotidienne s’est terminée à 02 h 00. Ton temps réel a été sauvegardé.",
+  "Your focus session is saved.":"Ta session de concentration est enregistrée."
+ });
+ Object.assign(dictionaries.ar,{
+  "One regular draw every 4 hours":"سحب عادي واحد كل 4 ساعات",
+  "One redraw if you get 7, 8 or 9":"إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9",
+  "Two secret draws every 8 hours: each gives +2 or +4":"سحبتان سريتان كل 8 ساعات، تمنح كل واحدة +2 أو +4",
+  "STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS":"STUDY WITH VIRO · سحب بسيط وتركيز كبير",
+  "Username: 3–20 letters, numbers, or underscores. Picture: JPG, PNG, WEBP or GIF, max 3 MB.":"اسم المستخدم: من 3 إلى 20 حرفاً أو رقماً أو شرطة سفلية. الصورة: JPG أو PNG أو WEBP أو GIF، بحد أقصى 3 ميغابايت.",
+  "Privacy changes are applied when you press Save profile.":"تُطبّق تغييرات الخصوصية عند الضغط على حفظ الملف الشخصي.",
+  "Guest progress from this device is available. Import it into this account only if it belongs to you.":"تقدمك المحلي على هذا الجهاز متاح. استورده إلى هذا الحساب فقط إذا كان يخصك.",
+  "The room owner controls the shared timer. Each member opts in to personal focus tracking.":"يتحكم مالك الغرفة في المؤقت المشترك، ويختار كل عضو تفعيل تتبع تركيزه الشخصي.",
+  "Your study identity":"هويتك الدراسية","Your Study with Viro account":"حسابك في Study with Viro",
+  "Sign in to connect your account and keep building your study history.":"سجّل الدخول لربط حسابك ومواصلة بناء سجل دراستك.",
+  "If email confirmation is enabled, check your inbox after creating your account.":"إذا كان تأكيد البريد الإلكتروني مفعّلاً، فتحقق من صندوق الوارد بعد إنشاء الحساب.",
+  "Achievement unlocked · ":"تم فتح إنجاز · ","Your account":"حسابك","Focus leaderboard":"ترتيب التركيز",
+  "Session finished":"انتهت الجلسة","Session paused":"الجلسة متوقفة مؤقتاً","Your session is saved.":"تم حفظ جلستك.","Take your break. Resume when ready.":"خذ استراحة. استأنف عندما تكون مستعداً.",
+  "You are already focusing in a Study Room. Stop that room focus before starting a personal timer.":"أنت تركز حالياً داخل غرفة دراسة. أوقف جلسة الغرفة قبل تشغيل المؤقت الشخصي.",
+  "When you choose Other, type a subject name between 2 and 32 characters.":"عند اختيار أخرى، اكتب اسم المادة بين حرفين و32 حرفاً.",
+  "Your focus session is saved.":"تم حفظ جلسة التركيز."
+ });
+
  const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
