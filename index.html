@@ -64,7 +64,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
 .front.c5{color:#2588cf}.front.c6{color:#2777bb}.front.c7{color:#8b63bb}.front.c8{color:#269b83}.front.c9{color:#3c9d59}
 .card.revealed .card-inner{transform:rotateY(180deg)}
 .card:focus-visible{outline:3px solid #d69b6b;outline-offset:5px;border-radius:16px}
-.card-label{display:block;text-align:center;margin-top:7px;font-size:12px;color:var(--muted)}\n.taken-area{background:#fbf7f2;border:1px dashed #eadbcd;border-radius:17px;padding:10px;min-height:150px;text-align:center}.taken-title{font-size:12px;font-weight:800;color:#8b715d;margin-bottom:9px}.taken-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.taken-card{width:47px;height:68px;border-radius:9px;border:2px solid white;box-shadow:0 2px 7px #6b403322;display:grid;place-items:center;color:white;font-size:25px;font-weight:1000;position:relative;animation:slideIn .4s ease both}.taken-card:before{content:"";position:absolute;inset:8px 4px;border:1px solid #ffffffaa;border-radius:50%;transform:rotate(-28deg)}.taken-card span{position:relative;text-shadow:0 1px 2px #3335}.taken-card.special-taken{background:#d69b6b;font-size:17px}.taken-empty{font-size:11px;color:#b99b82;line-height:1.5}@keyframes slideIn{from{opacity:0;transform:translate(22px,-12px) scale(.7)}to{opacity:1;transform:translate(0) scale(1)}}
+.card-label{display:block;text-align:center;margin-top:7px;font-size:12px;color:var(--muted)}\n.taken-area{background:#fbf7f2;border:1px dashed #eadbcd;border-radius:17px;padding:10px;min-height:150px;text-align:center}.taken-title{font-size:12px;font-weight:800;color:#8b715d;margin-bottom:5px}.taken-total{font-size:17px;font-weight:900;color:#327D70;margin-bottom:10px}.taken-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.taken-card{width:47px;height:68px;border-radius:9px;border:2px solid white;box-shadow:0 2px 7px #6b403322;display:grid;place-items:center;color:white;font-size:25px;font-weight:1000;position:relative;animation:slideIn .4s ease both}.taken-card:before{content:"";position:absolute;inset:8px 4px;border:1px solid #ffffffaa;border-radius:50%;transform:rotate(-28deg)}.taken-card span{position:relative;text-shadow:0 1px 2px #3335}.taken-card.special-taken{background:#d69b6b;font-size:17px}.taken-empty{font-size:11px;color:#b99b82;line-height:1.5}@keyframes slideIn{from{opacity:0;transform:translate(22px,-12px) scale(.7)}to{opacity:1;transform:translate(0) scale(1)}}
 .c0{background:#e8b88f}.c1{background:#ed8c7e}.c2{background:#f3a06f}.c3{background:#e9b1a0}.c4{background:#d98f9c}
 .c5{background:#efb68d}.c6{background:#d98f83}.c7{background:#e8a8b8}.c8{background:#e99578}.c9{background:#cb8991}
 .actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 7px}
@@ -345,7 +345,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 </section>
 <main class="panel">
  <div class="topline"><h2>Number cards · بطاقات الأرقام</h2><span class="small">0 — 9</span></div>
- <div class="play-area"><div class="deck" id="deck"></div><aside class="taken-area"><div class="taken-title">YOUR CARDS TODAY · بطاقات اليوم</div><div class="taken-cards" id="takenCards"><div class="taken-empty">Cards you pick<br>will move here</div></div></aside></div>
+ <div class="play-area"><div class="deck" id="deck"></div><aside class="taken-area"><div class="taken-title">YOUR CARDS TODAY · بطاقات اليوم</div><div class="taken-total" id="takenTotal">TOTAL: 0H</div><div class="taken-cards" id="takenCards"><div class="taken-empty">Cards you pick<br>will move here</div></div></aside></div>
  <div class="actions">
   <button class="primary" id="start" disabled>Start draw · ابدأ السحب</button>
  </div>
@@ -647,6 +647,7 @@ function dailyCardGoals(){const totals={};(data.cardHistory||[]).forEach(x=>{if(
 function renderTakenCards(){
  const wrap=$('takenCards');if(!wrap)return;wrap.innerHTML='';
  const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>x.studyDay===today).sort((a,b)=>a.drawnAt-b.drawnAt);
+ const total=cards.reduce((sum,x)=>sum+(Number(x.value)||0),0);const totalEl=$('takenTotal');if(totalEl)totalEl.textContent=`TOTAL: ${total}H`;
  if(!cards.length){wrap.innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
  const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];
  cards.forEach(x=>{const card=document.createElement('div');card.className='taken-card'+(x.isSpecial?' special-taken':'');card.style.background=x.isSpecial?'#F07836':palette[Number(x.value)]||'#829fc5';card.innerHTML=`<span>${x.isSpecial?'+':''}${Number(x.value)||0}</span>`;wrap.appendChild(card);});
