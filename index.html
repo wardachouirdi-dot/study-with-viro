@@ -1136,14 +1136,23 @@ function renderNotifications(){
   btn.append(msg,time);btn.addEventListener('click',()=>markNotificationsRead([n.notification_id]));list.appendChild(btn);
  });
 }
+function showSiteNotification(message){
+ const toast=$auth('roomNotificationToast');if(!toast)return;
+ toast.textContent=message;toast.hidden=false;
+ clearTimeout(window.viroSiteNotificationTimer);
+ window.viroSiteNotificationTimer=setTimeout(()=>toast.hidden=true,5000);
+}
 async function loadNotifications(showNew=false){
  if(!currentUser)return;
  const {data,error}=await supabase.rpc('viro_get_notifications',{p_limit:30});
  if(error){console.warn('Could not load notifications:',error.message);return;}
  const rows=data||[];
- if(notificationFirstLoad&&showNew){
+ if(!notificationFirstLoad){
+  const unread=rows.filter(x=>!x.read_at);
+  if(unread.length)showSiteNotification('While you were away: '+unread[0].message);
+ }else if(showNew){
   const fresh=rows.filter(x=>!knownNotificationIds.has(x.notification_id));
-  if(fresh.length)showRoomNotification(fresh[0].message);
+  if(fresh.length)showSiteNotification(fresh[0].message);
  }
  rows.forEach(x=>knownNotificationIds.add(x.notification_id));
  notificationRows=rows;notificationFirstLoad=true;renderNotifications();
