@@ -13,6 +13,24 @@
 :root{--bg:#f3f4f0;--paper:#fffefa;--ink:#343a36;--muted:#777f78;--pink:#e8b88f;--pink2:#f2d9c2;--peach:#f5e8dc;--orange:#e7bd98;--coral:#dca77d;--line:#dfe3dc;--shadow:0 12px 32px #34423812}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
+/* App-style bottom navigation */
+.bottom-nav{position:fixed;z-index:1000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 28px));display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;background:#fffefaee;backdrop-filter:blur(16px);border:1px solid #dfe3dc;border-radius:22px;box-shadow:0 10px 35px #26352b24}
+.bottom-nav button{border:0;background:transparent;color:#78847d;border-radius:15px;min-height:55px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:800;cursor:pointer}
+.bottom-nav button .nav-icon{font-size:20px;line-height:1.1}
+.bottom-nav button.active{background:#f5e8dc;color:#b87545}
+.bottom-nav button:focus-visible{outline:2px solid #d69b6b;outline-offset:2px}
+body{padding-bottom:100px}
+body[data-active-page="profile"] .nav-page:not([data-nav-page="profile"]),
+body[data-active-page="community"] .nav-page:not([data-nav-page="community"]),
+body[data-active-page="leaderboard"] .nav-page:not([data-nav-page="community"]),
+body[data-active-page="rooms"] .nav-page:not([data-nav-page="rooms"]),
+body[data-active-page="home"] .nav-page:not([data-nav-page="home"]){display:none!important}
+body[data-active-page="leaderboard"] #friendsView{display:none}
+body[data-active-page="leaderboard"] #leaderboardView{display:block}
+.auth-tools #profileJump,.auth-tools #communityJump,.auth-tools #leaderboardJump,.auth-tools #roomsJump{display:none}
+@media(min-width:700px){.bottom-nav{bottom:18px}.bottom-nav button{min-height:58px;font-size:11px}.page{padding-bottom:70px}}
+@media(max-width:500px){.bottom-nav{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 18px);padding:6px;gap:2px;border-radius:18px}.bottom-nav button{min-height:51px;font-size:9px}.bottom-nav button .nav-icon{font-size:19px}}
+
 button{font:inherit}
 .page{max-width:1040px;margin:auto;padding:26px 22px 48px}
 header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px}
@@ -339,11 +357,11 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
  </div>
 </header>
 <div class="notifications-panel" id="notificationsPanel" hidden><div class="notifications-panel-head"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all read</button></div><div class="notifications-list" id="notificationsList"><div class="community-empty">No notifications yet.</div></div></div>
-<section class="intro">
+<section class="intro nav-page" data-nav-page="home">
  <h1>Choose your card</h1>
  <p class="trans">اختر بطاقتك</p>
 </section>
-<main class="panel">
+<main class="panel nav-page" data-nav-page="home">
  <div class="topline"><h2>Number cards · بطاقات الأرقام</h2><span class="small">0 — 9</span></div>
  <div class="play-area"><div class="deck" id="deck"></div><aside class="taken-area"><div class="taken-title">YOUR CARDS TODAY · بطاقات اليوم</div><div class="taken-total" id="takenTotal">TOTAL: 0H</div><div class="taken-cards" id="takenCards"><div class="taken-empty">Cards you pick<br>will move here</div></div></aside></div>
  <div class="actions">
@@ -422,7 +440,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   <div class="subject-breakdown" id="subjectBreakdown"><div class="community-empty">Your subject statistics will appear here after a focus session.</div></div>
   <p class="community-message" id="subjectMessage">Only completed actual focus time is counted. Planned time is excluded.</p>
  </section>
-<section class="phase3-panel" id="profilePanel" aria-labelledby="profileTitle">
+<section class="phase3-panel nav-page" data-nav-page="profile" id="profilePanel" aria-labelledby="profileTitle">
  <div class="topline"><h2 id="profileTitle">Profile · الملف الشخصي</h2><span class="small" id="profileStatus">Your study identity</span></div>
  <div id="profileSignedOut" class="profile-signed-out">Log in to view your profile, sync your achievements, and keep your progress connected to your account.</div>
  <div id="profileContent" hidden>
@@ -454,7 +472,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
  <div class="achievement-grid" id="achievementGrid"></div>
 </section>
 
-<section class="phase4-panel" id="communityPanel" aria-labelledby="communityTitle">
+<section class="phase4-panel nav-page" data-nav-page="community" id="communityPanel" aria-labelledby="communityTitle">
  <div class="topline"><h2 id="communityTitle">Community · Friends & Leaderboard</h2><span class="small">Study together, grow consistently</span></div>
  <div id="communitySignedOut" class="profile-signed-out">Log in to find friends and view the focus leaderboard.</div>
  <div id="communityContent" hidden>
@@ -487,7 +505,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
  </div>
 </section>
 
-<section class="phase5-rooms-panel" id="roomsPanel" aria-labelledby="roomsTitle">
+<section class="phase5-rooms-panel nav-page" data-nav-page="rooms" id="roomsPanel" aria-labelledby="roomsTitle">
  <div class="topline"><h2 id="roomsTitle">Study Rooms · غرف الدراسة</h2><span class="small">Focus together, keep your own progress</span></div>
  <div id="roomsSignedOut" class="profile-signed-out">Log in to create or join study rooms.</div>
  <div id="roomsContent" hidden>
@@ -528,19 +546,28 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 </section>
 
 <div class="achievement-toast" id="achievementToast" role="status" aria-live="polite"><div class="achievement-toast-icon" id="achievementToastIcon">🏆</div><div><strong id="achievementToastTitle">Achievement unlocked</strong><span id="achievementToastText"></span></div></div>
-<section class="rules">
+<section class="rules nav-page" data-nav-page="home">
  <div class="rule"><strong>One regular draw every 4 hours</strong><p>سحب عادي واحد كل 4 ساعات.</p></div>
  <div class="rule"><strong>One redraw if you get 7, 8 or 9</strong><p>إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9.</p></div>
  <div class="rule"><strong>Two secret draws every 8 hours: each gives +2 or +4</strong><p>جوج سحبات سرية كل 8 ساعات، وكل سحبة كتزيدك +2 أو +4.</p></div>
 
 </section>
-<div class="footer">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS<br>
+<div class="footer nav-page" data-nav-page="home">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS<br>
  <a class="instagram-link" href="https://www.instagram.com/viro__o/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @viro__o">
   <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>
   @viro__o
  </a>
 </div>
 </div>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
+ <button type="button" data-page="home" class="active" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+ <button type="button" data-page="community"><span class="nav-icon" aria-hidden="true">✉</span><span>Friends</span></button>
+ <button type="button" data-page="leaderboard"><span class="nav-icon" aria-hidden="true">🏆</span><span>Ranking</span></button>
+ <button type="button" data-page="rooms"><span class="nav-icon" aria-hidden="true">♧</span><span>Rooms</span></button>
+ <button type="button" data-page="profile"><span class="nav-icon" aria-hidden="true">◉</span><span>Profile</span></button>
+</nav>
+
 <script>
 const KEY='studyWithViro_v2';
 const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],cardHistory:[]};
@@ -1240,8 +1267,18 @@ $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$
 $auth('friendsTab').addEventListener('click',()=>{$auth('friendsTab').classList.add('active');$auth('leaderboardTab').classList.remove('active');$auth('friendsView').hidden=false;$auth('leaderboardView').hidden=true;});
 $auth('leaderboardTab').addEventListener('click',()=>{$auth('leaderboardTab').classList.add('active');$auth('friendsTab').classList.remove('active');$auth('friendsView').hidden=true;$auth('leaderboardView').hidden=false;loadLeaderboard(activeLeaderboardPeriod);});
 document.querySelectorAll('.leaderboard-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.leaderboard-tab').forEach(x=>x.classList.toggle('active',x===b));loadLeaderboard(b.dataset.period);}));
-$auth('communityJump').addEventListener('click',()=>$auth('communityPanel').scrollIntoView({behavior:'smooth',block:'start'}));
-$auth('leaderboardJump').addEventListener('click',()=>{$auth('communityPanel').scrollIntoView({behavior:'smooth',block:'start'});$auth('leaderboardTab').click();});
+function switchMainTab(page){
+ const valid=['home','community','leaderboard','rooms','profile'];if(!valid.includes(page))return;
+ document.body.dataset.activePage=page;
+ document.querySelectorAll('#bottomNav button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(page==='leaderboard')$auth('leaderboardTab').click();
+ if(page==='community')$auth('friendsTab').click();
+ if(page==='rooms'&&currentUser)loadRooms();
+}
+document.querySelectorAll('#bottomNav button').forEach(b=>b.addEventListener('click',()=>switchMainTab(b.dataset.page)));
+$auth('communityJump').addEventListener('click',()=>switchMainTab('community'));
+$auth('leaderboardJump').addEventListener('click',()=>switchMainTab('leaderboard'));
 
 // Phase 5 · Subjects, Study Rooms and server-timed group sessions
 const DEFAULT_SUBJECTS=['Mathematics','Programming','Languages','Physics','Other'];
@@ -1386,8 +1423,8 @@ async function renderAuth(user){
  try{await loadUserStudyData(newId,generation,nextUser);if(generation!==authGeneration)return;const activeRoomFocus=await supabase.rpc('viro_my_active_room_focus');if(activeRoomFocus.error)throw activeRoomFocus.error;window.viroRoomFocusActive=!!(activeRoomFocus.data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');await startCommunityPresence();await loadFriends();await loadLeaderboard(activeLeaderboardPeriod);await loadSubjects();await loadRooms();}
  catch(e){if(generation!==authGeneration)return;console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}
 }
-$auth('roomsJump').addEventListener('click',()=>{$auth('roomsPanel').scrollIntoView({behavior:'smooth',block:'start'});if(currentUser)loadRooms();});
-$auth('profileJump').addEventListener('click',()=>$auth('profilePanel').scrollIntoView({behavior:'smooth',block:'start'}));
+$auth('roomsJump').addEventListener('click',()=>switchMainTab('rooms'));
+$auth('profileJump').addEventListener('click',()=>switchMainTab('profile'));
 $auth('authButton').addEventListener('click',async()=>{
  if(!currentUser){setAuthMode('login');openAuth();return;}
  $auth('authButton').disabled=true;const {error}=await supabase.auth.signOut();$auth('authButton').disabled=false;
