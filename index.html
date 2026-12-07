@@ -1420,6 +1420,7 @@ $auth('avatarCropStage').addEventListener('pointercancel',()=>avatarCropDragging
 $auth('avatarCropClose').addEventListener('click',closeAvatarCrop);
 $auth('avatarCropCancel').addEventListener('click',closeAvatarCrop);
 $auth('avatarCropModal').addEventListener('click',e=>{if(e.target===$auth('avatarCropModal'))closeAvatarCrop();});
+$auth('avatarCropApply').addEventListener('click',uploadAvatar);
 $auth('uploadAvatar').addEventListener('click',()=>{if(avatarCropImage)$auth('avatarCropModal').classList.add('open');else $auth('profileAvatarFile').click();});
 $auth('saveProfile').addEventListener('click',saveProfile);
 $auth('importGuestData').addEventListener('click',()=>{const count=window.viroImportGuestProgress();$auth('guestImportBox').hidden=true;renderProfileStats();profileMessage(`Guest progress imported · ${count} focus sessions`,true);});
