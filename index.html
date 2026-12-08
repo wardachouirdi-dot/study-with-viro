@@ -164,6 +164,7 @@ h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.8px}
 .auth-message{min-height:20px;font-size:12px;line-height:1.5;color:#927454;margin:12px 0 0}
 .auth-message.success{color:#c58b5b}
 .auth-note{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.auth-forgot{display:block;margin:10px auto 0;padding:4px 8px;border:0;background:transparent;color:#D96C32;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.auth-forgot:hover{text-decoration:underline}.auth-reset-form[hidden],.auth-forgot[hidden]{display:none!important}
 @media(max-width:500px){.auth-user{display:none}.auth-box{padding:21px}}
 
 
@@ -1100,7 +1101,13 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
    <label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
    <button class="auth-submit" id="authSubmit" type="submit">Log in</button>
   </form>
-  <div class="auth-divider">OR</div>
+  <button class="auth-forgot" id="forgotPasswordButton" type="button">Forgot password?</button>
+  <form id="authRecoveryForm" class="auth-reset-form" hidden>
+   <label class="auth-field"><span>New password</span><input id="authNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+   <label class="auth-field"><span>Confirm new password</span><input id="authConfirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Repeat your new password"></label>
+   <button class="auth-submit" id="authRecoverySubmit" type="submit">Save new password</button>
+  </form>
+  <div class="auth-divider" id="authDivider">OR</div>
   <button class="auth-google" id="googleAuthButton" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span>Continue with Google</span></button>
   <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
   <p class="auth-note">If email confirmation is enabled, check your inbox after creating your account.</p>
@@ -1773,8 +1780,11 @@ $auth('roomsPanel').addEventListener('click',()=>{if(currentUser&&!activeRoomId)
 window.addEventListener('online',()=>{if(activeRoomId){refreshRoomFromRealtime();roomHeartbeat();}});document.addEventListener('visibilitychange',()=>{if(activeRoomId&&document.visibilityState==='visible'){refreshRoomFromRealtime();roomHeartbeat();}});
 
 function authMessage(message, success=false) {$auth('authMessage').textContent=message;$auth('authMessage').classList.toggle('success',success);}
-function setAuthMode(mode) {authMode=mode;const login=mode==='login';$auth('loginTab').classList.toggle('active',login);$auth('signupTab').classList.toggle('active',!login);$auth('authSubmit').textContent=login?'Log in':'Create account';$auth('authPassword').autocomplete=login?'current-password':'new-password';authMessage('');}
+function setAuthMode(mode) {authMode=mode;const login=mode==='login';$auth('loginTab').classList.toggle('active',login);$auth('signupTab').classList.toggle('active',!login);$auth('loginTab').hidden=false;$auth('signupTab').hidden=false;$auth('authForm').hidden=false;$auth('authRecoveryForm').hidden=true;$auth('forgotPasswordButton').hidden=!login;$auth('authDivider').hidden=false;$auth('googleAuthButton').hidden=false;$auth('authTitle').textContent='Your Study with Viro account';$auth('authSubmit').textContent=login?'Log in':'Create account';$auth('authPassword').autocomplete=login?'current-password':'new-password';authMessage('');}
 function openAuth() {$auth('authModal').classList.add('open');setTimeout(()=>$auth('authEmail').focus(),30);}
+function showPasswordRecovery(){
+ authMode='recovery';$auth('authModal').classList.add('open');$auth('authTitle').textContent='Choose a new password';$auth('loginTab').hidden=true;$auth('signupTab').hidden=true;$auth('authForm').hidden=true;$auth('forgotPasswordButton').hidden=true;$auth('authDivider').hidden=true;$auth('googleAuthButton').hidden=true;$auth('authRecoveryForm').hidden=false;$auth('authNewPassword').value='';$auth('authConfirmPassword').value='';authMessage('Enter and confirm your new password.');setTimeout(()=>$auth('authNewPassword').focus(),30);
+}
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
@@ -1814,6 +1824,20 @@ $auth('authModal').addEventListener('click',e=>{if(e.target===$auth('authModal')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$auth('authModal').classList.remove('open');});
 $auth('loginTab').addEventListener('click',()=>setAuthMode('login'));
 $auth('signupTab').addEventListener('click',()=>setAuthMode('signup'));
+$auth('forgotPasswordButton').addEventListener('click',async()=>{
+ const email=$auth('authEmail').value.trim();if(!email){authMessage('Enter your email address first.');$auth('authEmail').focus();return;}
+ const button=$auth('forgotPasswordButton');button.disabled=true;authMessage('Sending password reset email…');
+ try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://wardachouirdi-dot.github.io/study-with-viro/'});if(error)throw error;authMessage('If an account exists for this email, a reset link has been sent. Open it to choose a new password.',true);}
+ catch(err){authMessage(err.message||'Could not send the reset email. Please try again.');}
+ finally{button.disabled=false;}
+});
+$auth('authRecoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();const password=$auth('authNewPassword').value,confirmPassword=$auth('authConfirmPassword').value;if(password.length<8){authMessage('Password must contain at least 8 characters.');return;}if(password!==confirmPassword){authMessage('The passwords do not match.');return;}
+ const button=$auth('authRecoverySubmit');button.disabled=true;button.textContent='Saving…';authMessage('');
+ try{const {error}=await supabase.auth.updateUser({password});if(error)throw error;authMessage('Password updated successfully. You can now use your new password.',true);$auth('authRecoveryForm').hidden=true;setTimeout(()=>$auth('authModal').classList.remove('open'),1800);}
+ catch(err){authMessage(err.message||'Could not update the password. Request a new reset link and try again.');}
+ finally{button.disabled=false;button.textContent='Save new password';}
+});
 $auth('googleAuthButton').addEventListener('click',async()=>{
  const button=$auth('googleAuthButton');button.disabled=true;authMessage('Redirecting to Google…');
  try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://wardachouirdi-dot.github.io/study-with-viro/'}});if(error)throw error;}
@@ -1833,10 +1857,14 @@ $auth('authForm').addEventListener('submit',async e=>{
  finally{submit.disabled=false;submit.textContent=authMode==='login'?'Log in':'Create account';}
 });
 
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY')showPasswordRecovery();
+ setTimeout(()=>renderAuth(session?.user||null),0);
+});
 const {data:{session},error:sessionError}=await supabase.auth.getSession();
 if(sessionError)console.error(sessionError);
 await renderAuth(session?.user||null);
-supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>renderAuth(session?.user||null),0);});
+if(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery')showPasswordRecovery();
 </script>
 
 </html>
