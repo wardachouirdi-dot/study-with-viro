@@ -1618,7 +1618,31 @@ function renderRooms(){const list=$auth('roomsList');list.innerHTML='';if(!roomL
   card.appendChild(deleteBtn);
  }
  list.appendChild(card);});}
-async function createRoom(e){e.preventDefault();if(!currentUser)return;const name=$auth('roomNameInput').value.trim(),description=$auth('roomDescriptionInput').value.trim(),subject=selectedSubject('roomSubjectInput','roomOtherSubject'),visibility=$auth('roomVisibilityInput').value;if(!subject||subject.length<2||subject.length>32){phase5Msg('createRoomMessage','When you choose Other, type a subject name between 2 and 32 characters.','error');return;}if(name.length<3){phase5Msg('createRoomMessage','Room name must contain at least 3 characters.','error');return;}const {data,error}=await supabase.rpc('viro_create_room',{p_name:name,p_description:description,p_subject:subject,p_visibility:visibility});if(error){roomError('createRoomMessage',error);return;}const result=Array.isArray(data)?data[0]:data;$auth('createdRoomCode').hidden=visibility!=='private';$auth('createdRoomCode').textContent=visibility==='private'?`Private room code: ${result.room_code} · Copy and share it only with invited people.`:'Public room created.';phase5Msg('createRoomMessage','Room created successfully.','success');$auth('createRoomForm').reset();await loadRooms();await openRoom(result.room_id);}
+let roomCreateInFlight=false;
+async function createRoom(e){
+ e.preventDefault();
+ if(!currentUser){phase5Msg('createRoomMessage','Log in to create a study room.','error');return;}
+ if(roomCreateInFlight)return;
+ const form=$auth('createRoomForm'),submit=form.querySelector('button[type="submit"]');
+ const name=$auth('roomNameInput').value.trim(),description=$auth('roomDescriptionInput').value.trim(),subject=selectedSubject('roomSubjectInput','roomOtherSubject'),visibility=$auth('roomVisibilityInput').value;
+ if(!subject||subject.length<2||subject.length>32){phase5Msg('createRoomMessage','When you choose Other, type a subject name between 2 and 32 characters.','error');return;}
+ if(name.length<3){phase5Msg('createRoomMessage','Room name must contain at least 3 characters.','error');return;}
+ roomCreateInFlight=true;const originalText=submit.textContent;submit.disabled=true;submit.textContent='Creating…';
+ try{
+  const {data,error}=await supabase.rpc('viro_create_room',{p_name:name,p_description:description,p_subject:subject,p_visibility:visibility});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result?.room_id)throw new Error('The server did not return the new room ID.');
+  $auth('createdRoomCode').hidden=visibility!=='private';
+  $auth('createdRoomCode').textContent=visibility==='private'?'Private room code: '+result.room_code+' · Copy and share it only with invited people.':'Public room created.';
+  phase5Msg('createRoomMessage','Room created successfully.','success');
+  form.reset();
+  await loadRooms();
+  try{await openRoom(result.room_id);}
+  catch(openError){phase5Msg('createRoomMessage','Room created, but could not open it: '+(openError?.message||'Unknown error'),'error');}
+ }catch(error){roomError('createRoomMessage',error);}
+ finally{roomCreateInFlight=false;submit.disabled=false;submit.textContent=originalText;}
+}
 $auth('createRoomForm').addEventListener('submit',createRoom);
 $auth('joinRoomCode').addEventListener('click',async()=>{const code=$auth('roomCodeInput').value.trim().toUpperCase();if(code.length!==12){phase5Msg('roomsMessage','Enter the complete 12-character private room code.','error');return;}const {data,error}=await supabase.rpc('viro_join_private_room',{p_room_code:code});if(error){roomError('roomsMessage',error);return;}const id=Array.isArray(data)?data[0]?.room_id:data?.room_id;if(!id){phase5Msg('roomsMessage','Room code was not recognized.','error');return;}$auth('roomCodeInput').value='';await loadRooms();await openRoom(id);});
 $auth('refreshRooms').addEventListener('click',loadRooms);
