@@ -339,6 +339,13 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .leaderboard-row.top-1 .leaderboard-rank{color:#bd8a29;font-size:20px}.leaderboard-row.top-2 .leaderboard-rank{color:#7f8b98;font-size:18px}.leaderboard-row.top-3 .leaderboard-rank{color:#ae7654;font-size:18px}
 .leaderboard-hours{font-size:12px;font-weight:900;color:#526276;white-space:nowrap}
 .leaderboard-current{padding:12px 14px;margin:10px 0 12px;border-radius:13px;background:#fff5e9;border:1px solid #eedbc9;font-size:12px;color:#785e49}
+.leaderboard-period-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #eceee8;border-radius:13px;background:#fff}
+.leaderboard-period-controls label{font-size:11px;font-weight:800;color:#806d5b}
+.leaderboard-period-controls input{min-width:145px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fbfcf8;color:var(--ink);font:inherit;font-size:12px}
+.leaderboard-period-controls button{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fbfcf8;color:#806d5b;font-weight:900;cursor:pointer}
+.leaderboard-period-controls button:disabled{opacity:.4;cursor:not-allowed}
+.leaderboard-range{font-size:11px;color:var(--muted);font-weight:750;margin-left:auto}
+@media(max-width:430px){.leaderboard-range{width:100%;margin-left:0}}
 .community-hidden{padding:13px;background:#f7f9f8;border:1px dashed #dfe3dc;border-radius:12px;color:#687789;font-size:12px}
 @media(max-width:650px){header{flex-wrap:wrap}.auth-tools{width:100%;justify-content:center;flex-wrap:wrap}.community-grid{grid-template-columns:1fr}.phase4-panel{padding:15px}.community-search{flex-wrap:wrap}.community-search input{flex-basis:100%}.leaderboard-hours{font-size:11px}}
 
@@ -527,6 +534,13 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
    <div class="community-card">
     <div class="topline"><h3>Focus hours ranking</h3><span class="small">Actual focus time only</span></div>
     <div class="leaderboard-tabs"><button class="leaderboard-tab active" data-period="daily" type="button">Daily</button><button class="leaderboard-tab" data-period="weekly" type="button">Weekly</button><button class="leaderboard-tab" data-period="monthly" type="button">Monthly</button></div>
+    <div class="leaderboard-period-controls">
+     <button id="leaderboardPrev" type="button" aria-label="Previous period">←</button>
+     <label for="leaderboardDate">Period date</label>
+     <input id="leaderboardDate" type="date">
+     <button id="leaderboardNext" type="button" aria-label="Next period">→</button>
+     <span class="leaderboard-range" id="leaderboardRange"></span>
+    </div>
     <div id="leaderboardCurrent" class="leaderboard-current">Your position will appear here.</div>
     <div class="leaderboard-list" id="leaderboardList"><div class="community-empty">Loading leaderboard…</div></div>
     <p class="community-message" id="leaderboardMessage" aria-live="polite">Rankings use completed actual focus time. The weekly leader gets a medal 🏅 and the monthly leader gets a star ⭐, shown beside their username to everyone. You can rank first even if you are the only active participant.</p>
@@ -1196,6 +1210,8 @@ if ("serviceWorker" in navigator) {
  const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
+ Object.assign(dictionaries.fr,{"Period date":"Date de la période","Previous period":"Période précédente","Next period":"Période suivante"});
+ Object.assign(dictionaries.ar,{"Period date":"تاريخ الفترة","Previous period":"الفترة السابقة","Next period":"الفترة التالية"});
  function translateValue(value){
   const raw=String(value??'');let key=raw;
   for(const lang of Object.keys(reverse)){if(reverse[lang][raw]){key=reverse[lang][raw];break;}}
@@ -1434,7 +1450,7 @@ $auth('importGuestData').addEventListener('click',()=>{const count=window.viroIm
 
 
 // Phase 4 · privacy-preserving community features
-let activeLeaderboardPeriod='daily',presenceTimer=null,communityRefreshTimer=null;
+let activeLeaderboardPeriod='daily',activeLeaderboardDate='',presenceTimer=null,communityRefreshTimer=null;
 function communityMessage(id,message,type=''){const el=$auth(id);if(!el)return;el.textContent=message;el.className='community-message'+(type?' '+type:'');}
 let notificationRows=[],knownNotificationIds=new Set(),notificationFirstLoad=false;
 function renderNotifications(){
@@ -1525,15 +1541,30 @@ async function loadFriends(){if(!currentUser)return;
  communityMessage('friendsMessage',`${f.data?.length||0} friend(s) · Online status updates every minute.`,'success');
 }
 function getClientStudyDay(){const d=new Date();if(d.getHours()<2)d.setDate(d.getDate()-1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function leaderboardDateObject(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
+function leaderboardDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
+function shiftLeaderboardDate(key,step,period){const d=leaderboardDateObject(key);if(period==='weekly')d.setDate(d.getDate()+step*7);else if(period==='monthly'){d.setDate(1);d.setMonth(d.getMonth()+step);}else d.setDate(d.getDate()+step);return leaderboardDateKey(d);}
+function updateLeaderboardDateControls(){
+ const input=$auth('leaderboardDate'),prev=$auth('leaderboardPrev'),next=$auth('leaderboardNext'),range=$auth('leaderboardRange');if(!input)return;
+ const today=getClientStudyDay();input.max=today;if(!activeLeaderboardDate||activeLeaderboardDate>today)activeLeaderboardDate=today;input.value=activeLeaderboardDate;
+ prev.setAttribute('aria-label',window.viroTranslate?.('Previous period')||'Previous period');next.setAttribute('aria-label',window.viroTranslate?.('Next period')||'Next period');
+ const nextDate=shiftLeaderboardDate(activeLeaderboardDate,1,activeLeaderboardPeriod);next.disabled=nextDate>today;
+ const selected=leaderboardDateObject(activeLeaderboardDate);let from=selected,to=selected;
+ if(activeLeaderboardPeriod==='weekly'){from=new Date(selected);from.setDate(from.getDate()-(from.getDay()+6)%7);to=new Date(from);to.setDate(to.getDate()+6);if(to>leaderboardDateObject(today))to=leaderboardDateObject(activeLeaderboardDate);}
+ if(activeLeaderboardPeriod==='monthly'){from=new Date(selected.getFullYear(),selected.getMonth(),1);to=new Date(selected.getFullYear(),selected.getMonth()+1,0);if(to>leaderboardDateObject(today))to=leaderboardDateObject(activeLeaderboardDate);}
+ const locale=document.documentElement.lang==='ar'?'ar-MA':document.documentElement.lang==='fr'?'fr-FR':'en-GB';
+ const fmt=d=>d.toLocaleDateString(locale,{day:'numeric',month:'short',year:'numeric'});
+ range.textContent=activeLeaderboardPeriod==='daily'?fmt(from):fmt(from)+' – '+fmt(to);
+}
 function renderLeaderboard(rows){const list=$auth('leaderboardList');list.innerHTML='';const me=rows?.find(x=>x.is_me);if(me)$auth('leaderboardCurrent').textContent=`Your rank: #${me.rank} · ${formatDuration(me.total_ms)}`;
  else if(profileRow?.show_on_leaderboard===false)$auth('leaderboardCurrent').textContent='You are hidden from the public leaderboard. Change this in Profile privacy settings.';
  else $auth('leaderboardCurrent').textContent='Your position is not ranked yet. Complete and sync a focus session to appear.';
  if(!rows?.length){list.innerHTML='<div class="community-empty">No focus sessions have been recorded for this period yet.</div>';return;}
  rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';if(u.avatar_url){const img=document.createElement('img');img.src=u.avatar_url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();avatar.appendChild(img);}else avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);if(u.rank===1&&activeLeaderboardPeriod==='weekly'){const award=document.createElement('span');award.className='leaderboard-award';award.textContent='🏅 Weekly leader';copy.appendChild(award);}else if(u.rank===1&&activeLeaderboardPeriod==='monthly'){const award=document.createElement('span');award.className='leaderboard-award';award.textContent='⭐ Monthly leader';copy.appendChild(award);}const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
 }
-async function loadLeaderboard(period=activeLeaderboardPeriod){if(!currentUser)return;activeLeaderboardPeriod=period;communityMessage('leaderboardMessage','Updating rankings…');const {data,error}=await supabase.rpc('viro_get_leaderboard',{p_period:period,p_today:getClientStudyDay()});if(error){communityMessage('leaderboardMessage',error.message,'error');$auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Check the Phase 4 SQL setup.</div>';return;}renderLeaderboard(data||[]);communityMessage('leaderboardMessage','Rankings use actual recorded focus time, not planned hours.','success');}
-window.viroLoadLeaderboard=()=>loadLeaderboard(activeLeaderboardPeriod);
-function startCommunityPresence(){stopCommunityPresence();const ping=async()=>{if(!currentUser||document.visibilityState==='hidden')return;const {error}=await supabase.rpc('viro_presence_ping');if(error)console.warn('Presence update failed:',error.message);};ping();loadNotifications(false);presenceTimer=setInterval(ping,60000);communityRefreshTimer=setInterval(()=>{if(currentUser){loadFriends();loadLeaderboard(activeLeaderboardPeriod);loadNotifications(true);}},30000);document.addEventListener('visibilitychange',onCommunityVisibility);}
+async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLeaderboardDate){if(!currentUser)return;activeLeaderboardPeriod=period;activeLeaderboardDate=dateKey||getClientStudyDay();if(activeLeaderboardDate>getClientStudyDay())activeLeaderboardDate=getClientStudyDay();updateLeaderboardDateControls();communityMessage('leaderboardMessage','Updating rankings…');const {data,error}=await supabase.rpc('viro_get_leaderboard',{p_period:period,p_today:activeLeaderboardDate});if(error){communityMessage('leaderboardMessage',error.message,'error');$auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Check the Phase 4 SQL setup.</div>';return;}renderLeaderboard(data||[]);communityMessage('leaderboardMessage','Rankings use actual recorded focus time, not planned hours.','success');}
+window.viroLoadLeaderboard=()=>loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
+function startCommunityPresence(){stopCommunityPresence();const ping=async()=>{if(!currentUser||document.visibilityState==='hidden')return;const {error}=await supabase.rpc('viro_presence_ping');if(error)console.warn('Presence update failed:',error.message);};ping();loadNotifications(false);presenceTimer=setInterval(ping,60000);communityRefreshTimer=setInterval(()=>{if(currentUser){loadFriends();loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);loadNotifications(true);}},30000);document.addEventListener('visibilitychange',onCommunityVisibility);}
 function onCommunityVisibility(){if(currentUser&&document.visibilityState==='visible'){supabase.rpc('viro_presence_ping');loadFriends();loadNotifications(true);}}
 function stopCommunityPresence(){if(presenceTimer)clearInterval(presenceTimer);if(communityRefreshTimer)clearInterval(communityRefreshTimer);presenceTimer=communityRefreshTimer=null;document.removeEventListener('visibilitychange',onCommunityVisibility);}
 $auth('friendSearchForm').addEventListener('submit',e=>{e.preventDefault();searchUsers();});
@@ -1541,6 +1572,9 @@ $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$
 $auth('friendsTab').addEventListener('click',()=>{$auth('friendsTab').classList.add('active');$auth('leaderboardTab').classList.remove('active');$auth('friendsView').hidden=false;$auth('leaderboardView').hidden=true;});
 $auth('leaderboardTab').addEventListener('click',()=>{$auth('leaderboardTab').classList.add('active');$auth('friendsTab').classList.remove('active');$auth('friendsView').hidden=true;$auth('leaderboardView').hidden=false;loadLeaderboard(activeLeaderboardPeriod);});
 document.querySelectorAll('.leaderboard-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.leaderboard-tab').forEach(x=>x.classList.toggle('active',x===b));loadLeaderboard(b.dataset.period);}));
+$auth('leaderboardPrev').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod,shiftLeaderboardDate(activeLeaderboardDate||getClientStudyDay(),-1,activeLeaderboardPeriod)));
+$auth('leaderboardNext').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod,shiftLeaderboardDate(activeLeaderboardDate||getClientStudyDay(),1,activeLeaderboardPeriod)));
+$auth('leaderboardDate').addEventListener('change',e=>{if(e.target.value)loadLeaderboard(activeLeaderboardPeriod,e.target.value);});
 $auth('communityJump').addEventListener('click',()=>window.viroSwitchTab('community'));
 $auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('leaderboard'));
 
