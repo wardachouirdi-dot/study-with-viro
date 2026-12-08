@@ -304,6 +304,10 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 @media(max-width:430px){.phase3-panel{padding:15px}.profile-form{grid-template-columns:1fr}.profile-field.full{grid-column:auto}.achievement-grid{grid-template-columns:1fr}.achievement-card{padding:12px}.profile-avatar{width:68px;height:68px}}
 
 
+
+.friend-row-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.friend-row-actions .community-action{padding:8px 9px;font-size:10px}.friend-chat-messages{height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:13px}.friend-chat-bubble{max-width:82%;padding:9px 12px;border-radius:14px;background:#f5e8dc;align-self:flex-start;overflow-wrap:anywhere;font-size:12px}.friend-chat-bubble.mine{background:#dceee7;align-self:flex-end}.friend-chat-bubble small{display:block;color:#778078;font-size:9px;margin-top:4px}.friend-chat-form{display:flex;gap:8px;margin-top:10px}.friend-chat-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}.friend-profile-summary{display:flex;align-items:center;gap:12px}.friend-profile-summary .community-avatar{width:54px;height:54px}.friend-profile-summary strong{display:block}.friend-profile-summary small{color:var(--muted)}
+@media(max-width:560px){.community-user{flex-wrap:wrap}.friend-row-actions{width:100%;justify-content:flex-start}}
+
 /* Phase 4 · Friends and leaderboard */
 .phase4-panel{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow)}
 .community-tabs,.leaderboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
@@ -529,6 +533,16 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
     <div class="community-card"><h3>Sent requests</h3><div class="community-list" id="outgoingRequests"><div class="community-empty">No pending requests sent.</div></div></div>
    </div>
    <div class="community-card" style="margin-top:14px"><h3>My friends</h3><div class="community-list" id="friendsList"><div class="community-empty">Your friends will appear here after they accept your request.</div></div><p class="community-message" id="friendsMessage" aria-live="polite"></p></div>
+   <div class="community-card friend-chat-card" id="friendChatPanel" hidden style="margin-top:14px">
+    <div class="topline"><h3 id="friendChatTitle">Private chat</h3><button class="community-action secondary" type="button" id="closeFriendChat">Close</button></div>
+    <div id="friendChatMessages" class="friend-chat-messages"><div class="community-empty">Select a friend to start chatting.</div></div>
+    <form id="friendChatForm" class="friend-chat-form"><input id="friendChatInput" type="text" maxlength="2000" placeholder="Write a message…" autocomplete="off" required><button class="community-action" type="submit">Send</button></form>
+    <p class="community-message" id="friendChatStatus" aria-live="polite"></p>
+   </div>
+   <div class="community-card friend-profile-card" id="friendQuickProfile" hidden style="margin-top:14px">
+    <div class="topline"><h3>Friend profile</h3><button class="community-action secondary" type="button" id="closeFriendProfile">Close</button></div>
+    <div id="friendProfileContent"></div>
+   </div>
   </div>
   <div id="leaderboardView" hidden>
    <div class="community-card">
@@ -1509,7 +1523,12 @@ function makeUserRow(user,actionLabel,action,extra=''){
  const avatar=document.createElement('div');avatar.className='community-avatar';
  if(user.avatar_url){const img=document.createElement('img');img.src=user.avatar_url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{avatar.textContent=(user.username||'?').slice(0,1).toUpperCase();};avatar.appendChild(img);}else avatar.textContent=(user.username||'?').slice(0,1).toUpperCase();
  const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=user.username||'Student';const sub=document.createElement('small');sub.textContent=extra;copy.append(name,sub);row.append(avatar,copy);
- if(actionLabel && action){const btn=document.createElement('button');btn.type='button';btn.className='community-action'+(action==='remove'?' danger':action==='decline'?' secondary':'');btn.textContent=actionLabel;btn.addEventListener('click',()=>actionHandler(action,user.user_id,btn));row.appendChild(btn);}
+ if(actionLabel && action){const btn=document.createElement('button');btn.type='button';btn.className='community-action danger';btn.textContent=actionLabel;btn.addEventListener('click',()=>actionHandler(action,user.user_id,btn));row.appendChild(btn);}
+ if(extra==='Online'||extra==='Offline'){
+  const actions=document.createElement('div');actions.className='friend-row-actions';
+  const add=(label,fn,secondary=true)=>{const b=document.createElement('button');b.type='button';b.className='community-action'+(secondary?' secondary':'');b.textContent=label;b.addEventListener('click',fn);actions.appendChild(b);};
+  add('Message',()=>openDirectChat(user),false);add('View profile',()=>showFriendProfile(user));add('Invite to room',()=>inviteFriendToRoom(user));row.appendChild(actions);
+ }
  return row;
 }
 async function actionHandler(action,userId,button){if(!currentUser)return;button.disabled=true;try{
@@ -1526,20 +1545,22 @@ async function searchUsers(){if(!currentUser)return;const q=$auth('friendSearchI
 }
 async function loadFriends(){if(!currentUser)return;
  const [f,r]=await Promise.all([supabase.rpc('viro_list_friends'),supabase.rpc('viro_list_friend_requests')]);
- if(f.error||r.error){
-  const details=[f.error&&('Friends list: '+f.error.message),r.error&&('Requests list: '+r.error.message)].filter(Boolean).join(' · ');
-  const message='Could not load friends: '+details+' · Verify the Phase 4 SQL is installed in the same Supabase project used by this page.';
-  ['friendsList','incomingRequests','outgoingRequests'].forEach(id=>{$auth(id).innerHTML='<div class="community-empty">'+safeText(message)+'</div>';});
-  communityMessage('friendsMessage',message,'error');console.error('Friend loading failed',{friendsError:f.error,requestsError:r.error});return;
- }
+ if(f.error||r.error){const details=[f.error&&('Friends list: '+f.error.message),r.error&&('Requests list: '+r.error.message)].filter(Boolean).join(' · ');const message='Could not load friends: '+details+' · Verify the Phase 4 SQL is installed in the same Supabase project used by this page.';['friendsList','incomingRequests','outgoingRequests'].forEach(id=>{$auth(id).innerHTML='<div class="community-empty">'+safeText(message)+'</div>';});communityMessage('friendsMessage',message,'error');console.error('Friend loading failed',{friendsError:f.error,requestsError:r.error});return;}
  const friends=$auth('friendsList');friends.innerHTML='';if(!f.data?.length)friends.innerHTML='<div class="community-empty">No friends yet. Search for a username and send a request to get started.</div>';
  (f.data||[]).forEach(u=>{const status=u.is_online?'Online':'Offline';const row=makeUserRow(u,'Remove','remove',status);const dot=document.createElement('span');dot.className='presence-dot'+(u.is_online?' online':'');row.querySelector('.community-user-copy small').prepend(dot);friends.appendChild(row);});
  const incoming=$auth('incomingRequests'),outgoing=$auth('outgoingRequests');incoming.innerHTML='';outgoing.innerHTML='';const ins=(r.data||[]).filter(x=>x.direction==='incoming'),outs=(r.data||[]).filter(x=>x.direction==='outgoing');
  if(!ins.length)incoming.innerHTML='<div class="community-empty">No incoming friend requests.</div>';if(!outs.length)outgoing.innerHTML='<div class="community-empty">No pending requests sent.</div>';
- ins.forEach(u=>{const row=makeUserRow(u,'Accept','accept','Wants to connect');const decline=document.createElement('button');decline.type='button';decline.className='community-action secondary';decline.textContent='Decline';decline.addEventListener('click',()=>actionHandler('decline',u.user_id,decline));row.appendChild(decline);incoming.appendChild(row);});
- outs.forEach(u=>outgoing.appendChild(makeUserRow(u,'Pending','', 'Waiting for response')));
+ ins.forEach(u=>{const row=makeUserRow(u,'Accept','accept','Wants to connect');const decline=document.createElement('button');decline.type='button';decline.className='community-action secondary';decline.textContent='Decline';decline.addEventListener('click',()=>actionHandler('decline',u.user_id,decline));row.appendChild(decline);incoming.appendChild(row);});outs.forEach(u=>outgoing.appendChild(makeUserRow(u,'Pending','', 'Waiting for response')));
  communityMessage('friendsMessage',`${f.data?.length||0} friend(s) · Online status updates every minute.`,'success');
 }
+let activeDirectFriend=null, directChatChannel=null;
+function renderDirectMessages(rows){const box=$auth('friendChatMessages');box.innerHTML='';if(!rows?.length){box.innerHTML='<div class="community-empty">No messages yet. Say hello to start the conversation.</div>';return;}rows.slice().reverse().forEach(m=>{const bubble=document.createElement('div');bubble.className='friend-chat-bubble'+(m.sender_id===currentUser.id?' mine':'');const body=document.createElement('div');body.textContent=m.body;const meta=document.createElement('small');meta.textContent=new Date(m.created_at).toLocaleString();bubble.append(body,meta);box.appendChild(bubble);});box.scrollTop=box.scrollHeight;}
+async function loadDirectMessages(){if(!activeDirectFriend||!currentUser)return;const id=activeDirectFriend.user_id;const {data,error}=await supabase.rpc('viro_direct_messages_with',{p_friend:id});if(error){communityMessage('friendChatStatus',error.message,'error');return;}if(activeDirectFriend?.user_id===id)renderDirectMessages(data||[]);}
+async function openDirectChat(user){activeDirectFriend=user;$auth('friendChatPanel').hidden=false;$auth('friendQuickProfile').hidden=true;$auth('friendChatTitle').textContent='Chat with '+(user.username||'friend');$auth('friendChatMessages').innerHTML='<div class="community-empty">Loading conversation…</div>';communityMessage('friendChatStatus','','');await loadDirectMessages();if(!directChatChannel){directChatChannel=supabase.channel('viro-direct-chat-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages'},payload=>{const m=payload.new;if(activeDirectFriend&&(m.sender_id===activeDirectFriend.user_id||m.recipient_id===activeDirectFriend.user_id))loadDirectMessages();}).subscribe();}}
+async function sendDirectChatMessage(e){e.preventDefault();if(!activeDirectFriend)return;const input=$auth('friendChatInput'),body=input.value.trim();if(!body)return;const submit=$auth('friendChatForm').querySelector('button');submit.disabled=true;try{const {error}=await supabase.rpc('viro_send_direct_message',{p_friend:activeDirectFriend.user_id,p_body:body});if(error)throw error;input.value='';await loadDirectMessages();}catch(err){communityMessage('friendChatStatus',err.message||'Could not send message.','error');}finally{submit.disabled=false;input.focus();}}
+function showFriendProfile(user){$auth('friendChatPanel').hidden=true;$auth('friendQuickProfile').hidden=false;const host=$auth('friendProfileContent');host.innerHTML='';const row=document.createElement('div');row.className='friend-profile-summary';const avatar=document.createElement('div');avatar.className='community-avatar';if(user.avatar_url){const img=document.createElement('img');img.src=user.avatar_url;img.alt='';avatar.appendChild(img);}else avatar.textContent=(user.username||'?').slice(0,1).toUpperCase();const copy=document.createElement('div');const name=document.createElement('strong');name.textContent=user.username||'Student';const status=document.createElement('small');status.textContent=user.is_online?'Online now':'Offline';copy.append(name,status);row.append(avatar,copy);host.appendChild(row);}
+async function inviteFriendToRoom(user){try{const {data,error}=await supabase.rpc('viro_my_invitable_rooms');if(error)throw error;if(!data?.length){communityMessage('friendsMessage','Join or create a study room first, then you can invite a friend.','error');return;}const choices=data.map((r,i)=>`${i+1}. ${r.name} (${r.subject}, ${r.visibility})`).join('\\n');const answer=window.prompt('Choose a room number to invite '+(user.username||'your friend')+':\\n'+choices);if(answer===null)return;const index=Number(answer)-1;if(!Number.isInteger(index)||index<0||index>=data.length){communityMessage('friendsMessage','Invalid room selection.','error');return;}const {error:inviteError}=await supabase.rpc('viro_invite_friend_to_room',{p_room_id:data[index].room_id,p_friend:user.user_id});if(inviteError)throw inviteError;communityMessage('friendsMessage',(user.username||'Your friend')+' has been added to '+data[index].name+'.','success');}catch(err){communityMessage('friendsMessage',err.message||'Could not invite friend.','error');}}
+$auth('friendChatForm').addEventListener('submit',sendDirectChatMessage);$auth('closeFriendChat').addEventListener('click',()=>{$auth('friendChatPanel').hidden=true;activeDirectFriend=null;});$auth('closeFriendProfile').addEventListener('click',()=>{$auth('friendQuickProfile').hidden=true;});
 function getClientStudyDay(){const d=new Date();if(d.getHours()<2)d.setDate(d.getDate()-1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function leaderboardDateObject(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
 function leaderboardDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
