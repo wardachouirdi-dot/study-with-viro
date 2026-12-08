@@ -536,7 +536,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
     <div class="leaderboard-tabs"><button class="leaderboard-tab active" data-period="daily" type="button">Daily</button><button class="leaderboard-tab" data-period="weekly" type="button">Weekly</button><button class="leaderboard-tab" data-period="monthly" type="button">Monthly</button></div>
     <div class="leaderboard-period-controls">
      <button id="leaderboardPrev" type="button" aria-label="Previous period">←</button>
-     <label for="leaderboardDate">Period date</label>
+     <label id="leaderboardDateLabel" for="leaderboardDate">Period date</label>
      <input id="leaderboardDate" type="date">
      <button id="leaderboardNext" type="button" aria-label="Next period">→</button>
      <span class="leaderboard-range" id="leaderboardRange"></span>
@@ -1546,7 +1546,7 @@ function leaderboardDateKey(date){return [date.getFullYear(),String(date.getMont
 function shiftLeaderboardDate(key,step,period){const d=leaderboardDateObject(key);if(period==='weekly')d.setDate(d.getDate()+step*7);else if(period==='monthly'){d.setDate(1);d.setMonth(d.getMonth()+step);}else d.setDate(d.getDate()+step);return leaderboardDateKey(d);}
 function updateLeaderboardDateControls(){
  const input=$auth('leaderboardDate'),prev=$auth('leaderboardPrev'),next=$auth('leaderboardNext'),range=$auth('leaderboardRange');if(!input)return;
- const today=getClientStudyDay();input.max=today;if(!activeLeaderboardDate||activeLeaderboardDate>today)activeLeaderboardDate=today;input.value=activeLeaderboardDate;
+ const today=getClientStudyDay();input.max=today;if(!activeLeaderboardDate||activeLeaderboardDate>today)activeLeaderboardDate=today;input.value=activeLeaderboardDate;$auth('leaderboardDateLabel').textContent=window.viroTranslate?.('Period date')||'Period date';
  prev.setAttribute('aria-label',window.viroTranslate?.('Previous period')||'Previous period');next.setAttribute('aria-label',window.viroTranslate?.('Next period')||'Next period');
  const nextDate=shiftLeaderboardDate(activeLeaderboardDate,1,activeLeaderboardPeriod);next.disabled=nextDate>today;
  const selected=leaderboardDateObject(activeLeaderboardDate);let from=selected,to=selected;
@@ -1575,6 +1575,7 @@ document.querySelectorAll('.leaderboard-tab').forEach(b=>b.addEventListener('cli
 $auth('leaderboardPrev').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod,shiftLeaderboardDate(activeLeaderboardDate||getClientStudyDay(),-1,activeLeaderboardPeriod)));
 $auth('leaderboardNext').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod,shiftLeaderboardDate(activeLeaderboardDate||getClientStudyDay(),1,activeLeaderboardPeriod)));
 $auth('leaderboardDate').addEventListener('change',e=>{if(e.target.value)loadLeaderboard(activeLeaderboardPeriod,e.target.value);});
+$auth('languageSelect').addEventListener('change',()=>updateLeaderboardDateControls());
 $auth('communityJump').addEventListener('click',()=>window.viroSwitchTab('community'));
 $auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('leaderboard'));
 
