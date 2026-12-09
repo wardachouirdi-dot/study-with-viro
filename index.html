@@ -902,6 +902,7 @@ function renderProgress(){
  $('goalProgressFill').style.width=!hasGoal?'0%':goalHours===0?'100%':Math.min(100,v/goal*100)+'%';
  $('goalStatus').textContent=!hasGoal?'Waiting for cards':goalCompleted?'Completed today':'Daily progress';
  $('goalCongrats').hidden=!goalCompleted;
+ $('goalCongrats').textContent=hasGoal&&goalHours===0?'Your 0h Daily Goal is automatically complete.':'Daily goal completed. Excellent work — you reached your target today!';
  const st=streakStats(t,goals);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';
  const todayDate=keyDate(today),weekStart=statsWeekStart(selectedStatsWeekOffset),weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
  const currentWeek=selectedStatsWeekOffset===0,visibleEnd=currentWeek&&weekEnd>todayDate?todayDate:weekEnd;
