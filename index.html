@@ -276,6 +276,11 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .stats-heading{margin-top:25px!important;margin-bottom:10px!important}.stats-tabs{display:flex;gap:7px;flex-wrap:wrap}.stats-tab{border:1px solid #e9e5df;background:#f7f9f8;color:#526276;padding:8px 15px;border-radius:999px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.stats-tab.active{background:#f47735;color:white;border-color:#f47735}
 .stats-total{margin:14px 0;padding:15px;border-radius:15px;background:linear-gradient(120deg,#fff4e7,#eff9f6);display:flex;align-items:baseline;gap:10px}.stats-total strong{font-size:30px;color:#243247}.stats-total span{font-size:12px;color:#687789}
 .activity-title{font-size:12px;font-weight:850;color:#526276;margin-bottom:10px}.activity-chart{height:124px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding:5px 0}
+.stats-week-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 10px;padding:9px 10px;border:1px solid #e9e5df;border-radius:12px;background:#fff}
+.stats-week-controls button{border:1px solid #e9e5df;background:#f7f9f8;color:#526276;border-radius:9px;padding:8px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.stats-week-controls button:disabled{opacity:.4;cursor:not-allowed}.stats-week-controls strong{font-size:11px;color:#526276;text-align:center}
+.rules-heading{grid-column:1/-1;margin-bottom:2px}.rules-heading h2{margin:0 0 5px;font-size:17px;color:#34445a}.rules-heading p{margin:0;color:#82909b;font-size:11px;line-height:1.5}
+.leaderboard-award-inline{display:inline-block;margin-left:6px;vertical-align:1px;font-size:14px;line-height:1}
 .activity-day{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}.activity-bar-wrap{height:88px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:#f5f7f5;border-radius:8px 8px 4px 4px;overflow:hidden}.activity-bar{width:65%;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#55b9a5,#26A69A)}
 .activity-day small{font-size:9px;color:#82909B}.activity-day b{font-size:9px;color:#526276}.stats-footnote,.sync-status{font-size:10px;color:#82909B;margin-top:10px}.sync-status{padding-top:9px;border-top:1px solid #f0e4d8}
 @media(max-width:500px){.progress-panel{padding:15px}.streak-row{gap:6px}.streak-row>div{padding:9px}.streak-row strong{font-size:12px}.activity-chart{gap:4px}}
@@ -447,6 +452,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
 
+ <section class="special"><div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div><button class="secret-card" id="specialDraw" type="button"><span class="secret-back"><span class="secret-fox">狐</span></span><span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span><span class="secret-arrow">↗</span></button></section>
  <section class="progress-panel" id="progressPanel">
   <div class="topline"><h2>Daily goal · الهدف اليومي</h2><span class="small" id="goalStatus">Daily progress</span></div>
   <div class="goal-editor"><label>Today's target · calculated from your UNO cards</label><strong id="goalCardTotal" style="font-size:24px;color:#243247">0h</strong><p class="small" id="goalCardBreakdown">Draw cards to build today's target.</p></div>
@@ -456,7 +462,8 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   <div class="topline stats-heading"><h2>Statistics · الإحصائيات</h2><span class="small">Actual focus time</span></div>
   <div class="stats-tabs"><button class="stats-tab active" data-period="daily">Daily</button><button class="stats-tab" data-period="weekly">Weekly</button><button class="stats-tab" data-period="monthly">Monthly</button><button class="stats-tab" data-period="total">Total</button></div>
   <div class="stats-total"><strong id="periodTotal">0h</strong><span id="periodCaption">Focused today</span></div>
-  <div class="activity-title">Recent daily activity · آخر 7 أيام</div><div class="activity-chart" id="activityChart"></div>
+  <div class="stats-week-controls"><button id="statsWeekPrev" type="button">← Previous week</button><strong id="statsWeekLabel">This week</strong><button id="statsWeekNext" type="button" disabled>Next week →</button></div>
+  <div class="activity-title" id="activityTitle">Daily activity · this week</div><div class="activity-chart" id="activityChart"></div>
   <div class="stats-footnote">Only recorded focus time is counted. Paused time is excluded.</div><div class="sync-status" id="syncStatus">Local data · sign in to sync across devices</div>
  </section>
  <div class="toast" id="toast" aria-live="polite"></div>
@@ -464,14 +471,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
   <span class="pill" id="cooldown">Next regular draw: available now</span>
   <span class="pill">Redraw available only for 7–9</span>
  </div>
- <section class="special">
-  <div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div>
-  <button class="secret-card" id="specialDraw">
-   <span class="secret-back"><span class="secret-fox">狐</span></span>
-   <span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span>
-   <span class="secret-arrow">↗</span>
-  </button>
- </section>
+
  <section class="phase5-subject-panel nav-page" data-nav-page="home" id="subjectStatsPanel">
   <div class="topline"><h2>Subjects · المواد الدراسية</h2><span class="small">Your actual focus time by subject</span></div>
   <div class="subject-add-row"><input id="customSubjectInput" maxlength="32" placeholder="Add a custom subject…"><button class="secondary" id="addCustomSubject" type="button">Add subject</button></div>
@@ -606,10 +606,12 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 
 <div class="achievement-toast" id="achievementToast" role="status" aria-live="polite"><div class="achievement-toast-icon" id="achievementToastIcon">🏆</div><div><strong id="achievementToastTitle">Achievement unlocked</strong><span id="achievementToastText"></span></div></div>
 <section class="rules nav-page" data-nav-page="home">
- <div class="rule"><strong>One regular draw every 4 hours</strong><p>سحب عادي واحد كل 4 ساعات.</p></div>
- <div class="rule"><strong>One redraw if you get 7, 8 or 9</strong><p>إعادة سحب واحدة إذا حصلت على 7 أو 8 أو 9.</p></div>
- <div class="rule"><strong>Two secret draws every 8 hours: each gives +2 or +4</strong><p>جوج سحبات سرية كل 8 ساعات، وكل سحبة كتزيدك +2 أو +4.</p></div>
-
+ <div class="rules-heading"><h2>Game rules · قواعد اللعبة</h2><p>How Study with Viro turns card draws into a daily study target.</p></div>
+ <div class="rule"><strong>1. Regular draw · السحب العادي</strong><p>One regular card every 4 hours. Its number adds the same number of focus hours to your Daily Goal.</p></div>
+ <div class="rule"><strong>2. Redraw · إعادة السحب</strong><p>If your regular card is 7, 8 or 9, you can redraw once. The new card replaces the previous result.</p></div>
+ <div class="rule"><strong>3. Secret cards · البطاقات السرية</strong><p>Get 2 secret draws every 8 hours. Each secret card adds either +2 or +4 hours to your target.</p></div>
+ <div class="rule"><strong>4. Daily Goal · الهدف اليومي</strong><p>Your Daily Goal is the sum of all regular and secret card hours for that study day. Your progress fills as you record actual Focus Timer time. When you reach the target, the goal is complete. If your card total is 0h, the goal is automatically complete and the progress bar is full.</p></div>
+ <div class="rule"><strong>5. Weekly & monthly leaders · أبطال الأسبوع والشهر</strong><p>The first-place weekly student earns a medal 🏅. The first-place monthly student earns a star ⭐. The award appears beside the username in the leaderboard so everyone can recognize the leader.</p></div>
 </section>
 <div class="footer nav-page" data-nav-page="home">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS<br>
  <a class="instagram-link" href="https://www.instagram.com/viro__o/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @viro__o">
@@ -881,24 +883,41 @@ function restoreFocus(){
  if(s.status==='completed')$('nextSessionPicker').hidden=false;
 }
 
-let selectedStatsPeriod='daily';
+let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
 function dailyTotals(){const t={};(data.sessionHistory||[]).forEach(x=>{if(x.studyDay)t[x.studyDay]=(t[x.studyDay]||0)+(Number(x.actualMs)||0);});const s=data.focusSession;if(s&&['running','paused'].includes(s.status)&&s.studyDay)t[s.studyDay]=(t[s.studyDay]||0)+sessionElapsed(s);return t;}
 function streakStats(actual,goals){const days=Object.keys(goals).filter(k=>(goals[k]||0)>0&&(actual[k]||0)>=goals[k]*3600000).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,today=localStudyDayKey(),k=days.includes(today)?today:keyOffset(today,-1);while(days.includes(k)){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30};}
+function statsWeekStart(offset=0){const d=keyDate(localStudyDayKey());d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);d.setHours(0,0,0,0);return d;}
+function statsDateLabel(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
 function renderProgress(){
- if(!$('progressPanel'))return;const t=dailyTotals(),goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0,goalHours=goals[today]||0,goal=goalHours*3600000;
- $('goalCardTotal').textContent=goalHours+'h';$('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>x.studyDay===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:"Draw cards to build today’s target.";
- $('goalTodayTime').textContent=formatDuration(v)+' studied';$('goalRemaining').textContent=!goal?'Draw cards to set a goal':v>=goal?'Goal completed':formatDuration(goal-v)+' remaining';
- $('goalProgressFill').style.width=goal?Math.min(100,v/goal*100)+'%':'0%';$('goalStatus').textContent=!goal?'Waiting for cards':v>=goal?'Completed today':'Daily progress';$('goalCongrats').hidden=!goal||v<goal;
+ if(!$('progressPanel'))return;
+ const t=dailyTotals(),goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0;
+ const hasGoal=Object.prototype.hasOwnProperty.call(goals,today),goalHours=goals[today]||0,goal=goalHours*3600000;
+ const goalCompleted=hasGoal&&(goalHours===0||v>=goal);
+ $('goalCardTotal').textContent=goalHours+'h';
+ $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>x.studyDay===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
+ $('goalTodayTime').textContent=formatDuration(v)+' studied';
+ $('goalRemaining').textContent=!hasGoal?'Draw cards to set a goal':goalCompleted?'Goal completed':formatDuration(goal-v)+' remaining';
+ $('goalProgressFill').style.width=!hasGoal?'0%':goalHours===0?'100%':Math.min(100,v/goal*100)+'%';
+ $('goalStatus').textContent=!hasGoal?'Waiting for cards':goalCompleted?'Completed today':'Daily progress';
+ $('goalCongrats').hidden=!goalCompleted;
  const st=streakStats(t,goals);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';
- const td=keyDate(today);let from=null,to=null,cap='All recorded focus time';
- if(selectedStatsPeriod==='daily'){from=td;to=td;cap='Focused today';}
- if(selectedStatsPeriod==='weekly'){from=new Date(td);from.setDate(from.getDate()-(from.getDay()+6)%7);to=td;cap='Focused this week';}
- if(selectedStatsPeriod==='monthly'){from=new Date(td.getFullYear(),td.getMonth(),1);to=td;cap='Focused this month';}
- let sum=0;Object.entries(t).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});$('periodTotal').textContent=formatDuration(sum);$('periodCaption').textContent=cap;
- const max=Math.max(goal,...Array.from({length:7},(_,i)=>t[keyOffset(today,-6+i)]||0),1);$('activityChart').innerHTML='';
- for(let i=6;i>=0;i--){const k=keyOffset(today,-i),ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);}
+ const todayDate=keyDate(today),weekStart=statsWeekStart(selectedStatsWeekOffset),weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
+ const currentWeek=selectedStatsWeekOffset===0,visibleEnd=currentWeek&&weekEnd>todayDate?todayDate:weekEnd;
+ const label=statsDateLabel(weekStart)+' – '+statsDateLabel(weekEnd);
+ $('statsWeekLabel').textContent=selectedStatsWeekOffset===0?'This week · '+label:label;
+ $('statsWeekNext').disabled=selectedStatsWeekOffset>=0;
+ $('activityTitle').textContent='Daily activity · '+(selectedStatsWeekOffset===0?'this week':label);
+ let from=null,to=null,cap='All recorded focus time';
+ if(selectedStatsPeriod==='daily'){from=todayDate;to=todayDate;cap='Focused today';}
+ if(selectedStatsPeriod==='weekly'){from=weekStart;to=visibleEnd;cap=selectedStatsWeekOffset===0?'Focused this week':'Focused '+label;}
+ if(selectedStatsPeriod==='monthly'){from=new Date(todayDate.getFullYear(),todayDate.getMonth(),1);to=todayDate;cap='Focused this month';}
+ let sum=0;Object.entries(t).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});
+ $('periodTotal').textContent=formatDuration(sum);$('periodCaption').textContent=cap;
+ const weekKeys=Array.from({length:7},(_,i)=>keyOffset([weekStart.getFullYear(),String(weekStart.getMonth()+1).padStart(2,'0'),String(weekStart.getDate()).padStart(2,'0')].join('-'),i));
+ const max=Math.max(...weekKeys.map(k=>t[k]||0),1);$('activityChart').innerHTML='';
+ weekKeys.forEach(k=>{const ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
 }
 window.viroGetProfileStats=()=>{
  const totals=dailyTotals(),goals=dailyCardGoals(),st=streakStats(totals,goals);
@@ -907,6 +926,8 @@ window.viroGetProfileStats=()=>{
  return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best};
 };
 document.querySelectorAll('.stats-tab').forEach(b=>b.addEventListener('click',()=>{selectedStatsPeriod=b.dataset.period;document.querySelectorAll('.stats-tab').forEach(x=>x.classList.toggle('active',x===b));renderProgress();}));
+ $('statsWeekPrev').addEventListener('click',()=>{selectedStatsWeekOffset--;renderProgress();});
+ $('statsWeekNext').addEventListener('click',()=>{if(selectedStatsWeekOffset<0){selectedStatsWeekOffset++;renderProgress();}});
 
 function buildDeck(){
  $('deck').innerHTML='';
@@ -1596,7 +1617,7 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList');list.innerH
  else if(profileRow?.show_on_leaderboard===false)$auth('leaderboardCurrent').textContent='You are hidden from the public leaderboard. Change this in Profile privacy settings.';
  else $auth('leaderboardCurrent').textContent='Your position is not ranked yet. Complete and sync a focus session to appear.';
  if(!rows?.length){list.innerHTML='<div class="community-empty">No focus sessions have been recorded for this period yet.</div>';return;}
- rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';if(u.avatar_url){const img=document.createElement('img');img.src=u.avatar_url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();avatar.appendChild(img);}else avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);if(u.rank===1&&activeLeaderboardPeriod==='weekly'){const award=document.createElement('span');award.className='leaderboard-award';award.textContent='🏅 Weekly leader';copy.appendChild(award);}else if(u.rank===1&&activeLeaderboardPeriod==='monthly'){const award=document.createElement('span');award.className='leaderboard-award';award.textContent='⭐ Monthly leader';copy.appendChild(award);}const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
+ rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';if(u.avatar_url){const img=document.createElement('img');img.src=u.avatar_url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();avatar.appendChild(img);}else avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);if(u.rank===1&&(activeLeaderboardPeriod==='weekly'||activeLeaderboardPeriod==='monthly')){const award=document.createElement('span');award.className='leaderboard-award-inline';award.textContent=activeLeaderboardPeriod==='weekly'?'🏅':'⭐';award.title=activeLeaderboardPeriod==='weekly'?'Weekly leader':'Monthly leader';name.appendChild(award);}const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
 }
 async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLeaderboardDate){if(!currentUser)return;activeLeaderboardPeriod=period;activeLeaderboardDate=dateKey||getClientStudyDay();if(activeLeaderboardDate>getClientStudyDay())activeLeaderboardDate=getClientStudyDay();updateLeaderboardDateControls();communityMessage('leaderboardMessage','Updating rankings…');const {data,error}=await supabase.rpc('viro_get_leaderboard',{p_period:period,p_today:activeLeaderboardDate});if(error){communityMessage('leaderboardMessage',error.message,'error');$auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Check the Phase 4 SQL setup.</div>';return;}renderLeaderboard(data||[]);communityMessage('leaderboardMessage','Rankings use actual recorded focus time, not planned hours.','success');}
 window.viroLoadLeaderboard=()=>loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
