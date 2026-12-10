@@ -1101,22 +1101,12 @@ function resumeFocus(){
  focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
 }
 function focusTotalsByStudyDay(){
- const intervals={},fallback={};
- const add=(day,start,end)=>{if(day&&Number.isFinite(start)&&Number.isFinite(end)&&end>start)(intervals[day]||(intervals[day]=[])).push([start,end]);};
- const scalar=(day,ms)=>{if(day&&ms>0)fallback[day]=(fallback[day]||0)+ms;};
- (data.sessionHistory||[]).forEach(s=>{
-  if(!s?.studyDay)return;
-  if(Array.isArray(s.focusSegments)&&s.focusSegments.length){s.focusSegments.forEach(x=>{if(x.unsegmentedMs)scalar(s.studyDay,Number(x.unsegmentedMs));else add(s.studyDay,Number(x.startedAt),Number(x.endedAt));});return;}
-  if(s.sourceRoomSessionId){add(s.studyDay,Number(s.startedAt),Number(s.endedAt));return;}
-  scalar(s.studyDay,Number(s.actualMs)||0);
+ const totals={};
+ (window.viroGetUniqueFocusContributions?.()||[]).forEach(x=>{
+  if(!x?.studyDay)return;
+  const ms=Number(x.actualMs)||0;
+  if(ms>0)totals[x.studyDay]=(totals[x.studyDay]||0)+ms;
  });
- const s=data.focusSession;
- if(s&&['running','paused'].includes(s.status)&&s.studyDay){
-  if(Array.isArray(s.focusSegments)&&s.focusSegments.length)s.focusSegments.forEach(x=>{if(x.unsegmentedMs)scalar(s.studyDay,Number(x.unsegmentedMs));else add(s.studyDay,Number(x.startedAt),x.endedAt==null?(s.status==='running'?Math.min(Date.now(),s.cutoffAt):NaN):Number(x.endedAt));});
-  else scalar(s.studyDay,sessionElapsed(s));
- }
- const totals={...fallback};
- Object.entries(intervals).forEach(([day,rows])=>{rows.sort((a,b)=>a[0]-b[0]);let a=null,b=null,sum=0;rows.forEach(([x,y])=>{if(a===null){a=x;b=y;}else if(x<=b)b=Math.max(b,y);else{sum+=b-a;a=x;b=y;}});if(a!==null)sum+=b-a;totals[day]=(totals[day]||0)+sum;});
  return totals;
 }
 function getTodayTotalMs(){const today=localStudyDayKey();return (window.viroGetUniqueFocusContributions?.()||[]).reduce((sum,x)=>sum+(x.studyDay===today?(Number(x.actualMs)||0):0),0);}
