@@ -1119,7 +1119,7 @@ function focusTotalsByStudyDay(){
  Object.entries(intervals).forEach(([day,rows])=>{rows.sort((a,b)=>a[0]-b[0]);let a=null,b=null,sum=0;rows.forEach(([x,y])=>{if(a===null){a=x;b=y;}else if(x<=b)b=Math.max(b,y);else{sum+=b-a;a=x;b=y;}});if(a!==null)sum+=b-a;totals[day]=(totals[day]||0)+sum;});
  return totals;
 }
-function getTodayTotalMs(){return focusTotalsByStudyDay()[localStudyDayKey()]||0;}
+function getTodayTotalMs(){const today=localStudyDayKey();return (window.viroGetUniqueFocusContributions?.()||[]).reduce((sum,x)=>sum+(x.studyDay===today?(Number(x.actualMs)||0):0),0);}
 function renderFocus(){
  const s=data.focusSession;if(!s)return;
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
