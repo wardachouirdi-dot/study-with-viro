@@ -1,4 +1,4 @@
-const CACHE_NAME = "study-with-viro-v2-auth-refresh";
+const CACHE_NAME = "study-with-viro-v3-focus-union";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
