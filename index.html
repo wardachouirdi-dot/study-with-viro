@@ -802,16 +802,17 @@ function finishFocus(reason='manual'){
  if(s.status==='running')s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
  s.status='completed';s.endedAt=end;s.endReason=reason;
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
- const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason,studyDay:s.studyDay,subjectName:s.subjectName||'Other'};
+ if(s.status==='running'&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
+ const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason,studyDay:s.studyDay,subjectName:s.subjectName||'Other',focusSegments:(s.focusSegments||[]).map(x=>({startedAt:x.startedAt,endedAt:x.endedAt||end}))};
  s.sessionId=completed.sessionId;data.sessionHistory.push(completed);data.focusSession=s;save();notifyCloudChange('session',completed);renderProgress();
  if(focusTick){clearInterval(focusTick);focusTick=null;}
  renderFocus();
  if(reason==='day-cutoff')$('focusMessage').textContent='Daily session closed at 02:00. Your actual study time has been saved.';
  else $('focusMessage').textContent='Session saved. Your actual study time has been recorded on this device.';
  $('nextSessionPicker').hidden=false;
+ maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
 }
 function startFocusSession(fromNextPicker=false){
- if(window.viroRoomFocusActive){$('focusMessage').textContent='You are already focusing in a Study Room. Stop that room focus before starting a personal timer.';$('focusPanel').classList.add('visible');return;}
  const useNextPicker=!!fromNextPicker;
  const durationSelect=useNextPicker?$('nextFocusDuration'):$('focusDuration');
  const customInput=useNextPicker?$('nextCustomDuration'):$('customDuration');
@@ -824,7 +825,7 @@ function startFocusSession(fromNextPicker=false){
  const subject=selectedSubject('focusSubject','focusOtherSubject');
  if(!subject||subject.length<2||subject.length>32){$('focusMessage').textContent='When you choose Other, type a subject name between 2 and 32 characters.';return;}
  const now=Date.now();
- const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:selectedSubject('focusSubject','focusOtherSubject')};
+ const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:selectedSubject('focusSubject','focusOtherSubject')};
  data.focusSession=s;save();
  $('nextSessionPicker').hidden=true;
  $('focusMessage').textContent='';
@@ -837,13 +838,13 @@ function pauseFocus(){
  const s=data.focusSession;if(!s||s.status!=='running')return;
  const now=Date.now(),end=Math.min(now,s.cutoffAt);
  s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);s.status='paused';s.pausedAt=now;
- save();renderFocus();
+ if(!Array.isArray(s.focusSegments))s.focusSegments=[];const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;
+ save();renderFocus();syncAmbientAudioPauseState();
 }
 function resumeFocus(){
  const s=data.focusSession;if(!s||s.status!=='paused')return;
- if(window.viroRoomFocusActive){$('focusMessage').textContent='You are focusing in a Study Room. Stop that room focus before resuming this timer.';return;}
  if(Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
- s.status='running';s.lastResumedAt=Date.now();delete s.pausedAt;save();
+ s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments))s.focusSegments=[];s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();
 }
@@ -1769,6 +1770,7 @@ async function loadRoomDetail(){
   phase5Msg('roomSessionMessage','Shared timer unavailable: '+(reason||'Could not load session data'),'error');
  }
  window.viroRoomFocusActive=!!roomSession?.my_is_focusing;
+ syncAmbientAudioPauseState();maybeStopSoundsAfterFocusEnd();
  roomLastMessages=messagesResult.data||[];
  if(roomSession?.server_now)roomServerOffsetMs=Date.parse(roomSession.server_now)-Date.now();
  if(!roomInitialMessagesLoaded){
@@ -1822,7 +1824,7 @@ let roomRefreshBusy=false;async function refreshRoomFromRealtime(){if(roomRefres
 async function refreshPersonalFocusData(){if(!currentUser)return;const {data,error}=await supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name').eq('user_id',currentUser.id).order('started_at');if(error){console.warn('Personal room focus sync failed:',error.message);return;}const sessions=(data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other'}));window.viroApplyCloudData({sessions});await refreshAchievements(currentUser.id);renderProfileStats();await loadSubjects();renderSubjectStats();}
 async function roomAction(rpc,args={},messageId='roomSessionMessage'){const {error}=await supabase.rpc(rpc,args);if(error){roomError(messageId,error);return false;}try{await loadRoomDetail();await refreshPersonalFocusData();phase5Msg(messageId,'Saved. Room state is synchronized.','success');return true;}catch(e){roomError(messageId,e);return false;}}
 $auth('startRoomSession').addEventListener('click',()=>roomAction('viro_start_room_session',{p_room_id:activeRoomId}));
-$auth('joinRoomFocus').addEventListener('click',()=>{if(window.viroHasActiveLocalFocus?.()){phase5Msg('roomSessionMessage','Finish or keep paused your personal Focus Timer before joining room focus. This prevents counting the same time twice.','error');return;}roomAction('viro_join_room_focus',{p_room_id:activeRoomId,p_study_day:studyDateKey()});});
+$auth('joinRoomFocus').addEventListener('click',()=>roomAction('viro_join_room_focus',{p_room_id:activeRoomId,p_study_day:studyDateKey()}));
 $auth('leaveRoomFocus').addEventListener('click',()=>roomAction('viro_leave_room_focus',{p_room_id:activeRoomId}));
 $auth('pauseRoomSession').addEventListener('click',()=>roomAction('viro_pause_room_session',{p_room_id:activeRoomId}));
 $auth('resumeRoomSession').addEventListener('click',()=>roomAction('viro_resume_room_session',{p_room_id:activeRoomId}));
