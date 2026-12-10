@@ -848,17 +848,26 @@ function resumeFocus(){
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();
 }
-function getTodayTotalMs(){
- const today=localStudyDayKey();
- const history=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
- let total=history.filter(session=>session.studyDay===today)
-  .reduce((sum,session)=>sum+(Number(session.actualMs)||0),0);
- const current=data.focusSession;
- if(current&&current.studyDay===today&&['running','paused'].includes(current.status)){
-  total+=sessionElapsed(current);
+function focusTotalsByStudyDay(){
+ const intervals={},fallback={};
+ const add=(day,start,end)=>{if(day&&Number.isFinite(start)&&Number.isFinite(end)&&end>start)(intervals[day]||(intervals[day]=[])).push([start,end]);};
+ const scalar=(day,ms)=>{if(day&&ms>0)fallback[day]=(fallback[day]||0)+ms;};
+ (data.sessionHistory||[]).forEach(s=>{
+  if(!s?.studyDay)return;
+  if(Array.isArray(s.focusSegments)&&s.focusSegments.length){s.focusSegments.forEach(x=>add(s.studyDay,Number(x.startedAt),Number(x.endedAt)));return;}
+  if(s.sourceRoomSessionId){add(s.studyDay,Number(s.startedAt),Number(s.endedAt));return;}
+  scalar(s.studyDay,Number(s.actualMs)||0);
+ });
+ const s=data.focusSession;
+ if(s&&['running','paused'].includes(s.status)&&s.studyDay){
+  if(Array.isArray(s.focusSegments)&&s.focusSegments.length)s.focusSegments.forEach(x=>add(s.studyDay,Number(x.startedAt),x.endedAt==null?(s.status==='running'?Math.min(Date.now(),s.cutoffAt):NaN):Number(x.endedAt)));
+  else scalar(s.studyDay,sessionElapsed(s));
  }
- return total;
+ const totals={...fallback};
+ Object.entries(intervals).forEach(([day,rows])=>{rows.sort((a,b)=>a[0]-b[0]);let a=null,b=null,sum=0;rows.forEach(([x,y])=>{if(a===null){a=x;b=y;}else if(x<=b)b=Math.max(b,y);else{sum+=b-a;a=x;b=y;}});if(a!==null)sum+=b-a;totals[day]=(totals[day]||0)+sum;});
+ return totals;
 }
+function getTodayTotalMs(){return focusTotalsByStudyDay()[localStudyDayKey()]||0;}
 function renderFocus(){
  const s=data.focusSession;if(!s)return;
  if(['running','paused'].includes(s.status)&&s.cutoffAt&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
@@ -899,7 +908,7 @@ function restoreFocus(){
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
-function dailyTotals(){const t={};(data.sessionHistory||[]).forEach(x=>{if(x.studyDay)t[x.studyDay]=(t[x.studyDay]||0)+(Number(x.actualMs)||0);});const s=data.focusSession;if(s&&['running','paused'].includes(s.status)&&s.studyDay)t[s.studyDay]=(t[s.studyDay]||0)+sessionElapsed(s);return t;}
+function dailyTotals(){return focusTotalsByStudyDay();}
 function streakStats(actual,goals){const days=Object.keys(goals).filter(k=>(goals[k]||0)>0&&(actual[k]||0)>=goals[k]*3600000).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,today=localStudyDayKey(),k=days.includes(today)?today:keyOffset(today,-1);while(days.includes(k)){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30};}
 function statsWeekStart(offset=0){const d=keyDate(localStudyDayKey());d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);d.setHours(0,0,0,0);return d;}
 function statsDateLabel(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
@@ -1424,16 +1433,16 @@ async function loadProfile(user){
 async function loadUserStudyData(uid,generation,user){
  cloudReady=false;cardSyncReady=false;window.viroSetCloudStatus('Loading your synced study data…');
  const [r,c]=await Promise.all([
-  supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name').eq('user_id',uid).order('started_at'),
+  supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name,focus_segments,source_room_session_id').eq('user_id',uid).order('started_at'),
   supabase.from('viro_card_draws').select('draw_id,drawn_at,study_day,value,is_special').eq('user_id',uid).order('drawn_at')
  ]);
  if(r.error)throw r.error;cardSyncReady=!c.error;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);if(currentUser?.id!==uid||generation!==authGeneration)return;
- const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other'}));
+ const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt)})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>({drawId:x.draw_id,drawnAt:Date.parse(x.drawn_at),studyDay:x.study_day,value:Number(x.value),isSpecial:!!x.is_special}));
  window.viroApplyCloudData({sessions,cardDraws});
  const local=window.viroGetCloudData();
- const rows=local.sessionHistory.filter(x=>x.sessionId&&x.endedAt).map(x=>({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes||Math.round((x.plannedHours||0)*60),actual_ms:Math.max(0,Math.round(x.actualMs||0)),end_reason:x.reason||'manual',study_day:x.studyDay,subject_name:x.subjectName||'Other'}));
- if(rows.length){for(const row of rows){const {error}=await supabase.rpc('viro_record_focus_session_v5',{p_session_id:row.session_id,p_started_at:row.started_at,p_ended_at:row.ended_at,p_planned_minutes:row.planned_minutes,p_actual_ms:row.actual_ms,p_end_reason:row.end_reason,p_study_day:row.study_day,p_subject_name:row.subject_name});if(error)throw error;}}
+ const rows=local.sessionHistory.filter(x=>x.sessionId&&x.endedAt).map(x=>({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes||Math.round((x.plannedHours||0)*60),actual_ms:Math.max(0,Math.round(x.actualMs||0)),end_reason:x.reason||'manual',study_day:x.studyDay,subject_name:x.subjectName||'Other',focus_segments:x.focusSegments||[]}));
+ if(rows.length){for(const row of rows){const {error}=await supabase.rpc('viro_record_focus_session_v6',{p_session_id:row.session_id,p_started_at:row.started_at,p_ended_at:row.ended_at,p_planned_minutes:row.planned_minutes,p_actual_ms:row.actual_ms,p_end_reason:row.end_reason,p_study_day:row.study_day,p_focus_segments:row.focus_segments,p_subject_name:row.subject_name});if(error)throw error;}}
  const cardRows=(window.viroGetCloudData().cardHistory||[]).map(x=>({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial}));
  if(cardSyncReady&&cardRows.length){const {error}=await supabase.from('viro_card_draws').upsert(cardRows,{onConflict:'draw_id'});if(error)throw error;}
  if(currentUser?.id!==uid||generation!==authGeneration)return;
@@ -1444,7 +1453,7 @@ async function syncChange(d,uid){
  if(!cloudReady||!uid)return;
  cloudQueue=cloudQueue.then(async()=>{
   if(!cloudReady||currentUser?.id!==uid)return;
-  if(d.type==='session'&&d.record){const x=d.record;const {error}=await supabase.rpc('viro_record_focus_session_v5',{p_session_id:x.sessionId,p_started_at:new Date(x.startedAt).toISOString(),p_ended_at:new Date(x.endedAt).toISOString(),p_planned_minutes:x.plannedMinutes,p_actual_ms:Math.max(0,Math.round(x.actualMs)),p_end_reason:x.reason||'manual',p_study_day:x.studyDay,p_subject_name:x.subjectName||'Other'});if(error)throw error;}
+  if(d.type==='session'&&d.record){const x=d.record;const {error}=await supabase.rpc('viro_record_focus_session_v6',{p_session_id:x.sessionId,p_started_at:new Date(x.startedAt).toISOString(),p_ended_at:new Date(x.endedAt).toISOString(),p_planned_minutes:x.plannedMinutes,p_actual_ms:Math.max(0,Math.round(x.actualMs)),p_end_reason:x.reason||'manual',p_study_day:x.studyDay,p_focus_segments:x.focusSegments||[],p_subject_name:x.subjectName||'Other'});if(error)throw error;}
   if(d.type==='card'&&d.record&&cardSyncReady){const x=d.record;const {error}=await supabase.from('viro_card_draws').upsert({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial},{onConflict:'draw_id'});if(error)throw error;}
   if(d.type==='session'||(d.type==='card'&&cardSyncReady)){if(currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();if(d.type==='session')renderSubjectStats();}}
   window.viroSetCloudStatus(d.type==='card'&&!cardSyncReady?'Card saved on this device · run the card-goals SQL migration to sync across devices':'Synced with Supabase · changes saved');
@@ -1821,7 +1830,7 @@ function renderRoomMessages(){const box=$auth('roomMessages');box.innerHTML='';i
 function showRoomNotification(message){const toast=$auth('roomNotificationToast');if(!toast||roomMuted)return;toast.textContent=message;toast.hidden=false;clearTimeout(window.viroRoomToastTimer);window.viroRoomToastTimer=setTimeout(()=>toast.hidden=true,3500);}
 function subscribeRoom(){if(roomChannel)supabase.removeChannel(roomChannel);if(!activeRoomId)return;const id=activeRoomId;roomChannel=supabase.channel('viro-room-'+id).on('postgres_changes',{event:'*',schema:'public',table:'viro_rooms',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'viro_room_members',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'viro_room_sessions',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'*',schema:'public',table:'viro_room_session_participants',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_room_messages',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime()).subscribe();if(roomPoll)clearInterval(roomPoll);roomPoll=setInterval(()=>{if(activeRoomId===id)refreshRoomFromRealtime();},12000);if(roomPingTimer)clearInterval(roomPingTimer);roomPingTimer=setInterval(()=>{if(activeRoomId===id)roomHeartbeat();},45000);roomHeartbeat();if(roomTimer)clearInterval(roomTimer);roomTimer=setInterval(renderRoomSession,1000);}
 let roomRefreshBusy=false;async function refreshRoomFromRealtime(){if(roomRefreshBusy||!activeRoomId)return;roomRefreshBusy=true;try{await loadRoomDetail();}catch(e){console.warn('Room refresh failed:',e.message);}finally{roomRefreshBusy=false;}}
-async function refreshPersonalFocusData(){if(!currentUser)return;const {data,error}=await supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name').eq('user_id',currentUser.id).order('started_at');if(error){console.warn('Personal room focus sync failed:',error.message);return;}const sessions=(data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other'}));window.viroApplyCloudData({sessions});await refreshAchievements(currentUser.id);renderProfileStats();await loadSubjects();renderSubjectStats();}
+async function refreshPersonalFocusData(){if(!currentUser)return;const {data,error}=await supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name,focus_segments,source_room_session_id').eq('user_id',currentUser.id).order('started_at');if(error){console.warn('Personal room focus sync failed:',error.message);return;}const sessions=(data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt)})):[],sourceRoomSessionId:x.source_room_session_id||null}));window.viroApplyCloudData({sessions});await refreshAchievements(currentUser.id);renderProfileStats();await loadSubjects();renderSubjectStats();}
 async function roomAction(rpc,args={},messageId='roomSessionMessage'){const {error}=await supabase.rpc(rpc,args);if(error){roomError(messageId,error);return false;}try{await loadRoomDetail();await refreshPersonalFocusData();phase5Msg(messageId,'Saved. Room state is synchronized.','success');return true;}catch(e){roomError(messageId,e);return false;}}
 $auth('startRoomSession').addEventListener('click',()=>roomAction('viro_start_room_session',{p_room_id:activeRoomId}));
 $auth('joinRoomFocus').addEventListener('click',()=>roomAction('viro_join_room_focus',{p_room_id:activeRoomId,p_study_day:studyDateKey()}));
