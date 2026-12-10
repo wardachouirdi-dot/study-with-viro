@@ -982,20 +982,36 @@ const FOCUS_DAY_CUTOFF_HOUR = 2;
 let currentPlanHours = null;
 let focusTick = null;
 let focusCloudHeartbeat = null;
+const STUDY_TIME_ZONE='Africa/Casablanca';
+function studyZonedParts(timestamp=Date.now()){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:STUDY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(timestamp));
+ const values={};parts.forEach(p=>{if(p.type!=='literal')values[p.type]=Number(p.value);});
+ return values;
+}
+function studyLocalToUtc(year,month,day,hour=FOCUS_DAY_CUTOFF_HOUR){
+ const target=Date.UTC(year,month-1,day,hour,0,0);
+ let guess=target;
+ for(let i=0;i<4;i++){
+  const p=studyZonedParts(guess);
+  const represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+  const delta=target-represented;
+  if(!delta)break;
+  guess+=delta;
+ }
+ return guess;
+}
 function localStudyDayKey(timestamp=Date.now()){
- const d=new Date(timestamp);
- if(d.getHours()<FOCUS_DAY_CUTOFF_HOUR)d.setDate(d.getDate()-1);
- const y=d.getFullYear();
- const m=String(d.getMonth()+1).padStart(2,'0');
- const day=String(d.getDate()).padStart(2,'0');
- return `${y}-${m}-${day}`;
+ const p=studyZonedParts(timestamp);
+ const d=new Date(Date.UTC(p.year,p.month-1,p.day));
+ if(p.hour<FOCUS_DAY_CUTOFF_HOUR)d.setUTCDate(d.getUTCDate()-1);
+ return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
 }
 function getStudyDayCutoff(now=Date.now()){
- const d=new Date(now);
- const cutoff=new Date(d);
- cutoff.setHours(FOCUS_DAY_CUTOFF_HOUR,0,0,0);
- if(now>=cutoff.getTime()) cutoff.setDate(cutoff.getDate()+1);
- return cutoff.getTime();
+ const p=studyZonedParts(now);
+ const todayCutoff=studyLocalToUtc(p.year,p.month,p.day);
+ if(now<todayCutoff)return todayCutoff;
+ const next=new Date(Date.UTC(p.year,p.month-1,p.day+1));
+ return studyLocalToUtc(next.getUTCFullYear(),next.getUTCMonth()+1,next.getUTCDate());
 }
 function selectedSubject(selectId,inputId){
  const select=$(selectId),input=$(inputId);
@@ -1950,7 +1966,7 @@ async function sendDirectChatMessage(e){e.preventDefault();if(!activeDirectFrien
 async function inviteFriendToRoom(user){try{const {data,error}=await supabase.rpc('viro_my_invitable_rooms');if(error)throw error;if(!data?.length){communityMessage('friendsMessage','Join or create a study room first, then you can invite a friend.','error');return;}const choices=data.map((r,i)=>`${i+1}. ${r.name} (${r.subject}, ${r.visibility})`).join('\\n');const answer=window.prompt('Choose a room number to invite '+(user.username||'your friend')+':\\n'+choices);if(answer===null)return;const index=Number(answer)-1;if(!Number.isInteger(index)||index<0||index>=data.length){communityMessage('friendsMessage','Invalid room selection.','error');return;}const {error:inviteError}=await supabase.rpc('viro_invite_friend_to_room',{p_room_id:data[index].room_id,p_friend:user.user_id});if(inviteError)throw inviteError;communityMessage('friendsMessage',(user.username||'Your friend')+' has been added to '+data[index].name+'.','success');}catch(err){communityMessage('friendsMessage',err.message||'Could not invite friend.','error');}}
 function closeDirectChat(){ $auth('friendChatPanel').hidden=true;activeDirectFriend=null;document.querySelector('.friends-chat-layout')?.classList.remove('chat-open');document.body.classList.remove('direct-chat-mobile-open'); }
 $auth('friendChatForm').addEventListener('submit',sendDirectChatMessage);$auth('closeFriendChat').addEventListener('click',closeDirectChat);$auth('closeFriendChatDesktop').addEventListener('click',closeDirectChat);
-function getClientStudyDay(){const d=new Date();if(d.getHours()<2)d.setDate(d.getDate()-1);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function getClientStudyDay(){return localStudyDayKey();}
 function leaderboardDateObject(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
 function leaderboardDateKey(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');}
 function shiftLeaderboardDate(key,step,period){const d=leaderboardDateObject(key);if(period==='weekly')d.setDate(d.getDate()+step*7);else if(period==='monthly'){d.setDate(1);d.setMonth(d.getMonth()+step);}else d.setDate(d.getDate()+step);return leaderboardDateKey(d);}
