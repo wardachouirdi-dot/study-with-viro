@@ -718,6 +718,7 @@ let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},so
  function saveCompletionSoundPrefs(){try{localStorage.setItem(completionSoundKey,JSON.stringify(completionSoundPrefs));}catch(e){console.warn('Completion sound preferences could not be saved locally:',e.message);}}
  function setCompletionSoundUser(uid){completionSoundKey='viroFocusCompletion_'+(uid||'guest');try{const p=JSON.parse(localStorage.getItem(completionSoundKey)||'{}')||{};completionSoundPrefs={enabled:p.enabled!==false,type:p.type==='piano'?'piano':'bell'};}catch(e){completionSoundPrefs={enabled:true,type:'bell'};}const enabled=$('completionSoundEnabled'),type=$('completionSoundType');if(enabled)enabled.checked=completionSoundPrefs.enabled;if(type)type.value=completionSoundPrefs.type;}
  function completionSoundStatus(message){const el=$('completionSoundStatus');if(el)el.textContent=message;}
+ function primeCompletionAudio(){if(!completionSoundPrefs.enabled)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!completionAudioCtx||completionAudioCtx.state==='closed')completionAudioCtx=new C();if(completionAudioCtx.state!=='running')completionAudioCtx.resume().catch(()=>{});}catch(e){}}
  async function playCompletionTone(type=completionSoundPrefs.type){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Web Audio is not supported in this browser.');if(!completionAudioCtx||completionAudioCtx.state==='closed')completionAudioCtx=new C();const ctx=completionAudioCtx;if(ctx.state!=='running')await ctx.resume();if(ctx.state!=='running')throw new Error('The browser blocked audio playback. Tap Preview Sound once to allow audio.');const now=ctx.currentTime,master=ctx.createGain();master.gain.value=.22;master.connect(ctx.destination);const notes=type==='piano'?[{f:523.25,t:0,d:1.25,g:.15},{f:659.25,t:.035,d:1.35,g:.105},{f:783.99,t:.07,d:1.45,g:.075}]:[{f:880,t:0,d:1.15,g:.18},{f:1320,t:.025,d:1.3,g:.075}];notes.forEach(note=>{const osc=ctx.createOscillator(),env=ctx.createGain();osc.type=type==='piano'?'triangle':'sine';osc.frequency.setValueAtTime(note.f,now+note.t);env.gain.setValueAtTime(.0001,now+note.t);env.gain.exponentialRampToValueAtTime(note.g,now+note.t+.018);env.gain.exponentialRampToValueAtTime(.0001,now+note.t+note.d);osc.connect(env);env.connect(master);osc.start(now+note.t);osc.stop(now+note.t+note.d+.04);osc.onended=()=>{try{osc.disconnect();env.disconnect();}catch(e){}};});setTimeout(()=>{try{master.disconnect();}catch(e){}},1900);}
  $('completionSoundEnabled').addEventListener('change',e=>{completionSoundPrefs.enabled=e.target.checked;saveCompletionSoundPrefs();completionSoundStatus(e.target.checked?'Completion sound enabled.':'Completion sound disabled.');});
  $('completionSoundType').addEventListener('change',e=>{completionSoundPrefs.type=e.target.value==='piano'?'piano':'bell';saveCompletionSoundPrefs();completionSoundStatus('Selected sound: '+(completionSoundPrefs.type==='piano'?'Gentle Piano':'Soft Bell')+'.');});
@@ -895,6 +896,7 @@ function startFocusSession(fromNextPicker=false){
  }
  const subject=selectedSubject('focusSubject','focusOtherSubject');
  if(!subject||subject.length<2||subject.length>32){$('focusMessage').textContent='When you choose Other, type a subject name between 2 and 32 characters.';return;}
+ primeCompletionAudio();
  const now=Date.now();
  const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:selectedSubject('focusSubject','focusOtherSubject')};
  data.focusSession=s;save();
@@ -914,6 +916,7 @@ function pauseFocus(){
 }
 function resumeFocus(){
  const s=data.focusSession;if(!s||s.status!=='paused')return;
+ primeCompletionAudio();
  if(Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();
  if(focusTick)clearInterval(focusTick);
