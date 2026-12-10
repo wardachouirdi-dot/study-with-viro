@@ -941,10 +941,10 @@ function focusTotalsByStudyDay(){
 function getTodayTotalMs(){return focusTotalsByStudyDay()[localStudyDayKey()]||0;}
 function renderFocus(){
  const s=data.focusSession;if(!s)return;
- if(['running','paused'].includes(s.status)&&s.cutoffAt&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const elapsed=sessionElapsed(s);
  if(s.status==='running'&&elapsed>=plannedMs){finishFocus('planned-complete');return;}
+ if(['running','paused'].includes(s.status)&&s.cutoffAt&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  const remaining=Math.max(0,plannedMs-elapsed);
  const progress=plannedMs>0?Math.min(1,elapsed/plannedMs):1;
  $('timerRing').style.setProperty('--progress',(progress*360)+'deg');
