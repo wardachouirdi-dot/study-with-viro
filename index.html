@@ -240,11 +240,11 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 
 
 /* Focus timer */
-.focus-panel{display:none;margin-top:18px;background:linear-gradient(145deg,#fffaf4,#f3faf8);border:1px solid #eadfd3;border-radius:22px;padding:20px;text-align:center}
+.focus-panel{display:none;margin-top:18px;background:linear-gradient(145deg,#fffaf4,#fff);border:1px solid #eadfd3;border-radius:22px;padding:20px;text-align:center}
 .focus-panel.visible{display:block;animation:pop .3s ease}
 .focus-heading{font-size:17px;font-weight:850;margin:0 0 5px;color:#243247}
 .focus-sub{font-size:12px;color:#687789;margin:0 0 18px}
-.timer-ring{--progress:0deg;width:min(64vw,230px);aspect-ratio:1;border-radius:50%;margin:0 auto 15px;background:conic-gradient(#26A69A var(--progress),#e9eee9 0);display:grid;place-items:center;position:relative;box-shadow:0 10px 28px #24324712}
+.timer-ring{--progress:0deg;width:min(64vw,230px);aspect-ratio:1;border-radius:50%;margin:0 auto 15px;background:conic-gradient(#e87936 var(--progress),#f1e9e1 0);display:grid;place-items:center;position:relative;box-shadow:0 10px 28px #24324712}
 .timer-ring:before{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%;box-shadow:inset 0 0 0 1px #e9eee9}
 .timer-inner{position:relative;z-index:1}
 .timer-time{font-size:clamp(30px,7vw,43px);font-weight:950;letter-spacing:-1.5px;color:#243247;font-variant-numeric:tabular-nums}
@@ -277,7 +277,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .focus-sounds-settings input{accent-color:#26A69A}.focus-sounds-status{min-height:14px;margin:8px 0 0;color:#7d8b8d;font-size:10px}
 @media(max-width:560px){.focus-sounds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.focus-sounds-panel{padding:11px}.focus-sounds-controls{grid-template-columns:1fr}.focus-sounds-stop{justify-self:start}.focus-sounds-head{display:block}.focus-sounds-now{display:inline-block;margin-top:8px}}
 [dir="rtl"] .focus-sounds-panel{text-align:right}[dir="rtl"] .focus-sound-play{text-align:right}
-.focus-start-btn{background:#26A69A!important;box-shadow:0 5px 0 #1c8076!important}
+.focus-start-btn{width:max-content;min-width:0!important;max-width:100%;padding:11px 20px;background:linear-gradient(135deg,#ff9b4a,#f47735)!important;box-shadow:0 4px 0 #d9652c!important;border-radius:12px;font-weight:850}.focus-next-session{width:min(100%,560px);margin:16px auto 8px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.focus-next-session[hidden]{display:none}.focus-next-session .duration-picker{width:min(100%,300px);margin:0;text-align:left}.focus-next-session .focus-start-btn{margin:0}@media(max-width:560px){.focus-next-session{flex-direction:column;gap:10px}.focus-next-session .duration-picker{width:100%}}
 .focus-stop-btn{background:#fff0df!important;color:#a85d31!important;border:1px solid #ffd8b5!important;box-shadow:none!important}
 .duration-picker{width:min(100%,360px);margin:16px auto 8px;padding:14px;background:#fff;border:1px solid #eadfd3;border-radius:15px;text-align:left}
 .duration-picker label{display:block;font-size:12px;font-weight:800;color:#53645e;margin-bottom:8px}
@@ -495,11 +495,11 @@ body[data-active-page="home"] .subject-total strong{color:#243247}
 body[data-active-page="home"] .subject-breakdown{display:grid;grid-template-columns:1fr;gap:9px}
 body[data-active-page="home"] .subject-stat-card{padding:13px 14px;border:1px solid #e5e9df;border-radius:14px;background:linear-gradient(105deg,#fffefa,#f8faf6);box-shadow:0 4px 12px #24324708}
 body[data-active-page="home"] .subject-rank-head{display:flex;align-items:center;gap:10px;min-width:0}
-body[data-active-page="home"] .subject-rank-number{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:#edf3eb;color:#5e8067;font-size:10px;font-weight:950}
+body[data-active-page="home"] .subject-rank-number{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:#fff1e5;color:#c96d35;font-size:10px;font-weight:950}
 body[data-active-page="home"] .subject-rank-head strong{flex:1;min-width:0;color:#243247;font-size:13px;overflow-wrap:anywhere}
 body[data-active-page="home"] .subject-rank-time{font-size:12px;font-weight:900;color:#e87936;white-space:nowrap}
 body[data-active-page="home"] .subject-rank-track{height:7px;margin:11px 0 7px;border-radius:99px;background:#edf0eb;overflow:hidden}
-body[data-active-page="home"] .subject-rank-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e9a36f,#789b83)}
+body[data-active-page="home"] .subject-rank-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb36f,#e87936)}
 body[data-active-page="home"] .subject-rank-meta{display:flex;justify-content:space-between;gap:8px;color:#849087;font-size:9px;font-weight:800}
 body[data-active-page="home"] .streak-calendar{background:linear-gradient(145deg,#fffaf4,#fff 68%,#f1f5ee);border-color:#e7e7d9}
 body[data-active-page="home"] .streak-calendar-kicker{color:#789b83}
@@ -620,18 +620,12 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
    
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
   </div>
-  <div class="duration-picker" id="nextSessionPicker" hidden><label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label><select id="nextFocusDuration"><option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option></select><input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none"></div>
+  <div class="focus-next-session" id="nextSessionGroup" hidden>
+   <div class="duration-picker" id="nextSessionPicker"><label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label><select id="nextFocusDuration"><option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option></select><input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none"></div>
    <button class="primary focus-start-btn" id="startNextSession" type="button" hidden>Start new session</button>
+  </div>
   <section class="completion-sound-settings" id="completionSoundSettings"><h3>Session Completion Sound</h3><p>A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.</p><div class="completion-sound-controls"><label><input id="completionSoundEnabled" type="checkbox" checked> Enable completion sound</label><label for="completionSoundType">Sound</label><select id="completionSoundType"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option></select><button id="previewCompletionSound" type="button">Preview Sound</button></div><p class="completion-sound-status" id="completionSoundStatus" aria-live="polite">Ready. Preview requires a tap or click.</p></section>
   <div class="focus-sounds-panel" id="personalFocusSounds"></div>
-  <div class="duration-picker" id="nextSessionPicker" hidden>
-   <label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label>
-   <select id="nextFocusDuration">
-    <option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option>
-   </select>
-   <input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
-   
-  </div>
   <div class="focus-message" id="focusMessage"></div>
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
@@ -1064,7 +1058,7 @@ function finishFocus(reason='manual'){
  if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else if(reason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else $('focusMessage').textContent='Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
- $('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;
+ $('nextSessionGroup').hidden=false;$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;
  if(playCompletion&&completionSoundPrefs.enabled)playCompletionTone(completionSoundPrefs.type).then(()=>completionSoundStatus('Completion sound played.')).catch(e=>completionSoundStatus(e.message||'The browser blocked completion audio. Use Preview Sound to enable audio.'));
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
 }
@@ -1153,7 +1147,7 @@ function renderFocus(){
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
 }
 function restoreFocus(){
- const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
+ const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('nextSessionGroup').hidden=true;$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
  if(['running','paused'].includes(s.status)&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  if(s.status==='running'){
@@ -1162,7 +1156,7 @@ function restoreFocus(){
   focusTick=setInterval(renderFocus,1000);
  }
  renderFocus();
- if(s.status==='completed'){$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;}
+ if(s.status==='completed'){$('nextSessionGroup').hidden=false;$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;}
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
