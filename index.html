@@ -417,6 +417,14 @@ html[dir="rtl"] .leaderboard-range{margin-left:0;margin-right:auto}
 html[dir="rtl"] .tools{justify-content:flex-start}
 html[dir="rtl"] .stats-week-controls{direction:rtl}
 html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rtl}
+
+/* Monthly Streak Calendar · gaming-style Rules */
+.streak-calendar{margin-top:18px;padding:16px;border:1px solid #f3d8c1;border-radius:19px;background:linear-gradient(145deg,#fffaf4,#fff 68%,#fff3e8);box-shadow:0 8px 22px #e8793610}
+.streak-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.streak-calendar-kicker{font-size:9px;letter-spacing:1.2px;font-weight:950;color:#e87936}.streak-calendar-head strong{display:block;font-size:17px;color:#243247;margin-top:3px}.streak-month-nav{display:flex;gap:6px}.streak-month-nav button{width:32px;height:32px;border:1px solid #f0dfd0;border-radius:10px;background:#fff;color:#a85d31;font-size:22px;line-height:1;cursor:pointer}.streak-month-nav button:disabled{opacity:.35;cursor:not-allowed}
+.streak-calendar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.streak-calendar-summary>div{padding:10px 9px;border:1px solid #f2e7dc;border-radius:12px;background:#fff}.streak-calendar-summary strong{display:block;font-size:17px;color:#243247}.streak-calendar-summary span{display:block;font-size:9px;color:#82909b;margin-top:3px}
+.streak-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.streak-weekday{text-align:center;color:#82909b;font-size:9px;font-weight:900;padding:3px 0}.streak-day-cell{min-height:48px;border:1px solid #f0e8e0;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.streak-day-cell.empty{visibility:hidden}.streak-day-number{font-size:11px;font-weight:850;color:#536174}.streak-day-mark{height:14px;font-size:11px;line-height:14px}.streak-day-cell.completed{background:linear-gradient(145deg,#fff0df,#ffe0c2);border-color:#ffbd83;box-shadow:inset 0 0 0 1px #fff8}.streak-day-cell.completed .streak-day-number{color:#b95d26}.streak-day-cell.missed{background:#fff5f4;border-color:#f4d6d3}.streak-day-cell.missed .streak-day-mark{color:#d76c66;font-weight:950}.streak-day-cell.today{border:2px solid #ff9b4a;background:#fffaf3}.streak-day-cell.today .streak-day-mark{color:#e87936}.streak-day-cell.future{opacity:.48}.streak-calendar-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;color:#82909b;font-size:9px}.streak-calendar-legend span{display:flex;align-items:center;gap:4px}.streak-calendar-legend i{font-style:normal;font-size:13px}.legend-fire{color:#e87936}.legend-missed{color:#d76c66}.legend-pending{color:#e6a15f}
+.rules{margin-top:20px;padding:18px;border:1px solid #e9e5df;border-radius:22px;background:linear-gradient(145deg,#fff,#fff8f0);box-shadow:0 12px 30px #2432470b}.rules-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}.rules-heading-icon{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe3c7,#ffb36b);font-size:22px;box-shadow:inset 0 0 0 1px #fff9}.rules-heading h2{margin:0 0 4px;font-size:18px;color:#243247}.rules-heading p{margin:0;color:#82909b;font-size:11px;line-height:1.5}.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.rule-card{position:relative;display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto 1fr;column-gap:11px;align-items:start;min-width:0;padding:14px;border:1px solid #ece7e1;border-radius:16px;background:#fff;box-shadow:0 4px 12px #24324708;overflow:hidden}.rule-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#ffb36b,#f07836)}.rule-number{grid-column:1;grid-row:1;color:#d58a50;font-size:10px;font-weight:950;letter-spacing:.6px}.rule-icon{grid-column:1;grid-row:2;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#fff0df;font-size:18px}.rule-copy{grid-column:2;grid-row:1 / span 2;min-width:0}.rule-copy strong{display:block;color:#28374a;font-size:13px;line-height:1.35}.rule-copy p{margin:6px 0 0;color:#718093;font-size:11px;line-height:1.55}.streak-rule-card{background:linear-gradient(135deg,#fff8ed,#fff 75%);border-color:#ffd1a8}.streak-rule-card .rule-icon{background:linear-gradient(145deg,#ffe0bf,#ffc17f)}
+@media(max-width:560px){.streak-calendar{padding:12px}.streak-calendar-grid{gap:4px}.streak-day-cell{min-height:43px;border-radius:8px}.streak-calendar-summary{gap:5px}.streak-calendar-summary>div{padding:9px 6px}.streak-calendar-summary strong{font-size:15px}.rules{padding:14px}.rules-grid{grid-template-columns:1fr}.rule-card{padding:13px}}
 </style>
 </head>
 <body data-active-page="home">
@@ -497,7 +505,13 @@ html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rt
   <div class="stats-total"><strong id="periodTotal">0h</strong><span id="periodCaption">Focused today</span></div>
   <div class="stats-week-controls"><button id="statsWeekPrev" type="button">← Previous week</button><strong id="statsWeekLabel">This week</strong><button id="statsWeekNext" type="button" disabled>Next week →</button></div>
   <div class="activity-title" id="activityTitle">Daily activity · this week</div><div class="activity-chart" id="activityChart"></div>
-  <div class="stats-footnote">Only recorded focus time is counted. Paused time is excluded.</div><div class="sync-status" id="syncStatus">Local data · sign in to sync across devices</div>
+  <div class="streak-calendar" id="streakCalendar">
+   <div class="streak-calendar-head"><div><div class="streak-calendar-kicker">MONTHLY STREAK</div><strong id="streakMonthLabel">December 2026</strong></div><div class="streak-month-nav"><button id="streakMonthPrev" type="button" aria-label="Previous month">‹</button><button id="streakMonthNext" type="button" aria-label="Next month" disabled>›</button></div></div>
+   <div class="streak-calendar-summary"><div><strong id="streakMonthDays">0</strong><span>days completed</span></div><div><strong id="streakMonthHours">0h</strong><span>focus time</span></div><div><strong id="streakMonthBest">0</strong><span>best run this month</span></div></div>
+   <div class="streak-calendar-grid" id="streakCalendarGrid"></div>
+   <div class="streak-calendar-legend"><span><i class="legend-fire">🔥</i> 60+ min</span><span><i class="legend-missed">×</i> Missed day</span><span><i class="legend-pending">•</i> Today / upcoming</span></div>
+  </div>
+  <div class="stats-footnote">Streaks use actual focus time. Overlapping Personal Focus and opted-in Room Focus are counted once; paused time is excluded.</div><div class="sync-status" id="syncStatus">Local data · sign in to sync across devices</div>
  </section>
  <div class="toast" id="toast" aria-live="polite"></div>
  <div class="status">
@@ -640,12 +654,15 @@ html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rt
 
 <div class="achievement-toast" id="achievementToast" role="status" aria-live="polite"><div class="achievement-toast-icon" id="achievementToastIcon">🏆</div><div><strong id="achievementToastTitle">Achievement unlocked</strong><span id="achievementToastText"></span></div></div>
 <section class="rules nav-page" data-nav-page="home">
- <div class="rules-heading"><h2>Game rules · قواعد اللعبة</h2><p>How Study with Viro turns card draws into a daily study target.</p></div>
- <div class="rule"><strong>1. Regular draw · السحب العادي</strong><p>One regular card every 4 hours. Its number adds the same number of focus hours to your Daily Goal.</p></div>
- <div class="rule"><strong>2. Redraw · إعادة السحب</strong><p>If your regular card is 7, 8 or 9, you can redraw once. The new card replaces the previous result.</p></div>
- <div class="rule"><strong>3. Secret cards · البطاقات السرية</strong><p>Get 2 secret draws every 8 hours. Each secret card adds either +2 or +4 hours to your target.</p></div>
- <div class="rule"><strong>4. Daily Goal · الهدف اليومي</strong><p>Your Daily Goal is the sum of all regular and secret card hours for that study day. Your progress fills as you record actual Focus Timer time. When you reach the target, the goal is complete. If your card total is 0h, the goal is automatically complete and the progress bar is full.</p></div>
- <div class="rule"><strong>5. Weekly & monthly leaders · أبطال الأسبوع والشهر</strong><p>The first-place weekly student earns a medal 🏅. The first-place monthly student earns a star ⭐. The award appears beside the username in the leaderboard so everyone can recognize the leader.</p></div>
+ <div class="rules-heading"><div class="rules-heading-icon">🏆</div><div><h2>Game rules · قواعد اللعبة</h2><p>Know the rules. Build your consistency. Level up your study journey.</p></div></div>
+ <div class="rules-grid">
+  <article class="rule rule-card"><span class="rule-number">01</span><span class="rule-icon">🃏</span><div class="rule-copy"><strong>Regular draw · السحب العادي</strong><p>One regular card every 4 hours. Its number adds the same number of focus hours to your Daily Goal.</p></div></article>
+  <article class="rule rule-card"><span class="rule-number">02</span><span class="rule-icon">🔁</span><div class="rule-copy"><strong>Redraw · إعادة السحب</strong><p>If your regular card is 7, 8 or 9, you can redraw once. The new card replaces the previous result.</p></div></article>
+  <article class="rule rule-card"><span class="rule-number">03</span><span class="rule-icon">🎴</span><div class="rule-copy"><strong>Secret cards · البطاقات السرية</strong><p>Get 2 secret draws every 8 hours. Each secret card adds either +2 or +4 hours to your target.</p></div></article>
+  <article class="rule rule-card"><span class="rule-number">04</span><span class="rule-icon">🎯</span><div class="rule-copy"><strong>Daily Goal · الهدف اليومي</strong><p>Your Daily Goal is the sum of all regular and secret card hours for that study day. Progress uses actual Focus Timer time. A 0h card target is automatically complete.</p></div></article>
+  <article class="rule rule-card"><span class="rule-number">05</span><span class="rule-icon">🏅</span><div class="rule-copy"><strong>Weekly & monthly leaders · أبطال الأسبوع والشهر</strong><p>The first-place weekly student earns a medal 🏅. The first-place monthly student earns a star ⭐ beside their username.</p></div></article>
+  <article class="rule rule-card streak-rule-card"><span class="rule-number">06</span><span class="rule-icon">🔥</span><div class="rule-copy"><strong>Daily Streak · سلسلة الاستمرارية</strong><p>Study for at least <b>60 minutes every day</b> to keep your flame alive. If you miss a day, your current streak resets to 0. Your next qualifying study day starts a new streak. Only actual focus time counts; overlapping Personal and opted-in Room Focus time is counted once.</p></div></article>
+ </div>
 </section>
 <div class="footer nav-page" data-nav-page="home">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS<br>
  <a class="instagram-link" href="https://www.instagram.com/viro__o/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @viro__o">
@@ -1007,7 +1024,27 @@ let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
 function dailyTotals(){return focusTotalsByStudyDay();}
-function streakStats(actual,goals){const days=Object.keys(goals).filter(k=>(goals[k]||0)>0&&(actual[k]||0)>=goals[k]*3600000).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,today=localStudyDayKey(),k=days.includes(today)?today:keyOffset(today,-1);while(days.includes(k)){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30};}
+function streakStats(actual){const days=Object.keys(actual).filter(k=>(actual[k]||0)>=3600000).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,today=localStudyDayKey(),k=days.includes(today)?today:keyOffset(today,-1);while(days.includes(k)){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30,days};}
+let streakCalendarMonth=null;
+function renderStreakCalendar(actual){
+ const today=localStudyDayKey(),todayDate=keyDate(today);if(!streakCalendarMonth)streakCalendarMonth=new Date(todayDate.getFullYear(),todayDate.getMonth(),1);
+ const monthStart=new Date(streakCalendarMonth.getFullYear(),streakCalendarMonth.getMonth(),1),monthEnd=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0),monthKey=(d)=>String(d.getFullYear())+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ $('streakMonthLabel').textContent=monthStart.toLocaleDateString(undefined,{month:'long',year:'numeric'});$('streakMonthNext').disabled=monthStart.getFullYear()===todayDate.getFullYear()&&monthStart.getMonth()===todayDate.getMonth();
+ const days=Object.keys(actual).filter(k=>k>=monthKey(monthStart)&&k<=monthKey(monthEnd)&&(actual[k]||0)>=3600000).sort();
+ let best=0,run=0,prev=null;days.forEach(k=>{run=prev&&keyOffset(prev,1)===k?run+1:1;best=Math.max(best,run);prev=k;});
+ let total=0;Object.entries(actual).forEach(([k,ms])=>{if(k>=monthKey(monthStart)&&k<=monthKey(monthEnd))total+=ms;});
+ $('streakMonthDays').textContent=String(days.length);$('streakMonthHours').textContent=formatDuration(total);$('streakMonthBest').textContent=String(best);
+ const grid=$('streakCalendarGrid');grid.innerHTML='';['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(label=>{const h=document.createElement('div');h.className='streak-weekday';h.textContent=label;grid.appendChild(h);});
+ const offset=(monthStart.getDay()+6)%7;for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.className='streak-day-cell empty';grid.appendChild(blank);}
+ for(let day=1;day<=monthEnd.getDate();day++){
+  const date=new Date(monthStart.getFullYear(),monthStart.getMonth(),day),key=monthKey(date),ms=actual[key]||0,qualified=ms>=3600000,cell=document.createElement('div');cell.className='streak-day-cell';
+  if(qualified)cell.classList.add('completed');else if(key<today)cell.classList.add('missed');else if(key===today)cell.classList.add('today');else cell.classList.add('future');
+  const number=document.createElement('span');number.className='streak-day-number';number.textContent=String(day);const mark=document.createElement('span');mark.className='streak-day-mark';mark.textContent=qualified?'🔥':key<today?'×':key===today?'•':'';
+  cell.title=date.toLocaleDateString()+': '+formatDuration(ms)+' focus'+(qualified?' · streak day completed':key<today?' · missed':'');cell.append(number,mark);grid.appendChild(cell);
+ }
+}
+$('streakMonthPrev').addEventListener('click',()=>{if(!streakCalendarMonth)return;streakCalendarMonth=new Date(streakCalendarMonth.getFullYear(),streakCalendarMonth.getMonth()-1,1);renderStreakCalendar(dailyTotals());});
+$('streakMonthNext').addEventListener('click',()=>{if(!streakCalendarMonth)return;const now=keyDate(localStudyDayKey());if(streakCalendarMonth.getFullYear()===now.getFullYear()&&streakCalendarMonth.getMonth()===now.getMonth())return;streakCalendarMonth=new Date(streakCalendarMonth.getFullYear(),streakCalendarMonth.getMonth()+1,1);renderStreakCalendar(dailyTotals());});
 function statsWeekStart(offset=0){const d=keyDate(localStudyDayKey());d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);d.setHours(0,0,0,0);return d;}
 function statsDateLabel(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
 function renderProgress(){
@@ -1023,7 +1060,7 @@ function renderProgress(){
  $('goalStatus').textContent=!hasGoal?'Waiting for cards':goalCompleted?'Completed today':'Daily progress';
  $('goalCongrats').hidden=!goalCompleted;
  $('goalCongrats').textContent=hasGoal&&goalHours===0?'Your 0h Daily Goal is automatically complete.':'Daily goal completed. Excellent work — you reached your target today!';
- const st=streakStats(t,goals);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';
+ const st=streakStats(t);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';renderStreakCalendar(t);
  const todayDate=keyDate(today),weekStart=statsWeekStart(selectedStatsWeekOffset),weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
  const currentWeek=selectedStatsWeekOffset===0,visibleEnd=currentWeek&&weekEnd>todayDate?todayDate:weekEnd;
  const label=statsDateLabel(weekStart)+' – '+statsDateLabel(weekEnd);
@@ -1041,7 +1078,7 @@ function renderProgress(){
  weekKeys.forEach(k=>{const ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
 }
 window.viroGetProfileStats=()=>{
- const totals=dailyTotals(),goals=dailyCardGoals(),st=streakStats(totals,goals);
+ const totals=dailyTotals(),st=streakStats(totals);
  const goalDays=Object.keys(goals).filter(k=>goals[k]>0&&(totals[k]||0)>=goals[k]*3600000).length;
  const totalMs=Object.values(totals).reduce((a,b)=>a+b,0);
  return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best};
