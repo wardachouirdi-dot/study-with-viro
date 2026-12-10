@@ -556,7 +556,7 @@ select option{background:#fff;color:#34445a}
 input[type=range]{accent-color:#f47735;cursor:pointer}
 .stats-tabs .stats-tab,.subject-period{transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
 .stats-tabs .stats-tab.active,.subject-period.active{background:linear-gradient(135deg,#ff9b4a,#f47735)!important;border-color:#f47735!important;color:#fff!important;box-shadow:0 3px 9px #e8793630}
-.focus-actions{align-items:center}.focus-actions #startNextSession{order:3;flex-basis:100%;width:min(100%,260px);margin:2px auto 0}
+.focus-actions{align-items:center}.focus-start-btn{display:block;width:max-content;max-width:100%;min-width:0;padding-left:24px;padding-right:24px;margin:10px 0 14px auto}
 .duration-picker{margin:12px auto 8px;background:linear-gradient(145deg,#fffaf5,#fff);border-color:#f2d5bd;box-shadow:0 7px 20px #e8793610}.duration-picker select{width:100%}
 .achievement-card.unlocked{background:linear-gradient(135deg,#fff0df,#ffe0c4)!important;border-color:#f5a56d!important;box-shadow:0 6px 18px #e8793620!important}
 .achievement-card.unlocked .achievement-icon{background:linear-gradient(145deg,#ffb36b,#f47735)!important;color:#fff!important}
@@ -564,7 +564,7 @@ input[type=range]{accent-color:#f47735;cursor:pointer}
 .rule-card.streak-rule-card{background:#fff!important;border-color:#ece7e1!important}.rule-card.streak-rule-card .rule-icon{background:#fff0df!important}
 .rule-new-badge{display:inline-flex;vertical-align:middle;align-items:center;margin-left:6px;padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#ff9b4a,#f47735);color:#fff;font-size:8px;font-weight:950;letter-spacing:.7px;line-height:1.3;box-shadow:0 2px 6px #e8793630}
 html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
-@media(max-width:560px){.focus-actions #startNextSession{flex-basis:100%}}
+@media(max-width:560px){.focus-start-btn{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body data-active-page="home">
@@ -617,10 +617,11 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
   <div class="focus-actions">
    <button class="primary" id="pauseFocus" type="button">Pause</button>
    <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
-   <button class="primary focus-start-btn" id="startNextSession" type="button" hidden>Start new session</button>
+   
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
   </div>
   <div class="duration-picker" id="nextSessionPicker" hidden><label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label><select id="nextFocusDuration"><option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option></select><input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none"></div>
+   <button class="primary focus-start-btn" id="startNextSession" type="button" hidden>Start new session</button>
   <section class="completion-sound-settings" id="completionSoundSettings"><h3>Session Completion Sound</h3><p>A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.</p><div class="completion-sound-controls"><label><input id="completionSoundEnabled" type="checkbox" checked> Enable completion sound</label><label for="completionSoundType">Sound</label><select id="completionSoundType"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option></select><button id="previewCompletionSound" type="button">Preview Sound</button></div><p class="completion-sound-status" id="completionSoundStatus" aria-live="polite">Ready. Preview requires a tap or click.</p></section>
   <div class="focus-sounds-panel" id="personalFocusSounds"></div>
   <div class="duration-picker" id="nextSessionPicker" hidden>
