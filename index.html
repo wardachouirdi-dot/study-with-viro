@@ -548,6 +548,23 @@ body[data-active-page="home"] .streak-day-cell.today .streak-day-mark{color:#e87
 /* Keep sage as a very small supporting note, not a competing theme. */
 body[data-active-page="home"] .goal-journey-status{color:#7b8179}
 
+/* Focus controls, selection fields, unlocked achievements and consistent game rules */
+select{appearance:none;-webkit-appearance:none;border:1px solid #f2c9a9!important;border-radius:12px!important;background-color:#fffaf5!important;color:#34445a!important;padding:11px 38px 11px 13px!important;font:inherit;box-shadow:0 2px 7px #e8793610;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d96b30' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 13px center!important;cursor:pointer;transition:border-color .18s,box-shadow .18s,background-color .18s}
+select:hover{border-color:#f47735!important;background-color:#fff5eb!important}
+select:focus-visible,input[type=range]:focus-visible{outline:3px solid #ffbd83;outline-offset:2px}
+select option{background:#fff;color:#34445a}
+input[type=range]{accent-color:#f47735;cursor:pointer}
+.stats-tabs .stats-tab,.subject-period{transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
+.stats-tabs .stats-tab.active,.subject-period.active{background:linear-gradient(135deg,#ff9b4a,#f47735)!important;border-color:#f47735!important;color:#fff!important;box-shadow:0 3px 9px #e8793630}
+.focus-actions{align-items:center}.focus-actions #startNextSession{order:3;flex-basis:100%;width:min(100%,260px);margin:2px auto 0}
+.duration-picker{margin:12px auto 8px;background:linear-gradient(145deg,#fffaf5,#fff);border-color:#f2d5bd;box-shadow:0 7px 20px #e8793610}.duration-picker select{width:100%}
+.achievement-card.unlocked{background:linear-gradient(135deg,#fff0df,#ffe0c4)!important;border-color:#f5a56d!important;box-shadow:0 6px 18px #e8793620!important}
+.achievement-card.unlocked .achievement-icon{background:linear-gradient(145deg,#ffb36b,#f47735)!important;color:#fff!important}
+.achievement-card.unlocked .achievement-copy small{color:#c65f25!important;font-weight:800}
+.rule-card.streak-rule-card{background:#fff!important;border-color:#ece7e1!important}.rule-card.streak-rule-card .rule-icon{background:#fff0df!important}
+.rule-new-badge{display:inline-flex;vertical-align:middle;align-items:center;margin-left:6px;padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#ff9b4a,#f47735);color:#fff;font-size:8px;font-weight:950;letter-spacing:.7px;line-height:1.3;box-shadow:0 2px 6px #e8793630}
+html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
+@media(max-width:560px){.focus-actions #startNextSession{flex-basis:100%}}
 </style>
 </head>
 <body data-active-page="home">
@@ -600,8 +617,10 @@ body[data-active-page="home"] .goal-journey-status{color:#7b8179}
   <div class="focus-actions">
    <button class="primary" id="pauseFocus" type="button">Pause</button>
    <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
+   <button class="primary focus-start-btn" id="startNextSession" type="button" hidden>Start new session</button>
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
   </div>
+  <div class="duration-picker" id="nextSessionPicker" hidden><label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label><select id="nextFocusDuration"><option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option></select><input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none"></div>
   <section class="completion-sound-settings" id="completionSoundSettings"><h3>Session Completion Sound</h3><p>A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.</p><div class="completion-sound-controls"><label><input id="completionSoundEnabled" type="checkbox" checked> Enable completion sound</label><label for="completionSoundType">Sound</label><select id="completionSoundType"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option></select><button id="previewCompletionSound" type="button">Preview Sound</button></div><p class="completion-sound-status" id="completionSoundStatus" aria-live="polite">Ready. Preview requires a tap or click.</p></section>
   <div class="focus-sounds-panel" id="personalFocusSounds"></div>
   <div class="duration-picker" id="nextSessionPicker" hidden>
@@ -610,7 +629,7 @@ body[data-active-page="home"] .goal-journey-status{color:#7b8179}
     <option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option>
    </select>
    <input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
-   <button class="primary focus-start-btn" id="startNextSession" type="button" style="margin-top:10px">Start new session</button>
+   
   </div>
   <div class="focus-message" id="focusMessage"></div>
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
@@ -786,7 +805,7 @@ body[data-active-page="home"] .goal-journey-status{color:#7b8179}
   <article class="rule rule-card"><span class="rule-number">03</span><span class="rule-icon">🎴</span><div class="rule-copy"><strong>Secret cards · البطاقات السرية</strong><p>Get 2 secret draws every 8 hours. Each secret card adds either +2 or +4 hours to your target.</p></div></article>
   <article class="rule rule-card"><span class="rule-number">04</span><span class="rule-icon">🎯</span><div class="rule-copy"><strong>Daily Goal · الهدف اليومي</strong><p>Your Daily Goal is the sum of all regular and secret card hours for that study day. Progress uses actual Focus Timer time. A 0h card target is automatically complete.</p></div></article>
   <article class="rule rule-card"><span class="rule-number">05</span><span class="rule-icon">🏅</span><div class="rule-copy"><strong>Weekly & monthly leaders · أبطال الأسبوع والشهر</strong><p>The first-place weekly student earns a medal 🏅. The first-place monthly student earns a star ⭐ beside their username.</p></div></article>
-  <article class="rule rule-card streak-rule-card"><span class="rule-number">06</span><span class="rule-icon">🔥</span><div class="rule-copy"><strong>Daily Streak · سلسلة الاستمرارية</strong><p>Study for at least <b>60 minutes every day</b> to keep your flame alive. If you miss a day, your current streak resets to 0. Your next qualifying study day starts a new streak. Only actual focus time counts; overlapping Personal and opted-in Room Focus time is counted once.</p></div></article>
+  <article class="rule rule-card streak-rule-card"><span class="rule-number">06</span><span class="rule-icon">🔥</span><div class="rule-copy"><strong>Daily Streak · سلسلة الاستمرارية <span class="rule-new-badge" id="streakRuleNew">NEW</span></strong><p>Study for at least <b>60 minutes every day</b> to keep your flame alive. If you miss a day, your current streak resets to 0. Your next qualifying study day starts a new streak. Only actual focus time counts; overlapping Personal and opted-in Room Focus time is counted once.</p></div></article>
  </div>
 </section>
 <div class="footer nav-page" data-nav-page="home">STUDY WITH VIRO · A LITTLE DRAW, A LOT OF FOCUS<br>
@@ -914,7 +933,7 @@ function switchStudyUser(userId){
  const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
  const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
- if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('focusMessage').textContent='';
+ if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;$('startNextSession').hidden=true;$('focusMessage').textContent='';
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
 }
 window.viroSwitchStudyUser=switchStudyUser;
@@ -1044,7 +1063,7 @@ function finishFocus(reason='manual'){
  if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else if(reason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else $('focusMessage').textContent='Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
- $('nextSessionPicker').hidden=false;
+ $('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;
  if(playCompletion&&completionSoundPrefs.enabled)playCompletionTone(completionSoundPrefs.type).then(()=>completionSoundStatus('Completion sound played.')).catch(e=>completionSoundStatus(e.message||'The browser blocked completion audio. Use Preview Sound to enable audio.'));
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
 }
@@ -1126,7 +1145,7 @@ function renderFocus(){
  $('resumeFocus').hidden=s.status!=='paused';
  $('pauseFocus').disabled=s.status!=='running';
  $('endFocus').hidden=s.status==='completed';
- $('nextSessionPicker').hidden=s.status!=='completed';
+ $('nextSessionPicker').hidden=s.status!=='completed';$('startNextSession').hidden=s.status!=='completed';
  if(remaining===0&&s.status==='running')$('focusMessage').textContent='Your planned time is over. You can keep studying; extra time still counts.';
  else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
  else if(s.status==='paused')$('focusMessage').textContent='The timer is paused. No time is being counted.';
@@ -1142,7 +1161,7 @@ function restoreFocus(){
   focusTick=setInterval(renderFocus,1000);
  }
  renderFocus();
- if(s.status==='completed')$('nextSessionPicker').hidden=false;
+ if(s.status==='completed')$('nextSessionPicker').hidden=false{$('startNextSession').hidden=false;$('nextSessionPicker').hidden=false;}
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
@@ -2243,4 +2262,5 @@ await renderAuth(session?.user||null);
 handleAuthRedirect('INITIAL_SESSION',session);
 </script>
 
+<script>(()=>{const badge=document.getElementById('streakRuleNew');if(!badge)return;const expiresAt=Date.parse('2026-12-14T15:00:00Z');if(Date.now()>=expiresAt)badge.remove();})();</script>
 </html>
