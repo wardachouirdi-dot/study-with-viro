@@ -448,6 +448,67 @@ html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rt
  .friend-chat-close-desktop{display:none}
  body.direct-chat-mobile-open{overflow:hidden}
 }
+
+/* Home visual system · cream, navy, orange and sage */
+body[data-active-page="home"]{background:linear-gradient(180deg,#fff8f0 0%,#f4f7f1 100%);color:#243247}
+body[data-active-page="home"] .panel,body[data-active-page="home"] .progress-panel,body[data-active-page="home"] .phase5-subject-panel{background:#fffefa;border-color:#e7e9df;box-shadow:0 12px 32px #2432470d}
+body[data-active-page="home"] .topline h2,body[data-active-page="home"] .brand,body[data-active-page="home"] h1{color:#243247}
+body[data-active-page="home"] .primary{background:linear-gradient(135deg,#f3a36c,#e87936);box-shadow:0 5px 0 #c96935}
+body[data-active-page="home"] .secondary,body[data-active-page="home"] .iconbtn,body[data-active-page="home"] .pill{background:#edf3eb;color:#4e765c;border-color:#d7e3d4}
+body[data-active-page="home"] .secret-card{background:#fffefa;border-color:#e1e8df;align-items:center;gap:16px;padding:14px 16px}
+body[data-active-page="home"] .secret-back{width:78px;height:112px;flex:none;border-radius:13px;background:linear-gradient(145deg,#91aa96,#789b83 55%,#54745e);border:1px solid #dce8dc;box-shadow:0 9px 20px #45684d24,inset 0 0 0 4px #ffffff35;backdrop-filter:blur(8px)}
+body[data-active-page="home"] .secret-back:before{inset:7px;border:1px solid #ffffff9c;border-radius:9px}
+body[data-active-page="home"] .secret-fox{font-family:Georgia,serif;font-size:43px;font-weight:500;color:#fffefa;text-shadow:0 2px 12px #24324755}
+body[data-active-page="home"] .secret-copy strong{color:#243247}
+body[data-active-page="home"] .secret-copy small{color:#718075}
+body[data-active-page="home"] .secret-arrow{color:#e87936}
+body[data-active-page="home"] .progress-panel{padding:20px}
+body[data-active-page="home"] .goal-journey{position:relative;padding:20px;border:1px solid #e4e9df;border-radius:20px;background:linear-gradient(135deg,#fffaf3,#fff 55%,#f0f5ed);overflow:hidden}
+body[data-active-page="home"] .goal-journey:after{content:"";position:absolute;width:180px;height:180px;right:-75px;top:-95px;border-radius:50%;background:#789b8310;pointer-events:none}
+body[data-active-page="home"] .goal-journey-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:1}
+body[data-active-page="home"] .goal-journey-kicker{font-size:9px;letter-spacing:1.5px;font-weight:950;color:#789b83}
+body[data-active-page="home"] .goal-journey-intro h2{font-size:19px;margin:5px 0;color:#243247}
+body[data-active-page="home"] .goal-journey-intro p{font-size:11px;line-height:1.5;color:#718075;margin:0;max-width:340px}
+body[data-active-page="home"] .goal-journey-target{min-width:104px;padding:11px 13px;border-radius:14px;background:#fff;border:1px solid #e8e9dc;text-align:center;box-shadow:0 5px 15px #24324708}
+body[data-active-page="home"] .goal-journey-target small{display:block;font-size:8px;letter-spacing:.7px;color:#789b83;font-weight:900}
+body[data-active-page="home"] .goal-journey-target strong{display:block;font-size:27px;color:#e87936;line-height:1.3}
+body[data-active-page="home"] .goal-journey-target span{font-size:9px;color:#82909b}
+body[data-active-page="home"] .goal-journey-route{display:flex;align-items:center;gap:7px;margin:20px 0 12px}
+body[data-active-page="home"] .goal-route-step{display:flex;align-items:center;gap:6px;white-space:nowrap}
+body[data-active-page="home"] .goal-route-step span{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#e8f0e7;color:#5d8066;font-size:9px;font-weight:900}
+body[data-active-page="home"] .goal-route-step b{font-size:9px;color:#526276}
+body[data-active-page="home"] .goal-route-line{height:1px;flex:1;min-width:8px;background:linear-gradient(90deg,#cbdcc9,#f0c8a9)}
+body[data-active-page="home"] .goal-journey-breakdown{margin:0 0 12px;color:#7b887e;font-size:10px;line-height:1.5}
+body[data-active-page="home"] .goal-progress-track{height:12px;background:#e9eee8;border:1px solid #dce5da}
+body[data-active-page="home"] .goal-progress-track span{background:linear-gradient(90deg,#e9a36f,#d88e63 40%,#789b83)}
+body[data-active-page="home"] .goal-numbers{margin-top:9px}
+body[data-active-page="home"] .goal-numbers strong{color:#243247}
+body[data-active-page="home"] .goal-journey-status{display:flex;align-items:center;gap:7px;margin-top:12px;color:#718075;font-size:10px;font-weight:800}
+body[data-active-page="home"] .goal-status-dot{width:7px;height:7px;border-radius:50%;background:#789b83;box-shadow:0 0 0 4px #789b831c}
+body[data-active-page="home"] .goal-congrats{background:#edf4eb;border-color:#d2e2d0;color:#4e765c}
+body[data-active-page="home"] .streak-row>div{background:#f7f8f3;border-color:#e5e9df}
+body[data-active-page="home"] .streak-row>div:nth-child(2){background:#fff7ef;border-color:#f1e2d4}
+body[data-active-page="home"] .streak-row>div:nth-child(3){background:#f0f5ed;border-color:#dce7d8}
+body[data-active-page="home"] .stats-tabs .stats-tab.active,body[data-active-page="home"] .subject-period.active{background:#789b83;border-color:#789b83;color:white}
+body[data-active-page="home"] .subject-total{background:linear-gradient(110deg,#fff3e7,#f0f5ed);border-color:#e5e8dc}
+body[data-active-page="home"] .subject-total strong{color:#243247}
+body[data-active-page="home"] .subject-breakdown{display:grid;grid-template-columns:1fr;gap:9px}
+body[data-active-page="home"] .subject-stat-card{padding:13px 14px;border:1px solid #e5e9df;border-radius:14px;background:linear-gradient(105deg,#fffefa,#f8faf6);box-shadow:0 4px 12px #24324708}
+body[data-active-page="home"] .subject-rank-head{display:flex;align-items:center;gap:10px;min-width:0}
+body[data-active-page="home"] .subject-rank-number{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:9px;background:#edf3eb;color:#5e8067;font-size:10px;font-weight:950}
+body[data-active-page="home"] .subject-rank-head strong{flex:1;min-width:0;color:#243247;font-size:13px;overflow-wrap:anywhere}
+body[data-active-page="home"] .subject-rank-time{font-size:12px;font-weight:900;color:#e87936;white-space:nowrap}
+body[data-active-page="home"] .subject-rank-track{height:7px;margin:11px 0 7px;border-radius:99px;background:#edf0eb;overflow:hidden}
+body[data-active-page="home"] .subject-rank-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e9a36f,#789b83)}
+body[data-active-page="home"] .subject-rank-meta{display:flex;justify-content:space-between;gap:8px;color:#849087;font-size:9px;font-weight:800}
+body[data-active-page="home"] .streak-calendar{background:linear-gradient(145deg,#fffaf4,#fff 68%,#f1f5ee);border-color:#e7e7d9}
+body[data-active-page="home"] .streak-calendar-kicker{color:#789b83}
+body[data-active-page="home"] .streak-day-cell.completed{background:linear-gradient(145deg,#edf4eb,#dce9d9);border-color:#b9d0b7}
+body[data-active-page="home"] .streak-day-cell.completed .streak-day-number{color:#55785e}
+body[data-active-page="home"] .streak-day-cell.today{border-color:#e87936}
+body[data-active-page="home"] .streak-day-cell.today .streak-day-mark{color:#e87936}
+@media(max-width:560px){body[data-active-page="home"] .goal-journey{padding:14px}body[data-active-page="home"] .goal-journey-head{gap:9px}body[data-active-page="home"] .goal-journey-target{min-width:86px;padding:9px 8px}body[data-active-page="home"] .goal-journey-target strong{font-size:23px}body[data-active-page="home"] .goal-route-step{gap:4px}body[data-active-page="home"] .goal-route-step b{font-size:8px;white-space:normal}body[data-active-page="home"] .goal-route-step span{width:20px;height:20px}body[data-active-page="home"] .secret-back{width:70px;height:100px}body[data-active-page="home"] .secret-copy strong{font-size:15px}}
+
 </style>
 </head>
 <body data-active-page="home">
@@ -516,12 +577,16 @@ html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rt
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
 
- <section class="special"><div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div><button class="secret-card" id="specialDraw" type="button"><span class="secret-back"><span class="secret-fox">狐</span></span><span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span><span class="secret-arrow">↗</span></button></section>
+ <section class="special"><div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div><button class="secret-card" id="specialDraw" type="button"><span class="secret-back"><span class="secret-fox">?</span></span><span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span><span class="secret-arrow">↗</span></button></section>
  <section class="progress-panel" id="progressPanel">
-  <div class="topline"><h2>Daily goal · الهدف اليومي</h2><span class="small" id="goalStatus">Daily progress</span></div>
-  <div class="goal-editor"><label>Today's target · calculated from your UNO cards</label><strong id="goalCardTotal" style="font-size:24px;color:#243247">0h</strong><p class="small" id="goalCardBreakdown">Draw cards to build today's target.</p></div>
-  <div class="goal-progress-track"><span id="goalProgressFill"></span></div><div class="goal-numbers"><strong id="goalTodayTime">0m studied</strong><span id="goalRemaining">Draw cards to set a goal</span></div>
-  <div class="goal-congrats" id="goalCongrats" role="status" hidden>Daily goal completed. Excellent work — you reached your target today!</div>
+  <div class="goal-journey">
+   <div class="goal-journey-head"><div class="goal-journey-intro"><span class="goal-journey-kicker">YOUR DAILY PATH</span><h2>Daily goal · الهدف اليومي</h2><p>Turn your planned hours into focused progress, one step at a time.</p></div><div class="goal-journey-target"><small>TODAY'S TARGET</small><strong id="goalCardTotal">0h</strong><span>from your UNO cards</span></div></div>
+   <div class="goal-journey-route"><div class="goal-route-step"><span>01</span><b>Set your target</b></div><div class="goal-route-line"></div><div class="goal-route-step"><span>02</span><b>Build focus time</b></div><div class="goal-route-line"></div><div class="goal-route-step"><span>03</span><b>Reach the goal</b></div></div>
+   <p class="goal-journey-breakdown" id="goalCardBreakdown">Draw cards to build today's target.</p>
+   <div class="goal-progress-track"><span id="goalProgressFill"></span></div><div class="goal-numbers"><strong id="goalTodayTime">0m studied</strong><span id="goalRemaining">Draw cards to set a goal</span></div>
+   <div class="goal-journey-status"><span class="goal-status-dot"></span><span id="goalStatus">Daily progress</span></div>
+   <div class="goal-congrats" id="goalCongrats" role="status" hidden>Daily goal completed. Excellent work — you reached your target today!</div>
+  </div>
   <div class="streak-row"><div><small>DAILY STREAK</small><strong id="streakCount">0 days</strong></div><div><small>BEST STREAK</small><strong id="bestStreak">0 days</strong></div><div><small>ACHIEVEMENT</small><strong id="blackFlameStatus">Locked</strong></div></div>
   <div class="topline stats-heading"><h2>Statistics · الإحصائيات</h2><span class="small">Actual focus time</span></div>
   <div class="stats-tabs"><button class="stats-tab active" data-period="daily">Daily</button><button class="stats-tab" data-period="weekly">Weekly</button><button class="stats-tab" data-period="monthly">Monthly</button><button class="stats-tab" data-period="total">Total</button></div>
@@ -1860,8 +1925,7 @@ function subjectOptions(){const custom=profileSubjects.map(x=>x.subject_name).fi
 let profileSubjects=[];
 async function loadSubjects(){if(!currentUser)return;const {data,error}=await supabase.rpc('viro_list_subjects');if(error){phase5Msg('subjectMessage','Could not load subjects: '+error.message,'error');return;}const saved=data||[];const names=new Set(saved.map(x=>x.subject_name));(window.viroGetCloudData()?.sessionHistory||[]).forEach(x=>{const name=x.subjectName||'Other';if(!DEFAULT_SUBJECTS.includes(name)&&!names.has(name)){saved.push({subject_name:name,is_custom:true});names.add(name);}});profileSubjects=saved;subjectOptions();const stats=$auth('subjectStatsSelect');const prev=stats.value;stats.innerHTML='<option value="all">All subjects</option>'+[...DEFAULT_SUBJECTS,...profileSubjects.map(x=>x.subject_name)].filter((v,i,a)=>a.indexOf(v)===i).map(x=>`<option value="${safeText(x)}">${safeText(x)}</option>`).join('');if([...stats.options].some(o=>o.value===prev))stats.value=prev;renderSubjectStats();}
 function renderSubjectStats(){const selected=$auth('subjectStatsSelect')?.value||'all',today=studyDateKey(),td=dateForStudyKey(today);let from=null,to=td,caption='All recorded focus time';if(subjectPeriod==='daily'){from=td;caption='Focused today';}else if(subjectPeriod==='weekly'){from=new Date(td);from.setDate(from.getDate()-(from.getDay()+6)%7);caption='Focused this week';}else if(subjectPeriod==='monthly'){from=new Date(td.getFullYear(),td.getMonth(),1);caption='Focused this month';}
- const totals={};(window.viroGetUniqueFocusContributions?.()||[]).forEach(x=>{const name=x.subjectName||'Other',d=dateForStudyKey(x.studyDay||studyDateKey());if(selected!=='all'&&name!==selected)return;if(from&&(d<from||d>to))return;totals[name]=(totals[name]||0)+(Number(x.actualMs)||0);});const sum=Object.values(totals).reduce((a,b)=>a+b,0);$auth('subjectTotal').textContent=formatDuration(sum);$auth('subjectPeriodCaption').textContent=caption;const box=$auth('subjectBreakdown');box.innerHTML='';const entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);if(!entries.length){box.innerHTML='<div class="community-empty">No completed focus time for this subject and period yet.</div>';return;}entries.forEach(([name,ms])=>{const card=document.createElement('div');card.className='subject-stat-card';const title=document.createElement('strong');title.textContent=name;const val=document.createElement('span');val.textContent=formatDuration(ms);card.append(title,val);box.appendChild(card);});}
-async function addCustomSubject(){if(!currentUser){phase5Msg('subjectMessage','Log in to save custom subjects.','error');return;}const input=$auth('customSubjectInput'),name=input.value.trim();if(name.length<2||name.length>32){phase5Msg('subjectMessage','Use a subject name between 2 and 32 characters.','error');return;}const {error}=await supabase.rpc('viro_add_subject',{p_subject_name:name});if(error){phase5Msg('subjectMessage',error.message,'error');return;}input.value='';await loadSubjects();$auth('focusSubject').value=name;phase5Msg('subjectMessage','Custom subject added.','success');}
+  const totals={};(window.viroGetUniqueFocusContributions?.()||[]).forEach(x=>{const name=x.subjectName||'Other',d=dateForStudyKey(x.studyDay||studyDateKey());if(selected!=='all'&&name!==selected)return;if(from&&(d<from||d>to))return;totals[name]=(totals[name]||0)+(Number(x.actualMs)||0);});const sum=Object.values(totals).reduce((a,b)=>a+b,0);$auth('subjectTotal').textContent=formatDuration(sum);$auth('subjectPeriodCaption').textContent=caption;const box=$auth('subjectBreakdown');box.innerHTML='';const entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);if(!entries.length){box.innerHTML='<div class="community-empty">No completed focus time for this subject and period yet.</div>';return;}const max=entries[0][1]||1;entries.forEach(([name,ms],index)=>{const card=document.createElement('article');card.className='subject-stat-card';const head=document.createElement('div');head.className='subject-rank-head';const rank=document.createElement('span');rank.className='subject-rank-number';rank.textContent=String(index+1).padStart(2,'0');const title=document.createElement('strong');title.textContent=name;const val=document.createElement('span');val.className='subject-rank-time';val.textContent=formatDuration(ms);head.append(rank,title,val);const track=document.createElement('div');track.className='subject-rank-track';const fill=document.createElement('span');fill.style.width=(ms/max*100)+'%';track.append(fill);const meta=document.createElement('div');meta.className='subject-rank-meta';const share=document.createElement('span');share.textContent=sum?Math.round(ms/sum*100)+'% of focus time':'0%';const position=document.createElement('span');position.textContent='RANK '+(index+1);meta.append(share,position);card.append(head,track,meta);box.append(card);});}async function addCustomSubject(){if(!currentUser){phase5Msg('subjectMessage','Log in to save custom subjects.','error');return;}const input=$auth('customSubjectInput'),name=input.value.trim();if(name.length<2||name.length>32){phase5Msg('subjectMessage','Use a subject name between 2 and 32 characters.','error');return;}const {error}=await supabase.rpc('viro_add_subject',{p_subject_name:name});if(error){phase5Msg('subjectMessage',error.message,'error');return;}input.value='';await loadSubjects();$auth('focusSubject').value=name;phase5Msg('subjectMessage','Custom subject added.','success');}
 $auth('addCustomSubject').addEventListener('click',addCustomSubject);$auth('subjectStatsSelect').addEventListener('change',renderSubjectStats);document.querySelectorAll('.subject-period').forEach(b=>b.addEventListener('click',()=>{subjectPeriod=b.dataset.period;document.querySelectorAll('.subject-period').forEach(x=>x.classList.toggle('active',x===b));renderSubjectStats();}));
 
 function roomError(id,e){phase5Msg(id,e?.message||'Something went wrong.','error');}
