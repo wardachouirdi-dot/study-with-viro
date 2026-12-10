@@ -1241,9 +1241,19 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
 </body>
 <script>
 if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || sessionStorage.getItem("viro-sw-refresh-pending")) return;
+    sessionStorage.setItem("viro-sw-refresh-pending", "1");
+    window.location.reload();
+  });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("PWA ready"))
+    if (sessionStorage.getItem("viro-sw-refresh-pending")) sessionStorage.removeItem("viro-sw-refresh-pending");
+    navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
+      .then(registration => {
+        registration.update().catch(error => console.warn("PWA update check failed:", error));
+        console.log("PWA ready");
+      })
       .catch(error => console.error("PWA error:", error));
   });
 }
@@ -1425,7 +1435,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = 'https://tmccfpowaxdfqxvdatat.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AdaC13_KyxRrwABykL0nJg_DiR3nCTX';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const AUTH_REDIRECT_URL = 'https://wardachouirdi-dot.github.io/study-with-viro/';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $auth = id => document.getElementById(id);
 let authMode = 'login';
 let currentUser = null, cloudReady=false, cardSyncReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false;
@@ -1933,7 +1944,34 @@ function authMessage(message, success=false) {$auth('authMessage').textContent=m
 function setAuthMode(mode) {authMode=mode;const login=mode==='login',signup=mode==='signup',forgot=mode==='forgot';$auth('loginTab').classList.toggle('active',login);$auth('signupTab').classList.toggle('active',signup);$auth('forgotPasswordTab').classList.toggle('active',forgot);$auth('loginTab').hidden=false;$auth('signupTab').hidden=false;$auth('forgotPasswordTab').hidden=false;$auth('authForm').hidden=forgot;$auth('authForgotForm').hidden=!forgot;$auth('authRecoveryForm').hidden=true;$auth('authDivider').hidden=forgot;$auth('googleAuthButton').hidden=forgot;$auth('authTitle').textContent=forgot?'Reset your password':'Your Study with Viro account';$auth('authSub').textContent=forgot?'Enter your email and we will send you a password reset link.':'Sign in to connect your account and keep building your study history.';if(!forgot)$auth('authSubmit').textContent=login?'Log in':'Create account';$auth('authPassword').autocomplete=login?'current-password':'new-password';authMessage('');if(forgot)setTimeout(()=>$auth('authForgotEmail').focus(),20);}
 function openAuth() {$auth('authModal').classList.add('open');setTimeout(()=>$auth('authEmail').focus(),30);}
 function showPasswordRecovery(){
- authMode='recovery';$auth('authModal').classList.add('open');$auth('authTitle').textContent='Choose a new password';$auth('loginTab').hidden=true;$auth('signupTab').hidden=true;$auth('forgotPasswordTab').hidden=true;$auth('authForm').hidden=true;$auth('authForgotForm').hidden=true;$auth('authDivider').hidden=true;$auth('googleAuthButton').hidden=true;$auth('authRecoveryForm').hidden=false;$auth('authNewPassword').value='';$auth('authConfirmPassword').value='';authMessage('Enter and confirm your new password.');setTimeout(()=>$auth('authNewPassword').focus(),30);
+ const alreadyOpen=authMode==='recovery'&&!$auth('authRecoveryForm').hidden;
+ authMode='recovery';$auth('authModal').classList.add('open');$auth('authTitle').textContent='Choose a new password';$auth('loginTab').hidden=true;$auth('signupTab').hidden=true;$auth('forgotPasswordTab').hidden=true;$auth('authForm').hidden=true;$auth('authForgotForm').hidden=true;$auth('authDivider').hidden=true;$auth('googleAuthButton').hidden=true;$auth('authRecoveryForm').hidden=false;
+ if(!alreadyOpen){$auth('authNewPassword').value='';$auth('authConfirmPassword').value='';}
+ authMessage('Enter and confirm your new password.');if(!alreadyOpen)setTimeout(()=>$auth('authNewPassword').focus(),30);
+}
+function cleanAuthRedirectUrl(){
+ try{const url=new URL(window.location.href);url.hash='';url.searchParams.delete('auth');history.replaceState({},document.title,url.pathname+url.search);}catch(e){console.warn('Could not clean auth redirect URL:',e);}
+}
+function handleAuthRedirect(event,session){
+ const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
+ const query=new URLSearchParams(window.location.search);
+ const type=hash.get('type')||query.get('type');
+ const errorCode=hash.get('error_code')||query.get('error_code');
+ const errorText=hash.get('error_description')||query.get('error_description');
+ if(errorCode||errorText){
+  setAuthMode('login');openAuth();
+  authMessage('This email link is invalid or has expired. Request a new link and try again.');
+  cleanAuthRedirectUrl();return;
+ }
+ if(type==='recovery'||event==='PASSWORD_RECOVERY'){
+  if(session||hash.has('access_token'))showPasswordRecovery();
+  else{setAuthMode('login');openAuth();authMessage('The password reset link could not be verified. Request a new reset email and open the newest message.');}
+  cleanAuthRedirectUrl();return;
+ }
+ if((type==='signup'||type==='email')&&session?.user){
+  setAuthMode('login');openAuth();authMessage('Email confirmed successfully. You can now log in to Study with Viro.',true);
+  cleanAuthRedirectUrl();
+ }
 }
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
@@ -1979,7 +2017,7 @@ $auth('forgotPasswordTab').addEventListener('click',()=>setAuthMode('forgot'));
 $auth('authForgotForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$auth('authForgotEmail').value.trim();if(!email){authMessage('Enter your email address first.');return;}
  const button=$auth('authForgotSubmit');button.disabled=true;button.textContent='Sending…';authMessage('Sending password reset email…');
- try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://wardachouirdi-dot.github.io/study-with-viro/'});if(error)throw error;authMessage('If an account exists for this email, a reset link has been sent. Check your inbox.',true);}
+ try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT_URL});if(error)throw error;authMessage('If an account exists for this email, a reset link has been sent. Check your inbox.',true);}
  catch(err){authMessage(err.message||'Could not send the reset email. Please try again.');}
  finally{button.disabled=false;button.textContent='Send reset link';}
 });
@@ -1992,7 +2030,7 @@ $auth('authRecoveryForm').addEventListener('submit',async e=>{
 });
 $auth('googleAuthButton').addEventListener('click',async()=>{
  const button=$auth('googleAuthButton');button.disabled=true;authMessage('Redirecting to Google…');
- try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://wardachouirdi-dot.github.io/study-with-viro/'}});if(error)throw error;}
+ try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_REDIRECT_URL}});if(error)throw error;}
  catch(err){authMessage(err.message||'Google sign-in could not start.');button.disabled=false;}
 });
 $auth('authForm').addEventListener('submit',async e=>{
@@ -2001,7 +2039,7 @@ $auth('authForm').addEventListener('submit',async e=>{
  const submit=$auth('authSubmit');submit.disabled=true;submit.textContent=authMode==='login'?'Logging in…':'Creating account…';authMessage('');
  try{
   if(authMode==='signup'){
-   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://wardachouirdi-dot.github.io/study-with-viro/'}});if(error)throw error;
+   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:AUTH_REDIRECT_URL}});if(error)throw error;
    if(data.session){authMessage('Account created. You are now signed in.',true);setTimeout(()=>$auth('authModal').classList.remove('open'),900);}
    else authMessage('Account created. Check your email, confirm your address, then log in.',true);
   }else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;authMessage('Login successful.',true);setTimeout(()=>$auth('authModal').classList.remove('open'),700);}
@@ -2010,13 +2048,13 @@ $auth('authForm').addEventListener('submit',async e=>{
 });
 
 supabase.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY')showPasswordRecovery();
+ handleAuthRedirect(event,session);
  setTimeout(()=>renderAuth(session?.user||null),0);
 });
 const {data:{session},error:sessionError}=await supabase.auth.getSession();
 if(sessionError)console.error(sessionError);
 await renderAuth(session?.user||null);
-if(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery')showPasswordRecovery();
+handleAuthRedirect('INITIAL_SESSION',session);
 </script>
 
 </html>
