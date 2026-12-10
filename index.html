@@ -257,6 +257,25 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .focus-actions button{min-width:116px}
 .focus-message{min-height:18px;font-size:12px;color:#287568;margin-top:12px}
 .focus-device-note{font-size:10px;color:#87929d;margin-top:10px}
+.focus-sounds-panel{margin:18px auto 4px;padding:15px;background:#fff;border:1px solid #e6ece8;border-radius:17px;text-align:left;max-width:780px}
+.focus-sounds-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.focus-sounds-head h3{margin:0;color:#243247;font-size:15px}.focus-sounds-head p{margin:4px 0 0;color:#7b8791;font-size:10px;line-height:1.5}
+.focus-sounds-now{padding:6px 9px;border-radius:999px;background:#eef7f4;color:#287568;font-size:10px;font-weight:800;max-width:100%;overflow-wrap:anywhere}
+.focus-sounds-controls{display:grid;grid-template-columns:minmax(130px,1fr) auto;gap:10px;align-items:center;margin:10px 0;padding:10px;background:#f8faf9;border:1px solid #edf0ed;border-radius:12px}
+.focus-sounds-volume{display:flex;align-items:center;gap:9px;color:#526276;font-size:11px;font-weight:800}.focus-sounds-volume input{width:100%;min-width:60px;accent-color:#26A69A}
+.focus-sounds-stop{border:1px solid #f1d7cb;background:#fff5ef;color:#a85d31;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:850;cursor:pointer}
+.focus-sounds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.focus-sound-card{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;padding:10px;border:1px solid #e9eeea;background:#fff;border-radius:12px;min-width:0}
+.focus-sound-card.is-playing{border-color:#8bcbbb;background:#f3faf7;box-shadow:0 0 0 2px #26a69a12}
+.focus-sound-play{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:transparent;color:#34445A;text-align:left;padding:0;cursor:pointer;font:inherit}
+.focus-sound-icon{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#f3f7f4;border-radius:9px;font-size:17px}
+.focus-sound-name{font-size:10px;font-weight:850;overflow-wrap:anywhere}.focus-sound-state{display:block;color:#87929d;font-size:9px;margin-top:2px}
+.focus-sound-fav{border:0;background:transparent;color:#a8b0b2;font-size:17px;cursor:pointer;padding:3px}.focus-sound-fav.active{color:#e3a33d}
+.focus-sounds-settings{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid #eef0ec}
+.focus-sounds-settings label{display:flex;align-items:center;gap:6px;color:#63717d;font-size:10px}
+.focus-sounds-settings select{border:1px solid #e4eae5;background:#fff;border-radius:8px;padding:6px 8px;color:#34445A;font:inherit;font-size:10px}
+.focus-sounds-settings input{accent-color:#26A69A}.focus-sounds-status{min-height:14px;margin:8px 0 0;color:#7d8b8d;font-size:10px}
+@media(max-width:560px){.focus-sounds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.focus-sounds-panel{padding:11px}.focus-sounds-controls{grid-template-columns:1fr}.focus-sounds-stop{justify-self:start}.focus-sounds-head{display:block}.focus-sounds-now{display:inline-block;margin-top:8px}}
 .focus-start-btn{background:#26A69A!important;box-shadow:0 5px 0 #1c8076!important}
 .focus-stop-btn{background:#fff0df!important;color:#a85d31!important;border:1px solid #ffd8b5!important;box-shadow:none!important}
 .duration-picker{width:min(100%,360px);margin:16px auto 8px;padding:14px;background:#fff;border:1px solid #eadfd3;border-radius:15px;text-align:left}
@@ -451,6 +470,7 @@ html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rt
    <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
   </div>
+  <div class="focus-sounds-panel" id="personalFocusSounds"></div>
   <div class="duration-picker" id="nextSessionPicker" hidden>
    <label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label>
    <select id="nextFocusDuration">
@@ -605,6 +625,7 @@ html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rt
       <div class="room-live-top"><div><span class="room-live-label">SHARED FOCUS SESSION</span><div class="room-live-timer" id="roomSharedTimer">00:00:00</div><p id="roomSessionStatus">No active group session.</p></div><div class="room-live-total"><strong id="roomGroupTotal">0h</strong><small>GROUP FOCUS</small></div></div>
       <div class="room-session-actions"><button class="primary" id="startRoomSession" type="button" hidden>Start group session</button><button class="secondary" id="joinRoomFocus" type="button" hidden>I'm focusing</button><button class="secondary" id="leaveRoomFocus" type="button" hidden>Stop my focus</button><button class="secondary" id="pauseRoomSession" type="button" hidden>Pause</button><button class="secondary" id="resumeRoomSession" type="button" hidden>Resume</button><button class="secondary" id="endRoomSession" type="button" hidden>End session</button></div>
       <p class="community-message" id="roomSessionMessage">The room owner controls the shared timer. Each member opts in to personal focus tracking.</p>
+      <div class="focus-sounds-panel room-focus-sounds" id="roomFocusSounds"></div>
      </div>
      <div class="room-chat-card"><div class="topline"><h3>Room chat</h3><label class="room-mute-label"><input id="muteRoomNotifications" type="checkbox"> Mute notifications</label></div><div class="room-messages" id="roomMessages"><div class="community-empty">No messages yet. Send a short encouragement.</div></div><form id="roomMessageForm" class="room-message-form"><input id="roomMessageInput" maxlength="280" placeholder="Write a short message…" required><select id="roomMessageKind"><option value="message">Message</option><option value="encouragement">Encouragement</option></select><button type="submit">Send</button></form><p class="community-message" id="roomChatMessage"></p></div>
     </div>
