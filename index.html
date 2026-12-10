@@ -1152,7 +1152,7 @@ function renderFocus(){
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
 }
 function restoreFocus(){
- const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
+ const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
  if(['running','paused'].includes(s.status)&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  if(s.status==='running'){
@@ -1161,7 +1161,7 @@ function restoreFocus(){
   focusTick=setInterval(renderFocus,1000);
  }
  renderFocus();
- if(s.status==='completed')$('nextSessionPicker').hidden=false{$('startNextSession').hidden=false;$('nextSessionPicker').hidden=false;}
+ if(s.status==='completed'){$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;}
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
