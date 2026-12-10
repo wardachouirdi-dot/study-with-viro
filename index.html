@@ -1058,7 +1058,7 @@ function finishFocus(reason='manual'){
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
  if(s.status==='running'&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
  const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason,studyDay:s.studyDay,subjectName:s.subjectName||'Other',focusSegments:(s.focusSegments||[]).map(x=>x.unsegmentedMs?({unsegmentedMs:x.unsegmentedMs}):({startedAt:x.startedAt,endedAt:x.endedAt||end}))};
- s.sessionId=completed.sessionId;data.sessionHistory.push(completed);data.focusSession=s;save();notifyCloudChange('session',completed);renderProgress();
+ s.sessionId=completed.sessionId;data.sessionHistory.push(completed);data.focusSession=s;save();notifyCloudChange('session',completed);renderProgress();renderSubjectStats();
  if(focusTick){clearInterval(focusTick);focusTick=null;}
  renderFocus();
  if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
@@ -1221,7 +1221,6 @@ function renderProgress(){
  const weekKeys=Array.from({length:7},(_,i)=>keyOffset([weekStart.getFullYear(),String(weekStart.getMonth()+1).padStart(2,'0'),String(weekStart.getDate()).padStart(2,'0')].join('-'),i));
  const max=Math.max(...weekKeys.map(k=>t[k]||0),1);$('activityChart').innerHTML='';
  weekKeys.forEach(k=>{const ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
- renderSubjectStats();
 }
 window.viroGetProfileStats=()=>{
  const totals=dailyTotals(),st=streakStats(totals);
