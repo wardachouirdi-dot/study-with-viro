@@ -728,7 +728,7 @@ function getWhiteNoise(ctx){if(whiteNoise)return whiteNoise;const n=ctx.sampleRa
 function getSoundBuffer(ctx,id){if(['rain','ocean','wind','white'].includes(id))return getWhiteNoise(ctx);if(soundBuffers.has(id))return soundBuffers.get(id);const sr=ctx.sampleRate,n=sr*8,b=ctx.createBuffer(1,n,sr),a=b.getChannelData(0);if(id==='brown'){let v=0;for(let i=0;i<n;i++){v=(v+.018*(Math.random()*2-1))/1.018;a[i]=v*4.5;}}else if(id==='birds'){for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*.025;for(let t=sr*.2;t<n-sr*.4;t+=sr*(.6+Math.random()*.9)){const d=sr*(.07+Math.random()*.12),freq=1800+Math.random()*1500;for(let j=0;j<d&&t+j<n;j++){const x=j/d;a[Math.floor(t+j)]+=Math.sin(2*Math.PI*(freq+900*x)*j/sr)*Math.sin(Math.PI*x)*.17;}}}else if(id==='fire'){for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*.03;for(let k=0;k<150;k++){const st=Math.floor(Math.random()*(n-sr*.02)),d=sr*(.003+Math.random()*.015);for(let j=0;j<d&&st+j<n;j++)a[Math.floor(st+j)]+=(Math.random()*2-1)*(.15+Math.random()*.4)*(1-j/d);}}else if(id==='thunder'){let v=0;for(let i=0;i<n;i++){v=(v+.0025*(Math.random()*2-1))/1.0025;a[i]=v*6+Math.sin(2*Math.PI*.2*i/sr)*.03;}}else if(id==='coffee'){for(let i=0;i<n;i++){const t=i/sr;a[i]=(Math.random()*2-1)*.05+Math.sin(2*Math.PI*185*t)*.018+Math.sin(2*Math.PI*260*t)*.012;}}const fade=sr*.12;for(let i=0;i<fade;i++){a[i]*=i/fade;a[n-1-i]*=i/fade;}soundBuffers.set(id,b);return b;}
 const soundConfig={rain:['bandpass',1700,.65,.2,.11,.17],ocean:['lowpass',850,.4,.38,.23,.085],birds:['lowpass',6200,.3,.32,.025,.25],coffee:['lowpass',1250,.45,.32,.035,.12],fire:['lowpass',1900,.5,.4,.055,.3],white:['lowpass',9500,.2,.22,.015,.2],brown:['lowpass',750,.5,.38,.025,.12],wind:['lowpass',520,.45,.34,.16,.07],thunder:['lowpass',420,.6,.43,.14,.045]};
 async function toggleAmbientSound(id){if(playingSounds.has(id)){stopAmbientSound(id);soundStatus('Sound paused.');return;}if(!soundConfig[id]||pendingSounds.has(id))return;if(playingSounds.size>=2){soundStatus('You can blend up to two sounds. Stop one to choose another.');return;}pendingSounds.add(id);try{const ctx=getAudioContext();if(ctx.state==='suspended')await ctx.resume();const q=soundConfig[id],src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=getSoundBuffer(ctx,id);src.loop=true;filter.type=q[0];filter.frequency.value=q[1];filter.Q.value=q[2];gain.gain.value=q[3];src.connect(filter);filter.connect(gain);gain.connect(audioMaster);const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=q[5];depth.gain.value=q[4];lfo.connect(depth);depth.connect(gain.gain);lfo.start();src.start();playingSounds.set(id,{src,filter,gain,lfo,depth});src.onended=()=>{if(playingSounds.has(id)){playingSounds.delete(id);updateSoundPanels();}};soundStatus('Playing '+FOCUS_SOUNDS.find(x=>x.id===id).name+'.');updateSoundPanels();syncAmbientAudioPauseState();}catch(e){soundStatus(e.message||'Could not start ambient audio.');}finally{pendingSounds.delete(id);}}
-function stopAmbientSound(id){const x=playingSounds.get(id);if(!x)return;playingSounds.delete(id);try{x.src.onended=null;x.src.stop();}catch(e){}[x.src,x.filter,x.gain,x.lfo,x.depth].forEach(n=>{try{n.disconnect();}catch(e){}});if(!['rain','ocean','wind','white'].includes(id))soundBuffers.delete(id);updateSoundPanels();}
+function stopAmbientSound(id){const x=playingSounds.get(id);if(!x)return;playingSounds.delete(id);try{x.src.onended=null;x.src.stop();x.lfo.stop();}catch(e){}[x.src,x.filter,x.gain,x.lfo,x.depth].forEach(n=>{try{n.disconnect();}catch(e){}});if(!['rain','ocean','wind','white'].includes(id))soundBuffers.delete(id);updateSoundPanels();}
 function stopAllAmbientSounds(show=true){[...playingSounds.keys()].forEach(stopAmbientSound);if(audioCtx?.state==='running')audioCtx.suspend().catch(()=>{});pausedByFocus=false;if(show)soundStatus('All ambient sounds stopped.');updateSoundPanels();}
 function syncAmbientAudioPauseState(){if(!audioCtx||!playingSounds.size)return;const p=data.focusSession,pr=p?.status==='running',pp=p?.status==='paused',room=!!window.viroRoomFocusActive,rs=window.viroRoomSessionStatus,rr=room&&rs==='running',rp=room&&rs==='paused',should=soundPrefs.pauseBehavior==='pause'&&(pp||rp)&&!(pr||rr);if(should&&audioCtx.state==='running'){pausedByFocus=true;audioCtx.suspend().catch(()=>{});}else if(!should&&audioCtx.state==='suspended'&&pausedByFocus){pausedByFocus=false;audioCtx.resume().catch(()=>{});}}
 function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=data.focusSession,personal=!!p&&['running','paused'].includes(p.status),room=!!window.viroRoomFocusActive;if(!personal&&!room&&playingSounds.size)stopAllAmbientSounds(true);}
@@ -877,7 +877,7 @@ function startFocusSession(fromNextPicker=false){
  $('focusPanel').classList.add('visible');
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);
- renderFocus();
+ renderFocus();syncAmbientAudioPauseState();
 }
 function pauseFocus(){
  const s=data.focusSession;if(!s||s.status!=='running')return;
@@ -891,7 +891,7 @@ function resumeFocus(){
  if(Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments))s.focusSegments=[];s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();
  if(focusTick)clearInterval(focusTick);
- focusTick=setInterval(renderFocus,1000);renderFocus();
+ focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
 }
 function focusTotalsByStudyDay(){
  const intervals={},fallback={};
@@ -1827,7 +1827,6 @@ async function loadRoomDetail(){
  }
  window.viroRoomFocusActive=!!roomSession?.my_is_focusing;
  window.viroRoomSessionStatus=roomSession?.status||null;
- syncAmbientAudioPauseState();maybeStopSoundsAfterFocusEnd();
  syncAmbientAudioPauseState();maybeStopSoundsAfterFocusEnd();
  roomLastMessages=messagesResult.data||[];
  if(roomSession?.server_now)roomServerOffsetMs=Date.parse(roomSession.server_now)-Date.now();
