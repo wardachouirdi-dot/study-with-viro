@@ -1436,6 +1436,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = 'https://tmccfpowaxdfqxvdatat.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AdaC13_KyxRrwABykL0nJg_DiR3nCTX';
 const AUTH_REDIRECT_URL = 'https://wardachouirdi-dot.github.io/study-with-viro/';
+const AUTH_CONFIRM_REDIRECT_URL = AUTH_REDIRECT_URL + '?auth=confirm';
+const AUTH_RECOVERY_REDIRECT_URL = AUTH_REDIRECT_URL + '?auth=reset';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $auth = id => document.getElementById(id);
 let authMode = 'login';
@@ -1956,6 +1958,7 @@ function handleAuthRedirect(event,session){
  const hash=new URLSearchParams(window.location.hash.replace(/^#/,''));
  const query=new URLSearchParams(window.location.search);
  const type=hash.get('type')||query.get('type');
+ const flow=query.get('auth');
  const errorCode=hash.get('error_code')||query.get('error_code');
  const errorText=hash.get('error_description')||query.get('error_description');
  if(errorCode||errorText){
@@ -1963,13 +1966,13 @@ function handleAuthRedirect(event,session){
   authMessage('This email link is invalid or has expired. Request a new link and try again.');
   cleanAuthRedirectUrl();return;
  }
- if(type==='recovery'||event==='PASSWORD_RECOVERY'){
+ if(type==='recovery'||event==='PASSWORD_RECOVERY'||flow==='reset'){
   if(session||hash.has('access_token'))showPasswordRecovery();
   else{setAuthMode('login');openAuth();authMessage('The password reset link could not be verified. Request a new reset email and open the newest message.');}
   cleanAuthRedirectUrl();return;
  }
- if((type==='signup'||type==='email')&&session?.user){
-  setAuthMode('login');openAuth();authMessage('Email confirmed successfully. You can now log in to Study with Viro.',true);
+ if(type==='signup'||type==='email'||flow==='confirm'){
+  setAuthMode('login');openAuth();authMessage(session?.user?'Email confirmed successfully. You can now use Study with Viro.':'Email confirmed successfully. Please log in to Study with Viro.',true);
   cleanAuthRedirectUrl();
  }
 }
@@ -2017,7 +2020,7 @@ $auth('forgotPasswordTab').addEventListener('click',()=>setAuthMode('forgot'));
 $auth('authForgotForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$auth('authForgotEmail').value.trim();if(!email){authMessage('Enter your email address first.');return;}
  const button=$auth('authForgotSubmit');button.disabled=true;button.textContent='Sending…';authMessage('Sending password reset email…');
- try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT_URL});if(error)throw error;authMessage('If an account exists for this email, a reset link has been sent. Check your inbox.',true);}
+ try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:AUTH_RECOVERY_REDIRECT_URL});if(error)throw error;authMessage('If an account exists for this email, a reset link has been sent. Check your inbox.',true);}
  catch(err){authMessage(err.message||'Could not send the reset email. Please try again.');}
  finally{button.disabled=false;button.textContent='Send reset link';}
 });
@@ -2039,7 +2042,7 @@ $auth('authForm').addEventListener('submit',async e=>{
  const submit=$auth('authSubmit');submit.disabled=true;submit.textContent=authMode==='login'?'Logging in…':'Creating account…';authMessage('');
  try{
   if(authMode==='signup'){
-   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:AUTH_REDIRECT_URL}});if(error)throw error;
+   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:AUTH_CONFIRM_REDIRECT_URL}});if(error)throw error;
    if(data.session){authMessage('Account created. You are now signed in.',true);setTimeout(()=>$auth('authModal').classList.remove('open'),900);}
    else authMessage('Account created. Check your email, confirm your address, then log in.',true);
   }else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;authMessage('Login successful.',true);setTimeout(()=>$auth('authModal').classList.remove('open'),700);}
