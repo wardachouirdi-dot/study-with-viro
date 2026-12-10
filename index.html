@@ -786,7 +786,7 @@ function syncAmbientAudioPauseState(){if(!audioCtx||!playingSounds.size)return;c
 function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=data.focusSession,personal=!!p&&['running','paused'].includes(p.status),room=!!window.viroRoomFocusActive;if(!personal&&!room&&playingSounds.size)stopAllAmbientSounds(true);}
 
 function switchStudyUser(userId){
- const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;save();activeStorageKey=key;
+ const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
  const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('focusMessage').textContent='';
