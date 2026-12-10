@@ -2262,5 +2262,5 @@ await renderAuth(session?.user||null);
 handleAuthRedirect('INITIAL_SESSION',session);
 </script>
 
-<script>(()=>{const badge=document.getElementById('streakRuleNew');if(!badge)return;const expiresAt=Date.parse('2026-12-14T15:00:00Z');if(Date.now()>=expiresAt)badge.remove();})();</script>
+<script>(()=>{const badge=document.getElementById('streakRuleNew');if(!badge)return;const expiresAt=Date.parse('2026-12-14T15:00:00Z');const remaining=expiresAt-Date.now();if(remaining<=0)badge.remove();else setTimeout(()=>badge.remove(),remaining);})();</script>
 </html>
