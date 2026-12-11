@@ -1790,7 +1790,7 @@ function isSyncablePersonalFocusSession(x){
  if(start<Date.now()-5*365*86400000||end>Date.now()+120000)return false;
  if(!Number.isFinite(actual)||actual<0||actual>86400000||actual>end-start+2000)return false;
  if(!Number.isInteger(planned)||planned<1||planned>720)return false;
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.studyDay||'')))return false;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(x.studyDay||'')))return false;
  if(!['manual','day-cutoff','planned-complete'].includes(x.reason||'manual'))return false;
  if(String(x.subjectName||'Other').length>32)return false;
  const segments=Array.isArray(x.focusSegments)?x.focusSegments:[];
@@ -1821,9 +1821,8 @@ async function loadUserStudyData(uid,generation,user){
  if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
  await flushFocusOutbox(uid);
- if(!(window.viroGetPendingFocusSessions?.()||[]).length){await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}
  const activeFocus=window.viroGetActiveFocusSession?.();if(activeFocus)notifyCloudChange('active-focus',activeFocus);
- await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();
+ await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
 }
 async function flushFocusOutbox(uid=currentUser?.id){
  if(!uid||!cloudReady||currentUser?.id!==uid)return cloudQueue;
