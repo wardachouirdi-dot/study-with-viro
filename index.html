@@ -1764,12 +1764,58 @@ async function refreshAchievements(uid,generation=authGeneration){
  }
  achievementRows=achievementRows.map(x=>pending.some(p=>p.achievement_key===x.achievement_key)?{...x,notified_at:new Date().toISOString()}:x);renderAchievements();
 }
+function roomFocusLiveKey(uid=currentUser?.id){return uid?KEY+'_room_focus_live_'+uid:null;}
+function roomFocusOutboxKey(uid=currentUser?.id){return uid?KEY+'_room_focus_outbox_'+uid:null;}
+function queueRoomFocusExit(){
+ if(!currentUser)return false;
+ const uid=currentUser.id,liveKey=roomFocusLiveKey(uid),outKey=roomFocusOutboxKey(uid);
+ let live=null,out=[];
+ try{live=JSON.parse(localStorage.getItem(liveKey)||'null');out=JSON.parse(localStorage.getItem(outKey)||'[]');}catch(e){}
+ const fallback=(window.viroRoomLiveSegments||[]).filter(x=>Number.isFinite(Number(x.startedAt)));
+ const startedAt=Number(live?.startedAt??(fallback.length?Math.min(...fallback.map(x=>Number(x.startedAt))):NaN));
+ const roomSessionId=live?.roomSessionId||roomSession?.room_session_id;
+ const roomId=live?.roomId||activeRoomId;
+ const endedAt=Date.now();
+ if(!roomSessionId||!roomId||!Number.isFinite(startedAt)||endedAt<=startedAt)return false;
+ const item={roomSessionId,roomId,startedAt,endedAt};
+ if(!Array.isArray(out))out=[];
+ if(!out.some(x=>x.roomSessionId===roomSessionId&&Math.abs(Number(x.startedAt)-startedAt)<=2))out.push(item);
+ try{localStorage.setItem(outKey,JSON.stringify(out));localStorage.removeItem(liveKey);}catch(e){console.warn('Could not persist offline Room focus exit:',e);}
+ return true;
+}
+async function syncRoomFocusOutbox(uid=currentUser?.id){
+ if(!uid||!currentUser||currentUser.id!==uid||!navigator.onLine)return;
+ const key=roomFocusOutboxKey(uid);let pending=[];
+ try{pending=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+ if(!Array.isArray(pending)||!pending.length)return;
+ const remaining=[];let saved=false;
+ for(const item of pending){
+  if(currentUser?.id!==uid){remaining.push(item);continue;}
+  const {error}=await supabase.rpc('viro_reconcile_room_focus_exit',{
+   p_room_session_id:item.roomSessionId,p_room_id:item.roomId,
+   p_started_at:new Date(Number(item.startedAt)).toISOString(),
+   p_ended_at:new Date(Number(item.endedAt)).toISOString()
+  });
+  if(error){remaining.push(item);console.warn('Room focus exit sync deferred:',error.message);}
+  else saved=true;
+ }
+ try{if(remaining.length)localStorage.setItem(key,JSON.stringify(remaining));else localStorage.removeItem(key);}catch(e){}
+ if(saved&&currentUser?.id===uid){
+  if(activeRoomId)await refreshRoomFromRealtime();
+  await refreshPersonalFocusData();
+ }
+}
 async function refreshRoomLiveFocus(){
  if(!currentUser)return;
  const {data,error}=await supabase.rpc('viro_get_my_live_room_focus');
  if(error){console.warn('Could not refresh live Study Room focus:',error.message);return;}
  const segments=(data||[]).map(x=>({studyDay:x.study_day,subjectName:x.subject_name||'Other',startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at)})).filter(x=>Number.isFinite(x.startedAt)&&Number.isFinite(x.endedAt)&&x.endedAt>x.startedAt);
  window.viroSetRoomLiveFocusSegments?.(segments);
+ const liveKey=roomFocusLiveKey();
+ if(window.viroRoomFocusActive&&activeRoomId&&roomSession?.room_session_id&&segments.length){
+  const startedAt=Math.min(...segments.map(x=>x.startedAt));
+  try{localStorage.setItem(liveKey,JSON.stringify({roomId:activeRoomId,roomSessionId:roomSession.room_session_id,startedAt}));}catch(e){}
+ }else if(liveKey){try{localStorage.removeItem(liveKey);}catch(e){}}
 }
 async function loadProfile(user){
  const {data,error}=await supabase.from('viro_profiles').select('user_id,username,avatar_url,show_on_leaderboard,allow_friend_requests,created_at,updated_at').eq('user_id',user.id).maybeSingle();
@@ -1829,6 +1875,7 @@ async function loadUserStudyData(uid,generation,user){
  if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
  await flushFocusOutbox(uid);
+ await syncRoomFocusOutbox(uid);
  const activeFocus=window.viroGetActiveFocusSession?.();if(activeFocus)notifyCloudChange('active-focus',activeFocus);
  await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
 }
@@ -1882,7 +1929,7 @@ window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detai
 let reconnectSyncPromise=null;
 async function retryCloudConnection(){
  if(!currentUser)return;
- if(cloudReady)return flushFocusOutbox(currentUser.id);
+ if(cloudReady){await flushFocusOutbox(currentUser.id);await syncRoomFocusOutbox(currentUser.id);return;}
  if(reconnectSyncPromise)return reconnectSyncPromise;
  const user=currentUser;
  reconnectSyncPromise=renderAuth(user).catch(e=>console.warn('Reconnect sync retry failed:',e)).finally(()=>{reconnectSyncPromise=null;});
@@ -1894,6 +1941,7 @@ window.addEventListener('pagehide',()=>{
  const active=window.viroGetActiveFocusSession?.();
  if(active&&['running','paused'].includes(active.status))finishFocus('manual');
  if(currentUser&&activeRoomId&&window.viroRoomFocusActive){
+  queueRoomFocusExit();
   try{supabase.rpc('viro_leave_room_focus',{p_room_id:activeRoomId}).then(()=>{}).catch(()=>{});}catch(e){}
  }
  if(currentUser&&cloudReady)flushFocusOutbox(currentUser.id);
@@ -2276,7 +2324,16 @@ async function refreshPersonalFocusData(){if(!currentUser)return;const {data,err
 async function roomAction(rpc,args={},messageId='roomSessionMessage'){const {error}=await supabase.rpc(rpc,args);if(error){roomError(messageId,error);return false;}try{await loadRoomDetail();await refreshPersonalFocusData();syncAmbientAudioPauseState();if(['viro_leave_room_focus','viro_end_room_session'].includes(rpc))maybeStopSoundsAfterFocusEnd();phase5Msg(messageId,'Saved. Room state is synchronized.','success');return true;}catch(e){roomError(messageId,e);return false;}}
 $auth('startRoomSession').addEventListener('click',()=>roomAction('viro_start_room_session',{p_room_id:activeRoomId}));
 $auth('joinRoomFocus').addEventListener('click',()=>roomAction('viro_join_room_focus',{p_room_id:activeRoomId,p_study_day:studyDateKey()}));
-$auth('leaveRoomFocus').addEventListener('click',()=>roomAction('viro_leave_room_focus',{p_room_id:activeRoomId}));
+$auth('leaveRoomFocus').addEventListener('click',()=>{
+ if(!navigator.onLine){
+  const queued=queueRoomFocusExit();
+  window.viroRoomFocusActive=false;window.viroSetRoomLiveFocusSegments?.([]);
+  syncAmbientAudioPauseState();
+  phase5Msg('roomSessionMessage',queued?'Room focus end saved on this device. It will sync when the connection returns.':'No active Room focus interval was available to queue.','success');
+  return;
+ }
+ roomAction('viro_leave_room_focus',{p_room_id:activeRoomId});
+});
 $auth('pauseRoomSession').addEventListener('click',()=>roomAction('viro_pause_room_session',{p_room_id:activeRoomId}));
 $auth('resumeRoomSession').addEventListener('click',()=>roomAction('viro_resume_room_session',{p_room_id:activeRoomId}));
 $auth('endRoomSession').addEventListener('click',()=>{if(confirm('End the shared session for everyone?'))roomAction('viro_end_room_session',{p_room_id:activeRoomId});});
