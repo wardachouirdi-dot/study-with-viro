@@ -780,13 +780,13 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
     <div class="room-main-column">
      <div class="room-live-card">
       <div class="room-live-top"><div><span class="room-live-label">SHARED FOCUS SESSION</span><div class="room-live-timer" id="roomSharedTimer">00:00:00</div><p id="roomSessionStatus">No active group session.</p></div><div class="room-live-total"><strong id="roomGroupTotal">0h</strong><small>GROUP FOCUS</small></div></div>
-      <div class="room-session-actions"><button class="primary" id="startRoomSession" type="button" hidden>Start group session</button><button class="secondary" id="joinRoomFocus" type="button" hidden>I'm focusing</button><button class="secondary" id="leaveRoomFocus" type="button" hidden>Stop my focus</button><button class="secondary" id="pauseRoomSession" type="button" hidden>Pause</button><button class="secondary" id="resumeRoomSession" type="button" hidden>Resume</button><button class="secondary" id="endRoomSession" type="button" hidden>End session</button></div>
+      <div class="room-session-actions"><button class="primary" id="startRoomSession" type="button" hidden>Start group session</button><button class="secondary" id="joinRoomFocus" type="button" hidden>Join shared time</button><button class="secondary" id="leaveRoomFocus" type="button" hidden>Stop my time</button><button class="secondary" id="pauseRoomSession" type="button" hidden>Pause</button><button class="secondary" id="resumeRoomSession" type="button" hidden>Resume</button><button class="secondary" id="endRoomSession" type="button" hidden>End session</button></div>
       <p class="community-message" id="roomSessionMessage">The room owner controls the shared timer. Each member opts in to personal focus tracking.</p>
       <div class="focus-sounds-panel room-focus-sounds" id="roomFocusSounds"></div>
      </div>
      <div class="room-chat-card"><div class="topline"><h3>Room chat</h3><label class="room-mute-label"><input id="muteRoomNotifications" type="checkbox"> Mute notifications</label></div><div class="room-messages" id="roomMessages"><div class="community-empty">No messages yet. Send a short encouragement.</div></div><form id="roomMessageForm" class="room-message-form"><input id="roomMessageInput" maxlength="280" placeholder="Write a short message…" required><select id="roomMessageKind"><option value="message">Message</option><option value="encouragement">Encouragement</option></select><button type="submit">Send</button></form><p class="community-message" id="roomChatMessage"></p></div>
     </div>
-    <aside class="room-members-card"><div class="topline"><h3>Members</h3><span class="small" id="roomMemberCount">0 members</span></div><div class="room-members-list" id="roomMembers"><div class="community-empty">Loading members…</div></div><button class="secondary room-leave-btn" id="leaveRoom" type="button">Leave room</button><button class="secondary room-delete-btn" id="deleteRoom" type="button" hidden>Delete room</button></aside>
+    <aside class="room-members-card"><div class="topline"><h3>Members</h3><span class="small" id="roomMemberCount">0 members</span></div><div class="room-members-list" id="roomMembers"><div class="community-empty">Loading members…</div></div><button class="secondary room-leave-btn" id="leaveRoom" type="button">Leave room</button><button class="secondary room-delete-btn" id="deleteRoom" type="button" hidden>Archive room</button></aside>
    </div>
   </div>
   <div class="room-notification-toast" id="roomNotificationToast" role="status" aria-live="polite" hidden></div>
@@ -2224,15 +2224,16 @@ function renderRooms(){const list=$auth('roomsList');list.innerHTML='';if(!roomL
   const deleteBtn=document.createElement('button');
   deleteBtn.className='secondary room-delete-list-btn';
   deleteBtn.type='button';
-  deleteBtn.textContent=window.viroTranslate?.('Delete room')||'Delete room';
+  deleteBtn.textContent=window.viroTranslate?.('Archive room')||'Archive room';
   deleteBtn.addEventListener('click',async()=>{
-   const prompt=window.viroTranslate?.('Delete this room and its messages?')||'Delete this room and its messages?';
+   const prompt=window.viroTranslate?.('Archive this room? Focus history and messages will be preserved.')||'Archive this room? Focus history and messages will be preserved.';
    if(!confirm(prompt))return;
    deleteBtn.disabled=true;
    try{
     const {error}=await supabase.rpc('viro_delete_room',{p_room_id:r.room_id});
     if(error)throw error;
-    phase5Msg('roomsMessage',window.viroTranslate?.('Room deleted successfully.')||'Room deleted successfully.','success');
+    if(activeRoomId===r.room_id){const liveKey=roomFocusLiveKey();if(liveKey)localStorage.removeItem(liveKey);closeRoom();}
+    phase5Msg('roomsMessage','Room archived successfully.','success');
     await loadRooms();
    }catch(e){roomError('roomsMessage',e);}
    finally{deleteBtn.disabled=false;}
@@ -2332,7 +2333,7 @@ async function loadRoomDetail(){
   if(u.is_focusing){
    const badge=document.createElement('span');
    badge.className='focus-badge';
-   badge.textContent='Focusing';
+   badge.textContent='In shared session';
    row.appendChild(badge);
   }
   $auth('roomMembers').appendChild(row);
@@ -2373,7 +2374,7 @@ $auth('pauseRoomSession').addEventListener('click',()=>roomAction('viro_pause_ro
 $auth('resumeRoomSession').addEventListener('click',()=>roomAction('viro_resume_room_session',{p_room_id:activeRoomId}));
 $auth('endRoomSession').addEventListener('click',()=>{if(confirm('End the shared session for everyone?'))roomAction('viro_end_room_session',{p_room_id:activeRoomId});});
 $auth('leaveRoom').addEventListener('click',async()=>{if(!activeRoomId)return;if(!navigator.onLine){if(window.viroRoomFocusActive&&queueRoomFocusExit(true)){window.viroRoomFocusActive=false;window.viroSetRoomLiveFocusSegments?.([]);maybeStopSoundsAfterFocusEnd();closeRoom();window.viroSetCloudStatus('Room exit saved on this device · it will sync when the connection returns');return;}roomError('roomSessionMessage',new Error('Reconnect to leave the room.'));return;}const id=activeRoomId;const {error}=await supabase.rpc('viro_leave_room',{p_room_id:id});if(error){roomError('roomSessionMessage',error);return;}const liveKey=roomFocusLiveKey();if(liveKey)localStorage.removeItem(liveKey);await refreshPersonalFocusData();window.viroRoomFocusActive=false;closeRoom();await loadRooms();});
-$auth('deleteRoom').addEventListener('click',async()=>{if(!activeRoomId||!confirm('Delete this room and its messages?'))return;if(!navigator.onLine){roomError('roomSessionMessage',new Error('Reconnect before deleting a room.'));return;}const {error}=await supabase.rpc('viro_delete_room',{p_room_id:activeRoomId});if(error){roomError('roomSessionMessage',error);return;}const liveKey=roomFocusLiveKey();if(liveKey)localStorage.removeItem(liveKey);await refreshPersonalFocusData();window.viroRoomFocusActive=false;closeRoom();await loadRooms();});
+$auth('deleteRoom').addEventListener('click',async()=>{if(!activeRoomId||!confirm('Archive this room? Focus history and messages will be preserved.'))return;if(!navigator.onLine){roomError('roomSessionMessage',new Error('Reconnect before archiving a room.'));return;}const {error}=await supabase.rpc('viro_delete_room',{p_room_id:activeRoomId});if(error){roomError('roomSessionMessage',error);return;}const liveKey=roomFocusLiveKey();if(liveKey)localStorage.removeItem(liveKey);await refreshPersonalFocusData();window.viroRoomFocusActive=false;closeRoom();await loadRooms();});
 $auth('backToRooms').addEventListener('click',()=>{if(window.viroRoomFocusActive){phase5Msg('roomSessionMessage','Stop your room focus before leaving this room view. The shared session can continue for other members.','error');return;}closeRoom();loadRooms();});
 function closeRoom(){const hadRoomFocus=!!window.viroRoomFocusActive;if(roomChannel){supabase.removeChannel(roomChannel);roomChannel=null;}if(roomPoll)clearInterval(roomPoll);if(roomTimer)clearInterval(roomTimer);if(roomPingTimer)clearInterval(roomPingTimer);roomPoll=roomTimer=roomPingTimer=null;roomInitialMessagesLoaded=false;roomSeenMessageIds=new Set();$auth('roomNotificationToast').hidden=true;activeRoomId=null;window.viroActiveRoomId=null;activeRoom=null;roomSession=null;window.viroRoomSessionStatus=null;window.viroRoomFocusActive=false;syncAmbientAudioPauseState();if(hadRoomFocus)maybeStopSoundsAfterFocusEnd();$auth('roomDetailView').hidden=true;$auth('roomsBrowseView').hidden=false;}
 $auth('muteRoomNotifications').addEventListener('change',e=>{roomMuted=e.target.checked;if(currentUser&&activeRoomId)localStorage.setItem(`viro-room-mute-${currentUser.id}-${activeRoomId}`,roomMuted?'1':'0');});
