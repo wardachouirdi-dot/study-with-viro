@@ -1816,6 +1816,11 @@ async function syncRoomFocusOutbox(uid=currentUser?.id){
   if(error){
    if(/Room session no longer exists|Room focus participant record not found/i.test(error.message||'')){
     console.warn('Room focus exit already closed or cleaned up:',error.message);
+    if(item.leaveRoom){
+     const {error:leaveError}=await supabase.rpc('viro_leave_room',{p_room_id:item.roomId});
+     if(leaveError&&!/room membership required|room not found/i.test(leaveError.message||'')){remaining.push(item);continue;}
+    }
+    saved=true;
    }else{remaining.push(item);console.warn('Room focus exit sync deferred:',error.message);}
   }else{
    if(item.leaveRoom){
