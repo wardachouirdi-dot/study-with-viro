@@ -1782,6 +1782,26 @@ async function loadProfile(user){
  $auth('guestImportBox').hidden=!window.viroHasGuestProgress();
  renderProfileAvatar(profileRow.avatar_url,profileRow.username);renderProfileStats();profileMessage('Profile loaded',true);
 }
+function isSyncablePersonalFocusSession(x){
+ if(!x||!x.sessionId||x.sourceRoomSessionId)return false;
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+ const start=Number(x.startedAt),end=Number(x.endedAt),actual=Number(x.actualMs),planned=Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60);
+ if(!uuid.test(String(x.sessionId))||!Number.isFinite(start)||!Number.isFinite(end)||end<start)return false;
+ if(start<Date.now()-5*365*86400000||end>Date.now()+120000)return false;
+ if(!Number.isFinite(actual)||actual<0||actual>86400000||actual>end-start+2000)return false;
+ if(!Number.isInteger(planned)||planned<1||planned>720)return false;
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.studyDay||'')))return false;
+ if(!['manual','day-cutoff','planned-complete'].includes(x.reason||'manual'))return false;
+ if(String(x.subjectName||'Other').length>32)return false;
+ const segments=Array.isArray(x.focusSegments)?x.focusSegments:[];
+ if(segments.length>1000)return false;
+ return segments.every(seg=>{
+  if(!seg||typeof seg!=='object')return false;
+  if(seg.unsegmentedMs!=null)return Number.isFinite(Number(seg.unsegmentedMs))&&Number(seg.unsegmentedMs)>=0&&Number(seg.unsegmentedMs)<=86400000;
+  const a=Number(seg.startedAt),b=Number(seg.endedAt);
+  return Number.isFinite(a)&&Number.isFinite(b)&&b>a;
+ });
+}
 async function loadUserStudyData(uid,generation,user){
  cloudReady=false;cardSyncReady=false;window.viroSetCloudStatus('Loading your synced study data…');
  const [r,c]=await Promise.all([
@@ -1789,7 +1809,10 @@ async function loadUserStudyData(uid,generation,user){
   supabase.from('viro_card_draws').select('draw_id,drawn_at,study_day,value,is_special').eq('user_id',uid).order('drawn_at')
  ]);
  if(r.error)throw r.error;cardSyncReady=!c.error;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);if(currentUser?.id!==uid||generation!==authGeneration)return;
+ const localSessions=(window.viroGetCloudData?.().sessionHistory||[]).slice();
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
+ const cloudSessionIds=new Set(sessions.map(x=>x.sessionId));
+ localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
  const cardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>({drawId:x.draw_id,drawnAt:Date.parse(x.drawn_at),studyDay:x.study_day,value:Number(x.value),isSpecial:!!x.is_special}));
  window.viroApplyCloudData({sessions,cardDraws});
  await refreshRoomLiveFocus();
@@ -1798,6 +1821,7 @@ async function loadUserStudyData(uid,generation,user){
  if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
  await flushFocusOutbox(uid);
+ if(!(window.viroGetPendingFocusSessions?.()||[]).length){await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}
  const activeFocus=window.viroGetActiveFocusSession?.();if(activeFocus)notifyCloudChange('active-focus',activeFocus);
  await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();
 }
@@ -1829,7 +1853,9 @@ async function syncChange(d,uid){
  if(d?.type==='session'&&d.record){
   window.viroQueueFocusSession?.(d.record);
   if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for connection');return;}
-  return flushFocusOutbox(uid);
+  await flushFocusOutbox(uid);
+  if(!(window.viroGetPendingFocusSessions?.()||[]).length&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}
+  return;
  }
  if(!cloudReady||!uid)return;
  cloudQueue=cloudQueue.then(async()=>{
