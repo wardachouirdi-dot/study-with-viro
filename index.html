@@ -1067,7 +1067,7 @@ function sessionElapsed(session,now=Date.now()){
 }
 function saveSession(){save();}
 function queueFocusSessionForSync(record){
- if(!record||!record.sessionId)return false;
+ if(!record||!record.sessionId||REVOKED_FOCUS_SESSION_IDS?.has(record.sessionId))return false;
  data.focusSyncOutbox=Array.isArray(data.focusSyncOutbox)?data.focusSyncOutbox:[];
  if(!data.focusSyncOutbox.some(x=>x&&x.sessionId===record.sessionId))data.focusSyncOutbox.push(JSON.parse(JSON.stringify(record)));
  save();return true;
@@ -1846,8 +1846,17 @@ async function syncChange(d,uid){
  }).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;
 }
 window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detail,currentUser.id);});
-window.addEventListener('online',()=>{if(currentUser&&cloudReady)flushFocusOutbox(currentUser.id);});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser&&cloudReady)flushFocusOutbox(currentUser.id);});
+let reconnectSyncPromise=null;
+async function retryCloudConnection(){
+ if(!currentUser)return;
+ if(cloudReady)return flushFocusOutbox(currentUser.id);
+ if(reconnectSyncPromise)return reconnectSyncPromise;
+ const user=currentUser;
+ reconnectSyncPromise=renderAuth(user).catch(e=>console.warn('Reconnect sync retry failed:',e)).finally(()=>{reconnectSyncPromise=null;});
+ return reconnectSyncPromise;
+}
+window.addEventListener('online',()=>{if(currentUser)retryCloudConnection();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser)retryCloudConnection();});
 
 async function saveProfile(){
  if(!currentUser)return;const username=$auth('profileUsername').value.trim();
