@@ -1791,6 +1791,7 @@ function isSyncablePersonalFocusSession(x){
  if(!Number.isFinite(actual)||actual<0||actual>86400000||actual>end-start+2000)return false;
  if(!Number.isInteger(planned)||planned<1||planned>720)return false;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(x.studyDay||'')))return false;
+ const studyDate=new Date(String(x.studyDay)+'T00:00:00Z');if(!Number.isFinite(studyDate.getTime())||studyDate.toISOString().slice(0,10)!==String(x.studyDay))return false;
  if(!['manual','day-cutoff','planned-complete'].includes(x.reason||'manual'))return false;
  if(String(x.subjectName||'Other').length>32)return false;
  const segments=Array.isArray(x.focusSegments)?x.focusSegments:[];
@@ -1829,22 +1830,22 @@ async function flushFocusOutbox(uid=currentUser?.id){
  cloudQueue=cloudQueue.then(async()=>{
   if(!cloudReady||currentUser?.id!==uid)return;
   const pending=window.viroGetPendingFocusSessions?.()||[];
+  let failed=0;
   for(const x of pending){
    if(!cloudReady||currentUser?.id!==uid)break;
-   if(!x?.sessionId||!Number.isFinite(Number(x.startedAt))||!Number.isFinite(Number(x.endedAt)))continue;
-   const planned=Math.max(1,Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60||1));
-   const reason=['manual','day-cutoff','planned-complete'].includes(x.reason)?x.reason:'manual';
-   const segments=Array.isArray(x.focusSegments)?x.focusSegments:[];
+   if(!isSyncablePersonalFocusSession(x)){failed++;continue;}
    const {error}=await supabase.rpc('viro_record_focus_session_v6',{
     p_session_id:x.sessionId,p_started_at:new Date(Number(x.startedAt)).toISOString(),p_ended_at:new Date(Number(x.endedAt)).toISOString(),
-    p_planned_minutes:planned,p_actual_ms:Math.max(0,Math.round(Number(x.actualMs)||0)),p_end_reason:reason,
-    p_study_day:x.studyDay,p_focus_segments:segments,p_subject_name:x.subjectName||'Other'
+    p_planned_minutes:Math.max(1,Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60||1)),
+    p_actual_ms:Math.max(0,Math.round(Number(x.actualMs)||0)),
+    p_end_reason:['manual','day-cutoff','planned-complete'].includes(x.reason)?x.reason:'manual',
+    p_study_day:x.studyDay,p_focus_segments:Array.isArray(x.focusSegments)?x.focusSegments:[],p_subject_name:x.subjectName||'Other'
    });
-   if(error)throw error;
+   if(error){failed++;console.warn('Focus session sync deferred:',x.sessionId,error.message);continue;}
    window.viroAckFocusSessionSync?.(x.sessionId);
   }
   const remaining=(window.viroGetPendingFocusSessions?.()||[]).length;
-  window.viroSetCloudStatus(remaining?'Connected · '+remaining+' focus session(s) waiting to sync':'Synced with Supabase · all completed focus sessions saved');
+  window.viroSetCloudStatus(remaining?(failed?'Connected · '+remaining+' focus session(s) pending validation or retry':'Connected · '+remaining+' focus session(s) waiting to sync'):'Synced with Supabase · all completed focus sessions saved');
  }).catch(e=>{console.error('Focus outbox sync failed:',e);window.viroSetCloudStatus('Focus sessions saved on this device · sync will retry when connection returns');});
  return cloudQueue;
 }
