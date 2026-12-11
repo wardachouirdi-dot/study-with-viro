@@ -1795,7 +1795,7 @@ async function syncRoomFocusOutbox(uid=currentUser?.id){
  const liveKey=roomFocusLiveKey(uid);
  if(!pending.length&&activeRoomId&&liveKey){
   let live=null;try{live=JSON.parse(localStorage.getItem(liveKey)||'null');}catch(e){}
-  if(live&&live.roomId===activeRoomId){
+  if(live){
    const {data,error}=await supabase.rpc('viro_get_my_live_room_focus');
    if(!error&&(!data||!data.length)){
     queueRoomFocusExit(false,Number(viroPageBootAt)>Number(live.lastSeenAt||0));
