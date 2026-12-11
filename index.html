@@ -1764,9 +1764,10 @@ async function refreshAchievements(uid,generation=authGeneration){
  }
  achievementRows=achievementRows.map(x=>pending.some(p=>p.achievement_key===x.achievement_key)?{...x,notified_at:new Date().toISOString()}:x);renderAchievements();
 }
+const viroPageBootAt=Date.now();
 function roomFocusLiveKey(uid=currentUser?.id){return uid?KEY+'_room_focus_live_'+uid:null;}
 function roomFocusOutboxKey(uid=currentUser?.id){return uid?KEY+'_room_focus_outbox_'+uid:null;}
-function queueRoomFocusExit(leaveRoom=false){
+function queueRoomFocusExit(leaveRoom=false,staleRecovery=false){
  if(!currentUser)return false;
  const uid=currentUser.id,liveKey=roomFocusLiveKey(uid),outKey=roomFocusOutboxKey(uid);
  let live=null,out=[];
@@ -1775,7 +1776,8 @@ function queueRoomFocusExit(leaveRoom=false){
  const startedAt=Number(live?.startedAt??(fallback.length?Math.min(...fallback.map(x=>Number(x.startedAt))):NaN));
  const roomSessionId=live?.roomSessionId||roomSession?.room_session_id;
  const roomId=live?.roomId||activeRoomId;
- const endedAt=Date.now();
+ const lastSeenAt=Number(live?.lastSeenAt)||startedAt;
+ const endedAt=staleRecovery?Math.min(Date.now(),lastSeenAt+180000):Date.now();
  if(!roomSessionId||!roomId||!Number.isFinite(startedAt)||endedAt<=startedAt)return false;
  const item={roomSessionId,roomId,startedAt,endedAt,leaveRoom:!!leaveRoom};
  if(!Array.isArray(out))out=[];
@@ -1796,7 +1798,7 @@ async function syncRoomFocusOutbox(uid=currentUser?.id){
   if(live&&live.roomId===activeRoomId){
    const {data,error}=await supabase.rpc('viro_get_my_live_room_focus');
    if(!error&&(!data||!data.length)){
-    queueRoomFocusExit();
+    queueRoomFocusExit(false,Number(viroPageBootAt)>Number(live.lastSeenAt||0));
     try{pending=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){pending=[];}
    }else if(!error&&data?.length){
     const liveSegments=data.map(x=>({startedAt:Date.parse(x.started_at)})).filter(x=>Number.isFinite(x.startedAt));
@@ -1847,7 +1849,7 @@ async function refreshRoomLiveFocus(){
  const liveKey=roomFocusLiveKey();
  if(window.viroRoomFocusActive&&activeRoomId&&roomSession?.room_session_id&&segments.length){
   const startedAt=Math.min(...segments.map(x=>x.startedAt));
-  try{localStorage.setItem(liveKey,JSON.stringify({roomId:activeRoomId,roomSessionId:roomSession.room_session_id,startedAt}));}catch(e){}
+  try{localStorage.setItem(liveKey,JSON.stringify({roomId:activeRoomId,roomSessionId:roomSession.room_session_id,startedAt,lastSeenAt:Date.now()}));}catch(e){}
  }
 }
 async function loadProfile(user){
