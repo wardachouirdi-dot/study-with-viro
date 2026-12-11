@@ -1799,7 +1799,7 @@ function isSyncablePersonalFocusSession(x){
  if(!Number.isInteger(planned)||planned<1||planned>720)return false;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(x.studyDay||'')))return false;
  const studyDate=new Date(String(x.studyDay)+'T00:00:00Z');if(!Number.isFinite(studyDate.getTime())||studyDate.toISOString().slice(0,10)!==String(x.studyDay))return false;
- if(!['manual','day-cutoff','planned-complete'].includes(x.reason||'manual'))return false;
+ if(!['manual','day-cutoff','planned-complete','room-entry'].includes(x.reason||'manual'))return false;
  if(String(x.subjectName||'Other').length>32)return false;
  const segments=Array.isArray(x.focusSegments)?x.focusSegments:[];
  if(segments.length>1000)return false;
@@ -1845,7 +1845,7 @@ async function flushFocusOutbox(uid=currentUser?.id){
     p_session_id:x.sessionId,p_started_at:new Date(Number(x.startedAt)).toISOString(),p_ended_at:new Date(Number(x.endedAt)).toISOString(),
     p_planned_minutes:Math.max(1,Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60||1)),
     p_actual_ms:Math.max(0,Math.round(Number(x.actualMs)||0)),
-    p_end_reason:['manual','day-cutoff','planned-complete'].includes(x.reason)?x.reason:'manual',
+    p_end_reason:['manual','day-cutoff','planned-complete','room-entry'].includes(x.reason)?x.reason:'manual',
     p_study_day:x.studyDay,p_focus_segments:Array.isArray(x.focusSegments)?x.focusSegments:[],p_subject_name:x.subjectName||'Other'
    });
    if(error){failed++;console.warn('Focus session sync deferred:',x.sessionId,error.message);continue;}
@@ -1890,6 +1890,14 @@ async function retryCloudConnection(){
 }
 window.addEventListener('online',()=>{if(currentUser)retryCloudConnection();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser)retryCloudConnection();});
+window.addEventListener('pagehide',()=>{
+ const active=window.viroGetActiveFocusSession?.();
+ if(active&&['running','paused'].includes(active.status))finishFocus('manual');
+ if(currentUser&&activeRoomId&&window.viroRoomFocusActive){
+  try{supabase.rpc('viro_leave_room_focus',{p_room_id:activeRoomId}).then(()=>{}).catch(()=>{});}catch(e){}
+ }
+ if(currentUser&&cloudReady)flushFocusOutbox(currentUser.id);
+});
 
 async function saveProfile(){
  if(!currentUser)return;const username=$auth('profileUsername').value.trim();
@@ -2177,7 +2185,7 @@ async function createRoom(e){
 $auth('createRoomForm').addEventListener('submit',createRoom);
 $auth('joinRoomCode').addEventListener('click',async()=>{const code=$auth('roomCodeInput').value.trim().toUpperCase();if(code.length!==12){phase5Msg('roomsMessage','Enter the complete 12-character private room code.','error');return;}const {data,error}=await supabase.rpc('viro_join_private_room',{p_room_code:code});if(error){roomError('roomsMessage',error);return;}const id=Array.isArray(data)?data[0]?.room_id:data?.room_id;if(!id){phase5Msg('roomsMessage','Room code was not recognized.','error');return;}$auth('roomCodeInput').value='';await loadRooms();await openRoom(id);});
 $auth('refreshRooms').addEventListener('click',loadRooms);
-async function openRoom(roomId){if(!currentUser)return;window.viroActiveRoomId=roomId;const personal=data.focusSession;if(personal&&['running','paused'].includes(personal.status)){finishFocus('room-entry');try{await cloudQueue;}catch(e){console.warn('Personal focus final sync before room entry failed:',e);} $('focusMessage').textContent='Your personal focus session was ended automatically because you entered a study room. Your focused time has been saved.';}activeRoomId=roomId;window.viroActiveRoomId=roomId;$('roomFocusBlockNotice').hidden=true;$auth('roomsBrowseView').hidden=true;$auth('roomDetailView').hidden=false;const ping=await supabase.rpc('viro_room_ping',{p_room_id:roomId});if(ping.error)throw ping.error;await loadRoomDetail();subscribeRoom();}
+async function openRoom(roomId){if(!currentUser)return;window.viroActiveRoomId=roomId;const personal=data.focusSession;if(personal&&['running','paused'].includes(personal.status)){finishFocus('room-entry');try{await cloudQueue;}catch(e){console.warn('Personal focus final sync before room entry failed:',e);} $('focusMessage').textContent='Your personal focus session was ended automatically because you entered a study room. Any unsynced time is saved on this device and will sync when the connection returns.';}activeRoomId=roomId;window.viroActiveRoomId=roomId;$('roomFocusBlockNotice').hidden=true;$auth('roomsBrowseView').hidden=true;$auth('roomDetailView').hidden=false;const ping=await supabase.rpc('viro_room_ping',{p_room_id:roomId});if(ping.error)throw ping.error;await loadRoomDetail();subscribeRoom();}
 async function loadRoomDetail(){
  if(!activeRoomId||!currentUser)return;
  const id=activeRoomId;
