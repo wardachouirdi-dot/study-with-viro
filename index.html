@@ -626,11 +626,12 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
   </div>
   <section class="completion-sound-settings" id="completionSoundSettings"><h3>Session Completion Sound</h3><p>A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.</p><div class="completion-sound-controls"><label><input id="completionSoundEnabled" type="checkbox" checked> Enable completion sound</label><label for="completionSoundType">Sound</label><select id="completionSoundType"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option></select><button id="previewCompletionSound" type="button">Preview Sound</button></div><p class="completion-sound-status" id="completionSoundStatus" aria-live="polite">Ready. Preview requires a tap or click.</p></section>
   <div class="focus-sounds-panel" id="personalFocusSounds"></div>
-  <div class="room-focus-block-notice" id="roomFocusBlockNotice" role="alert" aria-live="assertive" hidden><span class="room-focus-block-icon" aria-hidden="true">!</span><span class="room-focus-block-copy"><strong>Personal session unavailable in a study room</strong><span>You are currently inside a study room. Leave the room, or end the shared room session if you are the host, before starting a personal session.</span></span></div>
   <div class="focus-message" id="focusMessage" aria-live="polite"></div>
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
 
+ <div class="room-focus-block-notice" id="roomFocusBlockNotice" role="alert" aria-live="assertive" hidden><span class="room-focus-block-icon" aria-hidden="true">!</span><span class="room-focus-block-copy"><strong>Personal session unavailable in a study room</strong><span>You are currently inside a study room. Leave the room, or end the shared room session if you are the host, before starting a personal session.</span></span></div>
+  
  <section class="special"><div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div><button class="secret-card" id="specialDraw" type="button"><span class="secret-back"><span class="secret-fox">?</span></span><span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span><span class="secret-arrow">↗</span></button></section>
  <section class="progress-panel" id="progressPanel">
   <div class="goal-journey">
