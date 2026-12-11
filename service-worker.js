@@ -1,4 +1,4 @@
-const CACHE_NAME = "study-with-viro-v7-shared-ranking";
+const CACHE_NAME = "study-with-viro-v8-canonical-statistics";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
