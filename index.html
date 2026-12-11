@@ -255,7 +255,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .focus-stat span{font-size:10px;color:#687789}
 .focus-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:15px}
 .focus-actions button{min-width:116px}
-.focus-message{min-height:18px;font-size:12px;color:#287568;margin-top:12px}.completion-sound-settings{margin:14px auto 4px;padding:13px 15px;background:#fffaf5;border:1px solid #f0e1d3;border-radius:15px;text-align:left;max-width:780px}.completion-sound-settings h3{margin:0 0 5px;color:#34445A;font-size:13px}.completion-sound-settings p{margin:0 0 10px;color:#7b8791;font-size:10px;line-height:1.5}.completion-sound-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.completion-sound-controls label{display:flex;align-items:center;gap:6px;color:#526276;font-size:11px}.completion-sound-controls select{border:1px solid #e4eae5;background:#fff;border-radius:8px;padding:7px 9px;color:#34445A;font:inherit;font-size:11px}.completion-sound-controls input{accent-color:#26A69A}.completion-sound-controls button{border:1px solid #cfe9e2;background:#eef7f4;color:#287568;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:850;cursor:pointer}.completion-sound-status{min-height:14px;margin:8px 0 0;color:#7d8b8d;font-size:10px}
+.focus-message{min-height:18px;font-size:12px;color:#287568;margin-top:12px}.room-focus-block-notice{display:flex;align-items:flex-start;gap:12px;margin:13px auto 4px;padding:14px 16px;max-width:680px;text-align:left;background:linear-gradient(135deg,#fff5e9,#fff);border:1px solid #f3c99f;border-left:4px solid #ef8b45;border-radius:15px;box-shadow:0 8px 22px #a85d3112;color:#65452f;animation:pop .22s ease}.room-focus-block-notice[hidden]{display:none!important}.room-focus-block-icon{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:10px;background:#ffead7;color:#bd682e;font-size:16px;font-weight:900}.room-focus-block-copy strong{display:block;font-size:13px;color:#8d4d25;margin:0 0 4px}.room-focus-block-copy span{display:block;font-size:12px;line-height:1.55;color:#765b49}.completion-sound-settings{margin:14px auto 4px;padding:13px 15px;background:#fffaf5;border:1px solid #f0e1d3;border-radius:15px;text-align:left;max-width:780px}.completion-sound-settings h3{margin:0 0 5px;color:#34445A;font-size:13px}.completion-sound-settings p{margin:0 0 10px;color:#7b8791;font-size:10px;line-height:1.5}.completion-sound-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.completion-sound-controls label{display:flex;align-items:center;gap:6px;color:#526276;font-size:11px}.completion-sound-controls select{border:1px solid #e4eae5;background:#fff;border-radius:8px;padding:7px 9px;color:#34445A;font:inherit;font-size:11px}.completion-sound-controls input{accent-color:#26A69A}.completion-sound-controls button{border:1px solid #cfe9e2;background:#eef7f4;color:#287568;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:850;cursor:pointer}.completion-sound-status{min-height:14px;margin:8px 0 0;color:#7d8b8d;font-size:10px}
 .focus-device-note{font-size:10px;color:#87929d;margin-top:10px}
 .focus-sounds-panel{margin:18px auto 4px;padding:15px;background:#fff;border:1px solid #e6ece8;border-radius:17px;text-align:left;max-width:780px}
 .focus-sounds-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -626,7 +626,8 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
   </div>
   <section class="completion-sound-settings" id="completionSoundSettings"><h3>Session Completion Sound</h3><p>A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.</p><div class="completion-sound-controls"><label><input id="completionSoundEnabled" type="checkbox" checked> Enable completion sound</label><label for="completionSoundType">Sound</label><select id="completionSoundType"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option></select><button id="previewCompletionSound" type="button">Preview Sound</button></div><p class="completion-sound-status" id="completionSoundStatus" aria-live="polite">Ready. Preview requires a tap or click.</p></section>
   <div class="focus-sounds-panel" id="personalFocusSounds"></div>
-  <div class="focus-message" id="focusMessage"></div>
+  <div class="room-focus-block-notice" id="roomFocusBlockNotice" role="alert" aria-live="assertive" hidden><span class="room-focus-block-icon" aria-hidden="true">!</span><span class="room-focus-block-copy"><strong>Personal session unavailable in a study room</strong><span>You are currently inside a study room. Leave the room, or end the shared room session if you are the host, before starting a personal session.</span></span></div>
+  <div class="focus-message" id="focusMessage" aria-live="polite"></div>
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
 
@@ -1076,13 +1077,13 @@ function startFocusCloudHeartbeat(){
 function finishFocus(reason='manual'){
  const s=data.focusSession;
  if(!s||!['running','paused'].includes(s.status))return;
- const now=Date.now(),end=Math.min(now,s.cutoffAt);
- if(s.status==='running')s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
+ const now=Date.now(),end=Math.min(now,s.cutoffAt),wasRunning=s.status==='running';
+ if(wasRunning)s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
  const playCompletion=reason==='planned-complete'&&!s.completionSoundAttemptedAt;
  if(reason==='planned-complete'&&!s.completionSoundAttemptedAt)s.completionSoundAttemptedAt=now;
+ if(wasRunning&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
  s.status='completed';s.endedAt=end;s.endReason=reason;
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
- if(s.status==='running'&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
  const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason,studyDay:s.studyDay,subjectName:s.subjectName||'Other',focusSegments:(s.focusSegments||[]).map(x=>x.unsegmentedMs?({unsegmentedMs:x.unsegmentedMs}):({startedAt:x.startedAt,endedAt:x.endedAt||end}))};
  s.sessionId=completed.sessionId;data.sessionHistory.push(completed);data.focusSession=s;save();stopFocusCloudHeartbeat();notifyCloudChange('session',completed);renderProgress();renderSubjectStats();
  if(focusTick){clearInterval(focusTick);focusTick=null;}
@@ -1095,6 +1096,8 @@ function finishFocus(reason='manual'){
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
 }
 function startFocusSession(fromNextPicker=false){
+ if(activeRoomId||window.viroRoomFocusActive){const notice=$('roomFocusBlockNotice');if(notice)notice.hidden=false;$('focusMessage').textContent='';return;}
+ const notice=$('roomFocusBlockNotice');if(notice)notice.hidden=true;
  const useNextPicker=!!fromNextPicker;
  const durationSelect=useNextPicker?$('nextFocusDuration'):$('focusDuration');
  const customInput=useNextPicker?$('nextCustomDuration'):$('customDuration');
@@ -2074,7 +2077,7 @@ async function createRoom(e){
 $auth('createRoomForm').addEventListener('submit',createRoom);
 $auth('joinRoomCode').addEventListener('click',async()=>{const code=$auth('roomCodeInput').value.trim().toUpperCase();if(code.length!==12){phase5Msg('roomsMessage','Enter the complete 12-character private room code.','error');return;}const {data,error}=await supabase.rpc('viro_join_private_room',{p_room_code:code});if(error){roomError('roomsMessage',error);return;}const id=Array.isArray(data)?data[0]?.room_id:data?.room_id;if(!id){phase5Msg('roomsMessage','Room code was not recognized.','error');return;}$auth('roomCodeInput').value='';await loadRooms();await openRoom(id);});
 $auth('refreshRooms').addEventListener('click',loadRooms);
-async function openRoom(roomId){if(!currentUser)return;activeRoomId=roomId;$auth('roomsBrowseView').hidden=true;$auth('roomDetailView').hidden=false;const ping=await supabase.rpc('viro_room_ping',{p_room_id:roomId});if(ping.error)throw ping.error;await loadRoomDetail();subscribeRoom();}
+async function openRoom(roomId){if(!currentUser)return;const personal=data.focusSession;if(personal&&['running','paused'].includes(personal.status)){finishFocus('room-entry');try{await cloudQueue;}catch(e){console.warn('Personal focus final sync before room entry failed:',e);} $('focusMessage').textContent='Your personal focus session was ended automatically because you entered a study room. Your focused time has been saved.';}activeRoomId=roomId;$('roomFocusBlockNotice').hidden=true;$auth('roomsBrowseView').hidden=true;$auth('roomDetailView').hidden=false;const ping=await supabase.rpc('viro_room_ping',{p_room_id:roomId});if(ping.error)throw ping.error;await loadRoomDetail();subscribeRoom();}
 async function loadRoomDetail(){
  if(!activeRoomId||!currentUser)return;
  const id=activeRoomId;
