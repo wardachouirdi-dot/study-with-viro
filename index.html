@@ -933,8 +933,9 @@ function switchStudyUser(userId){
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
 }
 window.viroSwitchStudyUser=switchStudyUser;
+const REVOKED_FOCUS_SESSION_IDS=new Set(['d7a5a4c0-ec9d-4b79-aac4-5f1e8a9c2026']);
 window.viroApplyCloudData=p=>{if(!p)return;
- const m=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('legacy-'+i),x]));(p.sessions||[]).forEach(x=>{if(x.sessionId)m.set(x.sessionId,x);});
+ const m=new Map((data.sessionHistory||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x.sessionId)).map((x,i)=>[x.sessionId||('legacy-'+i),x]));(p.sessions||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x.sessionId)).forEach(x=>{if(x.sessionId)m.set(x.sessionId,x);});
  data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);
  if(Array.isArray(p.cardDraws)){data.cardHistory=p.cardDraws.filter(x=>x&&x.drawId).slice().sort((a,b)=>a.drawnAt-b.drawnAt);}
  save();renderTakenCards();renderProgress();renderFocus();};
