@@ -1278,7 +1278,7 @@ function renderProgress(){
  weekKeys.forEach(k=>{const ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
 }
 window.viroGetProfileStats=()=>{
- const totals=dailyTotals(),st=streakStats(totals);
+ const totals=dailyTotals(),goals=dailyCardGoals(),st=streakStats(totals);
  const goalDays=Object.keys(goals).filter(k=>goals[k]>0&&(totals[k]||0)>=goals[k]*3600000).length;
  const totalMs=Object.values(totals).reduce((a,b)=>a+b,0);
  return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best};
