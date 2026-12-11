@@ -1143,7 +1143,9 @@ function startFocusSession(fromNextPicker=false){
  const now=Date.now();
  const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:selectedSubject('focusSubject','focusOtherSubject')};
  data.focusSession=s;save();notifyCloudChange('active-focus',s);startFocusCloudHeartbeat();
+ $('nextSessionGroup').hidden=true;
  $('nextSessionPicker').hidden=true;
+ $('startNextSession').hidden=true;
  $('focusMessage').textContent='';
  $('focusPanel').classList.add('visible');
  if(focusTick)clearInterval(focusTick);
@@ -1177,6 +1179,7 @@ function focusTotalsByStudyDay(){
 function getTodayTotalMs(){const today=localStudyDayKey();return (window.viroGetUniqueFocusContributions?.()||[]).reduce((sum,x)=>sum+(x.studyDay===today?(Number(x.actualMs)||0):0),0);}
 function renderFocus(){
  const s=data.focusSession;if(!s)return;
+ $('focusPanel').classList.add('visible');
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const elapsed=sessionElapsed(s);
  if(s.status==='running'&&elapsed>=plannedMs){finishFocus('planned-complete');return;}
@@ -1195,7 +1198,11 @@ function renderFocus(){
  $('resumeFocus').hidden=s.status!=='paused';
  $('pauseFocus').disabled=s.status!=='running';
  $('endFocus').hidden=s.status==='completed';
- $('nextSessionPicker').hidden=s.status!=='completed';$('startNextSession').hidden=s.status!=='completed';
+ const completed=s.status==='completed';
+ $('nextSessionGroup').hidden=!completed;
+ $('nextSessionPicker').hidden=!completed;
+ $('startNextSession').hidden=!completed;
+ $('startNextSession').disabled=!completed;
  if(remaining===0&&s.status==='running')$('focusMessage').textContent='Your planned time is over. You can keep studying; extra time still counts.';
  else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
  else if(s.status==='paused')$('focusMessage').textContent='The timer is paused. No time is being counted.';
