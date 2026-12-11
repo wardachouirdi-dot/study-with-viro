@@ -1165,7 +1165,24 @@ function resumeFocus(){
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
 }
+let serverFocusTotals=null,serverFocusTotalsAt=0,serverFocusTotalsRefresh=null;
+async function refreshServerFocusTotals(){
+ if(!currentUser)return;
+ if(serverFocusTotalsRefresh)return serverFocusTotalsRefresh;
+ serverFocusTotalsRefresh=(async()=>{
+  const {data,error}=await supabase.rpc('viro_get_my_focus_daily_totals',{p_from:null,p_to:localStudyDayKey()});
+  if(error){console.warn('Canonical focus totals could not be loaded:',error.message);return;}
+  const totals={};
+  (data||[]).forEach(row=>{if(row?.study_day)totals[row.study_day]=Number(row.total_ms)||0;});
+  serverFocusTotals=totals;serverFocusTotalsAt=Date.now();
+  renderProgress();
+  if(typeof renderProfileStats==='function')renderProfileStats();
+  if(typeof renderSubjectStats==='function')renderSubjectStats();
+ })().finally(()=>{serverFocusTotalsRefresh=null;});
+ return serverFocusTotalsRefresh;
+}
 function focusTotalsByStudyDay(){
+ if(currentUser)return serverFocusTotals||{};
  const totals={};
  (window.viroGetUniqueFocusContributions?.()||[]).forEach(x=>{
   if(!x?.studyDay)return;
@@ -1174,6 +1191,7 @@ function focusTotalsByStudyDay(){
  });
  return totals;
 }
+setInterval(()=>{if(currentUser&&document.visibilityState==='visible'&&Date.now()-serverFocusTotalsAt>=25000)refreshServerFocusTotals();},30000);
 function getTodayTotalMs(){const today=localStudyDayKey();return (window.viroGetUniqueFocusContributions?.()||[]).reduce((sum,x)=>sum+(x.studyDay===today?(Number(x.actualMs)||0):0),0);}
 function renderFocus(){
  const s=data.focusSession;if(!s)return;
@@ -1822,6 +1840,7 @@ async function loadUserStudyData(uid,generation,user){
  if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
  await flushFocusOutbox(uid);
+ await refreshServerFocusTotals();
  const activeFocus=window.viroGetActiveFocusSession?.();if(activeFocus)notifyCloudChange('active-focus',activeFocus);
  await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
 }
@@ -1854,7 +1873,7 @@ async function syncChange(d,uid){
   window.viroQueueFocusSession?.(d.record);
   if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for connection');return;}
   await flushFocusOutbox(uid);
-  if(!(window.viroGetPendingFocusSessions?.()||[]).length&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}
+  if(currentUser?.id===uid){await refreshServerFocusTotals();if(!(window.viroGetPendingFocusSessions?.()||[]).length){await refreshAchievements(uid);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}}
   return;
  }
  if(!cloudReady||!uid)return;
