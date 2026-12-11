@@ -1165,21 +1165,24 @@ function resumeFocus(){
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
 }
-let serverFocusTotals=null,serverFocusTotalsAt=0,serverFocusTotalsRefresh=null;
+let serverFocusTotals=null,serverFocusTotalsAt=0,serverFocusTotalsRefresh=null,serverFocusTotalsRefreshUid=null;
 async function refreshServerFocusTotals(){
  if(!currentUser)return;
- if(serverFocusTotalsRefresh)return serverFocusTotalsRefresh;
- serverFocusTotalsRefresh=(async()=>{
+ const uid=currentUser.id;
+ if(serverFocusTotalsRefresh&&serverFocusTotalsRefreshUid===uid)return serverFocusTotalsRefresh;
+ const task=(async()=>{
   const {data,error}=await supabase.rpc('viro_get_my_focus_daily_totals',{p_from:null,p_to:localStudyDayKey()});
   if(error){console.warn('Canonical focus totals could not be loaded:',error.message);return;}
+  if(currentUser?.id!==uid)return;
   const totals={};
   (data||[]).forEach(row=>{if(row?.study_day)totals[row.study_day]=Number(row.total_ms)||0;});
   serverFocusTotals=totals;serverFocusTotalsAt=Date.now();
   renderProgress();
   if(typeof renderProfileStats==='function')renderProfileStats();
   if(typeof renderSubjectStats==='function')renderSubjectStats();
- })().finally(()=>{serverFocusTotalsRefresh=null;});
- return serverFocusTotalsRefresh;
+ })();
+ serverFocusTotalsRefresh=task;serverFocusTotalsRefreshUid=uid;
+ try{return await task;}finally{if(serverFocusTotalsRefresh===task){serverFocusTotalsRefresh=null;serverFocusTotalsRefreshUid=null;}}
 }
 function focusTotalsByStudyDay(){
  if(currentUser)return serverFocusTotals||{};
