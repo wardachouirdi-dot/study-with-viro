@@ -852,7 +852,7 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
 </script>
 <script>
 const KEY='studyWithViro_v2';
-const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],cardHistory:[]};
+const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],cardHistory:[],focusSyncOutbox:[]};
 let activeStorageKey=KEY+'_guest';
 function readStoredState(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){return {};}}
 let data={...defaults,...readStoredState(activeStorageKey)};
@@ -860,6 +860,7 @@ if(typeof data.specialWindowStart!=='number')data.specialWindowStart=0;
 if(typeof data.specialDrawsLeft!=='number')data.specialDrawsLeft=2;
 if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];
 if(!Array.isArray(data.cardHistory))data.cardHistory=[];
+if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
 const SPECIAL_WINDOW=8*60*60*1000;
 function refreshSpecialWindow(){
  if(data.specialWindowStart>0 && Date.now()-data.specialWindowStart>=SPECIAL_WINDOW){
@@ -929,7 +930,7 @@ function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=
 function switchStudyUser(userId){
  stopFocusCloudHeartbeat();
  const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
- const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];
+ const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;$('startNextSession').hidden=true;$('focusMessage').textContent='';
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
@@ -959,7 +960,7 @@ window.viroGetUniqueFocusContributions=()=>{
 window.viroRoomFocusActive=false;
 window.viroHasActiveLocalFocus=()=>!!(data.focusSession&&['running','paused'].includes(data.focusSession.status));
 window.viroHasGuestProgress=()=>{const g=readStoredState(KEY+'_guest');return !!((g.sessionHistory||[]).length||(g.cardHistory||[]).length||g.focusSession||g.nextDraw||g.specialWindowStart);};
-window.viroImportGuestProgress=()=>{const g=readStoredState(KEY+'_guest');const map=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('local-'+i),x]));(g.sessionHistory||[]).forEach((x,i)=>map.set(x.sessionId||('guest-'+i),x));data.sessionHistory=[...map.values()].sort((a,b)=>a.startedAt-b.startedAt);if(!data.focusSession&&g.focusSession)data.focusSession=g.focusSession;const cards=new Map((data.cardHistory||[]).map((x,i)=>[x.drawId||('local-card-'+i),x]));(g.cardHistory||[]).forEach((x,i)=>cards.set(x.drawId||('guest-card-'+i),x));data.cardHistory=[...cards.values()].sort((a,b)=>a.drawnAt-b.drawnAt);data.nextDraw=Math.max(Number(data.nextDraw)||0,Number(g.nextDraw)||0);if(Number(g.specialWindowStart)>Number(data.specialWindowStart||0)){data.specialWindowStart=g.specialWindowStart;data.specialDrawsLeft=g.specialDrawsLeft;}data.sound=typeof g.sound==='boolean'?g.sound:data.sound;save();renderTakenCards();renderProgress();restoreFocus();(data.sessionHistory||[]).forEach(x=>notifyCloudChange('session',x));(data.cardHistory||[]).forEach(x=>notifyCloudChange('card',x));return data.sessionHistory.length;};
+window.viroImportGuestProgress=()=>{const g=readStoredState(KEY+'_guest');const map=new Map((data.sessionHistory||[]).map((x,i)=>[x.sessionId||('local-'+i),x]));(g.sessionHistory||[]).forEach((x,i)=>map.set(x.sessionId||('guest-'+i),x));data.sessionHistory=[...map.values()].sort((a,b)=>a.startedAt-b.startedAt);if(!data.focusSession&&g.focusSession)data.focusSession=g.focusSession;const cards=new Map((data.cardHistory||[]).map((x,i)=>[x.drawId||('local-card-'+i),x]));(g.cardHistory||[]).forEach((x,i)=>cards.set(x.drawId||('guest-card-'+i),x));data.cardHistory=[...cards.values()].sort((a,b)=>a.drawnAt-b.drawnAt);data.nextDraw=Math.max(Number(data.nextDraw)||0,Number(g.nextDraw)||0);if(Number(g.specialWindowStart)>Number(data.specialWindowStart||0)){data.specialWindowStart=g.specialWindowStart;data.specialDrawsLeft=g.specialDrawsLeft;}data.sound=typeof g.sound==='boolean'?g.sound:data.sound;save();renderTakenCards();renderProgress();restoreFocus();(g.sessionHistory||[]).forEach(x=>{queueFocusSessionForSync(x);notifyCloudChange('session',x);});(data.cardHistory||[]).forEach(x=>notifyCloudChange('card',x));return data.sessionHistory.length;};
 function notifyCloudChange(type,record){window.dispatchEvent(new CustomEvent('viro:data-change',{detail:{type,record,payload:window.viroGetCloudData()}}));}
 function foxSVG(){
  return `<svg class="fox" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Nine-tailed fox line art">
@@ -1065,6 +1066,15 @@ function sessionElapsed(session,now=Date.now()){
  return (Number(session.accumulatedMs)||0)+runningExtra;
 }
 function saveSession(){save();}
+function queueFocusSessionForSync(record){
+ if(!record||!record.sessionId)return false;
+ data.focusSyncOutbox=Array.isArray(data.focusSyncOutbox)?data.focusSyncOutbox:[];
+ if(!data.focusSyncOutbox.some(x=>x&&x.sessionId===record.sessionId))data.focusSyncOutbox.push(JSON.parse(JSON.stringify(record)));
+ save();return true;
+}
+window.viroQueueFocusSession=queueFocusSessionForSync;
+window.viroGetPendingFocusSessions=()=>Array.isArray(data.focusSyncOutbox)?data.focusSyncOutbox.slice():[];
+window.viroAckFocusSessionSync=sessionId=>{data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>x?.sessionId!==sessionId);save();};
 function stopFocusCloudHeartbeat(){if(focusCloudHeartbeat){clearInterval(focusCloudHeartbeat);focusCloudHeartbeat=null;}}
 function startFocusCloudHeartbeat(){
  stopFocusCloudHeartbeat();
@@ -1086,7 +1096,7 @@ function finishFocus(reason='manual'){
  s.status='completed';s.endedAt=end;s.endReason=reason;
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
  const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason,studyDay:s.studyDay,subjectName:s.subjectName||'Other',focusSegments:(s.focusSegments||[]).map(x=>x.unsegmentedMs?({unsegmentedMs:x.unsegmentedMs}):({startedAt:x.startedAt,endedAt:x.endedAt||end}))};
- s.sessionId=completed.sessionId;data.sessionHistory.push(completed);data.focusSession=s;save();stopFocusCloudHeartbeat();notifyCloudChange('session',completed);renderProgress();renderSubjectStats();
+ s.sessionId=completed.sessionId;data.sessionHistory.push(completed);queueFocusSessionForSync(completed);data.focusSession=s;save();stopFocusCloudHeartbeat();notifyCloudChange('session',completed);renderProgress();renderSubjectStats();
  if(focusTick){clearInterval(focusTick);focusTick=null;}
  renderFocus();
  if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
@@ -1783,21 +1793,47 @@ async function loadUserStudyData(uid,generation,user){
  const cardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>({drawId:x.draw_id,drawnAt:Date.parse(x.drawn_at),studyDay:x.study_day,value:Number(x.value),isSpecial:!!x.is_special}));
  window.viroApplyCloudData({sessions,cardDraws});
  await refreshRoomLiveFocus();
- const local=window.viroGetCloudData();
- const rows=local.sessionHistory.filter(x=>x.sessionId&&x.endedAt).map(x=>({session_id:x.sessionId,user_id:uid,started_at:new Date(x.startedAt).toISOString(),ended_at:new Date(x.endedAt).toISOString(),planned_minutes:x.plannedMinutes||Math.round((x.plannedHours||0)*60),actual_ms:Math.max(0,Math.round(x.actualMs||0)),end_reason:x.reason||'manual',study_day:x.studyDay,subject_name:x.subjectName||'Other',focus_segments:x.focusSegments||[]}));
- if(rows.length){for(const row of rows){const {error}=await supabase.rpc('viro_record_focus_session_v6',{p_session_id:row.session_id,p_started_at:row.started_at,p_ended_at:row.ended_at,p_planned_minutes:row.planned_minutes,p_actual_ms:row.actual_ms,p_end_reason:row.end_reason,p_study_day:row.study_day,p_focus_segments:row.focus_segments,p_subject_name:row.subject_name});if(error)throw error;}}
  const cardRows=(window.viroGetCloudData().cardHistory||[]).map(x=>({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial}));
  if(cardSyncReady&&cardRows.length){const {error}=await supabase.from('viro_card_draws').upsert(cardRows,{onConflict:'draw_id'});if(error)throw error;}
  if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
+ await flushFocusOutbox(uid);
  const activeFocus=window.viroGetActiveFocusSession?.();if(activeFocus)notifyCloudChange('active-focus',activeFocus);
  await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();
 }
+async function flushFocusOutbox(uid=currentUser?.id){
+ if(!uid||!cloudReady||currentUser?.id!==uid)return cloudQueue;
+ cloudQueue=cloudQueue.then(async()=>{
+  if(!cloudReady||currentUser?.id!==uid)return;
+  const pending=window.viroGetPendingFocusSessions?.()||[];
+  for(const x of pending){
+   if(!cloudReady||currentUser?.id!==uid)break;
+   if(!x?.sessionId||!Number.isFinite(Number(x.startedAt))||!Number.isFinite(Number(x.endedAt)))continue;
+   const planned=Math.max(1,Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60||1));
+   const reason=['manual','day-cutoff','planned-complete'].includes(x.reason)?x.reason:'manual';
+   const segments=Array.isArray(x.focusSegments)?x.focusSegments:[];
+   const {error}=await supabase.rpc('viro_record_focus_session_v6',{
+    p_session_id:x.sessionId,p_started_at:new Date(Number(x.startedAt)).toISOString(),p_ended_at:new Date(Number(x.endedAt)).toISOString(),
+    p_planned_minutes:planned,p_actual_ms:Math.max(0,Math.round(Number(x.actualMs)||0)),p_end_reason:reason,
+    p_study_day:x.studyDay,p_focus_segments:segments,p_subject_name:x.subjectName||'Other'
+   });
+   if(error)throw error;
+   window.viroAckFocusSessionSync?.(x.sessionId);
+  }
+  const remaining=(window.viroGetPendingFocusSessions?.()||[]).length;
+  window.viroSetCloudStatus(remaining?'Connected · '+remaining+' focus session(s) waiting to sync':'Synced with Supabase · all completed focus sessions saved');
+ }).catch(e=>{console.error('Focus outbox sync failed:',e);window.viroSetCloudStatus('Focus sessions saved on this device · sync will retry when connection returns');});
+ return cloudQueue;
+}
 async function syncChange(d,uid){
+ if(d?.type==='session'&&d.record){
+  window.viroQueueFocusSession?.(d.record);
+  if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for connection');return;}
+  return flushFocusOutbox(uid);
+ }
  if(!cloudReady||!uid)return;
  cloudQueue=cloudQueue.then(async()=>{
   if(!cloudReady||currentUser?.id!==uid)return;
-  if(d.type==='session'&&d.record){const x=d.record;const {error}=await supabase.rpc('viro_record_focus_session_v6',{p_session_id:x.sessionId,p_started_at:new Date(x.startedAt).toISOString(),p_ended_at:new Date(x.endedAt).toISOString(),p_planned_minutes:x.plannedMinutes,p_actual_ms:Math.max(0,Math.round(x.actualMs)),p_end_reason:x.reason||'manual',p_study_day:x.studyDay,p_focus_segments:x.focusSegments||[],p_subject_name:x.subjectName||'Other'});if(error)throw error;}
   if(d.type==='active-focus'&&d.record){
    const x=d.record,segments=(Array.isArray(x.focusSegments)?x.focusSegments:[]).filter(seg=>seg&&((Number(seg.unsegmentedMs)||0)>0||(Number.isFinite(Number(seg.startedAt))&&seg.endedAt!=null&&Number(seg.endedAt)>Number(seg.startedAt)))).map(seg=>seg.unsegmentedMs?({unsegmentedMs:Math.max(0,Math.round(Number(seg.unsegmentedMs)))}):({startedAt:Number(seg.startedAt),endedAt:Number(seg.endedAt)}));
    if(!segments.length&&Number(x.accumulatedMs)>0)segments.push({unsegmentedMs:Math.max(0,Math.round(Number(x.accumulatedMs)))});
@@ -1805,11 +1841,13 @@ async function syncChange(d,uid){
    if(error)throw error;
   }
   if(d.type==='card'&&d.record&&cardSyncReady){const x=d.record;const {error}=await supabase.from('viro_card_draws').upsert({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial},{onConflict:'draw_id'});if(error)throw error;}
-  if(d.type==='session'||(d.type==='card'&&cardSyncReady)){if(currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();if(d.type==='session')renderSubjectStats();}}
+  if(d.type==='card'&&cardSyncReady&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();}
   window.viroSetCloudStatus(d.type==='card'&&!cardSyncReady?'Card saved on this device · run the card-goals SQL migration to sync across devices':'Synced with Supabase · changes saved');
  }).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;
 }
 window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detail,currentUser.id);});
+window.addEventListener('online',()=>{if(currentUser&&cloudReady)flushFocusOutbox(currentUser.id);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser&&cloudReady)flushFocusOutbox(currentUser.id);});
 
 async function saveProfile(){
  if(!currentUser)return;const username=$auth('profileUsername').value.trim();
