@@ -2475,7 +2475,7 @@ $auth('authRecoveryForm').addEventListener('submit',async e=>{
 });
 $auth('googleAuthButton').addEventListener('click',async()=>{
  const button=$auth('googleAuthButton');button.disabled=true;authMessage('Redirecting to Google…');
- try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_REDIRECT_URL}});if(error)throw error;}
+ try{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_REDIRECT_URL,queryParams:{prompt:'select_account'}}});if(error)throw error;}
  catch(err){authMessage(err.message||'Google sign-in could not start.');button.disabled=false;}
 });
 $auth('authForm').addEventListener('submit',async e=>{
