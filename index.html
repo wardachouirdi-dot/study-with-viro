@@ -1973,8 +1973,8 @@ async function retryCloudConnection(){
 window.addEventListener('online',()=>{if(currentUser)retryCloudConnection();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser)retryCloudConnection();});
 window.addEventListener('pagehide',()=>{
- const active=window.viroGetActiveFocusSession?.();
- if(active&&['running','paused'].includes(active.status))finishFocus('manual');
+ // Keep personal focus sessions running across tab/page closure.
+ // Elapsed time is recovered from the persisted timestamps by restoreFocus().
  if(currentUser&&activeRoomId&&window.viroRoomFocusActive){
   queueRoomFocusExit();
   try{supabase.rpc('viro_leave_room_focus',{p_room_id:activeRoomId}).then(()=>{}).catch(()=>{});}catch(e){}
