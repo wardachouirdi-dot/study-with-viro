@@ -1154,7 +1154,7 @@ function pauseFocus(){
  const now=Date.now(),end=Math.min(now,s.cutoffAt);
  s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);s.status='paused';s.pausedAt=now;
  if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}const open=[...s.focusSegments].reverse().find(x=>!x.endedAt&&!x.unsegmentedMs);if(open)open.endedAt=end;
- save();stopFocusCloudHeartbeat();renderFocus();syncAmbientAudioPauseState();
+ save();stopFocusCloudHeartbeat();if(focusTick){clearInterval(focusTick);focusTick=null;}renderFocus();syncAmbientAudioPauseState();
 }
 function resumeFocus(){
  const s=data.focusSession;if(!s||s.status!=='paused')return;
