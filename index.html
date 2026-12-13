@@ -1159,7 +1159,7 @@ function pauseFocus(){
 function resumeFocus(){
  const s=data.focusSession;if(!s||s.status!=='paused')return;
  primeCompletionAudio();
- if(Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
+ if(Date.now()>=s.cutoffAt){$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();startFocusCloudHeartbeat();
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
@@ -1179,7 +1179,7 @@ function renderFocus(){
  $('focusPanel').classList.add('visible');
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const elapsed=sessionElapsed(s);
- if(['running','paused'].includes(s.status)&&s.cutoffAt&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
+ if(s.status==='running'&&s.cutoffAt&&Date.now()>=s.cutoffAt){pauseFocus();$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  const remaining=Math.max(0,plannedMs-elapsed);
  const progress=plannedMs>0?Math.min(1,elapsed/plannedMs):1;
  $('timerRing').style.setProperty('--progress',(progress*360)+'deg');
@@ -1207,7 +1207,7 @@ function renderFocus(){
 function restoreFocus(){
  const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('nextSessionGroup').hidden=true;$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
- if(['running','paused'].includes(s.status)&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
+ if(s.status==='running'&&s.cutoffAt&&Date.now()>=s.cutoffAt){pauseFocus();$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  if(s.status==='running'){
   // lastResumedAt is retained; elapsed time is recovered from timestamps after reload.
   if(focusTick)clearInterval(focusTick);
@@ -1215,6 +1215,7 @@ function restoreFocus(){
   startFocusCloudHeartbeat();
  }else stopFocusCloudHeartbeat();
  renderFocus();
+ if(s.status==='paused'&&s.cutoffAt&&Date.now()>=s.cutoffAt)$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';
  if(s.status==='completed'){$('nextSessionGroup').hidden=false;$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;}
 }
 
