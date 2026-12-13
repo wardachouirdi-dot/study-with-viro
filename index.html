@@ -1870,10 +1870,18 @@ async function loadProfile(user){
  $auth('guestImportBox').hidden=!window.viroHasGuestProgress();
  renderProfileAvatar(profileRow.avatar_url,profileRow.username);renderProfileStats();profileMessage('Profile loaded',true);
 }
+function focusTimestampMs(value){
+ if(typeof value==='number'&&Number.isFinite(value))return value;
+ if(typeof value==='string'&&value.trim()){
+  const numeric=Number(value);if(Number.isFinite(numeric))return numeric;
+  const parsed=Date.parse(value);if(Number.isFinite(parsed))return parsed;
+ }
+ return NaN;
+}
 function isSyncablePersonalFocusSession(x){
  if(!x||!x.sessionId||x.sourceRoomSessionId)return false;
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
- const start=Number(x.startedAt),end=Number(x.endedAt),actual=Number(x.actualMs),planned=Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60);
+ const start=focusTimestampMs(x.startedAt),end=focusTimestampMs(x.endedAt),actual=Number(x.actualMs),planned=Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60);
  if(!uuid.test(String(x.sessionId))||!Number.isFinite(start)||!Number.isFinite(end)||end<start)return false;
  if(start<Date.now()-5*365*86400000||end>Date.now()+120000)return false;
  if(!Number.isFinite(actual)||actual<0||actual>86400000||actual>end-start+2000)return false;
@@ -1887,7 +1895,7 @@ function isSyncablePersonalFocusSession(x){
  return segments.every(seg=>{
   if(!seg||typeof seg!=='object')return false;
   if(seg.unsegmentedMs!=null)return Number.isFinite(Number(seg.unsegmentedMs))&&Number(seg.unsegmentedMs)>=0&&Number(seg.unsegmentedMs)<=86400000;
-  const a=Number(seg.startedAt),b=Number(seg.endedAt);
+  const a=focusTimestampMs(seg.startedAt),b=focusTimestampMs(seg.endedAt);
   return Number.isFinite(a)&&Number.isFinite(b)&&b>a;
  });
 }
@@ -1929,12 +1937,13 @@ async function flushFocusOutbox(uid=currentUser?.id){
   for(const x of pending){
    if(!cloudReady||currentUser?.id!==uid)break;
    if(!isSyncablePersonalFocusSession(x)){failed++;continue;}
+   const normalizedSegments=(Array.isArray(x.focusSegments)?x.focusSegments:[]).map(seg=>seg?.unsegmentedMs!=null?({unsegmentedMs:Math.max(0,Math.round(Number(seg.unsegmentedMs)||0))}):({startedAt:focusTimestampMs(seg.startedAt),endedAt:focusTimestampMs(seg.endedAt)}));
    const {error}=await supabase.rpc('viro_record_focus_session_v6',{
-    p_session_id:x.sessionId,p_started_at:new Date(Number(x.startedAt)).toISOString(),p_ended_at:new Date(Number(x.endedAt)).toISOString(),
+    p_session_id:x.sessionId,p_started_at:new Date(focusTimestampMs(x.startedAt)).toISOString(),p_ended_at:new Date(focusTimestampMs(x.endedAt)).toISOString(),
     p_planned_minutes:Math.max(1,Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60||1)),
     p_actual_ms:Math.max(0,Math.round(Number(x.actualMs)||0)),
     p_end_reason:['manual','day-cutoff','planned-complete','room-entry'].includes(x.reason)?x.reason:'manual',
-    p_study_day:x.studyDay,p_focus_segments:Array.isArray(x.focusSegments)?x.focusSegments:[],p_subject_name:x.subjectName||'Other'
+    p_study_day:x.studyDay,p_focus_segments:normalizedSegments,p_subject_name:x.subjectName||'Other'
    });
    if(error){failed++;console.warn('Focus session sync deferred:',x.sessionId,error.message);continue;}
    window.viroAckFocusSessionSync?.(x.sessionId);
