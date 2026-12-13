@@ -1898,11 +1898,17 @@ async function loadUserStudyData(uid,generation,user){
   supabase.from('viro_card_draws').select('draw_id,drawn_at,study_day,value,is_special').eq('user_id',uid).order('drawn_at')
  ]);
  if(r.error)throw r.error;cardSyncReady=!c.error;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);if(currentUser?.id!==uid||generation!==authGeneration)return;
- const localSessions=(window.viroGetCloudData?.().sessionHistory||[]).slice();
+ const localCloudData=window.viroGetCloudData?.()||{};
+ const localSessions=(localCloudData.sessionHistory||[]).slice();
+ const localCardDraws=(localCloudData.cardHistory||[]).slice();
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cloudSessionIds=new Set(sessions.map(x=>x.sessionId));
  localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
- const cardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>({drawId:x.draw_id,drawnAt:Date.parse(x.drawn_at),studyDay:x.study_day,value:Number(x.value),isSpecial:!!x.is_special}));
+ const cloudCardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>({drawId:x.draw_id,drawnAt:Date.parse(x.drawn_at),studyDay:x.study_day,value:Number(x.value),isSpecial:!!x.is_special}));
+ const cloudCardKeys=new Set(cloudCardDraws.map(x=>x.studyDay+'|'+x.value+'|'+!!x.isSpecial));
+ const cardIds=new Set(cloudCardDraws.map(x=>x.drawId));
+ localCardDraws.forEach(x=>{const key=x.studyDay+'|'+(Number(x.value)||0)+'|'+!!x.isSpecial;if(x?.drawId&&!cardIds.has(x.drawId)&&!cloudCardKeys.has(key)){cloudCardDraws.push(x);cardIds.add(x.drawId);cloudCardKeys.add(key);}});
+ const cardDraws=cloudCardDraws.sort((a,b)=>a.drawnAt-b.drawnAt);
  window.viroApplyCloudData({sessions,cardDraws});
  await refreshRoomLiveFocus();
  const cardRows=(window.viroGetCloudData().cardHistory||[]).map(x=>({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial}));
