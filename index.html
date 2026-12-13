@@ -950,7 +950,6 @@ window.viroGetUniqueFocusContributions=()=>{
  const intervals=[],scalars=[];
  const add=(s,seg)=>{const a=Number(seg.startedAt),rawEnd=Number(seg.endedAt),b=Math.min(Date.now(),rawEnd);if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)intervals.push({studyDay:s.studyDay,subjectName:s.subjectName||'Other',start:a,end:b});};
  (data.sessionHistory||[]).forEach(s=>{if(!s?.studyDay)return;if(Array.isArray(s.focusSegments)&&s.focusSegments.length){s.focusSegments.forEach(seg=>{if(seg.unsegmentedMs)scalars.push({studyDay:s.studyDay,subjectName:s.subjectName||'Other',actualMs:Number(seg.unsegmentedMs)||0});else add(s,seg);});return;}if(s.sourceRoomSessionId){add(s,{startedAt:s.startedAt,endedAt:s.endedAt});return;}scalars.push({studyDay:s.studyDay,subjectName:s.subjectName||'Other',actualMs:Number(s.actualMs)||0});});
- const cur=data.focusSession;if(cur&&['running','paused'].includes(cur.status)&&cur.studyDay){if(Array.isArray(cur.focusSegments)&&cur.focusSegments.length)cur.focusSegments.forEach(seg=>{if(seg.unsegmentedMs)scalars.push({studyDay:cur.studyDay,subjectName:cur.subjectName||'Other',actualMs:Number(seg.unsegmentedMs)||0});else add(cur,{startedAt:seg.startedAt,endedAt:seg.endedAt==null?(cur.status==='running'?Math.min(Date.now(),cur.cutoffAt):NaN):seg.endedAt});});else scalars.push({studyDay:cur.studyDay,subjectName:cur.subjectName||'Other',actualMs:sessionElapsed(cur)});}
  (window.viroRoomLiveSegments||[]).forEach(s=>add(s,{startedAt:s.startedAt,endedAt:s.endedAt}));
  intervals.sort((a,b)=>a.studyDay.localeCompare(b.studyDay)||a.start-b.start||a.end-b.end);
  const out=[...scalars.filter(x=>x.actualMs>0)];let day=null,covered=0;
@@ -1076,22 +1075,16 @@ window.viroQueueFocusSession=queueFocusSessionForSync;
 window.viroGetPendingFocusSessions=()=>Array.isArray(data.focusSyncOutbox)?data.focusSyncOutbox.slice():[];
 window.viroAckFocusSessionSync=sessionId=>{data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>x?.sessionId!==sessionId);save();};
 function stopFocusCloudHeartbeat(){if(focusCloudHeartbeat){clearInterval(focusCloudHeartbeat);focusCloudHeartbeat=null;}}
-function startFocusCloudHeartbeat(){
- stopFocusCloudHeartbeat();
- if(!data.focusSession||data.focusSession.status!=='running')return;
- focusCloudHeartbeat=setInterval(()=>{
-  const active=data.focusSession;
-  if(active&&active.status==='running')notifyCloudChange('active-focus',active);
-  else stopFocusCloudHeartbeat();
- },30000);
-}
+// Personal focus sessions are synced once, after End Session; no heartbeat writes.
+function startFocusCloudHeartbeat(){stopFocusCloudHeartbeat();}
 function finishFocus(reason='manual'){
  const s=data.focusSession;
  if(!s||!['running','paused'].includes(s.status))return;
  const now=Date.now(),end=Math.min(now,s.cutoffAt),wasRunning=s.status==='running';
  if(wasRunning)s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
- const playCompletion=reason==='planned-complete'&&!s.completionSoundAttemptedAt;
- if(reason==='planned-complete'&&!s.completionSoundAttemptedAt)s.completionSoundAttemptedAt=now;
+ const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
+ const playCompletion=(reason==='planned-complete'||(reason==='manual'&&s.accumulatedMs>=plannedMs))&&!s.completionSoundAttemptedAt;
+ if(playCompletion)s.completionSoundAttemptedAt=now;
  if(wasRunning&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
  s.status='completed';s.endedAt=end;s.endReason=reason;
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
@@ -1142,7 +1135,7 @@ function startFocusSession(fromNextPicker=false){
  primeCompletionAudio();
  const now=Date.now();
  const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:selectedSubject('focusSubject','focusOtherSubject')};
- data.focusSession=s;save();notifyCloudChange('active-focus',s);startFocusCloudHeartbeat();
+ data.focusSession=s;save();startFocusCloudHeartbeat();
  $('nextSessionGroup').hidden=true;
  $('nextSessionPicker').hidden=true;
  $('startNextSession').hidden=true;
@@ -1157,13 +1150,13 @@ function pauseFocus(){
  const now=Date.now(),end=Math.min(now,s.cutoffAt);
  s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);s.status='paused';s.pausedAt=now;
  if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}const open=[...s.focusSegments].reverse().find(x=>!x.endedAt&&!x.unsegmentedMs);if(open)open.endedAt=end;
- save();stopFocusCloudHeartbeat();notifyCloudChange('active-focus',s);renderFocus();syncAmbientAudioPauseState();
+ save();stopFocusCloudHeartbeat();renderFocus();syncAmbientAudioPauseState();
 }
 function resumeFocus(){
  const s=data.focusSession;if(!s||s.status!=='paused')return;
  primeCompletionAudio();
  if(Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
- s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();notifyCloudChange('active-focus',s);startFocusCloudHeartbeat();
+ s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();startFocusCloudHeartbeat();
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
 }
@@ -1182,7 +1175,6 @@ function renderFocus(){
  $('focusPanel').classList.add('visible');
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const elapsed=sessionElapsed(s);
- if(s.status==='running'&&elapsed>=plannedMs){finishFocus('planned-complete');return;}
  if(['running','paused'].includes(s.status)&&s.cutoffAt&&Date.now()>=s.cutoffAt){finishFocus('day-cutoff');return;}
  const remaining=Math.max(0,plannedMs-elapsed);
  const progress=plannedMs>0?Math.min(1,elapsed/plannedMs):1;
@@ -1203,7 +1195,7 @@ function renderFocus(){
  $('nextSessionPicker').hidden=!completed;
  $('startNextSession').hidden=!completed;
  $('startNextSession').disabled=!completed;
- if(remaining===0&&s.status==='running')$('focusMessage').textContent='Your planned time is over. You can keep studying; extra time still counts.';
+ if(remaining===0&&s.status==='running')$('focusMessage').textContent='Goal time reached. End the session when you are ready; extra time stays local until then.';
  else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
  else if(s.status==='paused')$('focusMessage').textContent='The timer is paused. No time is being counted.';
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
@@ -1925,7 +1917,6 @@ async function loadUserStudyData(uid,generation,user){
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
  await flushFocusOutbox(uid);
  await syncRoomFocusOutbox(uid);
- const activeFocus=window.viroGetActiveFocusSession?.();if(activeFocus)notifyCloudChange('active-focus',activeFocus);
  await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
 }
 async function flushFocusOutbox(uid=currentUser?.id){
@@ -1964,12 +1955,6 @@ async function syncChange(d,uid){
  if(!cloudReady||!uid)return;
  cloudQueue=cloudQueue.then(async()=>{
   if(!cloudReady||currentUser?.id!==uid)return;
-  if(d.type==='active-focus'&&d.record){
-   const x=d.record,segments=(Array.isArray(x.focusSegments)?x.focusSegments:[]).filter(seg=>seg&&((Number(seg.unsegmentedMs)||0)>0||(Number.isFinite(Number(seg.startedAt))&&seg.endedAt!=null&&Number(seg.endedAt)>Number(seg.startedAt)))).map(seg=>seg.unsegmentedMs?({unsegmentedMs:Math.max(0,Math.round(Number(seg.unsegmentedMs)))}):({startedAt:Number(seg.startedAt),endedAt:Number(seg.endedAt)}));
-   if(!segments.length&&Number(x.accumulatedMs)>0)segments.push({unsegmentedMs:Math.max(0,Math.round(Number(x.accumulatedMs)))});
-   const {error}=await supabase.rpc('viro_sync_active_focus_session',{p_session_id:x.sessionId,p_started_at:new Date(x.startedAt).toISOString(),p_study_day:x.studyDay,p_subject_name:x.subjectName||'Other',p_accumulated_ms:Math.max(0,Math.round(Number(x.accumulatedMs)||0)),p_focus_segments:segments,p_last_resumed_at:x.status==='running'&&x.lastResumedAt?new Date(x.lastResumedAt).toISOString():null});
-   if(error)throw error;
-  }
   if(d.type==='card'&&d.record&&cardSyncReady){const x=d.record;const {error}=await supabase.from('viro_card_draws').upsert({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial},{onConflict:'draw_id'});if(error)throw error;}
   if(d.type==='card'&&cardSyncReady&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();}
   window.viroSetCloudStatus(d.type==='card'&&!cardSyncReady?'Card saved on this device · run the card-goals SQL migration to sync across devices':'Synced with Supabase · changes saved');
@@ -2285,7 +2270,7 @@ async function createRoom(e){
 $auth('createRoomForm').addEventListener('submit',createRoom);
 $auth('joinRoomCode').addEventListener('click',async()=>{const code=$auth('roomCodeInput').value.trim().toUpperCase();if(code.length!==12){phase5Msg('roomsMessage','Enter the complete 12-character private room code.','error');return;}const {data,error}=await supabase.rpc('viro_join_private_room',{p_room_code:code});if(error){roomError('roomsMessage',error);return;}const id=Array.isArray(data)?data[0]?.room_id:data?.room_id;if(!id){phase5Msg('roomsMessage','Room code was not recognized.','error');return;}$auth('roomCodeInput').value='';await loadRooms();await openRoom(id);});
 $auth('refreshRooms').addEventListener('click',loadRooms);
-async function openRoom(roomId){if(!currentUser)return;window.viroActiveRoomId=roomId;const personal=data.focusSession;if(personal&&['running','paused'].includes(personal.status)){finishFocus('room-entry');try{await cloudQueue;}catch(e){console.warn('Personal focus final sync before room entry failed:',e);} $('focusMessage').textContent='Your personal focus session was ended automatically because you entered a study room. Any unsynced time is saved on this device and will sync when the connection returns.';}activeRoomId=roomId;window.viroActiveRoomId=roomId;$('roomFocusBlockNotice').hidden=true;$auth('roomsBrowseView').hidden=true;$auth('roomDetailView').hidden=false;const ping=await supabase.rpc('viro_room_ping',{p_room_id:roomId});if(ping.error)throw ping.error;await loadRoomDetail();await syncRoomFocusOutbox(currentUser.id);subscribeRoom();}
+async function openRoom(roomId){if(!currentUser)return;const personal=data.focusSession;if(personal&&['running','paused'].includes(personal.status)){$('focusMessage').textContent='End your personal focus session before entering a study room. Your current time has not been added to statistics.';return;}window.viroActiveRoomId=roomId;activeRoomId=roomId;window.viroActiveRoomId=roomId;$('roomFocusBlockNotice').hidden=true;$auth('roomsBrowseView').hidden=true;$auth('roomDetailView').hidden=false;const ping=await supabase.rpc('viro_room_ping',{p_room_id:roomId});if(ping.error)throw ping.error;await loadRoomDetail();await syncRoomFocusOutbox(currentUser.id);subscribeRoom();}
 async function loadRoomDetail(){
  if(!activeRoomId||!currentUser)return;
  const id=activeRoomId;
