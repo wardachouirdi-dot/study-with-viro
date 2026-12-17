@@ -2174,7 +2174,7 @@ function updateLeaderboardDateControls(){
  const input=$auth('leaderboardDate'),prev=$auth('leaderboardPrev'),next=$auth('leaderboardNext'),range=$auth('leaderboardRange');if(!input)return;
  const today=getClientStudyDay();input.max=today;if(!activeLeaderboardDate||activeLeaderboardDate>today)activeLeaderboardDate=today;input.value=activeLeaderboardDate;$auth('leaderboardDateLabel').textContent=window.viroTranslate?.('Period date')||'Period date';
  prev.setAttribute('aria-label',window.viroTranslate?.('Previous period')||'Previous period');next.setAttribute('aria-label',window.viroTranslate?.('Next period')||'Next period');
- const nextDate=shiftLeaderboardDate(activeLeaderboardDate,1,activeLeaderboardPeriod);next.disabled=nextDate>today;
+ const nextDate=shiftLeaderboardDate(activeLeaderboardDate,1,activeLeaderboardPeriod);next.disabled=nextDate>today;prev.disabled=false;
  const selected=leaderboardDateObject(activeLeaderboardDate);let from=selected,to=selected;
  if(activeLeaderboardPeriod==='weekly'){from=new Date(selected);from.setDate(from.getDate()-(from.getDay()+6)%7);to=new Date(from);to.setDate(to.getDate()+6);prev.disabled=from<=new Date(2026,11,7);}
  if(activeLeaderboardPeriod==='monthly'){from=new Date(selected.getFullYear(),selected.getMonth(),1);to=new Date(selected.getFullYear(),selected.getMonth()+1,0);if(to>leaderboardDateObject(today))to=leaderboardDateObject(activeLeaderboardDate);}
