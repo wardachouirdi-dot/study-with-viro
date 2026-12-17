@@ -2176,7 +2176,7 @@ function updateLeaderboardDateControls(){
  prev.setAttribute('aria-label',window.viroTranslate?.('Previous period')||'Previous period');next.setAttribute('aria-label',window.viroTranslate?.('Next period')||'Next period');
  const nextDate=shiftLeaderboardDate(activeLeaderboardDate,1,activeLeaderboardPeriod);next.disabled=nextDate>today;
  const selected=leaderboardDateObject(activeLeaderboardDate);let from=selected,to=selected;
- if(activeLeaderboardPeriod==='weekly'){from=new Date(selected);from.setDate(from.getDate()-(from.getDay()+6)%7);to=new Date(from);to.setDate(to.getDate()+6);if(to>leaderboardDateObject(today))to=leaderboardDateObject(activeLeaderboardDate);}
+ if(activeLeaderboardPeriod==='weekly'){from=new Date(selected);from.setDate(from.getDate()-(from.getDay()+6)%7);to=new Date(from);to.setDate(to.getDate()+6);prev.disabled=from<=new Date(2026,11,7);}
  if(activeLeaderboardPeriod==='monthly'){from=new Date(selected.getFullYear(),selected.getMonth(),1);to=new Date(selected.getFullYear(),selected.getMonth()+1,0);if(to>leaderboardDateObject(today))to=leaderboardDateObject(activeLeaderboardDate);}
  const locale=document.documentElement.lang==='ar'?'ar-MA':document.documentElement.lang==='fr'?'fr-FR':'en-GB';
  const fmt=d=>d.toLocaleDateString(locale,{day:'numeric',month:'short',year:'numeric'});
