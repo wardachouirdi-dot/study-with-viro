@@ -1091,7 +1091,6 @@ function finishFocus(reason='manual'){
  const end=Math.min(reason==='planned-complete'?plannedEndAt:now,s.cutoffAt||now);
  if(wasRunning)s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
  if(reason==='planned-complete')s.accumulatedMs=Math.min(s.accumulatedMs,plannedMs);
- const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const playCompletion=(reason==='planned-complete'||(reason==='manual'&&s.accumulatedMs>=plannedMs))&&!s.completionSoundAttemptedAt;
  if(playCompletion)s.completionSoundAttemptedAt=now;
  if(wasRunning&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
