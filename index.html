@@ -1084,8 +1084,13 @@ function startFocusCloudHeartbeat(){stopFocusCloudHeartbeat();}
 function finishFocus(reason='manual'){
  const s=data.focusSession;
  if(!s||!['running','paused'].includes(s.status))return;
- const now=Date.now(),end=Math.min(now,s.cutoffAt),wasRunning=s.status==='running';
+ const now=Date.now(),wasRunning=s.status==='running';
+ const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
+ const remainingBeforeEnd=Math.max(0,plannedMs-(Number(s.accumulatedMs)||0));
+ const plannedEndAt=wasRunning?Math.min(now,s.lastResumedAt+remainingBeforeEnd):now;
+ const end=Math.min(reason==='planned-complete'?plannedEndAt:now,s.cutoffAt||now);
  if(wasRunning)s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
+ if(reason==='planned-complete')s.accumulatedMs=Math.min(s.accumulatedMs,plannedMs);
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const playCompletion=(reason==='planned-complete'||(reason==='manual'&&s.accumulatedMs>=plannedMs))&&!s.completionSoundAttemptedAt;
  if(playCompletion)s.completionSoundAttemptedAt=now;
@@ -1160,6 +1165,8 @@ function resumeFocus(){
  const s=data.focusSession;if(!s||s.status!=='paused')return;
  primeCompletionAudio();
  if(Date.now()>=s.cutoffAt){$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
+ const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
+ if(sessionElapsed(s)>=plannedMs){finishFocus('planned-complete');return;}
  s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();startFocusCloudHeartbeat();
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
@@ -1180,6 +1187,7 @@ function renderFocus(){
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const elapsed=sessionElapsed(s);
  if(s.status==='running'&&s.cutoffAt&&Date.now()>=s.cutoffAt){pauseFocus();$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
+ if(s.status==='running'&&elapsed>=plannedMs){finishFocus('planned-complete');return;}
  const remaining=Math.max(0,plannedMs-elapsed);
  const progress=plannedMs>0?Math.min(1,elapsed/plannedMs):1;
  $('timerRing').style.setProperty('--progress',(progress*360)+'deg');
