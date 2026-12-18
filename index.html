@@ -1045,10 +1045,11 @@ function formatDuration(ms){
  if(hours)return `${hours}H`;
  return `${minutes}MIN`;
 }
-function dailyCardGoals(){const totals={};(data.cardHistory||[]).forEach(x=>{if(!x.studyDay)return;totals[x.studyDay]=(totals[x.studyDay]||0)+(Number(x.value)||0);});return totals;}
+function cardStudyDay(x){const drawnAt=Number(x?.drawnAt);return Number.isFinite(drawnAt)&&drawnAt>0?localStudyDayKey(drawnAt):String(x?.studyDay||'');}
+function dailyCardGoals(){const totals={};(data.cardHistory||[]).forEach(x=>{const day=cardStudyDay(x);if(!day)return;totals[day]=(totals[day]||0)+(Number(x.value)||0);});return totals;}
 function renderTakenCards(){
  const wrap=$('takenCards');if(!wrap)return;wrap.innerHTML='';
- const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>x.studyDay===today).sort((a,b)=>a.drawnAt-b.drawnAt);
+ const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).sort((a,b)=>a.drawnAt-b.drawnAt);
  const total=cards.reduce((sum,x)=>sum+(Number(x.value)||0),0);const totalEl=$('takenTotal');if(totalEl)totalEl.textContent=`TOTAL: ${total}H`;
  if(!cards.length){wrap.innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
  const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];
@@ -1059,7 +1060,7 @@ function recordCardDraw(value,isSpecial=false){
  data.cardHistory=Array.isArray(data.cardHistory)?data.cardHistory:[];data.cardHistory.push(record);save();renderTakenCards();renderProgress();notifyCloudChange('card',record);
 }
 function replaceLastRegularCard(value){
- const today=localStudyDayKey();const last=[...(data.cardHistory||[])].reverse().find(x=>x.studyDay===today&&!x.isSpecial);
+ const today=localStudyDayKey();const last=[...(data.cardHistory||[])].reverse().find(x=>cardStudyDay(x)===today&&!x.isSpecial);
  if(!last){recordCardDraw(value,false);return;}
  last.value=Number(value)||0;last.drawnAt=Date.now();save();renderTakenCards();renderProgress();notifyCloudChange('card',last);
 }
@@ -1260,7 +1261,7 @@ function renderProgress(){
  const hasGoal=Object.prototype.hasOwnProperty.call(goals,today),goalHours=goals[today]||0,goal=goalHours*3600000;
  const goalCompleted=hasGoal&&(goalHours===0||v>=goal);
  $('goalCardTotal').textContent=goalHours+'h';
- $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>x.studyDay===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
+ $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
  $('goalTodayTime').textContent=formatDuration(v)+' studied';
  $('goalRemaining').textContent=!hasGoal?'Draw cards to set a goal':goalCompleted?'Goal completed':formatDuration(goal-v)+' remaining';
  $('goalProgressFill').style.width=!hasGoal?'0%':goalHours===0?'100%':Math.min(100,v/goal*100)+'%';
@@ -1916,14 +1917,13 @@ async function loadUserStudyData(uid,generation,user){
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cloudSessionIds=new Set(sessions.map(x=>x.sessionId));
  localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
- const cloudCardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>({drawId:x.draw_id,drawnAt:Date.parse(x.drawn_at),studyDay:x.study_day,value:Number(x.value),isSpecial:!!x.is_special}));
- const cloudCardKeys=new Set(cloudCardDraws.map(x=>x.studyDay+'|'+x.value+'|'+!!x.isSpecial));
+ const cloudCardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return {drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special};});
  const cardIds=new Set(cloudCardDraws.map(x=>x.drawId));
- localCardDraws.forEach(x=>{const key=x.studyDay+'|'+(Number(x.value)||0)+'|'+!!x.isSpecial;if(x?.drawId&&!cardIds.has(x.drawId)&&!cloudCardKeys.has(key)){cloudCardDraws.push(x);cardIds.add(x.drawId);cloudCardKeys.add(key);}});
+ localCardDraws.forEach(x=>{if(x?.drawId&&!cardIds.has(x.drawId)){const drawnAt=Number(x.drawnAt);const normalized={...x,studyDay:cardStudyDay(x)};if(Number.isFinite(drawnAt)&&drawnAt>0)normalized.studyDay=localStudyDayKey(drawnAt);cloudCardDraws.push(normalized);cardIds.add(x.drawId);}});
  const cardDraws=cloudCardDraws.sort((a,b)=>a.drawnAt-b.drawnAt);
  window.viroApplyCloudData({sessions,cardDraws});
  await refreshRoomLiveFocus();
- const cardRows=(window.viroGetCloudData().cardHistory||[]).map(x=>({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial}));
+ const cardRows=(window.viroGetCloudData().cardHistory||[]).map(x=>({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:cardStudyDay(x),value:Number(x.value)||0,is_special:!!x.isSpecial}));
  if(cardSyncReady&&cardRows.length){const {error}=await supabase.from('viro_card_draws').upsert(cardRows,{onConflict:'draw_id'});if(error)throw error;}
  if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
@@ -1967,7 +1967,7 @@ async function syncChange(d,uid){
  if(!cloudReady||!uid)return;
  cloudQueue=cloudQueue.then(async()=>{
   if(!cloudReady||currentUser?.id!==uid)return;
-  if(d.type==='card'&&d.record&&cardSyncReady){const x=d.record;const {error}=await supabase.from('viro_card_draws').upsert({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:x.studyDay,value:Number(x.value)||0,is_special:!!x.isSpecial},{onConflict:'draw_id'});if(error)throw error;}
+  if(d.type==='card'&&d.record&&cardSyncReady){const x=d.record;const {error}=await supabase.from('viro_card_draws').upsert({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:cardStudyDay(x),value:Number(x.value)||0,is_special:!!x.isSpecial},{onConflict:'draw_id'});if(error)throw error;}
   if(d.type==='card'&&cardSyncReady&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();}
   window.viroSetCloudStatus(d.type==='card'&&!cardSyncReady?'Card saved on this device · run the card-goals SQL migration to sync across devices':'Synced with Supabase · changes saved');
  }).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;
