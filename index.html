@@ -1280,7 +1280,7 @@ async function refreshRankingStatistics(){
 function monthDayKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function renderProgress(){
  if(!$('progressPanel'))return;
- const t=dailyTotals(),goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0;
+ const t=dailyTotals(),statsTotals=rankingStatsTotals||t,goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0;
  const hasGoal=Object.prototype.hasOwnProperty.call(goals,today),goalHours=goals[today]||0,goal=goalHours*3600000;
  const goalCompleted=hasGoal&&(goalHours===0||v>=goal);
  $('goalCardTotal').textContent=goalHours+'h';
@@ -1291,7 +1291,7 @@ function renderProgress(){
  $('goalStatus').textContent=!hasGoal?'Waiting for cards':goalCompleted?'Completed today':'Daily progress';
  $('goalCongrats').hidden=!goalCompleted;
  $('goalCongrats').textContent=hasGoal&&goalHours===0?'Your 0h Daily Goal is automatically complete.':'Daily goal completed. Excellent work — you reached your target today!';
- const st=streakStats(t);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';renderStreakCalendar(t);
+ const st=streakStats(statsTotals);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';renderStreakCalendar(statsTotals);
  const todayDate=keyDate(today),weekStart=statsWeekStart(selectedStatsWeekOffset),weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
  const currentWeek=selectedStatsWeekOffset===0,visibleEnd=currentWeek&&weekEnd>todayDate?todayDate:weekEnd;
  const label=statsDateLabel(weekStart)+' – '+statsDateLabel(weekEnd);
@@ -1299,7 +1299,7 @@ function renderProgress(){
  $('statsWeekNext').disabled=selectedStatsWeekOffset>=0;
  $('activityTitle').textContent='Daily activity · '+(selectedStatsWeekOffset===0?'this week':label);
  const range=focusPeriodRange(selectedStatsPeriod,selectedStatsWeekOffset),from=range.from,to=range.to,cap=range.caption;
- const statsTotals=rankingStatsTotals||t;let sum=0;Object.entries(statsTotals).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});
+ let sum=0;Object.entries(statsTotals).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});
  $('periodTotal').textContent=formatDuration(sum);$('periodCaption').textContent=cap;
  const weekKeys=Array.from({length:7},(_,i)=>keyOffset([weekStart.getFullYear(),String(weekStart.getMonth()+1).padStart(2,'0'),String(weekStart.getDate()).padStart(2,'0')].join('-'),i));
  const max=Math.max(...weekKeys.map(k=>statsTotals[k]||0),1);$('activityChart').innerHTML='';
