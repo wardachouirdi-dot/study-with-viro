@@ -1261,11 +1261,11 @@ async function refreshRankingStatistics(){
  const today=localStudyDayKey(),weekStart=statsWeekStart(selectedStatsWeekOffset);
  const range=focusPeriodRange(selectedStatsPeriod,selectedStatsWeekOffset);
  const sessions=window.viroGetCloudData?.().sessionHistory||[];
- const firstSessionDay=sessions.map(x=>String(x.studyDay||'')).filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x)).sort()[0]||'2026-12-07';
+ const firstSessionDay=sessions.map(x=>String(x.studyDay||'')).filter(x=>x.length===10&&x[4]==='-'&&x[7]==='-').sort()[0]||'2026-12-07';
  const candidates=[firstSessionDay,today,range.from?monthDayKey(range.from):today,monthDayKey(weekStart)];
  const from=candidates.filter(x=>x<=today).sort()[0]||today;
  const key=currentUser.id+'|'+from+'|'+today;
- if(rankingStatsCacheKey===key&&rankingStatsTotals)return;
+ if(rankingStatsCacheKey===key&&rankingStatsTotals&&Date.now()-rankingStatsLastFetch<8000)return;
  if(rankingStatsLoadingKey===key||Date.now()-rankingStatsLastFetch<8000&&rankingStatsCacheKey===key)return;
  rankingStatsLoadingKey=key;rankingStatsLastFetch=Date.now();
  try{
