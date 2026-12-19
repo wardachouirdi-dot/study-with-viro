@@ -1286,7 +1286,7 @@ function renderProgress(){
  const hasGoal=Object.prototype.hasOwnProperty.call(goals,today),goalHours=goals[today]||0,goal=goalHours*3600000;
  const goalCompleted=hasGoal&&(goalHours===0||v>=goal);
  $('goalCardTotal').textContent=goalHours+'h';
- $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
+ $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId)&&cardStudyDay(x)===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
  $('goalTodayTime').textContent=formatDuration(v)+' studied';
  $('goalRemaining').textContent=!hasGoal?'Draw cards to set a goal':goalCompleted?'Goal completed':formatDuration(goal-v)+' remaining';
  $('goalProgressFill').style.width=!hasGoal?'0%':goalHours===0?'100%':Math.min(100,v/goal*100)+'%';
