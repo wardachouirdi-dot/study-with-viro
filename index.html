@@ -1267,7 +1267,7 @@ async function refreshRankingStatistics(){
  const key=currentUser.id+'|'+from+'|'+today;
  if(rankingStatsCacheKey===key&&rankingStatsTotals&&Date.now()-rankingStatsLastFetch<8000)return;
  if(rankingStatsLoadingKey===key||Date.now()-rankingStatsLastFetch<8000&&rankingStatsCacheKey===key)return;
- rankingStatsLoadingKey=key;rankingStatsLastFetch=Date.now();
+ rankingStatsLoadingKey=key;rankingStatsCacheKey=key;rankingStatsLastFetch=Date.now();
  try{
   const {data,error}=await supabase.rpc('viro_my_focus_totals',{p_from:from,p_to:today});
   if(error)throw error;
