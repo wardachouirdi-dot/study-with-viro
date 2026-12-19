@@ -930,13 +930,15 @@ function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=
 function switchStudyUser(userId){
  stopFocusCloudHeartbeat();
  const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
- const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
+ const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];data.cardHistory=data.cardHistory.filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId));save();
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;$('startNextSession').hidden=true;$('focusMessage').textContent='';
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
 }
 window.viroSwitchStudyUser=switchStudyUser;
 const REVOKED_FOCUS_SESSION_IDS=new Set(['d7a5a4c0-ec9d-4b79-aac4-5f1e8a9c2026','a7f9a0c2-5d51-4a70-9c7a-4f9d5d2e6441']);
+const REVOKED_CARD_DRAW_IDS=new Set(['be75e9c1-bbe0-4973-9612-7c1f3f3f93df']);
+const hadRevokedCardData=(data.cardHistory||[]).some(x=>REVOKED_CARD_DRAW_IDS.has(x?.drawId));data.cardHistory=(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId));if(hadRevokedCardData)save();
 const hadRevokedFocusData=(data.sessionHistory||[]).some(x=>REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId))||(data.focusSyncOutbox||[]).some(x=>REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId));
 data.sessionHistory=(data.sessionHistory||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId));
 data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId));
@@ -944,7 +946,7 @@ if(hadRevokedFocusData)save();
 window.viroApplyCloudData=p=>{if(!p)return;
  const m=new Map((data.sessionHistory||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x.sessionId)).map((x,i)=>[x.sessionId||('legacy-'+i),x]));(p.sessions||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x.sessionId)).forEach(x=>{if(x.sessionId)m.set(x.sessionId,x);});
  data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);
- if(Array.isArray(p.cardDraws)){data.cardHistory=p.cardDraws.filter(x=>x&&x.drawId).slice().sort((a,b)=>a.drawnAt-b.drawnAt);}
+ if(Array.isArray(p.cardDraws)){data.cardHistory=p.cardDraws.filter(x=>x&&x.drawId&&!REVOKED_CARD_DRAW_IDS.has(x.drawId)).slice().sort((a,b)=>a.drawnAt-b.drawnAt);}
  save();renderTakenCards();renderProgress();renderFocus();};
 window.viroSetCloudStatus=t=>{if($('syncStatus'))$('syncStatus').textContent=t;};
 window.viroGetCloudData=()=>({sessionHistory:data.sessionHistory||[],cardHistory:data.cardHistory||[]});
@@ -1046,10 +1048,10 @@ function formatDuration(ms){
  return `${minutes}MIN`;
 }
 function cardStudyDay(x){const drawnAt=Number(x?.drawnAt);return Number.isFinite(drawnAt)&&drawnAt>0?localStudyDayKey(drawnAt):String(x?.studyDay||'');}
-function dailyCardGoals(){const totals={};(data.cardHistory||[]).forEach(x=>{const day=cardStudyDay(x);if(!day)return;totals[day]=(totals[day]||0)+(Number(x.value)||0);});return totals;}
+function dailyCardGoals(){const totals={};(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId)).forEach(x=>{const day=cardStudyDay(x);if(!day)return;totals[day]=(totals[day]||0)+(Number(x.value)||0);});return totals;}
 function renderTakenCards(){
  const wrap=$('takenCards');if(!wrap)return;wrap.innerHTML='';
- const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).sort((a,b)=>a.drawnAt-b.drawnAt);
+ const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId)&&cardStudyDay(x)===today).sort((a,b)=>a.drawnAt-b.drawnAt);
  const total=cards.reduce((sum,x)=>sum+(Number(x.value)||0),0);const totalEl=$('takenTotal');if(totalEl)totalEl.textContent=`TOTAL: ${total}H`;
  if(!cards.length){wrap.innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
  const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];
@@ -1938,7 +1940,6 @@ async function loadUserStudyData(uid,generation,user){
  const localCloudData=window.viroGetCloudData?.()||{};
  const localSessions=(localCloudData.sessionHistory||[]).slice();
  const localCardDraws=(localCloudData.cardHistory||[]).slice();
- const revokedCardDrawIds=new Set(['be75e9c1-bbe0-4973-9612-7c1f3f3f93df']);
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cloudSessionIds=new Set(sessions.map(x=>x.sessionId));
  localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
