@@ -1228,6 +1228,7 @@ function restoreFocus(){
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
+let rankingStatsTotals=null,rankingStatsCacheKey='',rankingStatsLastFetch=0,rankingStatsLoadingKey='';
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
 function focusPeriodRange(period,weekOffset=0){const today=keyDate(localStudyDayKey());if(period==='daily')return {from:today,to:today,caption:'Focused today'};if(period==='weekly'){const from=statsWeekStart(weekOffset),end=new Date(from);end.setDate(end.getDate()+6);const to=weekOffset===0&&end>today?today:end;return {from,to,caption:weekOffset===0?'Focused this week':'Focused '+statsDateLabel(from)+' – '+statsDateLabel(end)};}if(period==='monthly')return {from:new Date(today.getFullYear(),today.getMonth(),1),to:today,caption:'Focused this month'};return {from:null,to:null,caption:'All recorded focus time'};}
@@ -1255,6 +1256,28 @@ $('streakMonthPrev').addEventListener('click',()=>{if(!streakCalendarMonth)retur
 $('streakMonthNext').addEventListener('click',()=>{if(!streakCalendarMonth)return;const now=keyDate(localStudyDayKey());if(streakCalendarMonth.getFullYear()===now.getFullYear()&&streakCalendarMonth.getMonth()===now.getMonth())return;streakCalendarMonth=new Date(streakCalendarMonth.getFullYear(),streakCalendarMonth.getMonth()+1,1);renderStreakCalendar(dailyTotals());});
 function statsWeekStart(offset=0){const d=keyDate(localStudyDayKey());d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);d.setHours(0,0,0,0);return d;}
 function statsDateLabel(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
+async function refreshRankingStatistics(){
+ if(!currentUser||!supabase)return;
+ const today=localStudyDayKey(),weekStart=statsWeekStart(selectedStatsWeekOffset);
+ const range=focusPeriodRange(selectedStatsPeriod,selectedStatsWeekOffset);
+ const sessions=window.viroGetCloudData?.().sessionHistory||[];
+ const firstSessionDay=sessions.map(x=>String(x.studyDay||'')).filter(x=>/^\\d{4}-\\d{2}-\\d{2}$/.test(x)).sort()[0]||'2026-12-07';
+ const candidates=[firstSessionDay,today,range.from?monthDayKey(range.from):today,monthDayKey(weekStart)];
+ const from=candidates.filter(x=>x<=today).sort()[0]||today;
+ const key=currentUser.id+'|'+from+'|'+today;
+ if(rankingStatsCacheKey===key&&rankingStatsTotals)return;
+ if(rankingStatsLoadingKey===key||Date.now()-rankingStatsLastFetch<8000&&rankingStatsCacheKey===key)return;
+ rankingStatsLoadingKey=key;rankingStatsLastFetch=Date.now();
+ try{
+  const {data,error}=await supabase.rpc('viro_my_focus_totals',{p_from:from,p_to:today});
+  if(error)throw error;
+  if(currentUser?.id!==key.split('|')[0])return;
+  const totals={};(data||[]).forEach(x=>{totals[String(x.study_day)]=Number(x.total_ms)||0;});
+  rankingStatsTotals=totals;rankingStatsCacheKey=key;renderProgress();
+ }catch(error){console.warn('Ranking-based Statistics display could not refresh:',error.message||error);}
+ finally{if(rankingStatsLoadingKey===key)rankingStatsLoadingKey='';}
+}
+function monthDayKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function renderProgress(){
  if(!$('progressPanel'))return;
  const t=dailyTotals(),goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0;
@@ -1276,11 +1299,12 @@ function renderProgress(){
  $('statsWeekNext').disabled=selectedStatsWeekOffset>=0;
  $('activityTitle').textContent='Daily activity · '+(selectedStatsWeekOffset===0?'this week':label);
  const range=focusPeriodRange(selectedStatsPeriod,selectedStatsWeekOffset),from=range.from,to=range.to,cap=range.caption;
- let sum=0;Object.entries(t).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});
+ const statsTotals=rankingStatsTotals||t;let sum=0;Object.entries(statsTotals).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});
  $('periodTotal').textContent=formatDuration(sum);$('periodCaption').textContent=cap;
  const weekKeys=Array.from({length:7},(_,i)=>keyOffset([weekStart.getFullYear(),String(weekStart.getMonth()+1).padStart(2,'0'),String(weekStart.getDate()).padStart(2,'0')].join('-'),i));
- const max=Math.max(...weekKeys.map(k=>t[k]||0),1);$('activityChart').innerHTML='';
- weekKeys.forEach(k=>{const ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
+ const max=Math.max(...weekKeys.map(k=>statsTotals[k]||0),1);$('activityChart').innerHTML='';
+ weekKeys.forEach(k=>{const ms=statsTotals[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
+ refreshRankingStatistics();
 }
 window.viroGetProfileStats=()=>{
  const totals=dailyTotals(),goals=dailyCardGoals(),st=streakStats(totals);
@@ -2437,7 +2461,7 @@ async function renderAuth(user){
  if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
  initializedAuth=true;
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
- if(oldId!==newId){window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
+ if(oldId!==newId){rankingStatsTotals=null;rankingStatsCacheKey='';rankingStatsLastFetch=0;rankingStatsLoadingKey='';window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId);
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
