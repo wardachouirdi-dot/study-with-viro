@@ -1938,12 +1938,13 @@ async function loadUserStudyData(uid,generation,user){
  const localCloudData=window.viroGetCloudData?.()||{};
  const localSessions=(localCloudData.sessionHistory||[]).slice();
  const localCardDraws=(localCloudData.cardHistory||[]).slice();
+ const revokedCardDrawIds=new Set(['be75e9c1-bbe0-4973-9612-7c1f3f3f93df']);
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cloudSessionIds=new Set(sessions.map(x=>x.sessionId));
  localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
- const cloudCardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return {drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special};});
+ const cloudCardDraws=(cardSyncReady?(c.data||[]).filter(x=>!revokedCardDrawIds.has(x.draw_id)):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return {drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special};});
  const cardIds=new Set(cloudCardDraws.map(x=>x.drawId));
- localCardDraws.forEach(x=>{if(x?.drawId&&!cardIds.has(x.drawId)){const drawnAt=Number(x.drawnAt);const normalized={...x,studyDay:cardStudyDay(x)};if(Number.isFinite(drawnAt)&&drawnAt>0)normalized.studyDay=localStudyDayKey(drawnAt);cloudCardDraws.push(normalized);cardIds.add(x.drawId);}});
+ localCardDraws.forEach(x=>{if(x?.drawId&&!revokedCardDrawIds.has(x.drawId)&&!cardIds.has(x.drawId)){const drawnAt=Number(x.drawnAt);const normalized={...x,studyDay:cardStudyDay(x)};if(Number.isFinite(drawnAt)&&drawnAt>0)normalized.studyDay=localStudyDayKey(drawnAt);cloudCardDraws.push(normalized);cardIds.add(x.drawId);}});
  const cardDraws=cloudCardDraws.sort((a,b)=>a.drawnAt-b.drawnAt);
  window.viroApplyCloudData({sessions,cardDraws});
  await refreshRoomLiveFocus();
