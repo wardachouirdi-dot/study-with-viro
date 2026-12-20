@@ -1,17 +1,18 @@
 # Study with Viro — announcements regression checklist
 
 ## User-facing
-1. Sign in as a normal account; the Announcements button appears without replacing Notifications.
-2. Confirm the existing “welcome students !” announcement remains visible with its original body.
-3. Confirm the Sage Green banner matches the site's warm neutral / peach palette and can be dismissed per user.
-4. Open Announcement Center; the fixed Connect with Viro card appears above the announcement list, not inside each announcement.
-5. Send a friend request to Viro; the existing friend-request workflow creates one pending request and the button changes to Request Sent.
-6. Accept Viro's incoming request state if one already exists; verify it becomes Friends.
-7. Mark an announcement read; the unread badge updates for this account only.
-8. Important and Urgent announcements show one popup per user; dismissing it prevents repeat popups, while the announcement remains in the center.
-9. General and Update announcements do not show popups.
-10. Expired and archived announcements are not shown to regular users.
-11. Test EN / FR / AR layout direction and mobile width.
+1. Confirm a signed-out visitor can open Announcements and read active public announcements; the Connect with Viro action asks them to sign in.
+2. Sign in as a normal account; the Announcements button remains available without replacing Notifications.
+3. Confirm the existing “welcome students !” announcement remains visible with its original body.
+4. Confirm the Sage Green banner matches the site's warm neutral / peach palette and can be dismissed per user.
+5. Open Announcement Center; the fixed Connect with Viro card appears above the announcement list, not inside each announcement.
+6. Send a friend request to Viro; the existing friend-request workflow creates one pending request and the button changes to Request Sent.
+7. Accept Viro's incoming request state if one already exists; verify it becomes Friends.
+8. Mark an announcement read; the unread badge updates for this account only.
+9. Important and Urgent announcements show one popup per user; dismissing it prevents repeat popups, while the announcement remains in the center.
+10. General and Update announcements do not show popups.
+11. Expired and archived announcements are not shown to regular users.
+12. Test EN / FR / AR layout direction and mobile width.
 
 ## Viro admin
 1. Only the fixed Viro account can see the administration controls.
