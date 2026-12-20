@@ -914,7 +914,7 @@ function refreshSpecialWindow(){
 }
 let selected=null, busy=false, currentResult=null, canRedraw=false, deckValues=[], deckStarted=false;
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem(activeStorageKey,JSON.stringify(data));}catch(e){console.error('Local save failed',e);}}
+function save(){try{let persisted=data;if(window.viroCloudUserId&&activeStorageKey===KEY+'_user_'+window.viroCloudUserId){persisted={...data,sessionHistory:[]};if(data.focusSession?.status==='completed'&&!(data.focusSyncOutbox||[]).some(x=>x?.sessionId===data.focusSession.sessionId))persisted.focusSession=null;}localStorage.setItem(activeStorageKey,JSON.stringify(persisted));}catch(e){console.error('Local save failed',e);}}
 
 const FOCUS_SOUNDS=[['rain','Rain','🌧️','Soft steady rainfall'],['ocean','Ocean Waves','🌊','Slow rolling waves'],['birds','Forest Birds','🐦','Birdsong in a quiet forest'],['coffee','Coffee Shop','☕','Gentle café ambience'],['fire','Fireplace','🔥','Warm crackling fire'],['white','White Noise','▫️','Even broadband noise'],['brown','Brown Noise','🟤','Deep, soft noise'],['wind','Wind','🍃','A calm breeze through trees'],['thunder','Thunderstorm','⛈️','Rain with distant low thunder']].map(([id,name,icon,desc])=>({id,name,icon,desc}));
 let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},soundPrefsKey='viroFocusSounds_guest',audioCtx=null,audioMaster=null,whiteNoise=null;const soundBuffers=new Map(),playingSounds=new Map(),pendingSounds=new Set();let pausedByFocus=false,soundGeneration=0;
@@ -1150,7 +1150,7 @@ function finishFocus(reason='manual'){
  renderFocus();
  if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else if(reason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
- else $('focusMessage').textContent='Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
+ else $('focusMessage').textContent=(window.viroCloudUserId&&navigator.onLine?'Session finished · syncing to Supabase…':'Session saved on this device · it will sync when the connection returns')+' Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  $('nextSessionGroup').hidden=false;$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;
  if(playCompletion&&completionSoundPrefs.enabled)playCompletionTone(completionSoundPrefs.type).then(()=>completionSoundStatus('Completion sound played.')).catch(e=>completionSoundStatus(e.message||'The browser blocked completion audio. Use Preview Sound to enable audio.'));
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
@@ -1279,7 +1279,7 @@ let rankingStatsTotals=null,rankingStatsCacheKey='',rankingStatsLastFetch=0,rank
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
 function focusPeriodRange(period,weekOffset=0){const today=keyDate(localStudyDayKey());if(period==='daily')return {from:today,to:today,caption:'Focused today'};if(period==='weekly'){const from=statsWeekStart(weekOffset),end=new Date(from);end.setDate(end.getDate()+6);const to=weekOffset===0&&end>today?today:end;return {from,to,caption:weekOffset===0?'Focused this week':'Focused '+statsDateLabel(from)+' – '+statsDateLabel(end)};}if(period==='monthly')return {from:new Date(today.getFullYear(),today.getMonth(),1),to:today,caption:'Focused this month'};return {from:null,to:null,caption:'All recorded focus time'};}
-function dailyTotals(){return focusTotalsByStudyDay();}
+function dailyTotals(){return rankingStatsTotals||focusTotalsByStudyDay();}
 function streakStats(actual){const days=Object.keys(actual).filter(k=>(actual[k]||0)>=3600000).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,today=localStudyDayKey(),k=days.includes(today)?today:keyOffset(today,-1);while(days.includes(k)){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30,days};}
 let streakCalendarMonth=null;
 function renderStreakCalendar(actual){
@@ -1303,7 +1303,7 @@ $('streakMonthPrev').addEventListener('click',()=>{if(!streakCalendarMonth)retur
 $('streakMonthNext').addEventListener('click',()=>{if(!streakCalendarMonth)return;const now=keyDate(localStudyDayKey());if(streakCalendarMonth.getFullYear()===now.getFullYear()&&streakCalendarMonth.getMonth()===now.getMonth())return;streakCalendarMonth=new Date(streakCalendarMonth.getFullYear(),streakCalendarMonth.getMonth()+1,1);renderStreakCalendar(dailyTotals());});
 function statsWeekStart(offset=0){const d=keyDate(localStudyDayKey());d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);d.setHours(0,0,0,0);return d;}
 function statsDateLabel(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
-async function refreshRankingStatistics(){
+async function refreshRankingStatistics(force=false){
  if(!currentUser||!supabase)return;
  const today=localStudyDayKey(),weekStart=statsWeekStart(selectedStatsWeekOffset);
  const range=focusPeriodRange(selectedStatsPeriod,selectedStatsWeekOffset);
@@ -1312,8 +1312,9 @@ async function refreshRankingStatistics(){
  const candidates=[firstSessionDay,today,range.from?monthDayKey(range.from):today,monthDayKey(weekStart)];
  const from=candidates.filter(x=>x<=today).sort()[0]||today;
  const key=currentUser.id+'|'+from+'|'+today;
- if(rankingStatsCacheKey===key&&rankingStatsTotals&&Date.now()-rankingStatsLastFetch<8000)return;
- if(rankingStatsLoadingKey===key||Date.now()-rankingStatsLastFetch<8000&&rankingStatsCacheKey===key)return;
+ if(!force&&rankingStatsCacheKey===key&&rankingStatsTotals&&Date.now()-rankingStatsLastFetch<8000)return;
+ if(rankingStatsLoadingKey===key&&!force)return;
+ if(force&&rankingStatsLoadingKey===key)rankingStatsLoadingKey='';
  rankingStatsLoadingKey=key;rankingStatsCacheKey=key;rankingStatsLastFetch=Date.now();
  try{
   const {data,error}=await supabase.rpc('viro_my_focus_totals',{p_from:from,p_to:today});
@@ -2044,7 +2045,7 @@ async function flushFocusOutbox(uid=currentUser?.id){
    if(!cloudReady||currentUser?.id!==uid)break;
    if(!isSyncablePersonalFocusSession(x)){failed++;continue;}
    const normalizedSegments=(Array.isArray(x.focusSegments)?x.focusSegments:[]).map(seg=>seg?.unsegmentedMs!=null?({unsegmentedMs:Math.max(0,Math.round(Number(seg.unsegmentedMs)||0))}):({startedAt:focusTimestampMs(seg.startedAt),endedAt:focusTimestampMs(seg.endedAt)}));
-   const {error}=await supabase.rpc('viro_record_focus_session_v6',{
+   const {data:recorded,error}=await supabase.rpc('viro_record_focus_session_v6',{
     p_session_id:x.sessionId,p_started_at:new Date(focusTimestampMs(x.startedAt)).toISOString(),p_ended_at:new Date(focusTimestampMs(x.endedAt)).toISOString(),
     p_planned_minutes:Math.max(1,Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60||1)),
     p_actual_ms:Math.max(0,Math.round(Number(x.actualMs)||0)),
@@ -2052,6 +2053,10 @@ async function flushFocusOutbox(uid=currentUser?.id){
     p_study_day:x.studyDay,p_focus_segments:normalizedSegments,p_subject_name:x.subjectName||'Other'
    });
    if(error){failed++;console.warn('Focus session sync deferred:',x.sessionId,error.message);continue;}
+   if(recorded!==true){
+    const {data:existing,error:verifyError}=await supabase.from('viro_focus_sessions').select('session_id').eq('session_id',x.sessionId).eq('user_id',uid).maybeSingle();
+    if(verifyError||!existing){failed++;console.warn('Focus session not confirmed in Supabase; kept in outbox:',x.sessionId,verifyError?.message||'No matching saved row');continue;}
+   }
    window.viroAckFocusSessionSync?.(x.sessionId);
   }
   const remaining=(window.viroGetPendingFocusSessions?.()||[]).length;
@@ -2064,7 +2069,12 @@ async function syncChange(d,uid){
   window.viroQueueFocusSession?.(d.record);
   if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for connection');return;}
   await flushFocusOutbox(uid);
-  if(!(window.viroGetPendingFocusSessions?.()||[]).length&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}
+  if(currentUser?.id===uid){
+   rankingStatsCacheKey='';rankingStatsLastFetch=0;rankingStatsTotals=null;
+   await refreshRankingStatistics(true);
+   await refreshAchievements(uid);renderProfileStats();renderSubjectStats();
+   await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
+  }
   return;
  }
  if(!cloudReady||!uid)return;
@@ -2087,6 +2097,7 @@ async function retryCloudConnection(){
 }
 window.addEventListener('online',()=>{if(currentUser)retryCloudConnection();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser)retryCloudConnection();});
+const focusOutboxRetryTimer=setInterval(()=>{if(currentUser&&cloudReady&&navigator.onLine&&(window.viroGetPendingFocusSessions?.()||[]).length)flushFocusOutbox(currentUser.id);},20000);
 window.addEventListener('pagehide',()=>{
  // Keep personal focus sessions running across tab/page closure.
  // Elapsed time is recovered from the persisted timestamps by restoreFocus().
@@ -2542,6 +2553,7 @@ async function renderAuth(user){
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
  if(oldId!==newId){rankingStatsTotals=null;rankingStatsCacheKey='';rankingStatsLastFetch=0;rankingStatsLoadingKey='';window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId);
+ window.viroCloudUserId=newId;
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
