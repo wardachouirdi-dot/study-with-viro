@@ -565,36 +565,6 @@ input[type=range]{accent-color:#f47735;cursor:pointer}
 .rule-new-badge{display:inline-flex;vertical-align:middle;align-items:center;margin-left:6px;padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#ff9b4a,#f47735);color:#fff;font-size:8px;font-weight:950;letter-spacing:.7px;line-height:1.3;box-shadow:0 2px 6px #e8793630}
 html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
 @media(max-width:560px){.focus-start-btn{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}}
-
-/* Public announcements */
-.announcement-banner{width:100%;display:flex;align-items:center;gap:13px;text-align:left;margin:0 0 20px;padding:15px 18px;border:1px solid #ffd0a8;border-radius:18px;background:linear-gradient(110deg,#fff0df,#fffaf5);color:#263247;cursor:pointer;box-shadow:0 7px 22px #e8793615}
-.announcement-banner[hidden]{display:none!important}
-.announcement-badge{flex:none;border-radius:999px;padding:6px 9px;background:#f47735;color:white;font-size:9px;font-weight:950;letter-spacing:.5px}
-.announcement-banner-copy{display:grid;gap:3px;min-width:0;flex:1}
-.announcement-banner-copy strong{font-size:14px}
-.announcement-banner-copy span{font-size:12px;color:#687789;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.announcement-banner-arrow{font-size:20px;color:#e87936}
-.announcements-page{display:grid;gap:18px}
-.announcements-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.announcements-heading h1{margin:0}
-.announcement-admin,.announcement-list{background:#fff;border:1px solid #f0e4d8;border-radius:20px;padding:20px;box-shadow:0 8px 24px #2432470d}
-.announcement-admin h2,.announcement-list h2{font-size:17px;margin:0 0 13px}
-.announcement-field{display:grid;gap:6px;margin:11px 0}
-.announcement-field label{font-size:12px;font-weight:800;color:#526276}
-.announcement-field input,.announcement-field textarea{width:100%;border:1px solid #e9e5df;border-radius:12px;padding:12px;font:inherit;color:#243247;background:#fffdfa;outline-color:#ff8a3d}
-.announcement-field textarea{min-height:110px;resize:vertical}
-.announcement-publish{border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#ff9b4a,#f47735);color:#fff;font-weight:850;cursor:pointer}
-.announcement-publish:disabled{opacity:.55;cursor:wait}
-.announcement-status{min-height:18px;margin:9px 0 0;font-size:12px;color:#327d70}
-.announcement-items{display:grid;gap:12px}
-.announcement-item{border:1px solid #eee6de;border-radius:16px;padding:16px;background:#fffdfa}
-.announcement-item-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.announcement-item h3{font-size:16px;margin:0 0 5px;color:#243247}
-.announcement-date{font-size:11px;color:#8290a0;white-space:nowrap}
-.announcement-item p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;color:#526276;margin:8px 0 0}
-.announcement-delete{margin-top:12px;border:1px solid #f0c9c1;border-radius:999px;padding:7px 12px;background:#fff5f2;color:#b34c3c;font-size:11px;font-weight:800;cursor:pointer}
-.announcement-empty{padding:20px;text-align:center;color:#8290a0;font-size:13px}
-@media(max-width:560px){.announcement-banner{padding:12px;gap:9px}.announcement-badge{font-size:8px}.announcement-admin,.announcement-list{padding:15px}.announcement-date{white-space:normal;text-align:right}}
 </style>
 </head>
 <body data-active-page="home">
@@ -605,26 +575,12 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
   <label class="language-picker" aria-label="Language"><span>🌐</span><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
   <span class="auth-user" id="authUser"></span>
   <button class="auth-btn" id="profileJump" type="button">Profile</button>
-  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn" id="announcementsJump" type="button">Announcements</button><button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
+  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
   <button class="auth-btn" id="authButton" type="button">Log in</button>
   <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
  </div>
 </header>
-<button type="button" class="announcement-banner" id="announcementBanner" data-nav-page="home" hidden><span class="announcement-badge">ANNOUNCEMENT</span><span class="announcement-banner-copy"><strong id="announcementBannerTitle"></strong><span id="announcementBannerBody"></span></span><span class="announcement-banner-arrow" aria-hidden="true">↗</span></button>
 <div class="notifications-panel" id="notificationsPanel" hidden><div class="notifications-panel-head"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all read</button></div><div class="notifications-list" id="notificationsList"><div class="community-empty">No notifications yet.</div></div></div>
-<section class="nav-page announcements-page" data-nav-page="announcements" hidden>
- <div class="announcements-heading"><h1>Announcements</h1><button type="button" class="secondary" id="announcementsHome">Back to Home</button></div>
- <section class="announcement-admin" id="announcementAdmin" hidden>
-  <h2>Write an announcement</h2>
-  <form id="announcementForm">
-   <div class="announcement-field"><label for="announcementTitle">Title</label><input id="announcementTitle" maxlength="120" required placeholder="Announcement title"></div>
-   <div class="announcement-field"><label for="announcementBody">Message</label><textarea id="announcementBody" maxlength="2000" required placeholder="Write your message for all Study with Viro users…"></textarea></div>
-   <button class="announcement-publish" id="announcementPublish" type="submit">Publish announcement</button>
-   <p class="announcement-status" id="announcementStatus" aria-live="polite"></p>
-  </form>
- </section>
- <section class="announcement-list"><h2>Latest updates</h2><div class="announcement-items" id="announcementItems"><div class="announcement-empty">Loading announcements…</div></div></section>
-</section>
 <section class="intro nav-page" data-nav-page="home">
  <h1>Choose your card</h1>
  <p class="trans">اختر بطاقتك</p>
@@ -868,7 +824,7 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
 <script>
 (function(){
  window.viroSwitchTab=function(page){
-  const valid=['home','community','leaderboard','rooms','profile','announcements'];
+  const valid=['home','community','leaderboard','rooms','profile'];
   if(!valid.includes(page))return;
   document.body.dataset.activePage=page;
   document.querySelectorAll('[data-nav-page]').forEach(el=>{
@@ -889,7 +845,6 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
   window.scrollTo({top:0,behavior:'instant'});
   if(page==='rooms'&&typeof window.viroLoadRooms==='function')window.viroLoadRooms();
   if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
-  if(page==='announcements')window.viroLoadAnnouncements?.();
  };
  document.querySelectorAll('#bottomNav button').forEach(btn=>btn.addEventListener('click',()=>window.viroSwitchTab(btn.dataset.page)));
  window.viroSwitchTab('home');
@@ -914,7 +869,7 @@ function refreshSpecialWindow(){
 }
 let selected=null, busy=false, currentResult=null, canRedraw=false, deckValues=[], deckStarted=false;
 const $=id=>document.getElementById(id);
-function save(){try{let persisted=data;if(window.viroCloudUserId&&activeStorageKey===KEY+'_user_'+window.viroCloudUserId){const cloudIds=window.viroCloudSessionIds instanceof Set?window.viroCloudSessionIds:new Set();persisted={...data,sessionHistory:(data.sessionHistory||[]).filter(x=>!cloudIds.has(x?.sessionId))};if(data.focusSession?.status==='completed'&&cloudIds.has(data.focusSession.sessionId))persisted.focusSession=null;}localStorage.setItem(activeStorageKey,JSON.stringify(persisted));}catch(e){console.error('Local save failed',e);}}
+function save(){try{localStorage.setItem(activeStorageKey,JSON.stringify(data));}catch(e){console.error('Local save failed',e);}}
 
 const FOCUS_SOUNDS=[['rain','Rain','🌧️','Soft steady rainfall'],['ocean','Ocean Waves','🌊','Slow rolling waves'],['birds','Forest Birds','🐦','Birdsong in a quiet forest'],['coffee','Coffee Shop','☕','Gentle café ambience'],['fire','Fireplace','🔥','Warm crackling fire'],['white','White Noise','▫️','Even broadband noise'],['brown','Brown Noise','🟤','Deep, soft noise'],['wind','Wind','🍃','A calm breeze through trees'],['thunder','Thunderstorm','⛈️','Rain with distant low thunder']].map(([id,name,icon,desc])=>({id,name,icon,desc}));
 let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},soundPrefsKey='viroFocusSounds_guest',audioCtx=null,audioMaster=null,whiteNoise=null;const soundBuffers=new Map(),playingSounds=new Map(),pendingSounds=new Set();let pausedByFocus=false,soundGeneration=0;
@@ -975,15 +930,13 @@ function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=
 function switchStudyUser(userId){
  stopFocusCloudHeartbeat();
  const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
- const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];data.cardHistory=data.cardHistory.filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId));save();
+ const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;$('startNextSession').hidden=true;$('focusMessage').textContent='';
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
 }
 window.viroSwitchStudyUser=switchStudyUser;
 const REVOKED_FOCUS_SESSION_IDS=new Set(['d7a5a4c0-ec9d-4b79-aac4-5f1e8a9c2026','a7f9a0c2-5d51-4a70-9c7a-4f9d5d2e6441']);
-const REVOKED_CARD_DRAW_IDS=new Set(['be75e9c1-bbe0-4973-9612-7c1f3f3f93df']);
-const hadRevokedCardData=(data.cardHistory||[]).some(x=>REVOKED_CARD_DRAW_IDS.has(x?.drawId));data.cardHistory=(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId));if(hadRevokedCardData)save();
 const hadRevokedFocusData=(data.sessionHistory||[]).some(x=>REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId))||(data.focusSyncOutbox||[]).some(x=>REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId));
 data.sessionHistory=(data.sessionHistory||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId));
 data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x?.sessionId));
@@ -991,7 +944,7 @@ if(hadRevokedFocusData)save();
 window.viroApplyCloudData=p=>{if(!p)return;
  const m=new Map((data.sessionHistory||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x.sessionId)).map((x,i)=>[x.sessionId||('legacy-'+i),x]));(p.sessions||[]).filter(x=>!REVOKED_FOCUS_SESSION_IDS.has(x.sessionId)).forEach(x=>{if(x.sessionId)m.set(x.sessionId,x);});
  data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);
- if(Array.isArray(p.cardDraws)){data.cardHistory=p.cardDraws.filter(x=>x&&x.drawId&&!REVOKED_CARD_DRAW_IDS.has(x.drawId)).slice().sort((a,b)=>a.drawnAt-b.drawnAt);}
+ if(Array.isArray(p.cardDraws)){data.cardHistory=p.cardDraws.filter(x=>x&&x.drawId).slice().sort((a,b)=>a.drawnAt-b.drawnAt);}
  save();renderTakenCards();renderProgress();renderFocus();};
 window.viroSetCloudStatus=t=>{if($('syncStatus'))$('syncStatus').textContent=t;};
 window.viroGetCloudData=()=>({sessionHistory:data.sessionHistory||[],cardHistory:data.cardHistory||[]});
@@ -1093,10 +1046,10 @@ function formatDuration(ms){
  return `${minutes}MIN`;
 }
 function cardStudyDay(x){const drawnAt=Number(x?.drawnAt);return Number.isFinite(drawnAt)&&drawnAt>0?localStudyDayKey(drawnAt):String(x?.studyDay||'');}
-function dailyCardGoals(){const totals={};(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId)).forEach(x=>{const day=cardStudyDay(x);if(!day)return;totals[day]=(totals[day]||0)+(Number(x.value)||0);});return totals;}
+function dailyCardGoals(){const totals={};(data.cardHistory||[]).forEach(x=>{const day=cardStudyDay(x);if(!day)return;totals[day]=(totals[day]||0)+(Number(x.value)||0);});return totals;}
 function renderTakenCards(){
  const wrap=$('takenCards');if(!wrap)return;wrap.innerHTML='';
- const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId)&&cardStudyDay(x)===today).sort((a,b)=>a.drawnAt-b.drawnAt);
+ const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).sort((a,b)=>a.drawnAt-b.drawnAt);
  const total=cards.reduce((sum,x)=>sum+(Number(x.value)||0),0);const totalEl=$('takenTotal');if(totalEl)totalEl.textContent=`TOTAL: ${total}H`;
  if(!cards.length){wrap.innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
  const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];
@@ -1125,7 +1078,7 @@ function queueFocusSessionForSync(record){
 }
 window.viroQueueFocusSession=queueFocusSessionForSync;
 window.viroGetPendingFocusSessions=()=>Array.isArray(data.focusSyncOutbox)?data.focusSyncOutbox.slice():[];
-window.viroAckFocusSessionSync=sessionId=>{data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>x?.sessionId!==sessionId);if(!(window.viroCloudSessionIds instanceof Set))window.viroCloudSessionIds=new Set();window.viroCloudSessionIds.add(sessionId);save();};
+window.viroAckFocusSessionSync=sessionId=>{data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>x?.sessionId!==sessionId);save();};
 function stopFocusCloudHeartbeat(){if(focusCloudHeartbeat){clearInterval(focusCloudHeartbeat);focusCloudHeartbeat=null;}}
 // Personal focus sessions are synced once, after End Session; no heartbeat writes.
 function startFocusCloudHeartbeat(){stopFocusCloudHeartbeat();}
@@ -1150,7 +1103,7 @@ function finishFocus(reason='manual'){
  renderFocus();
  if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else if(reason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
- else $('focusMessage').textContent=(window.viroCloudUserId&&navigator.onLine?'Session finished · syncing to Supabase…':'Session saved on this device · it will sync when the connection returns')+' Actual focus: '+formatDuration(s.accumulatedMs)+'.';
+ else $('focusMessage').textContent='Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  $('nextSessionGroup').hidden=false;$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;
  if(playCompletion&&completionSoundPrefs.enabled)playCompletionTone(completionSoundPrefs.type).then(()=>completionSoundStatus('Completion sound played.')).catch(e=>completionSoundStatus(e.message||'The browser blocked completion audio. Use Preview Sound to enable audio.'));
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
@@ -1275,11 +1228,10 @@ function restoreFocus(){
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
-let rankingStatsTotals=null,rankingStatsCacheKey='',rankingStatsLastFetch=0,rankingStatsLoadingKey='';
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
 function focusPeriodRange(period,weekOffset=0){const today=keyDate(localStudyDayKey());if(period==='daily')return {from:today,to:today,caption:'Focused today'};if(period==='weekly'){const from=statsWeekStart(weekOffset),end=new Date(from);end.setDate(end.getDate()+6);const to=weekOffset===0&&end>today?today:end;return {from,to,caption:weekOffset===0?'Focused this week':'Focused '+statsDateLabel(from)+' – '+statsDateLabel(end)};}if(period==='monthly')return {from:new Date(today.getFullYear(),today.getMonth(),1),to:today,caption:'Focused this month'};return {from:null,to:null,caption:'All recorded focus time'};}
-function dailyTotals(){return rankingStatsTotals||focusTotalsByStudyDay();}
+function dailyTotals(){return focusTotalsByStudyDay();}
 function streakStats(actual){const days=Object.keys(actual).filter(k=>(actual[k]||0)>=3600000).sort();let best=0,n=0,prev=null;days.forEach(k=>{n=prev&&keyOffset(prev,1)===k?n+1:1;best=Math.max(best,n);prev=k;});let cur=0,today=localStudyDayKey(),k=days.includes(today)?today:keyOffset(today,-1);while(days.includes(k)){cur++;k=keyOffset(k,-1);}return {cur,best,flame:best>=30,days};}
 let streakCalendarMonth=null;
 function renderStreakCalendar(actual){
@@ -1303,43 +1255,20 @@ $('streakMonthPrev').addEventListener('click',()=>{if(!streakCalendarMonth)retur
 $('streakMonthNext').addEventListener('click',()=>{if(!streakCalendarMonth)return;const now=keyDate(localStudyDayKey());if(streakCalendarMonth.getFullYear()===now.getFullYear()&&streakCalendarMonth.getMonth()===now.getMonth())return;streakCalendarMonth=new Date(streakCalendarMonth.getFullYear(),streakCalendarMonth.getMonth()+1,1);renderStreakCalendar(dailyTotals());});
 function statsWeekStart(offset=0){const d=keyDate(localStudyDayKey());d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);d.setHours(0,0,0,0);return d;}
 function statsDateLabel(d){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
-async function refreshRankingStatistics(force=false){
- if(!currentUser||!supabase)return;
- const today=localStudyDayKey(),weekStart=statsWeekStart(selectedStatsWeekOffset);
- const range=focusPeriodRange(selectedStatsPeriod,selectedStatsWeekOffset);
- const sessions=window.viroGetCloudData?.().sessionHistory||[];
- const firstSessionDay=sessions.map(x=>String(x.studyDay||'')).filter(x=>x.length===10&&x[4]==='-'&&x[7]==='-').sort()[0]||'2026-12-07';
- const candidates=[firstSessionDay,today,range.from?monthDayKey(range.from):today,monthDayKey(weekStart)];
- const from=candidates.filter(x=>x<=today).sort()[0]||today;
- const key=currentUser.id+'|'+from+'|'+today;
- if(!force&&rankingStatsCacheKey===key&&rankingStatsTotals&&Date.now()-rankingStatsLastFetch<8000)return;
- if(rankingStatsLoadingKey===key&&!force)return;
- if(force&&rankingStatsLoadingKey===key)rankingStatsLoadingKey='';
- rankingStatsLoadingKey=key;rankingStatsCacheKey=key;rankingStatsLastFetch=Date.now();
- try{
-  const {data,error}=await supabase.rpc('viro_my_focus_totals',{p_from:from,p_to:today});
-  if(error)throw error;
-  if(currentUser?.id!==key.split('|')[0])return;
-  const totals={};(data||[]).forEach(x=>{totals[String(x.study_day)]=Number(x.total_ms)||0;});
-  rankingStatsTotals=totals;rankingStatsCacheKey=key;renderProgress();
- }catch(error){console.warn('Ranking-based Statistics display could not refresh:',error.message||error);}
- finally{if(rankingStatsLoadingKey===key)rankingStatsLoadingKey='';}
-}
-function monthDayKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function renderProgress(){
  if(!$('progressPanel'))return;
- const t=dailyTotals(),statsTotals=rankingStatsTotals||t,goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0;
+ const t=dailyTotals(),goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0;
  const hasGoal=Object.prototype.hasOwnProperty.call(goals,today),goalHours=goals[today]||0,goal=goalHours*3600000;
  const goalCompleted=hasGoal&&(goalHours===0||v>=goal);
  $('goalCardTotal').textContent=goalHours+'h';
- $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>!REVOKED_CARD_DRAW_IDS.has(x?.drawId)&&cardStudyDay(x)===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
+ $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
  $('goalTodayTime').textContent=formatDuration(v)+' studied';
  $('goalRemaining').textContent=!hasGoal?'Draw cards to set a goal':goalCompleted?'Goal completed':formatDuration(goal-v)+' remaining';
  $('goalProgressFill').style.width=!hasGoal?'0%':goalHours===0?'100%':Math.min(100,v/goal*100)+'%';
  $('goalStatus').textContent=!hasGoal?'Waiting for cards':goalCompleted?'Completed today':'Daily progress';
  $('goalCongrats').hidden=!goalCompleted;
  $('goalCongrats').textContent=hasGoal&&goalHours===0?'Your 0h Daily Goal is automatically complete.':'Daily goal completed. Excellent work — you reached your target today!';
- const st=streakStats(statsTotals);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';renderStreakCalendar(statsTotals);
+ const st=streakStats(t);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';renderStreakCalendar(t);
  const todayDate=keyDate(today),weekStart=statsWeekStart(selectedStatsWeekOffset),weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
  const currentWeek=selectedStatsWeekOffset===0,visibleEnd=currentWeek&&weekEnd>todayDate?todayDate:weekEnd;
  const label=statsDateLabel(weekStart)+' – '+statsDateLabel(weekEnd);
@@ -1347,12 +1276,11 @@ function renderProgress(){
  $('statsWeekNext').disabled=selectedStatsWeekOffset>=0;
  $('activityTitle').textContent='Daily activity · '+(selectedStatsWeekOffset===0?'this week':label);
  const range=focusPeriodRange(selectedStatsPeriod,selectedStatsWeekOffset),from=range.from,to=range.to,cap=range.caption;
- let sum=0;Object.entries(statsTotals).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});
+ let sum=0;Object.entries(t).forEach(([k,ms])=>{const d=keyDate(k);if(!from||(d>=from&&d<=to))sum+=ms;});
  $('periodTotal').textContent=formatDuration(sum);$('periodCaption').textContent=cap;
  const weekKeys=Array.from({length:7},(_,i)=>keyOffset([weekStart.getFullYear(),String(weekStart.getMonth()+1).padStart(2,'0'),String(weekStart.getDate()).padStart(2,'0')].join('-'),i));
- const max=Math.max(...weekKeys.map(k=>statsTotals[k]||0),1);$('activityChart').innerHTML='';
- weekKeys.forEach(k=>{const ms=statsTotals[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
- refreshRankingStatistics();
+ const max=Math.max(...weekKeys.map(k=>t[k]||0),1);$('activityChart').innerHTML='';
+ weekKeys.forEach(k=>{const ms=t[k]||0,d=keyDate(k),el=document.createElement('div');el.className='activity-day';const wrap=document.createElement('div');wrap.className='activity-bar-wrap';const bar=document.createElement('div');bar.className='activity-bar';bar.style.height=(ms?Math.max(3,ms/max*100):0)+'%';bar.title=formatDuration(ms);wrap.appendChild(bar);const val=document.createElement('b');val.textContent=ms?formatDuration(ms):'—';const lab=document.createElement('small');lab.textContent=d.toLocaleDateString(undefined,{weekday:'short'});el.append(wrap,val,lab);$('activityChart').appendChild(el);});
 }
 window.viroGetProfileStats=()=>{
  const totals=dailyTotals(),goals=dailyCardGoals(),st=streakStats(totals);
@@ -1706,9 +1634,7 @@ if ("serviceWorker" in navigator) {
  "Redraw":"Nouveau tirage","Student":"Étudiant","0 / 7 unlocked":"0 / 7 débloqués","0 members":"0 membre","0 days":"0 jour","Choose your card":"Choisis ta carte","Number cards":"Cartes numérotées","YOUR CARDS TODAY":"TES CARTES DU JOUR","Start draw":"Lancer le tirage","YOUR RESULT":"TON RÉSULTAT","4 hours of focus":"4 heures de concentration","Choose a new session duration":"Choisir la durée de la prochaine session","Special cards":"Cartes spéciales","2 draws every 8 hours":"2 tirages toutes les 8 heures","Draw a secret card and see whether you get +2 or +4":"Tire une carte secrète pour découvrir si tu obtiens +2 ou +4","2 draws available":"2 tirages disponibles","Daily goal":"Objectif quotidien","Statistics":"Statistiques","Subjects":"Matières","Profile":"Profil","Achievements":"Succès","Study Rooms":"Salles d’étude","Game rules":"Règles du jeu","1. Regular draw":"1. Tirage normal","2. Redraw":"2. Nouveau tirage","3. Secret cards":"3. Cartes secrètes","4. Daily Goal":"4. Objectif quotidien","5. Weekly & monthly leaders":"5. Leaders de la semaine et du mois","Previous week":"Semaine précédente","← Previous week":"← Semaine précédente","This week":"Cette semaine","This week · ":"Cette semaine · ","Next week →":"Semaine suivante →","Daily activity · this week":"Activité quotidienne · cette semaine","Daily activity · ":"Activité quotidienne · ","Focused this week":"Concentration cette semaine","Focused ":"Concentration ","Only completed actual focus time is counted. Planned time is excluded.":"Seul le temps de concentration réellement effectué est comptabilisé. Le temps prévu est exclu.","Your 0h Daily Goal is automatically complete.":"Ton objectif quotidien de 0 h est automatiquement considéré comme atteint.","0h target · Daily Goal completed automatically.":"Objectif de 0 h · Objectif quotidien automatiquement atteint.","How Study with Viro turns card draws into a daily study target.":"Comment Study with Viro transforme les tirages de cartes en objectif d’étude quotidien.","One regular card every 4 hours. Its number adds the same number of focus hours to your Daily Goal.":"Une carte normale toutes les 4 heures. Son chiffre ajoute le même nombre d’heures de concentration à ton objectif quotidien.","If your regular card is 7, 8 or 9, you can redraw once. The new card replaces the previous result.":"Si ta carte normale indique 7, 8 ou 9, tu peux refaire le tirage une fois. La nouvelle carte remplace le résultat précédent.","Get 2 secret draws every 8 hours. Each secret card adds either +2 or +4 hours to your target.":"Tu disposes de 2 tirages secrets toutes les 8 heures. Chaque carte secrète ajoute +2 ou +4 heures à ton objectif.","Your Daily Goal is the sum of all regular and secret card hours for that study day. Your progress fills as you record actual Focus Timer time. When you reach the target, the goal is complete. If your card total is 0h, the goal is automatically complete and the progress bar is full.":"Ton objectif quotidien correspond à la somme des heures indiquées par les cartes normales et secrètes pour cette journée. La barre progresse avec le temps réellement enregistré par le minuteur. Lorsque tu atteins la cible, l’objectif est terminé. Si le total des cartes est de 0 h, l’objectif est automatiquement considéré comme atteint et la barre est entièrement remplie.","The first-place weekly student earns a medal 🏅. The first-place monthly student earns a star ⭐. The award appears beside the username in the leaderboard so everyone can recognize the leader.":"La première place de la semaine donne une médaille 🏅. La première place du mois donne une étoile ⭐. La distinction apparaît à côté du nom d’utilisateur dans le classement afin que tout le monde puisse reconnaître le leader.","Weekly leader":"Leader de la semaine","Monthly leader":"Leader du mois","Rankings use completed actual focus time. The weekly leader gets a medal 🏅 and the monthly leader gets a star ⭐, shown beside their username to everyone. You can rank first even if you are the only active participant.":"Le classement repose sur le temps de concentration réellement effectué. Le leader de la semaine reçoit une médaille 🏅 et celui du mois une étoile ⭐, affichée à côté de son nom. Tu peux être premier même si tu es le seul participant actif.","Select a friend to start chatting.":"Sélectionne un ami pour commencer à discuter.","Friend profile":"Profil de l’ami","Private chat":"Discussion privée","Close":"Fermer","Loading members…":"Chargement des membres…"});
  Object.assign(dictionaries.ar,{
  "Redraw":"إعادة السحب","Student":"طالب","0 / 7 unlocked":"0 / 7 مفتوحة","0 members":"0 عضو","0 days":"0 يوم","Choose your card":"اختر بطاقتك","Number cards":"بطاقات الأرقام","YOUR CARDS TODAY":"بطاقاتك اليوم","Start draw":"ابدأ السحب","YOUR RESULT":"نتيجتك","4 hours of focus":"4 ساعات من التركيز","Choose a new session duration":"اختر مدة الجلسة القادمة","Special cards":"البطاقات الإضافية","2 draws every 8 hours":"سحبتان كل 8 ساعات","Draw a secret card and see whether you get +2 or +4":"اسحب بطاقة سرية واكتشف ما إذا كنت ستحصل على +2 أو +4","2 draws available":"سحبتان متاحتان","Daily goal":"الهدف اليومي","Statistics":"الإحصائيات","Subjects":"المواد الدراسية","Profile":"الملف الشخصي","Achievements":"الإنجازات","Study Rooms":"غرف الدراسة","Game rules":"قواعد اللعبة","1. Regular draw":"1. السحب العادي","2. Redraw":"2. إعادة السحب","3. Secret cards":"3. البطاقات السرية","4. Daily Goal":"4. الهدف اليومي","5. Weekly & monthly leaders":"5. متصدرو الأسبوع والشهر","Previous week":"الأسبوع السابق","← Previous week":"← الأسبوع السابق","This week":"هذا الأسبوع","This week · ":"هذا الأسبوع · ","Next week →":"الأسبوع التالي →","Daily activity · this week":"النشاط اليومي · هذا الأسبوع","Daily activity · ":"النشاط اليومي · ","Focused this week":"وقت التركيز هذا الأسبوع","Focused ":"وقت التركيز ","Only completed actual focus time is counted. Planned time is excluded.":"يُحتسب وقت التركيز الفعلي المكتمل فقط، ولا تُحتسب المدة المخططة.","Your 0h Daily Goal is automatically complete.":"هدفك اليومي البالغ 0 ساعة مكتمل تلقائياً.","0h target · Daily Goal completed automatically.":"هدف 0 ساعة · اكتمل الهدف اليومي تلقائياً.","How Study with Viro turns card draws into a daily study target.":"كيف تحوّل Study with Viro سحب البطاقات إلى هدف يومي للدراسة.","One regular card every 4 hours. Its number adds the same number of focus hours to your Daily Goal.":"تُتاح بطاقة عادية واحدة كل 4 ساعات. ويُضاف رقمها إلى عدد ساعات التركيز المطلوبة في هدفك اليومي.","If your regular card is 7, 8 or 9, you can redraw once. The new card replaces the previous result.":"إذا كانت البطاقة العادية تحمل الرقم 7 أو 8 أو 9، يمكنك إعادة السحب مرة واحدة، وتحل البطاقة الجديدة محل النتيجة السابقة.","Get 2 secret draws every 8 hours. Each secret card adds either +2 or +4 hours to your target.":"تحصل على سحبتين سريتين كل 8 ساعات. وتضيف كل بطاقة سرية ساعتين أو 4 ساعات إلى هدفك.","Your Daily Goal is the sum of all regular and secret card hours for that study day. Your progress fills as you record actual Focus Timer time. When you reach the target, the goal is complete. If your card total is 0h, the goal is automatically complete and the progress bar is full.":"الهدف اليومي هو مجموع الساعات التي تمنحها البطاقات العادية والسرية خلال يوم الدراسة. يمتلئ شريط التقدم حسب وقت التركيز الفعلي المسجل بالمؤقت. عند بلوغ الهدف يكتمل. وإذا كان مجموع البطاقات 0 ساعة، يُعتبر الهدف مكتملاً تلقائياً ويمتلئ الشريط بالكامل.","The first-place weekly student earns a medal 🏅. The first-place monthly student earns a star ⭐. The award appears beside the username in the leaderboard so everyone can recognize the leader.":"يحصل صاحب المركز الأول أسبوعياً على ميدالية 🏅، ويحصل صاحب المركز الأول شهرياً على نجمة ⭐. تظهر العلامة بجانب اسم المستخدم في لوحة الترتيب حتى يتعرف الجميع على المتصدر.","Weekly leader":"متصدر الأسبوع","Monthly leader":"متصدر الشهر","Rankings use completed actual focus time. The weekly leader gets a medal 🏅 and the monthly leader gets a star ⭐, shown beside their username to everyone. You can rank first even if you are the only active participant.":"يعتمد الترتيب على وقت التركيز الفعلي المكتمل. يحصل متصدر الأسبوع على ميدالية 🏅 ومتصدر الشهر على نجمة ⭐ تظهر بجانب اسمه. يمكنك احتلال المركز الأول حتى لو كنت المشارك النشط الوحيد.","Select a friend to start chatting.":"اختر صديقاً لبدء المحادثة.","Friend profile":"ملف الصديق","Private chat":"محادثة خاصة","Close":"إغلاق","Loading members…":"جارٍ تحميل الأعضاء…"});
- Object.assign(dictionaries.fr,{"Session Completion Sound":"Son de fin de session","A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.":"Une courte notification douce est jouée lorsque le minuteur se termine. Générée localement, sans fichier audio externe.","Enable completion sound":"Activer le son de fin","Sound":"Son","Preview Sound":"Écouter un aperçu","Ready. Preview requires a tap or click.":"Prêt. Appuie sur le bouton pour écouter un aperçu.","Completion sound enabled.":"Son de fin activé.","Completion sound disabled.":"Son de fin désactivé.","Selected sound: ":"Son sélectionné : ","Preview played.":"Aperçu joué.","Playing preview…":"Lecture de l’aperçu…","Completion sound played.":"Son de fin joué.","The browser blocked audio playback. Tap Preview Sound once to allow audio.":"Le navigateur a bloqué le son. Appuie une fois sur Écouter un aperçu pour autoriser l’audio.","The browser blocked completion audio. Use Preview Sound to enable audio.":"Le navigateur a bloqué le son de fin. Utilise Écouter un aperçu pour autoriser l’audio.","Soft Bell":"Clochette douce","Gentle Piano":"Piano doux","Session Completed":"Session terminée","Actual focus: ":"Temps de concentration réel : ","Focus Sounds / Ambient Sounds":"Sons de concentration / Sons d’ambiance","Choose one sound or blend two. Generated locally in your browser; no external audio files.":"Choisis un son ou mélange-en deux. Générés localement dans ton navigateur, sans fichiers audio externes.","No sound playing":"Aucun son en cours","Volume":"Volume","Stop All Sounds":"Arrêter tous les sons","When Focus pauses":"Lorsque la concentration est en pause","Pause sounds":"Mettre les sons en pause","Keep sounds playing":"Continuer les sons","Stop sounds when Focus ends":"Arrêter les sons à la fin de la session","Ready. Up to two sounds can play together.":"Prêt. Deux sons peuvent être mélangés.","Rain":"Pluie","Soft steady rainfall":"Pluie douce et régulière","Ocean Waves":"Vagues de l’océan","Slow rolling waves":"Vagues lentes","Forest Birds":"Oiseaux de la forêt","Birdsong in a quiet forest":"Chants d’oiseaux dans une forêt calme","Coffee Shop":"Ambiance café","Gentle café ambience":"Ambiance douce d’un café","Fireplace":"Cheminée","Warm crackling fire":"Feu de cheminée","White Noise":"Bruit blanc","Even broadband noise":"Bruit uniforme","Brown Noise":"Bruit brun","Deep, soft noise":"Bruit grave et doux","Wind":"Vent","A calm breeze through trees":"Brise légère dans les arbres","Thunderstorm":"Orage","Rain with distant low thunder":"Pluie et tonnerre lointain","Play":"Lecture","Playing · Pause":"En cours · Pause","Sound paused.":"Son mis en pause.","You can blend up to two sounds. Stop one to choose another.":"Tu peux mélanger deux sons au maximum. Arrête-en un pour en choisir un autre.","All ambient sounds stopped.":"Tous les sons d’ambiance sont arrêtés.","Playing":"En cours","Toggle favorite":"Basculer le favori","Ambient sound volume":"Volume du son d’ambiance","Web Audio is not supported in this browser.":"Web Audio n’est pas pris en charge par ce navigateur.","Could not start ambient audio.":"Impossible de démarrer le son d’ambiance."});Object.assign(dictionaries.ar,{"Session Completion Sound":"صوت انتهاء جلسة التركيز","A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.":"يُشغّل تنبيه صوتي قصير وهادئ عند انتهاء مؤقت التركيز. يتم توليده محلياً دون ملفات صوتية خارجية.","Enable completion sound":"تفعيل صوت الانتهاء","Sound":"الصوت","Preview Sound":"تجربة الصوت","Ready. Preview requires a tap or click.":"جاهز. اضغط على زر التجربة لسماع الصوت.","Completion sound enabled.":"تم تفعيل صوت الانتهاء.","Completion sound disabled.":"تم تعطيل صوت الانتهاء.","Selected sound: ":"الصوت المختار: ","Preview played.":"تم تشغيل التجربة.","Playing preview…":"جارٍ تشغيل التجربة…","Completion sound played.":"تم تشغيل صوت انتهاء الجلسة.","The browser blocked audio playback. Tap Preview Sound once to allow audio.":"منع المتصفح تشغيل الصوت. اضغط مرة على تجربة الصوت للسماح بالتشغيل.","The browser blocked completion audio. Use Preview Sound to enable audio.":"منع المتصفح تشغيل صوت الانتهاء. استخدم تجربة الصوت للسماح بالتشغيل.","Soft Bell":"جرس ناعم","Gentle Piano":"بيانو هادئ","Session Completed":"اكتملت جلسة التركيز","Actual focus: ":"مدة التركيز الفعلية: ","Focus Sounds / Ambient Sounds":"أصوات التركيز / الأصوات المحيطية","Choose one sound or blend two. Generated locally in your browser; no external audio files.":"اختر صوتاً واحداً أو امزج صوتين. يتم توليد الأصوات محلياً في المتصفح دون ملفات خارجية.","No sound playing":"لا يوجد صوت قيد التشغيل","Volume":"مستوى الصوت","Stop All Sounds":"إيقاف جميع الأصوات","When Focus pauses":"عند إيقاف التركيز مؤقتاً","Pause sounds":"إيقاف الأصوات مؤقتاً","Keep sounds playing":"استمرار تشغيل الأصوات","Stop sounds when Focus ends":"إيقاف الأصوات عند انتهاء جلسة التركيز","Ready. Up to two sounds can play together.":"جاهز. يمكنك تشغيل صوتين معاً كحد أقصى.","Rain":"المطر","Soft steady rainfall":"صوت مطر هادئ ومنتظم","Ocean Waves":"أمواج المحيط","Slow rolling waves":"أمواج بحر هادئة","Forest Birds":"طيور الغابة","Birdsong in a quiet forest":"زقزقة الطيور في غابة هادئة","Coffee Shop":"أجواء مقهى","Gentle café ambience":"أجواء مقهى هادئة","Fireplace":"مدفأة","Warm crackling fire":"صوت حطب المدفأة","White Noise":"الضجيج الأبيض","Even broadband noise":"ضجيج ثابت ومتوازن","Brown Noise":"الضجيج البني","Deep, soft noise":"ضجيج منخفض وناعم","Wind":"الرياح","A calm breeze through trees":"نسيم هادئ بين الأشجار","Thunderstorm":"عاصفة رعدية","Rain with distant low thunder":"مطر مع رعد بعيد","Play":"تشغيل","Playing · Pause":"يعمل · إيقاف مؤقت","Sound paused.":"تم إيقاف الصوت مؤقتاً.","You can blend up to two sounds. Stop one to choose another.":"يمكنك دمج صوتين كحد أقصى. أوقف أحدهما لاختيار صوت آخر.","All ambient sounds stopped.":"تم إيقاف جميع الأصوات.","Playing":"يعمل","Toggle favorite":"تبديل المفضلة","Ambient sound volume":"مستوى صوت الخلفية","Web Audio is not supported in this browser.":"هذا المتصفح لا يدعم Web Audio.","Could not start ambient audio.":"تعذر تشغيل الصوت المحيطي."});Object.assign(dictionaries.fr,{"Announcements":"Annonces","ANNOUNCEMENT":"ANNONCE","Back to Home":"Retour à l’accueil","Write an announcement":"Rédiger une annonce","Title":"Titre","Message":"Message","Publish announcement":"Publier l’annonce","Announcement title":"Titre de l’annonce","Write your message for all Study with Viro users…":"Écris ton message pour tous les utilisateurs de Study with Viro…","Latest updates":"Dernières actualités","No announcements yet.":"Aucune annonce pour le moment.","Delete announcement":"Supprimer l’annonce","Announcement published.":"Annonce publiée.","Could not publish announcement.":"Impossible de publier l’annonce.","Could not load announcements.":"Impossible de charger les annonces.","Delete this announcement?":"Supprimer cette annonce ?","Announcement deleted.":"Annonce supprimée.","Loading announcements…":"Chargement des annonces…"});
-Object.assign(dictionaries.ar,{"Announcements":"الإعلانات","ANNOUNCEMENT":"إعلان","Back to Home":"العودة للرئيسية","Write an announcement":"اكتب إعلاناً","Title":"العنوان","Message":"الرسالة","Publish announcement":"نشر الإعلان","Announcement title":"عنوان الإعلان","Write your message for all Study with Viro users…":"اكتب رسالتك لجميع مستخدمي Study with Viro…","Latest updates":"آخر الإعلانات","No announcements yet.":"لا توجد إعلانات حالياً.","Delete announcement":"حذف الإعلان","Announcement published.":"تم نشر الإعلان.","Could not publish announcement.":"تعذر نشر الإعلان.","Could not load announcements.":"تعذر تحميل الإعلانات.","Delete this announcement?":"هل تريد حذف هذا الإعلان؟","Announcement deleted.":"تم حذف الإعلان.","Loading announcements…":"جارٍ تحميل الإعلانات…"});
-const reverse={};
+ Object.assign(dictionaries.fr,{"Session Completion Sound":"Son de fin de session","A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.":"Une courte notification douce est jouée lorsque le minuteur se termine. Générée localement, sans fichier audio externe.","Enable completion sound":"Activer le son de fin","Sound":"Son","Preview Sound":"Écouter un aperçu","Ready. Preview requires a tap or click.":"Prêt. Appuie sur le bouton pour écouter un aperçu.","Completion sound enabled.":"Son de fin activé.","Completion sound disabled.":"Son de fin désactivé.","Selected sound: ":"Son sélectionné : ","Preview played.":"Aperçu joué.","Playing preview…":"Lecture de l’aperçu…","Completion sound played.":"Son de fin joué.","The browser blocked audio playback. Tap Preview Sound once to allow audio.":"Le navigateur a bloqué le son. Appuie une fois sur Écouter un aperçu pour autoriser l’audio.","The browser blocked completion audio. Use Preview Sound to enable audio.":"Le navigateur a bloqué le son de fin. Utilise Écouter un aperçu pour autoriser l’audio.","Soft Bell":"Clochette douce","Gentle Piano":"Piano doux","Session Completed":"Session terminée","Actual focus: ":"Temps de concentration réel : ","Focus Sounds / Ambient Sounds":"Sons de concentration / Sons d’ambiance","Choose one sound or blend two. Generated locally in your browser; no external audio files.":"Choisis un son ou mélange-en deux. Générés localement dans ton navigateur, sans fichiers audio externes.","No sound playing":"Aucun son en cours","Volume":"Volume","Stop All Sounds":"Arrêter tous les sons","When Focus pauses":"Lorsque la concentration est en pause","Pause sounds":"Mettre les sons en pause","Keep sounds playing":"Continuer les sons","Stop sounds when Focus ends":"Arrêter les sons à la fin de la session","Ready. Up to two sounds can play together.":"Prêt. Deux sons peuvent être mélangés.","Rain":"Pluie","Soft steady rainfall":"Pluie douce et régulière","Ocean Waves":"Vagues de l’océan","Slow rolling waves":"Vagues lentes","Forest Birds":"Oiseaux de la forêt","Birdsong in a quiet forest":"Chants d’oiseaux dans une forêt calme","Coffee Shop":"Ambiance café","Gentle café ambience":"Ambiance douce d’un café","Fireplace":"Cheminée","Warm crackling fire":"Feu de cheminée","White Noise":"Bruit blanc","Even broadband noise":"Bruit uniforme","Brown Noise":"Bruit brun","Deep, soft noise":"Bruit grave et doux","Wind":"Vent","A calm breeze through trees":"Brise légère dans les arbres","Thunderstorm":"Orage","Rain with distant low thunder":"Pluie et tonnerre lointain","Play":"Lecture","Playing · Pause":"En cours · Pause","Sound paused.":"Son mis en pause.","You can blend up to two sounds. Stop one to choose another.":"Tu peux mélanger deux sons au maximum. Arrête-en un pour en choisir un autre.","All ambient sounds stopped.":"Tous les sons d’ambiance sont arrêtés.","Playing":"En cours","Toggle favorite":"Basculer le favori","Ambient sound volume":"Volume du son d’ambiance","Web Audio is not supported in this browser.":"Web Audio n’est pas pris en charge par ce navigateur.","Could not start ambient audio.":"Impossible de démarrer le son d’ambiance."});Object.assign(dictionaries.ar,{"Session Completion Sound":"صوت انتهاء جلسة التركيز","A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.":"يُشغّل تنبيه صوتي قصير وهادئ عند انتهاء مؤقت التركيز. يتم توليده محلياً دون ملفات صوتية خارجية.","Enable completion sound":"تفعيل صوت الانتهاء","Sound":"الصوت","Preview Sound":"تجربة الصوت","Ready. Preview requires a tap or click.":"جاهز. اضغط على زر التجربة لسماع الصوت.","Completion sound enabled.":"تم تفعيل صوت الانتهاء.","Completion sound disabled.":"تم تعطيل صوت الانتهاء.","Selected sound: ":"الصوت المختار: ","Preview played.":"تم تشغيل التجربة.","Playing preview…":"جارٍ تشغيل التجربة…","Completion sound played.":"تم تشغيل صوت انتهاء الجلسة.","The browser blocked audio playback. Tap Preview Sound once to allow audio.":"منع المتصفح تشغيل الصوت. اضغط مرة على تجربة الصوت للسماح بالتشغيل.","The browser blocked completion audio. Use Preview Sound to enable audio.":"منع المتصفح تشغيل صوت الانتهاء. استخدم تجربة الصوت للسماح بالتشغيل.","Soft Bell":"جرس ناعم","Gentle Piano":"بيانو هادئ","Session Completed":"اكتملت جلسة التركيز","Actual focus: ":"مدة التركيز الفعلية: ","Focus Sounds / Ambient Sounds":"أصوات التركيز / الأصوات المحيطية","Choose one sound or blend two. Generated locally in your browser; no external audio files.":"اختر صوتاً واحداً أو امزج صوتين. يتم توليد الأصوات محلياً في المتصفح دون ملفات خارجية.","No sound playing":"لا يوجد صوت قيد التشغيل","Volume":"مستوى الصوت","Stop All Sounds":"إيقاف جميع الأصوات","When Focus pauses":"عند إيقاف التركيز مؤقتاً","Pause sounds":"إيقاف الأصوات مؤقتاً","Keep sounds playing":"استمرار تشغيل الأصوات","Stop sounds when Focus ends":"إيقاف الأصوات عند انتهاء جلسة التركيز","Ready. Up to two sounds can play together.":"جاهز. يمكنك تشغيل صوتين معاً كحد أقصى.","Rain":"المطر","Soft steady rainfall":"صوت مطر هادئ ومنتظم","Ocean Waves":"أمواج المحيط","Slow rolling waves":"أمواج بحر هادئة","Forest Birds":"طيور الغابة","Birdsong in a quiet forest":"زقزقة الطيور في غابة هادئة","Coffee Shop":"أجواء مقهى","Gentle café ambience":"أجواء مقهى هادئة","Fireplace":"مدفأة","Warm crackling fire":"صوت حطب المدفأة","White Noise":"الضجيج الأبيض","Even broadband noise":"ضجيج ثابت ومتوازن","Brown Noise":"الضجيج البني","Deep, soft noise":"ضجيج منخفض وناعم","Wind":"الرياح","A calm breeze through trees":"نسيم هادئ بين الأشجار","Thunderstorm":"عاصفة رعدية","Rain with distant low thunder":"مطر مع رعد بعيد","Play":"تشغيل","Playing · Pause":"يعمل · إيقاف مؤقت","Sound paused.":"تم إيقاف الصوت مؤقتاً.","You can blend up to two sounds. Stop one to choose another.":"يمكنك دمج صوتين كحد أقصى. أوقف أحدهما لاختيار صوت آخر.","All ambient sounds stopped.":"تم إيقاف جميع الأصوات.","Playing":"يعمل","Toggle favorite":"تبديل المفضلة","Ambient sound volume":"مستوى صوت الخلفية","Web Audio is not supported in this browser.":"هذا المتصفح لا يدعم Web Audio.","Could not start ambient audio.":"تعذر تشغيل الصوت المحيطي."});const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
  Object.assign(dictionaries.fr,{"Period date":"Date de la période","Previous period":"Période précédente","Next period":"Période suivante"});
@@ -1780,36 +1706,6 @@ const AUTH_CONFIRM_REDIRECT_URL = AUTH_REDIRECT_URL + '?auth=confirm';
 const AUTH_RECOVERY_REDIRECT_URL = AUTH_REDIRECT_URL + '?auth=reset';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $auth = id => document.getElementById(id);
-const VIRO_ANNOUNCEMENTS_ADMIN='144a1669-c757-45b1-b1fe-c41c70de2eec';
-let announcementRows=[], announcementChannel=null;
-function renderAnnouncements(){
- const banner=$auth('announcementBanner'),latest=announcementRows[0];
- if(banner){banner.hidden=!latest;if(latest){$auth('announcementBannerTitle').textContent=latest.title;$auth('announcementBannerBody').textContent=latest.body;}}
- const admin=$auth('announcementAdmin');if(admin)admin.hidden=currentUser?.id!==VIRO_ANNOUNCEMENTS_ADMIN;
- const list=$auth('announcementItems');if(!list)return;list.replaceChildren();
- if(!announcementRows.length){const empty=document.createElement('div');empty.className='announcement-empty';empty.textContent='No announcements yet.';list.append(empty);return;}
- announcementRows.forEach(item=>{
-  const card=document.createElement('article');card.className='announcement-item';
-  const head=document.createElement('div');head.className='announcement-item-head';
-  const title=document.createElement('h3');title.textContent=item.title;
-  const date=document.createElement('time');date.className='announcement-date';date.dateTime=item.created_at;date.textContent=new Date(item.created_at).toLocaleString();
-  head.append(title,date);card.append(head);
-  const body=document.createElement('p');body.textContent=item.body;card.append(body);
-  if(currentUser?.id===VIRO_ANNOUNCEMENTS_ADMIN){const del=document.createElement('button');del.type='button';del.className='announcement-delete';del.dataset.announcementId=item.id;del.textContent='Delete announcement';card.append(del);}
-  list.append(card);
- });
-}
-async function loadAnnouncements(){
- const list=$auth('announcementItems');
- const {data,error}=await supabase.from('viro_announcements').select('id,title,body,created_at,created_by').eq('is_published',true).order('created_at',{ascending:false}).limit(50);
- if(error){console.warn('Announcements load failed:',error.message);if(list&&!announcementRows.length)list.textContent='Could not load announcements.';return;}
- announcementRows=data||[];renderAnnouncements();
-}
-window.viroLoadAnnouncements=loadAnnouncements;
-function subscribeAnnouncements(){
- if(announcementChannel)return;
- announcementChannel=supabase.channel('viro-announcements-live').on('postgres_changes',{event:'*',schema:'public',table:'viro_announcements'},()=>loadAnnouncements()).subscribe();
-}
 let authMode = 'login';
 let currentUser = null, cloudReady=false, cardSyncReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false;
 window.addEventListener('viro:sound-preferences-change',e=>{if(!currentUser)return;const p=e.detail||{};supabase.from('viro_focus_sound_preferences').upsert({user_id:currentUser.id,favorites:p.favorites||[],volume:p.volume??.55,pause_behavior:p.pause_behavior||'pause',stop_on_end:p.stop_on_end!==false,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.warn('Focus Sounds preference sync failed:',error.message);});});
@@ -2020,11 +1916,10 @@ async function loadUserStudyData(uid,generation,user){
  const localCardDraws=(localCloudData.cardHistory||[]).slice();
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cloudSessionIds=new Set(sessions.map(x=>x.sessionId));
- window.viroCloudSessionIds=cloudSessionIds;
  localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
- const cloudCardDraws=(cardSyncReady?(c.data||[]).filter(x=>!revokedCardDrawIds.has(x.draw_id)):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return {drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special};});
+ const cloudCardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return {drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special};});
  const cardIds=new Set(cloudCardDraws.map(x=>x.drawId));
- localCardDraws.forEach(x=>{if(x?.drawId&&!revokedCardDrawIds.has(x.drawId)&&!cardIds.has(x.drawId)){const drawnAt=Number(x.drawnAt);const normalized={...x,studyDay:cardStudyDay(x)};if(Number.isFinite(drawnAt)&&drawnAt>0)normalized.studyDay=localStudyDayKey(drawnAt);cloudCardDraws.push(normalized);cardIds.add(x.drawId);}});
+ localCardDraws.forEach(x=>{if(x?.drawId&&!cardIds.has(x.drawId)){const drawnAt=Number(x.drawnAt);const normalized={...x,studyDay:cardStudyDay(x)};if(Number.isFinite(drawnAt)&&drawnAt>0)normalized.studyDay=localStudyDayKey(drawnAt);cloudCardDraws.push(normalized);cardIds.add(x.drawId);}});
  const cardDraws=cloudCardDraws.sort((a,b)=>a.drawnAt-b.drawnAt);
  window.viroApplyCloudData({sessions,cardDraws});
  await refreshRoomLiveFocus();
@@ -2046,7 +1941,7 @@ async function flushFocusOutbox(uid=currentUser?.id){
    if(!cloudReady||currentUser?.id!==uid)break;
    if(!isSyncablePersonalFocusSession(x)){failed++;continue;}
    const normalizedSegments=(Array.isArray(x.focusSegments)?x.focusSegments:[]).map(seg=>seg?.unsegmentedMs!=null?({unsegmentedMs:Math.max(0,Math.round(Number(seg.unsegmentedMs)||0))}):({startedAt:focusTimestampMs(seg.startedAt),endedAt:focusTimestampMs(seg.endedAt)}));
-   const {data:recorded,error}=await supabase.rpc('viro_record_focus_session_v6',{
+   const {error}=await supabase.rpc('viro_record_focus_session_v6',{
     p_session_id:x.sessionId,p_started_at:new Date(focusTimestampMs(x.startedAt)).toISOString(),p_ended_at:new Date(focusTimestampMs(x.endedAt)).toISOString(),
     p_planned_minutes:Math.max(1,Math.round(Number(x.plannedMinutes)||Number(x.plannedHours)*60||1)),
     p_actual_ms:Math.max(0,Math.round(Number(x.actualMs)||0)),
@@ -2054,10 +1949,6 @@ async function flushFocusOutbox(uid=currentUser?.id){
     p_study_day:x.studyDay,p_focus_segments:normalizedSegments,p_subject_name:x.subjectName||'Other'
    });
    if(error){failed++;console.warn('Focus session sync deferred:',x.sessionId,error.message);continue;}
-   if(recorded!==true){
-    const {data:existing,error:verifyError}=await supabase.from('viro_focus_sessions').select('session_id').eq('session_id',x.sessionId).eq('user_id',uid).maybeSingle();
-    if(verifyError||!existing){failed++;console.warn('Focus session not confirmed in Supabase; kept in outbox:',x.sessionId,verifyError?.message||'No matching saved row');continue;}
-   }
    window.viroAckFocusSessionSync?.(x.sessionId);
   }
   const remaining=(window.viroGetPendingFocusSessions?.()||[]).length;
@@ -2068,17 +1959,9 @@ async function flushFocusOutbox(uid=currentUser?.id){
 async function syncChange(d,uid){
  if(d?.type==='session'&&d.record){
   window.viroQueueFocusSession?.(d.record);
-  if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for Supabase connection');const status=$auth('focusMessage');if(status)status.textContent='Session is safe on this device and will sync when Supabase is reachable.';return;}
+  if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for connection');return;}
   await flushFocusOutbox(uid);
-  const stillPending=(window.viroGetPendingFocusSessions?.()||[]).some(x=>x?.sessionId===d.record.sessionId);
-  const focusStatus=$auth('focusMessage');
-  if(focusStatus)focusStatus.textContent=stillPending?'Session is saved on this device but is not yet confirmed in Supabase. Sync will retry automatically.':'Session saved to Supabase. Statistics and Ranking have been refreshed.';
-  if(currentUser?.id===uid){
-   rankingStatsCacheKey='';rankingStatsLastFetch=0;rankingStatsTotals=null;
-   await refreshRankingStatistics(true);
-   await refreshAchievements(uid);renderProfileStats();renderSubjectStats();
-   await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
-  }
+  if(!(window.viroGetPendingFocusSessions?.()||[]).length&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}
   return;
  }
  if(!cloudReady||!uid)return;
@@ -2101,7 +1984,6 @@ async function retryCloudConnection(){
 }
 window.addEventListener('online',()=>{if(currentUser)retryCloudConnection();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser)retryCloudConnection();});
-const focusOutboxRetryTimer=setInterval(()=>{if(currentUser&&cloudReady&&navigator.onLine&&(window.viroGetPendingFocusSessions?.()||[]).length)flushFocusOutbox(currentUser.id);},20000);
 window.addEventListener('pagehide',()=>{
  // Keep personal focus sessions running across tab/page closure.
  // Elapsed time is recovered from the persisted timestamps by restoreFocus().
@@ -2550,15 +2432,13 @@ function handleAuthRedirect(event,session){
 }
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
- currentUser=nextUser;renderAnnouncements();
+ currentUser=nextUser;
  $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
  initializedAuth=true;
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
- if(oldId!==newId){rankingStatsTotals=null;rankingStatsCacheKey='';rankingStatsLastFetch=0;rankingStatsLoadingKey='';window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
+ if(oldId!==newId){window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId);
- window.viroCloudSessionIds=new Set();
- window.viroCloudUserId=newId;
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
@@ -2623,31 +2503,6 @@ $auth('authForm').addEventListener('submit',async e=>{
  }catch(err){authMessage(err.message||'Something went wrong. Please try again.');}
  finally{submit.disabled=false;submit.textContent=authMode==='login'?'Log in':'Create account';}
 });
-
-$auth('announcementsJump').addEventListener('click',()=>window.viroSwitchTab('announcements'));
-$auth('announcementBanner').addEventListener('click',()=>window.viroSwitchTab('announcements'));
-$auth('announcementsHome').addEventListener('click',()=>window.viroSwitchTab('home'));
-$auth('announcementForm').addEventListener('submit',async e=>{
- e.preventDefault();if(currentUser?.id!==VIRO_ANNOUNCEMENTS_ADMIN)return;
- const title=$auth('announcementTitle').value.trim(),body=$auth('announcementBody').value.trim();
- if(!title||!body)return;
- const button=$auth('announcementPublish'),status=$auth('announcementStatus');button.disabled=true;status.textContent='';
- const {error}=await supabase.from('viro_announcements').insert({title,body,created_by:currentUser.id,is_published:true});
- button.disabled=false;
- if(error){console.error('Announcement publish failed:',error);status.textContent='Could not publish announcement.';return;}
- $auth('announcementForm').reset();status.textContent='Announcement published.';await loadAnnouncements();
-});
-$auth('announcementItems').addEventListener('click',async e=>{
- const button=e.target.closest('[data-announcement-id]');if(!button||currentUser?.id!==VIRO_ANNOUNCEMENTS_ADMIN)return;
- if(!confirm('Delete this announcement?'))return;
- button.disabled=true;const {error}=await supabase.from('viro_announcements').delete().eq('id',button.dataset.announcementId);
- if(error){console.error('Announcement delete failed:',error);button.disabled=false;return;}
- await loadAnnouncements();
-});
-window.addEventListener('online',()=>loadAnnouncements());
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAnnouncements();});
-subscribeAnnouncements();
-loadAnnouncements();
 
 supabase.auth.onAuthStateChange((event,session)=>{
  handleAuthRedirect(event,session);
