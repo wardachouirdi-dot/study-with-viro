@@ -58,7 +58,7 @@ using (
 -- Existing INSERT / UPDATE / DELETE policies remain Viro-only.
 -- Remove table-level privileges that bypass row policies (notably TRUNCATE).
 revoke insert, update, delete, truncate, references, trigger
-  on public.viro_announcements from anon;
+  on public.viro_announcements from public, anon;
 grant select on public.viro_announcements to anon;
 grant select, insert, update, delete
   on public.viro_announcements to authenticated;
@@ -66,7 +66,7 @@ revoke truncate, references, trigger
   on public.viro_announcements from authenticated;
 
 grant select, insert, update on public.viro_announcement_reads to authenticated;
-revoke all on public.viro_announcement_reads from anon;
+revoke all on public.viro_announcement_reads from public, anon;
 
 drop policy if exists "Users can read own announcement states"
   on public.viro_announcement_reads;
