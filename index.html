@@ -2236,7 +2236,7 @@ let announcementRows=[],announcementReadMap=new Map(),announcementPopupQueue=[],
 const announcementTypeNames={general:'GENERAL',update:'UPDATE',important:'IMPORTANT',urgent:'URGENT'};
 function announcementIsAdmin(){return !!currentUser&&currentUser.id===VIRO_ADMIN_ID;}
 function announcementDate(value){if(!value)return '';try{return new Date(value).toLocaleString();}catch(e){return '';}}
-function announcementActive(item){return item.status==='published'&&(!item.expires_at||new Date(item.expires_at).getTime()>Date.now());}
+function announcementActive(item){return item.is_published===true&&item.is_archived!==true&&(!item.expires_at||new Date(item.expires_at).getTime()>Date.now());}
 function announcementSetMessage(message){$auth('announcementAdminMessage').textContent=message||'';}
 function announcementShowPanel(show){$auth('announcementsPanel').hidden=!show;if(show){$auth('notificationsPanel').hidden=true;loadAnnouncements();announcementLoadFriendState();}}
 async function announcementLoadFriendState(){
@@ -2273,7 +2273,7 @@ function announcementRenderBanner(){
  banner.hidden=false;
  $auth('announcementBannerType').textContent=announcementTypeNames[latest.type]||'ANNOUNCEMENT';
  $auth('announcementBannerTitle').textContent=latest.title;
- $auth('announcementBannerText').textContent=latest.message.replace(/\s+/g,' ').slice(0,150);
+ $auth('announcementBannerText').textContent=latest.body.replace(/\s+/g,' ').slice(0,150);
  $auth('announcementBannerDismiss').onclick=async()=>{banner.hidden=true;await announcementSaveReadState(latest.id,{banner_dismissed_at:new Date().toISOString()});};
 }
 function announcementRenderList(){
@@ -2287,7 +2287,7 @@ function announcementRenderList(){
   const type=document.createElement('span');type.className='announcement-type '+item.type;type.textContent=announcementTypeNames[item.type]||'ANNOUNCEMENT';
   const date=document.createElement('small');date.textContent=announcementDate(item.published_at||item.created_at);top.append(type,date);
   const title=document.createElement('h3');title.textContent=item.title;
-  const message=document.createElement('p');message.textContent=item.message;
+  const message=document.createElement('p');message.textContent=item.body;
   card.append(top,title,message);
   if(item.link_url){const link=document.createElement('a');link.href=item.link_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open link ↗';const actions=document.createElement('div');actions.className='announcement-card-actions';actions.append(link);card.append(actions);}
   if(!read.read_at){const actions=document.createElement('div');actions.className='announcement-card-actions';const mark=document.createElement('button');mark.type='button';mark.textContent='Mark as read';mark.addEventListener('click',()=>announcementSaveReadState(item.id,{read_at:new Date().toISOString()}));actions.append(mark);card.append(actions);}
@@ -2303,9 +2303,9 @@ function announcementRenderAdmin(){
  announcementRows.forEach(item=>{
   const row=document.createElement('div');row.className='announcement-admin-row';
   const title=document.createElement('strong');title.textContent=item.title;
-  const status=document.createElement('small');status.className='announcement-status';status.textContent=item.status;
+  const status=document.createElement('small');status.className='announcement-status';status.textContent=item.is_archived?'archived':item.is_published?'published':'draft';
   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>announcementEdit(item));
-  const archive=document.createElement('button');archive.type='button';archive.textContent='Archive';archive.disabled=item.status==='archived';archive.addEventListener('click',()=>announcementUpdateStatus(item.id,'archived'));
+  const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Republish':'Archive';archive.addEventListener('click',()=>announcementUpdateStatus(item.id,item.is_archived?'published':'archived'));
   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.addEventListener('click',()=>announcementDelete(item.id));
   row.append(title,status,edit,archive,remove);list.append(row);
  });
@@ -2313,8 +2313,8 @@ function announcementRenderAdmin(){
 async function loadAnnouncements(){
  if(!currentUser)return;
  const admin=announcementIsAdmin();
- let query=supabase.from('viro_announcements').select('id,title,message,type,status,published_at,expires_at,link_url,created_at,updated_at').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
- if(!admin)query=query.eq('status','published');
+ let query=supabase.from('viro_announcements').select('id,title,body,is_published,is_archived,type,published_at,expires_at,link_url,created_at,updated_at').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+ if(!admin)query=query.eq('is_published',true).eq('is_archived',false);
  const {data,error}=await query;
  if(error){console.warn('Could not load announcements:',error.message);$auth('announcementsList').innerHTML='<div class="community-empty">Announcements are temporarily unavailable. Please try again later.</div>';return;}
  announcementRows=data||[];
@@ -2357,13 +2357,13 @@ function announcementFormReset(){
  $auth('announcementPublishButton').textContent='Publish';$auth('announcementDraftButton').textContent='Save draft';announcementSetMessage('');
 }
 function announcementEdit(item){
- announcementEditingId=item.id;$auth('announcementTitleInput').value=item.title;$auth('announcementMessageInput').value=item.message;$auth('announcementTypeInput').value=item.type;
+ announcementEditingId=item.id;$auth('announcementTitleInput').value=item.title;$auth('announcementMessageInput').value=item.body;$auth('announcementTypeInput').value=item.type;
  $auth('announcementLinkInput').value=item.link_url||'';
  $auth('announcementExpiryInput').value=item.expires_at?new Date(item.expires_at).toISOString().slice(0,16):'';
  $auth('announcementForm').hidden=false;$auth('announcementTitleInput').focus();
 }
 async function announcementUpdateStatus(id,status){
- const {error}=await supabase.from('viro_announcements').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+ const {error}=await supabase.from('viro_announcements').update(status==='archived'?{is_archived:true,is_published:false,updated_at:new Date().toISOString()}:{is_archived:false,is_published:true,published_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
  if(error){announcementSetMessage(error.message);return;}await loadAnnouncements();
 }
 async function announcementDelete(id){
@@ -2382,7 +2382,7 @@ $auth('announcementForm').addEventListener('submit',async e=>{
  const title=$auth('announcementTitleInput').value.trim(),message=$auth('announcementMessageInput').value.trim(),type=$auth('announcementTypeInput').value,rawLink=$auth('announcementLinkInput').value.trim(),rawExpiry=$auth('announcementExpiryInput').value;
  if(rawLink){let url;try{url=new URL(rawLink);}catch(e){announcementSetMessage('Enter a valid http(s) link.');return;}if(!['http:','https:'].includes(url.protocol)){announcementSetMessage('Only http(s) links are allowed.');return;}}
  const previous=announcementRows.find(x=>x.id===announcementEditingId);
- const payload={title,message,type,status,link_url:rawLink||null,expires_at:rawExpiry?new Date(rawExpiry).toISOString():null,updated_at:new Date().toISOString()};
+ const payload={title,body:message,type,is_published:status==='published',is_archived:false,link_url:rawLink||null,expires_at:rawExpiry?new Date(rawExpiry).toISOString():null,updated_at:new Date().toISOString()};
  if(status==='published')payload.published_at=previous?.published_at||new Date().toISOString();
  if(announcementEditingId){const {error}=await supabase.from('viro_announcements').update(payload).eq('id',announcementEditingId);if(error){announcementSetMessage(error.message);return;}}
  else{payload.created_by=currentUser.id;const {error}=await supabase.from('viro_announcements').insert(payload);if(error){announcementSetMessage(error.message);return;}}
