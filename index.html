@@ -2240,13 +2240,13 @@ function announcementActive(item){return item.is_published===true&&item.is_archi
 function announcementSetMessage(message){$auth('announcementAdminMessage').textContent=message||'';}
 function announcementShowPanel(show){$auth('announcementsPanel').hidden=!show;if(show){$auth('notificationsPanel').hidden=true;loadAnnouncements();announcementLoadFriendState();}}
 async function announcementLoadFriendState(){
- if(!currentUser)return;
+ if(!currentUser)return;const uid=currentUser.id;
  const btn=$auth('announcementAddViro');if(!btn)return;
  if(announcementIsAdmin()){$auth('announcementConnectCard').hidden=true;return;}
  $auth('announcementConnectCard').hidden=false;
  btn.disabled=true;btn.textContent='Checking status…';
  const [friends,requests]=await Promise.all([supabase.rpc('viro_list_friends'),supabase.rpc('viro_list_friend_requests')]);
- if(!currentUser)return;
+ if(currentUser?.id!==uid)return;
  if(friends.error||requests.error){btn.disabled=false;btn.textContent='＋ Add Viro';return;}
  const isFriend=(friends.data||[]).some(x=>x.user_id===VIRO_ADMIN_ID);
  const incoming=(requests.data||[]).some(x=>x.direction==='incoming'&&x.user_id===VIRO_ADMIN_ID);
@@ -2311,27 +2311,27 @@ function announcementRenderAdmin(){
  });
 }
 async function loadAnnouncements(){
- if(!currentUser)return;
+ if(!currentUser)return;const uid=currentUser.id;
  const admin=announcementIsAdmin();
  let query=supabase.from('viro_announcements').select('id,title,body,is_published,is_archived,type,published_at,expires_at,link_url,created_at,updated_at').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
  if(!admin)query=query.eq('is_published',true).eq('is_archived',false);
  const {data,error}=await query;
  if(error){console.warn('Could not load announcements:',error.message);$auth('announcementsList').innerHTML='<div class="community-empty">Announcements are temporarily unavailable. Please try again later.</div>';return;}
- announcementRows=data||[];
+ if(currentUser?.id!==uid)return;announcementRows=data||[];
  const ids=announcementRows.map(x=>x.id);
  const readResult=ids.length?await supabase.from('viro_announcement_reads').select('announcement_id,read_at,popup_dismissed_at,banner_dismissed_at').eq('user_id',currentUser.id).in('announcement_id',ids):{data:[],error:null};
- if(readResult.error)console.warn('Could not load announcement read states:',readResult.error.message);
+ if(currentUser?.id!==uid)return;if(readResult.error)console.warn('Could not load announcement read states:',readResult.error.message);
  announcementReadMap=new Map((readResult.data||[]).map(x=>[x.announcement_id,x]));
  announcementRenderBanner();announcementRenderList();announcementRenderAdmin();announcementUpdatePopupQueue();
  await announcementLoadFriendState();
 }
 async function announcementSaveReadState(id,fields){
- if(!currentUser)return;
+ if(!currentUser)return;const uid=currentUser.id;
  const existing=announcementReadMap.get(id)||{};
  const row={announcement_id:id,user_id:currentUser.id,...existing,...fields};
  const {error}=await supabase.from('viro_announcement_reads').upsert(row,{onConflict:'announcement_id,user_id'});
  if(error){console.warn('Could not update announcement read state:',error.message);return;}
- announcementReadMap.set(id,row);announcementRenderBanner();announcementRenderList();announcementUpdatePopupQueue();
+ if(currentUser?.id!==uid)return;announcementReadMap.set(id,row);announcementRenderBanner();announcementRenderList();announcementUpdatePopupQueue();
 }
 function announcementUpdatePopupQueue(){
  announcementPopupQueue=announcementRows.filter(x=>announcementActive(x)&&(x.type==='important'||x.type==='urgent')&&!announcementReadMap.get(x.id)?.read_at&&!announcementReadMap.get(x.id)?.popup_dismissed_at);
