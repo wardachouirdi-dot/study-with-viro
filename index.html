@@ -2342,7 +2342,7 @@ function announcementShowNextPopup(){
  if(!announcementPopupQueue.length||!currentUser)return;
  const item=announcementPopupQueue.shift();announcementPopupCurrent=item;
  $auth('announcementPopupType').textContent=announcementTypeNames[item.type]||'IMPORTANT';
- $auth('announcementPopupTitle').textContent=item.title;$auth('announcementPopupMessage').textContent=item.message;
+ $auth('announcementPopupTitle').textContent=item.title;$auth('announcementPopupMessage').textContent=item.body;
  $auth('announcementPopup').hidden=false;
 }
 async function announcementDismissPopup(markRead){
