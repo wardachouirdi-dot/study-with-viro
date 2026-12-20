@@ -636,7 +636,7 @@ html[dir="rtl"] .announcements-panel{right:auto;left:max(16px,calc((100vw - 1040
   <label class="language-picker" aria-label="Language"><span>🌐</span><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
   <span class="auth-user" id="authUser"></span>
   <button class="auth-btn" id="profileJump" type="button">Profile</button>
-  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="announcementsButton" type="button" hidden>Announcements <span id="announcementBadge" hidden>0</span></button>
+  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="announcementsButton" type="button">Announcements <span id="announcementBadge" hidden>0</span></button>
   <button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
   <button class="auth-btn" id="authButton" type="button">Log in</button>
   <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
@@ -651,7 +651,7 @@ html[dir="rtl"] .announcements-panel{right:auto;left:max(16px,calc((100vw - 1040
 <div class="announcements-panel" id="announcementsPanel" hidden>
  <div class="announcements-head"><h2>Announcement Center</h2><button class="announcements-close" id="announcementsClose" type="button">Close</button></div>
  <section class="announcement-connect-card" id="announcementConnectCard">
-  <div class="announcement-connect-top"><div class="announcement-connect-icon" aria-hidden="true">♧</div><div><h3>Connect with Viro</h3><small>Official community connection</small></div></div>
+  <div class="announcement-connect-top"><div class="announcement-connect-icon" aria-hidden="true">＋</div><div><h3>Connect with Viro</h3><small>Official community connection</small></div></div>
   <p>Want to connect with Viro? Send a friend request and start a conversation.</p>
   <button class="announcement-connect-button" id="announcementAddViro" type="button">＋ Add Viro</button>
  </section>
@@ -2240,8 +2240,9 @@ function announcementActive(item){return item.is_published===true&&item.is_archi
 function announcementSetMessage(message){$auth('announcementAdminMessage').textContent=message||'';}
 function announcementShowPanel(show){$auth('announcementsPanel').hidden=!show;if(show){$auth('notificationsPanel').hidden=true;loadAnnouncements();announcementLoadFriendState();}}
 async function announcementLoadFriendState(){
- if(!currentUser)return;const uid=currentUser.id;
  const btn=$auth('announcementAddViro');if(!btn)return;
+ if(!currentUser){$auth('announcementConnectCard').hidden=false;btn.disabled=false;btn.dataset.state='signedout';btn.textContent='Log in to add Viro';return;}
+ const uid=currentUser.id;
  if(announcementIsAdmin()){$auth('announcementConnectCard').hidden=true;return;}
  $auth('announcementConnectCard').hidden=false;
  btn.disabled=true;btn.textContent='Checking status…';
@@ -2257,8 +2258,7 @@ async function announcementLoadFriendState(){
  btn.disabled=isFriend||outgoing;
 }
 async function announcementAddViro(){
- if(!currentUser)return;
- const btn=$auth('announcementAddViro');btn.disabled=true;
+ const btn=$auth('announcementAddViro');if(!currentUser){setAuthMode('login');openAuth();return;}btn.disabled=true;
  const state=btn.dataset.state||'none';
  const result=state==='incoming'
   ? await supabase.rpc('viro_respond_friend_request',{p_requester:VIRO_ADMIN_ID,p_accept:true})
@@ -2290,11 +2290,11 @@ function announcementRenderList(){
   const message=document.createElement('p');message.textContent=item.body;
   card.append(top,title,message);
   if(item.link_url){const link=document.createElement('a');link.href=item.link_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open link ↗';const actions=document.createElement('div');actions.className='announcement-card-actions';actions.append(link);card.append(actions);}
-  if(!read.read_at){const actions=document.createElement('div');actions.className='announcement-card-actions';const mark=document.createElement('button');mark.type='button';mark.textContent='Mark as read';mark.addEventListener('click',()=>announcementSaveReadState(item.id,{read_at:new Date().toISOString()}));actions.append(mark);card.append(actions);}
+  if(!read.read_at&&currentUser){const actions=document.createElement('div');actions.className='announcement-card-actions';const mark=document.createElement('button');mark.type='button';mark.textContent='Mark as read';mark.addEventListener('click',()=>announcementSaveReadState(item.id,{read_at:new Date().toISOString()}));actions.append(mark);card.append(actions);}
   list.append(card);
  });
  const unread=visible.filter(x=>!announcementReadMap.get(x.id)?.read_at).length;
- $auth('announcementBadge').textContent=unread>99?'99+':String(unread);$auth('announcementBadge').hidden=unread===0;
+ $auth('announcementBadge').textContent=unread>99?'99+':String(unread);$auth('announcementBadge').hidden=!currentUser||unread===0;
 }
 function announcementRenderAdmin(){
  const section=$auth('announcementAdmin');section.hidden=!announcementIsAdmin();if(!announcementIsAdmin())return;
@@ -2311,7 +2311,7 @@ function announcementRenderAdmin(){
  });
 }
 async function loadAnnouncements(){
- if(!currentUser)return;const uid=currentUser.id;
+ const uid=currentUser?.id||null;
  const admin=announcementIsAdmin();
  let query=supabase.from('viro_announcements').select('id,title,body,is_published,is_archived,type,published_at,expires_at,link_url,created_at,updated_at').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
  if(!admin)query=query.eq('is_published',true).eq('is_archived',false);
@@ -2319,7 +2319,7 @@ async function loadAnnouncements(){
  if(error){console.warn('Could not load announcements:',error.message);$auth('announcementsList').innerHTML='<div class="community-empty">Announcements are temporarily unavailable. Please try again later.</div>';return;}
  if(currentUser?.id!==uid)return;announcementRows=data||[];
  const ids=announcementRows.map(x=>x.id);
- const readResult=ids.length?await supabase.from('viro_announcement_reads').select('announcement_id,read_at,popup_dismissed_at,banner_dismissed_at').eq('user_id',currentUser.id).in('announcement_id',ids):{data:[],error:null};
+ const readResult=uid&&ids.length?await supabase.from('viro_announcement_reads').select('announcement_id,read_at,popup_dismissed_at,banner_dismissed_at').eq('user_id',uid).in('announcement_id',ids):{data:[],error:null};
  if(currentUser?.id!==uid)return;if(readResult.error)console.warn('Could not load announcement read states:',readResult.error.message);
  announcementReadMap=new Map((readResult.data||[]).map(x=>[x.announcement_id,x]));
  announcementRenderBanner();announcementRenderList();announcementRenderAdmin();announcementUpdatePopupQueue();
@@ -2334,6 +2334,7 @@ async function announcementSaveReadState(id,fields){
  if(currentUser?.id!==uid)return;announcementReadMap.set(id,row);announcementRenderBanner();announcementRenderList();announcementUpdatePopupQueue();
 }
 function announcementUpdatePopupQueue(){
+ if(!currentUser){announcementPopupQueue=[];return;}
  announcementPopupQueue=announcementRows.filter(x=>announcementActive(x)&&(x.type==='important'||x.type==='urgent')&&!announcementReadMap.get(x.id)?.read_at&&!announcementReadMap.get(x.id)?.popup_dismissed_at);
  if(!$auth('announcementPopup').hidden)return;
  if(announcementPopupQueue.length)announcementShowNextPopup();
@@ -2705,7 +2706,7 @@ function handleAuthRedirect(event,session){
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
- $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=!currentUser;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementBanner').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
+ $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
  initializedAuth=true;
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
@@ -2714,7 +2715,7 @@ async function renderAuth(user){
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
- if(!currentUser){window.viroSetSoundUser?.(null);stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();return;}
+ if(!currentUser){window.viroSetSoundUser?.(null);stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();loadAnnouncements();return;}
  profileMessage('Connecting your profile…');renderAchievements();
  const tasks=[
   ['study sync',async()=>{try{await loadUserStudyData(newId,generation,nextUser);}catch(e){if(generation===authGeneration){console.error('Study sync failed:',e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}throw e;}}],
