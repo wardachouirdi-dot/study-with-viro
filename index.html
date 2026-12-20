@@ -636,13 +636,13 @@ html[dir="rtl"] .announcements-panel{right:auto;left:max(16px,calc((100vw - 1040
   <label class="language-picker" aria-label="Language"><span>🌐</span><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
   <span class="auth-user" id="authUser"></span>
   <button class="auth-btn" id="profileJump" type="button">Profile</button>
-  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
+  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="announcementsButton" type="button" hidden>Announcements <span id="announcementBadge" hidden>0</span></button>
+  <button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
   <button class="auth-btn" id="authButton" type="button">Log in</button>
   <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
  </div>
 </header>
-<button class="auth-btn notification-button" id="announcementsButton" type="button" hidden>Announcements <span id="announcementBadge" hidden>0</span></button>
- <div class="notifications-panel" id="notificationsPanel" hidden><div class="notifications-panel-head"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all read</button></div><div class="notifications-list" id="notificationsList"><div class="community-empty">No notifications yet.</div></div></div>
+<div class="notifications-panel" id="notificationsPanel" hidden><div class="notifications-panel-head"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all read</button></div><div class="notifications-list" id="notificationsList"><div class="community-empty">No notifications yet.</div></div></div>
 <div class="announcement-banner" id="announcementBanner" hidden>
  <span class="announcement-banner-type" id="announcementBannerType">UPDATE</span>
  <button class="announcement-banner-open" id="announcementBannerOpen" type="button"><strong id="announcementBannerTitle">Announcement</strong><span id="announcementBannerText"></span></button>
@@ -2236,8 +2236,9 @@ let announcementRows=[],announcementReadMap=new Map(),announcementPopupQueue=[],
 const announcementTypeNames={general:'GENERAL',update:'UPDATE',important:'IMPORTANT',urgent:'URGENT'};
 function announcementIsAdmin(){return !!currentUser&&currentUser.id===VIRO_ADMIN_ID;}
 function announcementDate(value){if(!value)return '';try{return new Date(value).toLocaleString();}catch(e){return '';}}
+function announcementActive(item){return item.status==='published'&&(!item.expires_at||new Date(item.expires_at).getTime()>Date.now());}
 function announcementSetMessage(message){$auth('announcementAdminMessage').textContent=message||'';}
-function announcementShowPanel(show){$auth('announcementsPanel').hidden=!show;if(show){$auth('notificationsPanel').hidden=true;loadAnnouncements();}}
+function announcementShowPanel(show){$auth('announcementsPanel').hidden=!show;if(show){$auth('notificationsPanel').hidden=true;loadAnnouncements();announcementLoadFriendState();}}
 async function announcementLoadFriendState(){
  if(!currentUser)return;
  const btn=$auth('announcementAddViro');if(!btn)return;
@@ -2263,22 +2264,21 @@ async function announcementAddViro(){
   ? await supabase.rpc('viro_respond_friend_request',{p_requester:VIRO_ADMIN_ID,p_accept:true})
   : await supabase.rpc('viro_send_friend_request',{p_target_user:VIRO_ADMIN_ID});
  if(result.error){btn.disabled=false;btn.textContent=result.error.message||'Could not send request';return;}
- await announcementLoadFriendState();
 }
+
 function announcementRenderBanner(){
  const banner=$auth('announcementBanner');
- const latest=announcementRows.find(x=>x.status==='published'&&!announcementReadMap.get(x.id)?.banner_dismissed_at);
+ const latest=announcementRows.find(x=>announcementActive(x)&&!announcementReadMap.get(x.id)?.banner_dismissed_at);
  if(!latest){banner.hidden=true;return;}
  banner.hidden=false;
  $auth('announcementBannerType').textContent=announcementTypeNames[latest.type]||'ANNOUNCEMENT';
  $auth('announcementBannerTitle').textContent=latest.title;
  $auth('announcementBannerText').textContent=latest.message.replace(/\s+/g,' ').slice(0,150);
- $auth('announcementBannerOpen').onclick=()=>{announcementShowPanel(true);};
  $auth('announcementBannerDismiss').onclick=async()=>{banner.hidden=true;await announcementSaveReadState(latest.id,{banner_dismissed_at:new Date().toISOString()});};
 }
 function announcementRenderList(){
  const list=$auth('announcementsList');list.innerHTML='';
- const visible=announcementRows.filter(x=>x.status==='published');
+ const visible=announcementRows.filter(announcementActive);
  if(!visible.length){list.innerHTML='<div class="community-empty">No announcements yet.</div>';}
  visible.forEach(item=>{
   const read=announcementReadMap.get(item.id)||{};
@@ -2334,7 +2334,7 @@ async function announcementSaveReadState(id,fields){
  announcementReadMap.set(id,row);announcementRenderBanner();announcementRenderList();announcementUpdatePopupQueue();
 }
 function announcementUpdatePopupQueue(){
- announcementPopupQueue=announcementRows.filter(x=>x.status==='published'&&(x.type==='important'||x.type==='urgent')&&!announcementReadMap.get(x.id)?.read_at&&!announcementReadMap.get(x.id)?.popup_dismissed_at);
+ announcementPopupQueue=announcementRows.filter(x=>announcementActive(x)&&(x.type==='important'||x.type==='urgent')&&!announcementReadMap.get(x.id)?.read_at&&!announcementReadMap.get(x.id)?.popup_dismissed_at);
  if(!$auth('announcementPopup').hidden)return;
  if(announcementPopupQueue.length)announcementShowNextPopup();
 }
@@ -2351,7 +2351,6 @@ async function announcementDismissPopup(markRead){
  if(markRead)fields.read_at=new Date().toISOString();
  $auth('announcementPopup').hidden=true;announcementPopupCurrent=null;
  await announcementSaveReadState(item.id,fields);
- if(announcementPopupQueue.length)announcementShowNextPopup();
 }
 function announcementFormReset(){
  announcementEditingId=null;$auth('announcementForm').reset();$auth('announcementForm').hidden=true;
