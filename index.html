@@ -2068,8 +2068,11 @@ async function flushFocusOutbox(uid=currentUser?.id){
 async function syncChange(d,uid){
  if(d?.type==='session'&&d.record){
   window.viroQueueFocusSession?.(d.record);
-  if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for connection');return;}
+  if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for Supabase connection');const status=$auth('focusMessage');if(status)status.textContent='Session is safe on this device and will sync when Supabase is reachable.';return;}
   await flushFocusOutbox(uid);
+  const stillPending=(window.viroGetPendingFocusSessions?.()||[]).some(x=>x?.sessionId===d.record.sessionId);
+  const focusStatus=$auth('focusMessage');
+  if(focusStatus)focusStatus.textContent=stillPending?'Session is saved on this device but is not yet confirmed in Supabase. Sync will retry automatically.':'Session saved to Supabase. Statistics and Ranking have been refreshed.';
   if(currentUser?.id===uid){
    rankingStatsCacheKey='';rankingStatsLastFetch=0;rankingStatsTotals=null;
    await refreshRankingStatistics(true);
