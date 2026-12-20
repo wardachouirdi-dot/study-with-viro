@@ -914,7 +914,7 @@ function refreshSpecialWindow(){
 }
 let selected=null, busy=false, currentResult=null, canRedraw=false, deckValues=[], deckStarted=false;
 const $=id=>document.getElementById(id);
-function save(){try{let persisted=data;if(window.viroCloudUserId&&activeStorageKey===KEY+'_user_'+window.viroCloudUserId){persisted={...data,sessionHistory:[]};if(data.focusSession?.status==='completed'&&!(data.focusSyncOutbox||[]).some(x=>x?.sessionId===data.focusSession.sessionId))persisted.focusSession=null;}localStorage.setItem(activeStorageKey,JSON.stringify(persisted));}catch(e){console.error('Local save failed',e);}}
+function save(){try{let persisted=data;if(window.viroCloudUserId&&activeStorageKey===KEY+'_user_'+window.viroCloudUserId){const cloudIds=window.viroCloudSessionIds instanceof Set?window.viroCloudSessionIds:new Set();persisted={...data,sessionHistory:(data.sessionHistory||[]).filter(x=>!cloudIds.has(x?.sessionId))};if(data.focusSession?.status==='completed'&&cloudIds.has(data.focusSession.sessionId))persisted.focusSession=null;}localStorage.setItem(activeStorageKey,JSON.stringify(persisted));}catch(e){console.error('Local save failed',e);}}
 
 const FOCUS_SOUNDS=[['rain','Rain','🌧️','Soft steady rainfall'],['ocean','Ocean Waves','🌊','Slow rolling waves'],['birds','Forest Birds','🐦','Birdsong in a quiet forest'],['coffee','Coffee Shop','☕','Gentle café ambience'],['fire','Fireplace','🔥','Warm crackling fire'],['white','White Noise','▫️','Even broadband noise'],['brown','Brown Noise','🟤','Deep, soft noise'],['wind','Wind','🍃','A calm breeze through trees'],['thunder','Thunderstorm','⛈️','Rain with distant low thunder']].map(([id,name,icon,desc])=>({id,name,icon,desc}));
 let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},soundPrefsKey='viroFocusSounds_guest',audioCtx=null,audioMaster=null,whiteNoise=null;const soundBuffers=new Map(),playingSounds=new Map(),pendingSounds=new Set();let pausedByFocus=false,soundGeneration=0;
@@ -1125,7 +1125,7 @@ function queueFocusSessionForSync(record){
 }
 window.viroQueueFocusSession=queueFocusSessionForSync;
 window.viroGetPendingFocusSessions=()=>Array.isArray(data.focusSyncOutbox)?data.focusSyncOutbox.slice():[];
-window.viroAckFocusSessionSync=sessionId=>{data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>x?.sessionId!==sessionId);save();};
+window.viroAckFocusSessionSync=sessionId=>{data.focusSyncOutbox=(data.focusSyncOutbox||[]).filter(x=>x?.sessionId!==sessionId);if(!(window.viroCloudSessionIds instanceof Set))window.viroCloudSessionIds=new Set();window.viroCloudSessionIds.add(sessionId);save();};
 function stopFocusCloudHeartbeat(){if(focusCloudHeartbeat){clearInterval(focusCloudHeartbeat);focusCloudHeartbeat=null;}}
 // Personal focus sessions are synced once, after End Session; no heartbeat writes.
 function startFocusCloudHeartbeat(){stopFocusCloudHeartbeat();}
@@ -2020,6 +2020,7 @@ async function loadUserStudyData(uid,generation,user){
  const localCardDraws=(localCloudData.cardHistory||[]).slice();
  const sessions=(r.data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cloudSessionIds=new Set(sessions.map(x=>x.sessionId));
+ window.viroCloudSessionIds=cloudSessionIds;
  localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
  const cloudCardDraws=(cardSyncReady?(c.data||[]).filter(x=>!revokedCardDrawIds.has(x.draw_id)):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return {drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special};});
  const cardIds=new Set(cloudCardDraws.map(x=>x.drawId));
@@ -2553,6 +2554,7 @@ async function renderAuth(user){
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
  if(oldId!==newId){rankingStatsTotals=null;rankingStatsCacheKey='';rankingStatsLastFetch=0;rankingStatsLoadingKey='';window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId);
+ window.viroCloudSessionIds=new Set();
  window.viroCloudUserId=newId;
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
