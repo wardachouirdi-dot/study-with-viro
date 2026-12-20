@@ -21,7 +21,8 @@ begin
      or has_table_privilege('anon','public.viro_announcements','INSERT')
      or has_table_privilege('anon','public.viro_announcements','UPDATE')
      or has_table_privilege('anon','public.viro_announcements','DELETE')
-     or has_table_privilege('anon','public.viro_announcements','TRUNCATE') then
+     or has_table_privilege('anon','public.viro_announcements','TRUNCATE')
+     or has_table_privilege('authenticated','public.viro_announcements','TRUNCATE') then
     raise exception 'SECURITY REGRESSION: anonymous announcement table grants are too broad';
   end if;
 
@@ -45,8 +46,23 @@ begin
     where schemaname='public' and tablename='viro_announcements'
       and policyname='Only Viro can publish announcements' and cmd='INSERT'
       and with_check like '%144a1669-c757-45b1-b1fe-c41c70de2eec%'
+  ) or not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='viro_announcements'
+      and policyname='Only Viro can update announcements' and cmd='UPDATE'
+      and qual like '%144a1669-c757-45b1-b1fe-c41c70de2eec%'
+  ) or not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='viro_announcements'
+      and policyname='Only Viro can delete announcements' and cmd='DELETE'
+      and qual like '%144a1669-c757-45b1-b1fe-c41c70de2eec%'
   ) then
-    raise exception 'SECURITY REGRESSION: announcement INSERT is not restricted to Viro';
+    raise exception 'SECURITY REGRESSION: announcement writes are not restricted to Viro';
+  end if;
+
+  if has_table_privilege('anon','public.viro_announcement_reads','SELECT')
+     or has_table_privilege('authenticated','public.viro_announcement_reads','DELETE') then
+    raise exception 'SECURITY REGRESSION: announcement read-state grants are too broad';
   end if;
 
   if not exists (
