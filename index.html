@@ -1204,8 +1204,12 @@ function renderFocus(){
  $('endFocus').hidden=s.status==='completed';
  const completed=s.status==='completed';
  $('nextSessionGroup').hidden=!completed;
+ $('nextSessionGroup').style.display=completed?'flex':'none';
  $('nextSessionPicker').hidden=!completed;
+ $('nextSessionPicker').style.display=completed?'block':'none';
  $('startNextSession').hidden=!completed;
+ $('startNextSession').style.display=completed?'inline-flex':'none';
+ $('startNextSession').textContent='Start session · ابدأ الدراسة';
  $('startNextSession').disabled=!completed;
  if(remaining===0&&s.status==='running')$('focusMessage').textContent='Goal time reached. End the session when you are ready; extra time stays local until then.';
  else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
