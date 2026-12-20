@@ -2324,7 +2324,6 @@ async function loadAnnouncements(){
  if(currentUser?.id!==uid)return;if(readResult.error)console.warn('Could not load announcement read states:',readResult.error.message);
  announcementReadMap=new Map((readResult.data||[]).map(x=>[x.announcement_id,x]));
  announcementRenderBanner();announcementRenderList();announcementRenderAdmin();announcementUpdatePopupQueue();
- await announcementLoadFriendState();
 }
 async function announcementSaveReadState(id,fields){
  if(!currentUser)return;const uid=currentUser.id;
