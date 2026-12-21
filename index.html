@@ -1781,6 +1781,13 @@ const reverse={};
   m=key.match(/^Daily goal completed by (.+) \((.+) studied\)\.$/);if(m)return lang==='fr'?'Objectif quotidien atteint par '+m[1]+' ('+m[2]+' étudiées).':'أكمل '+m[1]+' الهدف اليومي ('+m[2]+' من الدراسة).';
   let dm=key.match(/^(\\d+) days$/);if(dm)return lang==='fr'?dm[1]+' jours':dm[1]+' أيام';
   dm=key.match(/^(\\d+) members?$/);if(dm)return lang==='fr'?dm[1]+' membres':dm[1]+' أعضاء';
+  let m=key.match(/^Unlocked · (.+)$/);if(m)return (lang==='fr'?'Débloqué · ':'تم الفتح · ')+m[1];
+  m=key.match(/^Locked · (.+)$/);if(m)return (lang==='fr'?'Verrouillé · ':'مغلق · ')+fromEnglish(m[1],lang);
+  m=key.match(/^Achievement unlocked · (.+)$/);if(m)return (lang==='fr'?'Succès débloqué · ':'تم فتح الإنجاز · ')+fromEnglish(m[1],lang);
+  m=key.match(/^(\\d+) \/ (\\d+) unlocked$/);if(m)return lang==='fr'?m[1]+' / '+m[2]+' débloqués':m[1]+' / '+m[2]+' مفتوحة';
+  m=key.match(/^(\\d+) days$/);if(m)return lang==='fr'?m[1]+' jours':m[1]+' أيام';
+  m=key.match(/^(\\d+) members?$/);if(m)return lang==='fr'?m[1]+' membres':m[1]+' أعضاء';
+  m=key.match(/^(\\d+) room\\(s\\) available\\.$/);if(m)return lang==='fr'?m[1]+' salle(s) disponible(s).':m[1]+' غرفة متاحة.';
   return dictionaries[lang][key]||key;
  }
  function translateValue(value){return fromEnglish(toEnglish(value),current);}
