@@ -66,6 +66,7 @@ revoke truncate, references, trigger
   on public.viro_announcements from authenticated;
 
 grant select, insert, update on public.viro_announcement_reads to authenticated;
+revoke delete, truncate, references, trigger on public.viro_announcement_reads from authenticated;
 revoke all on public.viro_announcement_reads from public, anon;
 
 drop policy if exists "Users can read own announcement states"
