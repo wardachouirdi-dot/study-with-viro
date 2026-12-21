@@ -565,6 +565,68 @@ input[type=range]{accent-color:#f47735;cursor:pointer}
 .rule-new-badge{display:inline-flex;vertical-align:middle;align-items:center;margin-left:6px;padding:3px 7px;border-radius:999px;background:linear-gradient(135deg,#ff9b4a,#f47735);color:#fff;font-size:8px;font-weight:950;letter-spacing:.7px;line-height:1.3;box-shadow:0 2px 6px #e8793630}
 html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
 @media(max-width:560px){.focus-start-btn{width:max-content;max-width:100%;margin-left:auto;margin-right:auto}}
+
+/* Announcements — muted sage palette matched to the existing warm neutral theme */
+.announcement-banner{display:flex;align-items:center;gap:12px;margin:-10px 0 18px;padding:12px 14px;background:#e8eee6;border:1px solid #cbd8c8;border-radius:15px;color:#425643;box-shadow:0 5px 18px #3442380d}
+.announcement-banner[hidden],.announcements-panel[hidden],.announcement-popup-backdrop[hidden]{display:none}
+.announcement-banner-open{flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;padding:0}
+.announcement-banner-open strong{display:block;font-size:12px;margin-bottom:3px}
+.announcement-banner-open span{display:block;font-size:11px;line-height:1.4;color:#647563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.announcement-banner-type{flex:none;border-radius:999px;padding:5px 8px;background:#d7e3d4;color:#526b51;font-size:9px;font-weight:900;letter-spacing:.04em}
+.announcement-banner-dismiss{border:0;background:transparent;color:#647563;font-size:18px;cursor:pointer;padding:3px 5px}
+.announcements-panel{position:fixed;top:78px;right:max(16px,calc((100vw - 1040px)/2 + 20px));z-index:125;width:min(440px,calc(100vw - 32px));max-height:min(78vh,680px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:14px;box-shadow:0 18px 48px #26342d2b}
+html[dir="rtl"] .announcements-panel{right:auto;left:max(16px,calc((100vw - 1040px)/2 + 20px))}
+html[dir="rtl"] .announcement-banner-open{text-align:right}
+.announcements-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 12px}
+.announcements-head h2{margin:0;font-size:17px}
+.announcements-close{border:1px solid var(--line);background:#fffefa;color:var(--muted);border-radius:9px;padding:5px 9px;cursor:pointer}
+.announcement-connect-card{padding:14px;margin-bottom:14px;background:#e8eee6;border:1px solid #cbd8c8;border-radius:15px;color:#425643}
+.announcement-connect-top{display:flex;align-items:center;gap:10px}
+.announcement-connect-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#d7e3d4;color:#526b51;font-size:19px}
+.announcement-connect-card h3{font-size:14px;margin:0 0 3px;color:#425643}
+.announcement-connect-card p{font-size:11px;line-height:1.5;color:#647563;margin:9px 0 11px}
+.announcement-connect-button{width:100%;border:1px solid #71896f;border-radius:11px;padding:10px 12px;background:#839b80;color:#fff;font-weight:850;font-size:12px;cursor:pointer}
+.announcement-connect-button:disabled{opacity:.75;cursor:default}
+.announcement-section-label{font-size:10px;letter-spacing:.08em;font-weight:900;color:var(--muted);margin:13px 2px 8px}
+.announcement-list{display:grid;gap:9px}
+.announcement-card{border:1px solid #e5e8e1;border-radius:13px;padding:12px;background:#fffefa}
+.announcement-card.unread{border-color:#c3d2c0;background:#fbfdf9}
+.announcement-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.announcement-type{font-size:9px;font-weight:900;letter-spacing:.05em;border-radius:999px;padding:5px 8px;background:#edf0e9;color:#65745f}
+.announcement-type.update{background:#e8eee6;color:#536d52}
+.announcement-type.important{background:#f7eadb;color:#956d48}
+.announcement-type.urgent{background:#f7e8e4;color:#9b5d50}
+.announcement-card h3{font-size:13px;margin:0 0 6px;color:var(--ink)}
+.announcement-card p{font-size:11px;line-height:1.55;color:#626b64;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+.announcement-card small{font-size:10px;color:var(--muted)}
+.announcement-card-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+.announcement-card-actions button,.announcement-card-actions a{border:1px solid #dfe5dc;border-radius:9px;padding:7px 9px;background:#f6f8f3;color:#536b52;font-size:10px;font-weight:800;text-decoration:none;cursor:pointer}
+.announcement-admin{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+.announcement-admin-toggle{border:1px solid #cbd8c8;background:#e8eee6;color:#526b51;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:850;cursor:pointer}
+.announcement-admin-form{display:grid;gap:8px;margin:10px 0;padding:12px;background:#fbfcf8;border:1px solid var(--line);border-radius:13px}
+.announcement-admin-form[hidden]{display:none}
+.announcement-admin-form label{display:grid;gap:4px;font-size:10px;font-weight:800;color:var(--muted)}
+.announcement-admin-form input,.announcement-admin-form textarea,.announcement-admin-form select{width:100%;border:1px solid var(--line);border-radius:9px;background:#fffefa;padding:9px;color:var(--ink);font:inherit;font-size:12px}
+.announcement-admin-form textarea{min-height:100px;resize:vertical}
+.announcement-admin-actions{display:flex;gap:7px;flex-wrap:wrap}
+.announcement-admin-actions button{border:0;border-radius:9px;padding:9px 11px;background:#839b80;color:#fff;font-size:10px;font-weight:850;cursor:pointer}
+.announcement-admin-actions button.secondary{background:#f1e8df;color:#80664f;border:1px solid #eadbcd}
+.announcement-admin-list{display:grid;gap:7px;margin-top:10px}
+.announcement-admin-row{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fffefa}
+.announcement-admin-row strong{font-size:11px;flex:1;min-width:0;overflow-wrap:anywhere}
+.announcement-admin-row small{font-size:9px;color:var(--muted)}
+.announcement-admin-row button{border:1px solid var(--line);border-radius:8px;background:#f8f8f4;color:#59685a;padding:6px 7px;font-size:9px;font-weight:800;cursor:pointer}
+.announcement-status{font-size:9px;font-weight:900;text-transform:uppercase;color:#6e806b}
+.announcement-message{font-size:10px;min-height:14px;color:var(--muted)}
+.announcement-popup-backdrop{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;padding:18px;background:#20272088}
+.announcement-popup{width:min(430px,100%);max-height:80vh;overflow:auto;padding:21px;background:var(--paper);border:1px solid #d9e2d6;border-radius:20px;box-shadow:0 24px 70px #18221b55}
+.announcement-popup h2{font-size:19px;margin:12px 0 9px}
+.announcement-popup p{font-size:13px;line-height:1.65;color:#5e685f;white-space:pre-wrap;overflow-wrap:anywhere}
+.announcement-popup-actions{display:flex;gap:8px;margin-top:17px}
+.announcement-popup-actions button{flex:1;border:0;border-radius:10px;padding:11px;background:#839b80;color:#fff;font-weight:850;font-size:11px;cursor:pointer}
+.announcement-popup-actions button.secondary{background:#f1e8df;color:#80664f;border:1px solid #eadbcd}
+@media(max-width:520px){.announcement-banner{margin:0 0 14px;padding:10px}.announcements-panel{top:12px;right:10px;left:10px;width:auto;max-height:86vh}.announcement-popup{padding:17px}}
+
 </style>
 </head>
 <body data-active-page="home">
@@ -575,12 +637,53 @@ html[dir=rtl] .rule-new-badge{margin-left:0;margin-right:6px}
   <label class="language-picker" aria-label="Language"><span>🌐</span><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
   <span class="auth-user" id="authUser"></span>
   <button class="auth-btn" id="profileJump" type="button">Profile</button>
-  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
+  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="announcementsButton" type="button">Announcements <span id="announcementBadge" hidden>0</span></button>
+  <button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
   <button class="auth-btn" id="authButton" type="button">Log in</button>
   <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
  </div>
 </header>
 <div class="notifications-panel" id="notificationsPanel" hidden><div class="notifications-panel-head"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all read</button></div><div class="notifications-list" id="notificationsList"><div class="community-empty">No notifications yet.</div></div></div>
+<div class="announcement-banner" id="announcementBanner" hidden>
+ <span class="announcement-banner-type" id="announcementBannerType">UPDATE</span>
+ <button class="announcement-banner-open" id="announcementBannerOpen" type="button"><strong id="announcementBannerTitle">Announcement</strong><span id="announcementBannerText"></span></button>
+ <button class="announcement-banner-dismiss" id="announcementBannerDismiss" type="button" aria-label="Dismiss announcement">×</button>
+</div>
+<div class="announcements-panel" id="announcementsPanel" hidden>
+ <div class="announcements-head"><h2>Announcement Center</h2><button class="announcements-close" id="announcementsClose" type="button">Close</button></div>
+ <section class="announcement-connect-card" id="announcementConnectCard">
+  <div class="announcement-connect-top"><div class="announcement-connect-icon" aria-hidden="true">＋</div><div><h3>Connect with Viro</h3><small>Official community connection</small></div></div>
+  <p>Want to connect with Viro? Send a friend request and start a conversation.</p>
+  <button class="announcement-connect-button" id="announcementAddViro" type="button">＋ Add Viro</button>
+ </section>
+ <div class="announcement-section-label">LATEST ANNOUNCEMENTS</div>
+ <div class="announcement-list" id="announcementsList"><div class="community-empty">No announcements yet.</div></div>
+ <section class="announcement-admin" id="announcementAdmin" hidden>
+  <div class="announcement-section-label">VIRO ADMINISTRATION</div>
+  <button class="announcement-admin-toggle" id="announcementCreateToggle" type="button">＋ Create announcement</button>
+  <form class="announcement-admin-form" id="announcementForm" hidden>
+   <label>Title<input id="announcementTitleInput" maxlength="120" required placeholder="Announcement title"></label>
+   <label>Message<textarea id="announcementMessageInput" maxlength="5000" required placeholder="Write your announcement..."></textarea></label>
+   <label>Type<select id="announcementTypeInput"><option value="general">General</option><option value="update">Update</option><option value="important">Important</option><option value="urgent">Urgent</option></select></label>
+   <label>Optional link<input id="announcementLinkInput" type="url" maxlength="2048" placeholder="https://..."></label>
+   <label>Expiration date (optional)<input id="announcementExpiryInput" type="datetime-local"></label>
+   <div class="announcement-admin-actions"><button type="submit" value="published" id="announcementPublishButton">Publish</button><button type="submit" value="draft" class="secondary" id="announcementDraftButton">Save draft</button><button type="button" value="cancel" class="secondary" id="announcementCancelButton">Cancel</button></div>
+  </form>
+  <div class="announcement-message" id="announcementAdminMessage" aria-live="polite"></div>
+  <div class="announcement-section-label">MANAGE ANNOUNCEMENTS</div>
+  <div class="announcement-admin-list" id="announcementAdminList"></div>
+ </section>
+</div>
+<div class="announcement-popup-backdrop" id="announcementPopup" hidden>
+ <section class="announcement-popup" role="dialog" aria-modal="true" aria-labelledby="announcementPopupTitle">
+  <span class="announcement-type important" id="announcementPopupType">IMPORTANT</span>
+  <h2 id="announcementPopupTitle"></h2>
+  <p id="announcementPopupMessage"></p>
+  <div class="announcement-popup-actions"><button type="button" id="announcementPopupRead">Read announcement</button><button type="button" class="secondary" id="announcementPopupDismiss">Dismiss</button></div>
+ </section>
+</div>
+
+
 <section class="intro nav-page" data-nav-page="home">
  <h1>Choose your card</h1>
  <p class="trans">اختر بطاقتك</p>
@@ -2128,6 +2231,173 @@ document.addEventListener('click',e=>{
  if(!$auth('notificationsPanel').hidden&&!$auth('notificationsPanel').contains(e.target)&&!$auth('notificationsButton').contains(e.target))$auth('notificationsPanel').hidden=true;
 });
 
+
+const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
+let announcementRows=[],announcementReadMap=new Map(),announcementPopupQueue=[],announcementEditingId=null,announcementPopupCurrent=null;
+const announcementTypeNames={general:'GENERAL',update:'UPDATE',important:'IMPORTANT',urgent:'URGENT'};
+function announcementIsAdmin(){return !!currentUser&&currentUser.id===VIRO_ADMIN_ID;}
+function announcementDate(value){if(!value)return '';try{return new Date(value).toLocaleString();}catch(e){return '';}}
+function announcementActive(item){return item.is_published===true&&item.is_archived!==true&&(!item.expires_at||new Date(item.expires_at).getTime()>Date.now());}
+function announcementSetMessage(message){$auth('announcementAdminMessage').textContent=message||'';}
+function announcementShowPanel(show){$auth('announcementsPanel').hidden=!show;if(show){$auth('notificationsPanel').hidden=true;loadAnnouncements();announcementLoadFriendState();}}
+async function announcementLoadFriendState(){
+ const btn=$auth('announcementAddViro');if(!btn)return;
+ if(!currentUser){$auth('announcementConnectCard').hidden=false;btn.disabled=false;btn.dataset.state='signedout';btn.textContent='Log in to add Viro';return;}
+ const uid=currentUser.id;
+ if(announcementIsAdmin()){$auth('announcementConnectCard').hidden=true;return;}
+ $auth('announcementConnectCard').hidden=false;
+ btn.disabled=true;btn.textContent='Checking status…';
+ const [friends,requests]=await Promise.all([supabase.rpc('viro_list_friends'),supabase.rpc('viro_list_friend_requests')]);
+ if(currentUser?.id!==uid)return;
+ if(friends.error||requests.error){btn.disabled=false;btn.textContent='＋ Add Viro';return;}
+ const isFriend=(friends.data||[]).some(x=>x.user_id===VIRO_ADMIN_ID);
+ const incoming=(requests.data||[]).some(x=>x.direction==='incoming'&&x.user_id===VIRO_ADMIN_ID);
+ const outgoing=(requests.data||[]).some(x=>x.direction==='outgoing'&&x.user_id===VIRO_ADMIN_ID);
+ btn.disabled=isFriend||outgoing;
+ btn.dataset.state=isFriend?'friends':outgoing?'pending':incoming?'incoming':'none';
+ btn.textContent=isFriend?'✓ Friends':outgoing?'Request Sent':incoming?'Accept Viro’s Request':'＋ Add Viro';
+ btn.disabled=isFriend||outgoing;
+}
+async function announcementAddViro(){
+ const btn=$auth('announcementAddViro');if(!currentUser){setAuthMode('login');openAuth();return;}btn.disabled=true;
+ const state=btn.dataset.state||'none';
+ const result=state==='incoming'
+  ? await supabase.rpc('viro_respond_friend_request',{p_requester:VIRO_ADMIN_ID,p_accept:true})
+  : await supabase.rpc('viro_send_friend_request',{p_target_user:VIRO_ADMIN_ID});
+ if(result.error){await announcementLoadFriendState();if(btn.dataset.state==='none'){btn.disabled=false;btn.textContent=result.error.message||'Could not send request';}return;}
+ await announcementLoadFriendState();await loadFriends();
+}
+
+function announcementRenderBanner(){
+ const banner=$auth('announcementBanner');
+ const latest=announcementRows.find(x=>announcementActive(x)&&!announcementReadMap.get(x.id)?.banner_dismissed_at);
+ if(!latest){banner.hidden=true;return;}
+ banner.hidden=false;
+ $auth('announcementBannerType').textContent=announcementTypeNames[latest.type]||'ANNOUNCEMENT';
+ $auth('announcementBannerTitle').textContent=latest.title;
+ $auth('announcementBannerText').textContent=latest.body.replace(/\s+/g,' ').slice(0,150);
+ $auth('announcementBannerDismiss').onclick=async()=>{banner.hidden=true;await announcementSaveReadState(latest.id,{banner_dismissed_at:new Date().toISOString()});};
+}
+function announcementRenderList(){
+ const list=$auth('announcementsList');list.innerHTML='';
+ const visible=announcementRows.filter(announcementActive);
+ if(!visible.length){list.innerHTML='<div class="community-empty">No announcements yet.</div>';}
+ visible.forEach(item=>{
+  const read=announcementReadMap.get(item.id)||{};
+  const card=document.createElement('article');card.className='announcement-card'+(currentUser&&!read.read_at?' unread':'');
+  const top=document.createElement('div');top.className='announcement-card-top';
+  const type=document.createElement('span');type.className='announcement-type '+item.type;type.textContent=announcementTypeNames[item.type]||'ANNOUNCEMENT';
+  const date=document.createElement('small');date.textContent=announcementDate(item.published_at||item.created_at);top.append(type,date);
+  const title=document.createElement('h3');title.textContent=item.title;
+  const message=document.createElement('p');message.textContent=item.body;
+  card.append(top,title,message);
+  if(item.link_url){const link=document.createElement('a');link.href=item.link_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open link ↗';const actions=document.createElement('div');actions.className='announcement-card-actions';actions.append(link);card.append(actions);}
+  if(!read.read_at&&currentUser){const actions=document.createElement('div');actions.className='announcement-card-actions';const mark=document.createElement('button');mark.type='button';mark.textContent='Mark as read';mark.addEventListener('click',()=>announcementSaveReadState(item.id,{read_at:new Date().toISOString()}));actions.append(mark);card.append(actions);}
+  list.append(card);
+ });
+ const unread=visible.filter(x=>!announcementReadMap.get(x.id)?.read_at).length;
+ $auth('announcementBadge').textContent=unread>99?'99+':String(unread);$auth('announcementBadge').hidden=!currentUser||unread===0;
+}
+function announcementRenderAdmin(){
+ const section=$auth('announcementAdmin');section.hidden=!announcementIsAdmin();if(!announcementIsAdmin())return;
+ const list=$auth('announcementAdminList');list.innerHTML='';
+ if(!announcementRows.length){list.innerHTML='<div class="community-empty">No announcements created yet.</div>';return;}
+ announcementRows.forEach(item=>{
+  const row=document.createElement('div');row.className='announcement-admin-row';
+  const title=document.createElement('strong');title.textContent=item.title;
+  const status=document.createElement('small');status.className='announcement-status';status.textContent=item.is_archived?'archived':item.is_published?'published':'draft';
+  const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>announcementEdit(item));
+  const archive=document.createElement('button');archive.type='button';archive.textContent=item.is_archived?'Republish':'Archive';archive.addEventListener('click',()=>announcementUpdateStatus(item.id,item.is_archived?'published':'archived'));
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.addEventListener('click',()=>announcementDelete(item.id));
+  row.append(title,status,edit,archive,remove);list.append(row);
+ });
+}
+async function loadAnnouncements(){
+ const uid=currentUser?.id||null;
+ const admin=announcementIsAdmin();
+ let query=supabase.from('viro_announcements').select('id,title,body,is_published,is_archived,type,published_at,expires_at,link_url,created_at,updated_at').order('published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false});
+ if(!admin)query=query.eq('is_published',true).eq('is_archived',false);
+ const {data,error}=await query;
+ if(error){console.warn('Could not load announcements:',error.message);$auth('announcementsList').innerHTML='<div class="community-empty">Announcements are temporarily unavailable. Please try again later.</div>';return;}
+ if(currentUser?.id!==uid)return;announcementRows=data||[];
+ const ids=announcementRows.map(x=>x.id);
+ const readResult=uid&&ids.length?await supabase.from('viro_announcement_reads').select('announcement_id,read_at,popup_dismissed_at,banner_dismissed_at').eq('user_id',uid).in('announcement_id',ids):{data:[],error:null};
+ if(currentUser?.id!==uid)return;if(readResult.error)console.warn('Could not load announcement read states:',readResult.error.message);
+ announcementReadMap=new Map((readResult.data||[]).map(x=>[x.announcement_id,x]));
+ announcementRenderBanner();announcementRenderList();announcementRenderAdmin();announcementUpdatePopupQueue();
+}
+async function announcementSaveReadState(id,fields){
+ if(!currentUser)return;const uid=currentUser.id;
+ const existing=announcementReadMap.get(id)||{};
+ const row={announcement_id:id,user_id:currentUser.id,...existing,...fields};
+ const {error}=await supabase.from('viro_announcement_reads').upsert(row,{onConflict:'announcement_id,user_id'});
+ if(error){console.warn('Could not update announcement read state:',error.message);return;}
+ if(currentUser?.id!==uid)return;announcementReadMap.set(id,row);announcementRenderBanner();announcementRenderList();announcementUpdatePopupQueue();
+}
+function announcementUpdatePopupQueue(){
+ if(!currentUser){announcementPopupQueue=[];return;}
+ announcementPopupQueue=announcementRows.filter(x=>announcementActive(x)&&(x.type==='important'||x.type==='urgent')&&!announcementReadMap.get(x.id)?.read_at&&!announcementReadMap.get(x.id)?.popup_dismissed_at);
+ if(!$auth('announcementPopup').hidden)return;
+ if(announcementPopupQueue.length)announcementShowNextPopup();
+}
+function announcementShowNextPopup(){
+ if(!announcementPopupQueue.length||!currentUser)return;
+ const item=announcementPopupQueue.shift();announcementPopupCurrent=item;
+ $auth('announcementPopupType').textContent=announcementTypeNames[item.type]||'IMPORTANT';
+ $auth('announcementPopupTitle').textContent=item.title;$auth('announcementPopupMessage').textContent=item.body;
+ $auth('announcementPopup').hidden=false;
+}
+async function announcementDismissPopup(markRead){
+ const item=announcementPopupCurrent;if(!item)return;
+ const fields={popup_dismissed_at:new Date().toISOString()};
+ if(markRead)fields.read_at=new Date().toISOString();
+ $auth('announcementPopup').hidden=true;announcementPopupCurrent=null;
+ await announcementSaveReadState(item.id,fields);
+}
+function announcementFormReset(){
+ announcementEditingId=null;$auth('announcementForm').reset();$auth('announcementForm').hidden=true;
+ $auth('announcementPublishButton').textContent='Publish';$auth('announcementDraftButton').textContent='Save draft';announcementSetMessage('');
+}
+function announcementEdit(item){
+ announcementEditingId=item.id;$auth('announcementTitleInput').value=item.title;$auth('announcementMessageInput').value=item.body;$auth('announcementTypeInput').value=item.type;
+ $auth('announcementLinkInput').value=item.link_url||'';
+ $auth('announcementExpiryInput').value=item.expires_at?new Date(item.expires_at).toISOString().slice(0,16):'';
+ $auth('announcementForm').hidden=false;$auth('announcementTitleInput').focus();
+}
+async function announcementUpdateStatus(id,status){
+ const {error}=await supabase.from('viro_announcements').update(status==='archived'?{is_archived:true,is_published:false,updated_at:new Date().toISOString()}:{is_archived:false,is_published:true,published_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){announcementSetMessage(error.message);return;}await loadAnnouncements();
+}
+async function announcementDelete(id){
+ if(!window.confirm('Delete this announcement permanently?'))return;
+ const {error}=await supabase.from('viro_announcements').delete().eq('id',id);
+ if(error){announcementSetMessage(error.message);return;}await loadAnnouncements();
+}
+$auth('announcementsButton').addEventListener('click',()=>announcementShowPanel($auth('announcementsPanel').hidden));
+$auth('announcementsClose').addEventListener('click',()=>announcementShowPanel(false));
+$auth('announcementAddViro').addEventListener('click',announcementAddViro);
+$auth('announcementCreateToggle').addEventListener('click',()=>{$auth('announcementForm').hidden=!$auth('announcementForm').hidden;if(!$auth('announcementForm').hidden){announcementEditingId=null;$auth('announcementForm').reset();}});
+$auth('announcementCancelButton').addEventListener('click',announcementFormReset);
+$auth('announcementForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!announcementIsAdmin())return;
+ const status=e.submitter?.value==='published'?'published':'draft';
+ const title=$auth('announcementTitleInput').value.trim(),message=$auth('announcementMessageInput').value.trim(),type=$auth('announcementTypeInput').value,rawLink=$auth('announcementLinkInput').value.trim(),rawExpiry=$auth('announcementExpiryInput').value;
+ if(rawLink){let url;try{url=new URL(rawLink);}catch(e){announcementSetMessage('Enter a valid http(s) link.');return;}if(!['http:','https:'].includes(url.protocol)){announcementSetMessage('Only http(s) links are allowed.');return;}}
+ const previous=announcementRows.find(x=>x.id===announcementEditingId);
+ const payload={title,body:message,type,is_published:status==='published',is_archived:false,link_url:rawLink||null,expires_at:rawExpiry?new Date(rawExpiry).toISOString():null,updated_at:new Date().toISOString()};
+ if(status==='published')payload.published_at=previous?.published_at||new Date().toISOString();
+ if(announcementEditingId){const {error}=await supabase.from('viro_announcements').update(payload).eq('id',announcementEditingId);if(error){announcementSetMessage(error.message);return;}}
+ else{payload.created_by=currentUser.id;const {error}=await supabase.from('viro_announcements').insert(payload);if(error){announcementSetMessage(error.message);return;}}
+ announcementFormReset();await loadAnnouncements();announcementSetMessage(status==='published'?'Announcement published to all users.':'Draft saved.');
+});
+$auth('announcementPopupRead').addEventListener('click',()=>announcementDismissPopup(true));
+$auth('announcementPopupDismiss').addEventListener('click',()=>announcementDismissPopup(false));
+$auth('announcementBannerOpen').addEventListener('click',()=>announcementShowPanel(true));
+document.addEventListener('click',e=>{
+ if(!$auth('announcementsPanel').hidden&&!$auth('announcementsPanel').contains(e.target)&&!$auth('announcementsButton').contains(e.target)&&!$auth('announcementBannerOpen').contains(e.target))$auth('announcementsPanel').hidden=true;
+});
+
+
 function renderEmptyCommunity(){['friendSearchResults','incomingRequests','outgoingRequests','friendsList','leaderboardList'].forEach(id=>{const el=$auth(id);if(el)el.innerHTML='<div class="community-empty">Log in to use this feature.</div>';});$auth('leaderboardCurrent').textContent='Log in to see your position.';}
 function avatarMarkup(url,name){const initial=safeText((name||'?').slice(0,1).toUpperCase());return url?`<div class="community-avatar"><img src="${safeText(url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.textContent='${initial}'"></div>`:`<div class="community-avatar">${initial}</div>`;}
 function makeUserRow(user,actionLabel,action,extra=''){
@@ -2437,7 +2707,7 @@ function handleAuthRedirect(event,session){
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
- $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
+ $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
  initializedAuth=true;
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
@@ -2446,12 +2716,13 @@ async function renderAuth(user){
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
- if(!currentUser){window.viroSetSoundUser?.(null);stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();return;}
+ if(!currentUser){window.viroSetSoundUser?.(null);stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();loadAnnouncements();return;}
  profileMessage('Connecting your profile…');renderAchievements();
  const tasks=[
   ['study sync',async()=>{try{await loadUserStudyData(newId,generation,nextUser);}catch(e){if(generation===authGeneration){console.error('Study sync failed:',e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}throw e;}}],
   ['room focus status',async()=>{const {data,error}=await supabase.rpc('viro_my_active_room_focus');if(error)throw error;if(generation!==authGeneration)return;window.viroRoomFocusActive=!!(data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');}],
   ['community presence',async()=>{if(generation===authGeneration)startCommunityPresence();}],
+  ['announcements',async()=>{if(generation===authGeneration)await loadAnnouncements();}],
   ['friend requests',async()=>{if(generation===authGeneration)await loadFriends();}],
   ['leaderboard',async()=>{if(generation===authGeneration)await loadLeaderboard(activeLeaderboardPeriod);}],
   ['subjects',async()=>{if(generation===authGeneration)await loadSubjects();}],
