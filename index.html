@@ -556,7 +556,7 @@ select option{background:#fff;color:#34445a}
 input[type=range]{accent-color:#f47735;cursor:pointer}
 .stats-tabs .stats-tab,.subject-period{transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
 .stats-tabs .stats-tab.active,.subject-period.active{background:linear-gradient(135deg,#ff9b4a,#f47735)!important;border-color:#f47735!important;color:#fff!important;box-shadow:0 3px 9px #e8793630}
-.focus-actions{align-items:center}.focus-start-btn{display:block;width:max-content;max-width:100%;min-width:0;padding-left:24px;padding-right:24px;margin:10px auto 14px!important}#resultActions{flex-direction:column;align-items:center}#result>.duration-picker{display:block!important;visibility:visible;width:min(100%,360px);margin:12px auto 8px!important;position:relative;z-index:1}#resultActions .focus-start-btn{margin:10px auto 14px!important;align-self:center}
+.focus-actions{align-items:center}.focus-start-btn{display:block;width:max-content;max-width:100%;min-width:0;padding-left:24px;padding-right:24px;margin:10px auto 14px!important}#resultActions{flex-direction:column;align-items:center}#durationPicker{display:block;width:min(100%,360px);margin:12px auto 8px!important;position:relative;z-index:1}#durationPicker[hidden]{display:none!important}#resultActions .focus-start-btn{margin:10px auto 14px!important;align-self:center}
 .duration-picker{margin:12px auto 8px;background:linear-gradient(145deg,#fffaf5,#fff);border-color:#f2d5bd;box-shadow:0 7px 20px #e8793610}.duration-picker select{width:100%}
 .achievement-card.unlocked{background:linear-gradient(135deg,#fff0df,#ffe0c4)!important;border-color:#f5a56d!important;box-shadow:0 6px 18px #e8793620!important}
 .achievement-card.unlocked .achievement-icon{background:linear-gradient(145deg,#ffb36b,#f47735)!important;color:#fff!important}
@@ -699,6 +699,18 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   <div class="result-num" id="resultNum">4</div>
   <div class="result-title" id="resultTitle">4 hours of focus</div>
   <p id="resultArabic">4 ساعات من التركيز</p>
+  <div class="duration-picker" id="durationPicker" hidden>
+   <label for="focusDuration">Choose your focus session · اختر مدة التركيز</label>
+   <select id="focusDuration">
+    <option value="25">25 minutes</option>
+    <option value="50">50 minutes</option>
+    <option value="60" selected>1 hour</option>
+    <option value="90">1 hour 30 min</option>
+    <option value="120">2 hours</option>
+    <option value="custom">Custom duration</option>
+   </select>
+   <input id="customDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
+  </div>
   <div class="actions" id="resultActions" style="margin-bottom:0"></div>
  </div>
 
@@ -1029,7 +1041,7 @@ function switchStudyUser(userId){
  stopFocusCloudHeartbeat();
  const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
  const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
- currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
+ currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('durationPicker').hidden=true;$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;$('focusMessage').textContent='';
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
 }
@@ -1419,7 +1431,7 @@ function format(ms){let s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=
 function update(){
  let remaining=data.nextDraw-Date.now();
  if(remaining<=0 && data.nextDraw>0 && currentResult!==null){
-  currentResult=null;$('result').classList.remove('show');$('resultActions').innerHTML='';
+  currentResult=null;$('result').classList.remove('show');$('durationPicker').hidden=true;$('resultActions').innerHTML='';
   document.querySelectorAll('.card').forEach(c=>c.classList.remove('revealed'));
   selected=null;deckStarted=false;$('deck').classList.remove('spread');$('start').textContent='Start draw · ابدأ السحب';buildDeck();
  }
@@ -1471,26 +1483,11 @@ function reveal(n,kind='normal'){
   data.nextDraw=Date.now()+4*60*60*1000;
   save();
  }
- const durationBox=document.createElement('div');
- durationBox.className='duration-picker';
- durationBox.innerHTML=`
-  <label for="focusDuration">Choose your focus session · اختر مدة التركيز</label>
-  <select id="focusDuration">
-   <option value="25">25 minutes</option>
-   <option value="50">50 minutes</option>
-   <option value="60" selected>1 hour</option>
-   <option value="90">1 hour 30 min</option>
-   <option value="120">2 hours</option>
-   <option value="custom">Custom duration</option>
-  </select>
-  <input id="customDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
- `;
- $('result').insertBefore(durationBox,actions);
- const durationSelect=durationBox.querySelector('#focusDuration');
- const customInput=durationBox.querySelector('#customDuration');
- durationSelect.addEventListener('change',()=>{
-  customInput.style.display=durationSelect.value==='custom'?'block':'none';
- });
+ const durationBox=$('durationPicker');
+ durationBox.hidden=false;
+ const durationSelect=$('focusDuration');
+ const customInput=$('customDuration');
+ customInput.style.display=durationSelect.value==='custom'?'block':'none';
  const startBtn=document.createElement('button');
  startBtn.className='primary focus-start-btn';
  startBtn.type='button';
@@ -1563,6 +1560,7 @@ $('pauseFocus').onclick=pauseFocus;
 $('resumeFocus').onclick=resumeFocus;
 $('endFocus').onclick=()=>finishFocus('manual');
 $('startNextSession').onclick=()=>startFocusSession(true);
+$('focusDuration').addEventListener('change',()=>{$('customDuration').style.display=$('focusDuration').value==='custom'?'block':'none';});
 $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
 $('soundToggle').textContent=data.sound?'♫':'♪';
 renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInterval(update,1000);
