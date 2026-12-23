@@ -1271,15 +1271,16 @@ function startFocusSession(fromNextPicker=false){
 }
 function pauseFocus(){
  const s=data.focusSession;if(!s||s.status!=='running')return;
- const now=Date.now(),end=Math.min(now,s.cutoffAt);
- s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);s.status='paused';s.pausedAt=now;
+ const now=Date.now(),cutoffAt=Number(s.cutoffAt),end=Number.isFinite(cutoffAt)&&cutoffAt>0?Math.min(now,cutoffAt):now;
+ s.accumulatedMs+=Math.max(0,end-(Number(s.lastResumedAt)||now));s.status='paused';s.pausedAt=now;
  if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}const open=[...s.focusSegments].reverse().find(x=>!x.endedAt&&!x.unsegmentedMs);if(open)open.endedAt=end;
  save();stopFocusCloudHeartbeat();if(focusTick){clearInterval(focusTick);focusTick=null;}renderFocus();syncAmbientAudioPauseState();
 }
 function resumeFocus(){
  const s=data.focusSession;if(!s||s.status!=='paused')return;
  primeCompletionAudio();
- if(Date.now()>=s.cutoffAt){$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
+ const cutoffAt=Number(s.cutoffAt);
+ if(Number.isFinite(cutoffAt)&&cutoffAt>0&&Date.now()>=cutoffAt){$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  if(sessionElapsed(s)>=plannedMs){finishFocus('planned-complete');return;}
  s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();startFocusCloudHeartbeat();
