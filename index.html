@@ -556,7 +556,7 @@ select option{background:#fff;color:#34445a}
 input[type=range]{accent-color:#f47735;cursor:pointer}
 .stats-tabs .stats-tab,.subject-period{transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
 .stats-tabs .stats-tab.active,.subject-period.active{background:linear-gradient(135deg,#ff9b4a,#f47735)!important;border-color:#f47735!important;color:#fff!important;box-shadow:0 3px 9px #e8793630}
-.focus-actions{align-items:center}.focus-start-btn{display:block;width:max-content;max-width:100%;min-width:0;padding-left:24px;padding-right:24px;margin:10px auto 14px!important}#resultActions{flex-direction:column;align-items:center}#resultActions .duration-picker{display:block!important;visibility:visible;width:min(100%,360px);margin:12px auto 8px!important}#resultActions .focus-start-btn{margin:10px auto 14px!important;align-self:center}
+.focus-actions{align-items:center}.focus-start-btn{display:block;width:max-content;max-width:100%;min-width:0;padding-left:24px;padding-right:24px;margin:10px auto 14px!important}#resultActions{flex-direction:column;align-items:center}#result>.duration-picker{display:block!important;visibility:visible;width:min(100%,360px);margin:12px auto 8px!important;position:relative;z-index:1}#resultActions .focus-start-btn{margin:10px auto 14px!important;align-self:center}
 .duration-picker{margin:12px auto 8px;background:linear-gradient(145deg,#fffaf5,#fff);border-color:#f2d5bd;box-shadow:0 7px 20px #e8793610}.duration-picker select{width:100%}
 .achievement-card.unlocked{background:linear-gradient(135deg,#fff0df,#ffe0c4)!important;border-color:#f5a56d!important;box-shadow:0 6px 18px #e8793620!important}
 .achievement-card.unlocked .achievement-icon{background:linear-gradient(145deg,#ffb36b,#f47735)!important;color:#fff!important}
@@ -1485,7 +1485,7 @@ function reveal(n,kind='normal'){
   </select>
   <input id="customDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
  `;
- actions.appendChild(durationBox);
+ $('result').insertBefore(durationBox,actions);
  const durationSelect=durationBox.querySelector('#focusDuration');
  const customInput=durationBox.querySelector('#customDuration');
  durationSelect.addEventListener('change',()=>{
