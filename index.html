@@ -1318,6 +1318,14 @@ function renderFocus(){
  $('pauseFocus').disabled=s.status!=='running';
  $('endFocus').hidden=s.status==='completed';
  const completed=s.status==='completed';
+ const durationPicker=$('durationPicker');
+ if(completed){
+  $('focusPanel').insertBefore(durationPicker,$('pauseFocus').parentElement);
+  durationPicker.hidden=false;
+  $('startNextSession').textContent='Start session · ابدأ جلسة جديدة';
+ }else{
+  durationPicker.hidden=true;
+ }
  $('startNextSession').hidden=!completed;
  $('startNextSession').style.display=completed?'inline-flex':'none';
  $('startNextSession').textContent='Start new session · ابدأ جلسة جديدة';
