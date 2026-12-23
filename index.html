@@ -720,11 +720,7 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   <div class="focus-actions">
    <button class="primary" id="pauseFocus" type="button">Pause</button>
    <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
-   
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
-  </div>
-  <div class="focus-next-session" id="nextSessionGroup" hidden>
-   <div class="duration-picker" id="nextSessionPicker"><label for="nextFocusDuration">Choose a new session duration · اختر مدة جديدة</label><select id="nextFocusDuration"><option value="25">25 minutes</option><option value="50">50 minutes</option><option value="60" selected>1 hour</option><option value="90">1 hour 30 min</option><option value="120">2 hours</option><option value="custom">Custom duration</option></select><input id="nextCustomDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none"></div>
    <button class="primary focus-start-btn" id="startNextSession" type="button" hidden>Start new session</button>
   </div>
   <section class="completion-sound-settings" id="completionSoundSettings"><h3>Session Completion Sound</h3><p>A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.</p><div class="completion-sound-controls"><label><input id="completionSoundEnabled" type="checkbox" checked> Enable completion sound</label><label for="completionSoundType">Sound</label><select id="completionSoundType"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option></select><button id="previewCompletionSound" type="button">Preview Sound</button></div><p class="completion-sound-status" id="completionSoundStatus" aria-live="polite">Ready. Preview requires a tap or click.</p></section>
@@ -1035,7 +1031,7 @@ function switchStudyUser(userId){
  const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);setCompletionSoundUser(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
  const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('resultActions').innerHTML='';
- if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;$('startNextSession').hidden=true;$('focusMessage').textContent='';
+ if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;$('focusMessage').textContent='';
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
 }
 window.viroSwitchStudyUser=switchStudyUser;
@@ -1207,7 +1203,7 @@ function finishFocus(reason='manual'){
  if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else if(reason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else $('focusMessage').textContent='Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
- $('nextSessionGroup').hidden=false;$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;
+ $('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';
  if(playCompletion&&completionSoundPrefs.enabled)playCompletionTone(completionSoundPrefs.type).then(()=>completionSoundStatus('Completion sound played.')).catch(e=>completionSoundStatus(e.message||'The browser blocked completion audio. Use Preview Sound to enable audio.'));
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
 }
@@ -1233,11 +1229,13 @@ function startFocusSession(fromNextPicker=false){
   return;
  }
  const notice=$('roomFocusBlockNotice');if(notice)notice.hidden=true;
- const useNextPicker=!!fromNextPicker;
- const durationSelect=useNextPicker?$('nextFocusDuration'):$('focusDuration');
- const customInput=useNextPicker?$('nextCustomDuration'):$('customDuration');
- let durationMinutes=durationSelect?Number(durationSelect.value):60;
- if(durationSelect&&durationSelect.value==='custom')durationMinutes=Number(customInput.value);
+ const previousSession=fromNextPicker?data.focusSession:null;
+ const durationSelect=$('focusDuration');
+ const customInput=$('customDuration');
+ let durationMinutes=fromNextPicker
+  ?Math.round(Number(previousSession?.plannedMs||((Number(previousSession?.plannedHours)||1)*3600000))/60000)
+  :(durationSelect?Number(durationSelect.value):60);
+ if(!fromNextPicker&&durationSelect&&durationSelect.value==='custom')durationMinutes=Number(customInput.value);
  if(!Number.isFinite(durationMinutes)||durationMinutes<1||durationMinutes>720){
   $('focusMessage').textContent='Choose a duration between 1 and 720 minutes.';
   return;
@@ -1248,8 +1246,6 @@ function startFocusSession(fromNextPicker=false){
  const now=Date.now();
  const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:selectedSubject('focusSubject','focusOtherSubject')};
  data.focusSession=s;save();startFocusCloudHeartbeat();
- $('nextSessionGroup').hidden=true;
- $('nextSessionPicker').hidden=true;
  $('startNextSession').hidden=true;
  $('focusMessage').textContent='';
  $('focusPanel').classList.add('visible');
@@ -1306,13 +1302,9 @@ function renderFocus(){
  $('pauseFocus').disabled=s.status!=='running';
  $('endFocus').hidden=s.status==='completed';
  const completed=s.status==='completed';
- $('nextSessionGroup').hidden=!completed;
- $('nextSessionGroup').style.display=completed?'flex':'none';
- $('nextSessionPicker').hidden=!completed;
- $('nextSessionPicker').style.display=completed?'block':'none';
  $('startNextSession').hidden=!completed;
  $('startNextSession').style.display=completed?'inline-flex':'none';
- $('startNextSession').textContent='Start session · ابدأ الدراسة';
+ $('startNextSession').textContent='Start new session · ابدأ جلسة جديدة';
  $('startNextSession').disabled=!completed;
  if(remaining===0&&s.status==='running')$('focusMessage').textContent='Goal time reached. End the session when you are ready; extra time stays local until then.';
  else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
@@ -1320,7 +1312,7 @@ function renderFocus(){
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
 }
 function restoreFocus(){
- const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('nextSessionGroup').hidden=true;$('nextSessionPicker').hidden=true;$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
+ const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
  if(s.status==='running'&&s.cutoffAt&&Date.now()>=s.cutoffAt){pauseFocus();$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  if(s.status==='running'){
@@ -1331,7 +1323,7 @@ function restoreFocus(){
  }else stopFocusCloudHeartbeat();
  renderFocus();
  if(s.status==='paused'&&s.cutoffAt&&Date.now()>=s.cutoffAt)$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';
- if(s.status==='completed'){$('nextSessionGroup').hidden=false;$('nextSessionPicker').hidden=false;$('startNextSession').hidden=false;}
+ if(s.status==='completed'){$('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';}
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
@@ -1561,7 +1553,6 @@ $('specialDraw').onclick=special;
 $('pauseFocus').onclick=pauseFocus;
 $('resumeFocus').onclick=resumeFocus;
 $('endFocus').onclick=()=>finishFocus('manual');
-$('nextFocusDuration').addEventListener('change',()=>{$('nextCustomDuration').style.display=$('nextFocusDuration').value==='custom'?'block':'none';});
 $('startNextSession').onclick=()=>startFocusSession(true);
 $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
 $('soundToggle').textContent=data.sound?'♫':'♪';
