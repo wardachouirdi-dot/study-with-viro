@@ -1284,6 +1284,7 @@ function showRoomFocusBlockedToast(){
  const inline=document.getElementById('roomFocusBlockNotice');if(inline)inline.hidden=false;
 }
 function startFocusSession(fromNextPicker=false){
+ if(focusAlarmTimer){clearInterval(focusAlarmTimer);focusAlarmTimer=null;}if(data.focusSession)data.focusSession.alarmActive=false;renderFocusAlarm();
  const roomView=document.getElementById('roomDetailView');
  const isInsideRoom=!!(window.viroActiveRoomId||window.viroRoomFocusActive||(roomView&&!roomView.hidden));
  if(isInsideRoom){
