@@ -2625,11 +2625,12 @@ async function loadRoomInvitations(){
   actions.append(accept,decline);row.append(info,actions);list.appendChild(row);
  });
 }
-async function respondRoomInvitation(invitationId,accept,button,roomId){
+async function respondRoomInvitation(invitationId,accept,button){
  button.disabled=true;
  try{
-  const {error}=await supabase.rpc('viro_respond_room_invitation',{p_invitation_id:invitationId,p_accept:accept});
+  const {data,error}=await supabase.rpc('viro_respond_room_invitation',{p_invitation_id:invitationId,p_accept:accept});
   if(error)throw error;
+  if(accept&&!data)throw new Error('This room is no longer available. The invitation was dismissed.');
   await loadRooms();
   phase5Msg('roomsMessage',accept?'Invitation accepted. The room is now in your list.':'Invitation declined.','success');
  }catch(error){roomError('roomsMessage',error);}
@@ -2910,7 +2911,7 @@ $auth('roomMessageForm').addEventListener('submit',async e=>{
  finally{roomMessageSending=false;button.disabled=false;}
 });
 async function roomHeartbeat(){if(!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
-$auth('roomsPanel').addEventListener('click',()=>{if(currentUser&&!activeRoomId)loadRooms();});
+$auth('roomsPanel').addEventListener('click',()=>{if(currentUser&&!activeRoomId){loadRooms();markSectionNotificationsRead('rooms');}});
 window.addEventListener('online',()=>{if(activeRoomId){refreshRoomFromRealtime();roomHeartbeat();}});document.addEventListener('visibilitychange',()=>{if(activeRoomId&&document.visibilityState==='visible'){refreshRoomFromRealtime();roomHeartbeat();}});
 
 function authMessage(message, success=false) {$auth('authMessage').textContent=message;$auth('authMessage').classList.toggle('success',success);}
