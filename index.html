@@ -1249,6 +1249,7 @@ function finishFocus(reason='manual'){
  const playCompletion=finalReason==='planned-complete'&&!s.completionSoundAttemptedAt;
  if(playCompletion)s.completionSoundAttemptedAt=now;
  s.alarmActive=!!playCompletion;
+ if(!playCompletion&&focusAlarmNodes){try{focusAlarmNodes.siren.stop();focusAlarmNodes.lfo.stop();focusAlarmNodes.siren.disconnect();focusAlarmNodes.lfo.disconnect();focusAlarmNodes.volume.disconnect();}catch(e){}focusAlarmNodes=null;}
  if(wasRunning&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
  s.status='completed';s.endedAt=end;s.endReason=finalReason;
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
