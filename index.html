@@ -2630,7 +2630,7 @@ async function respondRoomInvitation(invitationId,accept,button,roomId){
  try{
   const {error}=await supabase.rpc('viro_respond_room_invitation',{p_invitation_id:invitationId,p_accept:accept});
   if(error)throw error;
-  await Promise.all([loadRoomInvitations(),loadRooms()]);
+  await loadRooms();
   phase5Msg('roomsMessage',accept?'Invitation accepted. The room is now in your list.':'Invitation declined.','success');
  }catch(error){roomError('roomsMessage',error);}
  finally{button.disabled=false;}
@@ -2689,8 +2689,10 @@ async function openRoom(roomId){
   browse.hidden=true;detail.hidden=false;
   await syncRoomFocusOutbox(currentUser.id);subscribeRoom();
  }catch(error){
-  if(activeRoomId===roomId){if(roomChannel){supabase.removeChannel(roomChannel);roomChannel=null;}activeRoomId=null;window.viroActiveRoomId=null;activeRoom=null;roomSession=null;}
-  detail.hidden=true;browse.hidden=false;throw error;
+  if(activeRoomId===roomId){closeRoom();}
+  else if(previousId){browse.hidden=true;detail.hidden=false;}
+  else{detail.hidden=true;browse.hidden=false;}
+  throw error;
  }finally{roomOpenInFlight=false;}
 }
 async function loadRoomDetail(){
@@ -2824,7 +2826,25 @@ async function refreshRoomFromRealtime(){
  },350);
 }
 async function refreshPersonalFocusData(){if(!currentUser)return;const {data,error}=await supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name,focus_segments,source_room_session_id').eq('user_id',currentUser.id).order('started_at');if(error){console.warn('Personal room focus sync failed:',error.message);return;}const sessions=(data||[]).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));window.viroApplyCloudData({sessions});await refreshRoomLiveFocus();await refreshAchievements(currentUser.id);renderProfileStats();await loadSubjects();renderSubjectStats();}
-async function roomAction(rpc,args={},messageId='roomSessionMessage'){const {error}=await supabase.rpc(rpc,args);if(error){if(rpc==='viro_leave_room_focus'&&/fetch|network|connection|offline|load failed/i.test(error.message||'')){const queued=queueRoomFocusExit();if(queued){window.viroRoomFocusActive=false;window.viroSetRoomLiveFocusSegments?.([]);syncAmbientAudioPauseState();phase5Msg(messageId,'Room focus end saved on this device. It will sync when the connection returns.','success');return true;}}roomError(messageId,error);return false;}try{if(['viro_leave_room_focus','viro_end_room_session'].includes(rpc)){const liveKey=roomFocusLiveKey();if(liveKey)localStorage.removeItem(liveKey);}await loadRoomDetail();await refreshPersonalFocusData();syncAmbientAudioPauseState();if(['viro_leave_room_focus','viro_end_room_session'].includes(rpc))maybeStopSoundsAfterFocusEnd();phase5Msg(messageId,'Saved. Room state is synchronized.','success');return true;}catch(e){roomError(messageId,e);return false;}}
+let roomActionInFlight=false;
+async function roomAction(rpc,args={},messageId='roomSessionMessage'){
+ if(roomActionInFlight)return false;roomActionInFlight=true;
+ try{
+  const {error}=await supabase.rpc(rpc,args);
+  if(error){
+   if(rpc==='viro_leave_room_focus'&&/fetch|network|connection|offline|load failed/i.test(error.message||'')){
+    const queued=queueRoomFocusExit();
+    if(queued){window.viroRoomFocusActive=false;window.viroSetRoomLiveFocusSegments?.([]);syncAmbientAudioPauseState();phase5Msg(messageId,'Room focus end saved on this device. It will sync when the connection returns.','success');return true;}
+   }
+   roomError(messageId,error);return false;
+  }
+  if(['viro_leave_room_focus','viro_end_room_session'].includes(rpc)){const liveKey=roomFocusLiveKey();if(liveKey)localStorage.removeItem(liveKey);}
+  await loadRoomDetail();await refreshPersonalFocusData();syncAmbientAudioPauseState();
+  if(['viro_leave_room_focus','viro_end_room_session'].includes(rpc))maybeStopSoundsAfterFocusEnd();
+  phase5Msg(messageId,'Saved. Room state is synchronized.','success');return true;
+ }catch(error){roomError(messageId,error);return false;}
+ finally{roomActionInFlight=false;}
+}
 $auth('startRoomSession').addEventListener('click',()=>roomAction('viro_start_room_session',{p_room_id:activeRoomId}));
 $auth('joinRoomFocus').addEventListener('click',()=>roomAction('viro_join_room_focus',{p_room_id:activeRoomId,p_study_day:studyDateKey()}));
 $auth('leaveRoomFocus').addEventListener('click',()=>{
@@ -2877,7 +2897,18 @@ $auth('regenerateRoomCode').addEventListener('click',async()=>{
  }catch(error){roomError('roomSessionMessage',error);}
  finally{btn.disabled=false;}
 });
-$auth('roomMessageForm').addEventListener('submit',async e=>{e.preventDefault();if(!activeRoomId)return;const body=$auth('roomMessageInput').value.trim(),kind=$auth('roomMessageKind').value;if(!body||body.length>280)return;const {error}=await supabase.rpc('viro_send_room_message',{p_room_id:activeRoomId,p_body:body,p_kind:kind});if(error){roomError('roomChatMessage',error);return;}$auth('roomMessageInput').value='';phase5Msg('roomChatMessage','Message sent.','success');await loadRoomDetail();});
+let roomMessageSending=false;
+$auth('roomMessageForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!activeRoomId||roomMessageSending)return;
+ const body=$auth('roomMessageInput').value.trim(),kind=$auth('roomMessageKind').value,form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ if(!body||body.length>280)return;roomMessageSending=true;button.disabled=true;
+ try{
+  const {error}=await supabase.rpc('viro_send_room_message',{p_room_id:activeRoomId,p_body:body,p_kind:kind});
+  if(error)throw error;
+  $auth('roomMessageInput').value='';phase5Msg('roomChatMessage','Message sent.','success');await refreshRoomMessagesOnly();
+ }catch(error){roomError('roomChatMessage',error);}
+ finally{roomMessageSending=false;button.disabled=false;}
+});
 async function roomHeartbeat(){if(!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
 $auth('roomsPanel').addEventListener('click',()=>{if(currentUser&&!activeRoomId)loadRooms();});
 window.addEventListener('online',()=>{if(activeRoomId){refreshRoomFromRealtime();roomHeartbeat();}});document.addEventListener('visibilitychange',()=>{if(activeRoomId&&document.visibilityState==='visible'){refreshRoomFromRealtime();roomHeartbeat();}});
