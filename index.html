@@ -2611,12 +2611,12 @@ async function loadRoomInvitations(){
  const {data,error}=await supabase.rpc('viro_get_room_invitations');
  if(error){console.warn('Could not load room invitations:',error.message);return;}
  const list=$auth('roomInvitationsList'),panel=$auth('roomInvitationsPanel'),rows=data||[];
- panel.hidden=!rows.length;$auth('roomInvitationCount').textContent=rows.length+' pending';
+ panel.hidden=!rows.length;$auth('roomInvitationCount').textContent=rows.length+' '+(window.viroTranslate?.('pending')||'pending');
  list.innerHTML='';
  rows.forEach(inv=>{
   const row=document.createElement('div');row.className='room-invitation-row';
   const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');
-  title.textContent=inv.room_name;meta.textContent='Invited by '+inv.inviter_username+' · '+inv.room_subject;info.append(title,meta);
+  title.textContent=inv.room_name;meta.textContent=(window.viroTranslate?.('Invited by')||'Invited by')+' '+inv.inviter_username+' · '+inv.room_subject;info.append(title,meta);
   const actions=document.createElement('div');actions.className='room-invitation-actions';
   const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.textContent='Accept';
   const decline=document.createElement('button');decline.type='button';decline.className='secondary';decline.textContent='Decline';
@@ -2874,7 +2874,7 @@ $auth('roomInviteForm').addEventListener('submit',async e=>{
  try{
   const {error}=await supabase.rpc('viro_invite_room_member',{p_room_id:activeRoomId,p_username:username});
   if(error)throw error;
-  $auth('roomInviteUsername').value='';phase5Msg('roomInviteMessage','Invitation sent to '+username+'.','success');
+  $auth('roomInviteUsername').value='';phase5Msg('roomInviteMessage',(window.viroTranslate?.('Invitation sent.')||'Invitation sent.')+' '+username,'success');
  }catch(error){roomError('roomInviteMessage',error);}
  finally{btn.disabled=false;}
 });
