@@ -750,6 +750,14 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
    <button class="primary focus-stop-btn" id="endFocus" type="button">End session</button>
    <button class="primary focus-start-btn" id="startNextSession" type="button" hidden>Start new session</button>
   </div>
+  <section id="focusAlarmPanel" hidden role="alert" aria-live="assertive" style="margin:16px auto;padding:16px;max-width:520px;border:2px solid #F47735;border-radius:18px;background:#FFF2E7;text-align:center">
+   <strong style="display:block;color:#B94F1F;font-size:17px;margin-bottom:6px">Focus session completed</strong>
+   <p style="margin:0 0 12px;color:#72513E;font-size:13px">The alarm repeats until you stop it. Your session is already saved.</p>
+   <div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap">
+    <button class="primary" id="startFocusAlarm" type="button">Start / Resume Alarm</button>
+    <button class="secondary" id="stopFocusAlarm" type="button">Stop Alarm</button>
+   </div>
+  </section>
   <section class="completion-sound-settings" id="completionSoundSettings"><h3>Session Completion Sound</h3><p>A short, gentle notification plays when your Focus Timer finishes. Generated locally; no external audio files.</p><div class="completion-sound-controls"><label><input id="completionSoundEnabled" type="checkbox" checked> Enable completion sound</label><label for="completionSoundType">Sound</label><select id="completionSoundType"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option></select><button id="previewCompletionSound" type="button">Preview Sound</button></div><p class="completion-sound-status" id="completionSoundStatus" aria-live="polite">Ready. Preview requires a tap or click.</p></section>
   <div class="focus-sounds-panel" id="personalFocusSounds"></div>
   <div class="focus-message" id="focusMessage" aria-live="polite"></div>
@@ -1021,6 +1029,12 @@ let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},so
  $('completionSoundEnabled').addEventListener('change',e=>{completionSoundPrefs.enabled=e.target.checked;saveCompletionSoundPrefs();completionSoundStatus(e.target.checked?'Completion sound enabled.':'Completion sound disabled.');});
  $('completionSoundType').addEventListener('change',e=>{completionSoundPrefs.type=e.target.value==='piano'?'piano':'bell';saveCompletionSoundPrefs();completionSoundStatus('Selected sound: '+(completionSoundPrefs.type==='piano'?'Gentle Piano':'Soft Bell')+'.');});
  $('previewCompletionSound').addEventListener('click',async()=>{const btn=$('previewCompletionSound');btn.disabled=true;completionSoundStatus('Playing preview…');try{await playCompletionTone(completionSoundPrefs.type);completionSoundStatus('Preview played.');}catch(e){completionSoundStatus(e.message||'Could not play preview.');}finally{btn.disabled=false;}});
+ let focusAlarmTimer=null,focusAlarmStarting=false;
+ function renderFocusAlarm(){const session=data.focusSession,active=!!(session&&session.status==='completed'&&session.alarmActive);const panel=$('focusAlarmPanel');if(panel)panel.hidden=!active;}
+ async function startFocusAlarm(){const session=data.focusSession;if(!session||session.status!=='completed'||!session.alarmActive||focusAlarmStarting)return;focusAlarmStarting=true;const start=$('startFocusAlarm');if(start)start.disabled=true;try{await playCompletionTone(completionSoundPrefs.type);if(focusAlarmTimer)clearInterval(focusAlarmTimer);focusAlarmTimer=setInterval(()=>{if(!data.focusSession?.alarmActive){clearInterval(focusAlarmTimer);focusAlarmTimer=null;return;}playCompletionTone(completionSoundPrefs.type).catch(e=>{completionSoundStatus(e.message||'Alarm audio was blocked. Tap Start Alarm to retry.');clearInterval(focusAlarmTimer);focusAlarmTimer=null;});},3200);completionSoundStatus('Alarm is repeating. Press Stop Alarm to silence it.');}catch(e){completionSoundStatus(e.message||'The browser blocked alarm audio. Tap Start Alarm to retry.');}finally{focusAlarmStarting=false;if(start)start.disabled=false;}}
+ function stopFocusAlarm(){if(focusAlarmTimer){clearInterval(focusAlarmTimer);focusAlarmTimer=null;}const session=data.focusSession;if(session)session.alarmActive=false;save();renderFocusAlarm();completionSoundStatus('Alarm stopped. Your completed session remains saved.');}
+ $('startFocusAlarm').addEventListener('click',startFocusAlarm);
+ $('stopFocusAlarm').addEventListener('click',stopFocusAlarm);
  setCompletionSoundUser(null);
 const soundSnapshot=()=>({favorites:[...soundPrefs.favorites],volume:soundPrefs.volume,pause_behavior:soundPrefs.pauseBehavior,stop_on_end:soundPrefs.stopOnEnd});
 function saveSoundPrefs(){try{localStorage.setItem(soundPrefsKey,JSON.stringify(soundSnapshot()));}catch(e){}window.dispatchEvent(new CustomEvent('viro:sound-preferences-change',{detail:soundSnapshot()}));}
@@ -1228,27 +1242,32 @@ function finishFocus(reason='manual'){
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const remainingBeforeEnd=Math.max(0,plannedMs-(Number(s.accumulatedMs)||0));
  const plannedEndAt=wasRunning?Math.min(now,s.lastResumedAt+remainingBeforeEnd):now;
- const end=Math.min(reason==='planned-complete'?plannedEndAt:now,s.cutoffAt||now);
+ const reachesPlan=(wasRunning&&now>=s.lastResumedAt+remainingBeforeEnd)||(!wasRunning&&(Number(s.accumulatedMs)||0)>=plannedMs);
+ const finalReason=(reason==='manual'&&reachesPlan)?'planned-complete':reason;
+ const end=Math.min(finalReason==='planned-complete'?plannedEndAt:now,s.cutoffAt||now);
  if(wasRunning)s.accumulatedMs+=Math.max(0,end-s.lastResumedAt);
- if(reason==='planned-complete')s.accumulatedMs=Math.min(s.accumulatedMs,plannedMs);
- const playCompletion=(reason==='planned-complete'||(reason==='manual'&&s.accumulatedMs>=plannedMs))&&!s.completionSoundAttemptedAt;
+ if(finalReason==='planned-complete')s.accumulatedMs=Math.min(s.accumulatedMs,plannedMs);
+ const playCompletion=finalReason==='planned-complete'&&!s.completionSoundAttemptedAt;
  if(playCompletion)s.completionSoundAttemptedAt=now;
+ s.alarmActive=!!(playCompletion&&completionSoundPrefs.enabled);
  if(wasRunning&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
- s.status='completed';s.endedAt=end;s.endReason=reason;
+ s.status='completed';s.endedAt=end;s.endReason=finalReason;
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
  const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason,studyDay:s.studyDay,subjectName:s.subjectName||'Other',focusSegments:(s.focusSegments||[]).map(x=>x.unsegmentedMs?({unsegmentedMs:x.unsegmentedMs}):({startedAt:x.startedAt,endedAt:x.endedAt||end}))};
  s.sessionId=completed.sessionId;data.sessionHistory.push(completed);queueFocusSessionForSync(completed);data.focusSession=s;save();stopFocusCloudHeartbeat();notifyCloudChange('session',completed);renderProgress();renderSubjectStats();
  if(focusTick){clearInterval(focusTick);focusTick=null;}
  renderFocus();
- if(reason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
- else if(reason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
+ if(finalReason==='day-cutoff')$('focusMessage').textContent='Session closed at the daily cutoff. Actual focus: '+formatDuration(s.accumulatedMs)+'.';
+ else if(finalReason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else $('focusMessage').textContent='Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  const nextPicker=$('durationPicker');
  $('focusPanel').insertBefore(nextPicker,$('pauseFocus').parentElement);
  nextPicker.hidden=false;
  $('startNextSession').textContent='Start session · ابدأ جلسة جديدة';
  $('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';
- if(playCompletion&&completionSoundPrefs.enabled)playCompletionTone(completionSoundPrefs.type).then(()=>completionSoundStatus('Completion sound played.')).catch(e=>completionSoundStatus(e.message||'The browser blocked completion audio. Use Preview Sound to enable audio.'));
+ renderFocusAlarm();
+ if(s.alarmActive)startFocusAlarm();
+ else if(playCompletion)completionSoundStatus('Completion sound is disabled in your sound settings.');
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
 }
 function showRoomFocusBlockedToast(){
@@ -1300,7 +1319,9 @@ function startFocusSession(fromNextPicker=false){
 }
 function pauseFocus(){
  const s=data.focusSession;if(!s||s.status!=='running')return;
- const now=Date.now(),cutoffAt=Number(s.cutoffAt),end=Number.isFinite(cutoffAt)&&cutoffAt>0?Math.min(now,cutoffAt):now;
+ const now=Date.now(),plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
+ if(sessionElapsed(s,now)>=plannedMs){finishFocus('planned-complete');return;}
+ const cutoffAt=Number(s.cutoffAt),end=Number.isFinite(cutoffAt)&&cutoffAt>0?Math.min(now,cutoffAt):now;
  s.accumulatedMs+=Math.max(0,end-(Number(s.lastResumedAt)||now));s.status='paused';s.pausedAt=now;
  if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}const open=[...s.focusSegments].reverse().find(x=>!x.endedAt&&!x.unsegmentedMs);if(open)open.endedAt=end;
  save();stopFocusCloudHeartbeat();if(focusTick){clearInterval(focusTick);focusTick=null;}renderFocus();syncAmbientAudioPauseState();
@@ -1360,13 +1381,14 @@ function renderFocus(){
  $('startNextSession').style.display=completed?'inline-flex':'none';
  $('startNextSession').textContent='Start new session · ابدأ جلسة جديدة';
  $('startNextSession').disabled=!completed;
+ renderFocusAlarm();
  if(remaining===0&&s.status==='running')$('focusMessage').textContent='Goal time reached. End the session when you are ready; extra time stays local until then.';
  else if(s.status==='running')$('focusMessage').textContent='The timer is running. Pauses are not counted.';
  else if(s.status==='paused')$('focusMessage').textContent='The timer is paused. No time is being counted.';
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
 }
 function restoreFocus(){
- const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
+ const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;renderFocusAlarm();if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
  if(s.status==='running'&&s.cutoffAt&&Date.now()>=s.cutoffAt){pauseFocus();$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  if(s.status==='running'){
@@ -1377,7 +1399,7 @@ function restoreFocus(){
  }else stopFocusCloudHeartbeat();
  renderFocus();
  if(s.status==='paused'&&s.cutoffAt&&Date.now()>=s.cutoffAt)$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';
- if(s.status==='completed'){$('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';}
+ if(s.status==='completed'){$('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';renderFocusAlarm();if(s.alarmActive)startFocusAlarm();}
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0;
