@@ -989,7 +989,7 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   const ft=document.getElementById('friendsTab'),lt=document.getElementById('leaderboardTab');
   if(friends&&board){friends.hidden=page==='leaderboard';board.hidden=page!=='leaderboard';}
   if(ft&&lt){ft.classList.toggle('active',page!=='leaderboard');lt.classList.toggle('active',page==='leaderboard');}
-  if(page==='community')window.viroMarkSectionNotificationsRead?.('friends');if(page==='rooms')window.viroMarkSectionNotificationsRead?.('rooms');
+  if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}if(page==='rooms')window.viroMarkSectionNotificationsRead?.('rooms');
   window.scrollTo({top:0,behavior:'instant'});
   if(page==='rooms'&&typeof window.viroLoadRooms==='function')window.viroLoadRooms();
   if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
@@ -2610,6 +2610,7 @@ async function loadFriends(){if(!currentUser)return;
  updateDirectUnreadBadges();
  communityMessage('friendsMessage',`${f.data?.length||0} friend(s) · Online status refreshes about every two minutes.`,'success');
 }
+window.viroLoadFriends=loadFriends;
 let activeDirectFriend=null, directChatChannel=null, directInboxChannel=null, unreadDirectCounts=new Map();
 function updateDirectUnreadBadges(){document.querySelectorAll('.friend-unread-badge').forEach(badge=>{const count=unreadDirectCounts.get(badge.dataset.friendId)||0;badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;});renderSectionUnreadBadges();}
 async function refreshUnreadDirectCounts(){if(!currentUser)return;const uid=currentUser.id;const {data,error}=await supabase.rpc('viro_unread_direct_message_counts');if(error){console.warn('Could not load unread direct-message counts:',error.message);return;}if(currentUser?.id!==uid)return;const next=new Map();(data||[]).forEach(row=>next.set(row.sender_id,Number(row.unread_count)||0));unreadDirectCounts=next;updateDirectUnreadBadges();}
@@ -3063,7 +3064,6 @@ async function renderAuth(user){
   ['community presence',async()=>{if(generation===authGeneration)await startCommunityPresence();}],
   ['announcements',async()=>{if(generation===authGeneration)await loadAnnouncements();}],
   ['Viro session admin',async()=>{if(generation===authGeneration&&announcementIsAdmin())renderViroSessionAdmin();}],
-  ['friend requests',async()=>{if(generation===authGeneration)await loadFriends();}],
   ['subjects',async()=>{if(generation===authGeneration)await loadSubjects();}],
   ['focus sound preferences',async()=>{if(generation===authGeneration)await loadFocusSoundPreferences(newId);}]
  ];
