@@ -2300,37 +2300,6 @@ function showSiteNotification(message){
  clearTimeout(window.viroSiteNotificationTimer);
  window.viroSiteNotificationTimer=setTimeout(()=>toast.hidden=true,5000);
 }
-async function loadNotifications(showNew=false){
- if(!currentUser)return;
- const {data,error}=await supabase.rpc('viro_get_notifications',{p_limit:30});
- if(error){console.warn('Could not load notifications:',error.message);return;}
- const rows=data||[];
- if(!notificationFirstLoad){
-  const unread=rows.filter(x=>!x.read_at);
-  if(unread.length)showSiteNotification('While you were away: '+unread[0].message);
- }else if(showNew){
-  const fresh=rows.filter(x=>!knownNotificationIds.has(x.notification_id));
-  if(fresh.length)showSiteNotification(fresh[0].message);
- }
- rows.forEach(x=>knownNotificationIds.add(x.notification_id));
- notificationRows=rows;notificationFirstLoad=true;renderNotifications();
-}
-async function markNotificationsRead(ids=null){
- if(!currentUser)return;
- const {error}=await supabase.rpc('viro_mark_notifications_read',{p_notification_ids:ids});
- if(error){console.warn('Could not mark notifications read:',error.message);return;}
- await Promise.all([loadNotifications(false),refreshSectionNotificationCounts()]);
-}
-$auth('notificationsButton').addEventListener('click',async()=>{
- const panel=$auth('notificationsPanel');panel.hidden=!panel.hidden;
- if(!panel.hidden)await loadNotifications(false);
-});
-$auth('markAllNotificationsRead').addEventListener('click',()=>markNotificationsRead(null));
-document.addEventListener('click',e=>{
- if(!$auth('notificationsPanel').hidden&&!$auth('notificationsPanel').contains(e.target)&&!$auth('notificationsButton').contains(e.target))$auth('notificationsPanel').hidden=true;
-});
-
-
 const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
 let announcementRows=[],announcementReadMap=new Map(),announcementPopupQueue=[],announcementEditingId=null,announcementPopupCurrent=null;
 const announcementTypeNames={general:'GENERAL',update:'UPDATE',important:'IMPORTANT',urgent:'URGENT'};
