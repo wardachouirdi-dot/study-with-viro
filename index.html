@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif}
 .language-picker{display:flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid var(--line);border-radius:10px;background:#fffefa;color:var(--ink);font-size:12px}.language-picker select{border:0;background:transparent;color:inherit;font:inherit;font-weight:800;outline:none;cursor:pointer}.language-picker span{font-size:14px}html[dir="rtl"] body{direction:rtl}html[dir="rtl"] .notifications-panel{right:auto;left:max(16px,calc((100vw - 1040px)/2 + 20px))}html[dir="rtl"] .bottom-nav{direction:rtl}html[dir="rtl"] .tools{direction:rtl}
 /* App-style bottom navigation */
-.bottom-nav{position:fixed;z-index:1000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 28px));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px;background:#fffefaee;backdrop-filter:blur(16px);border:1px solid #dfe3dc;border-radius:22px;box-shadow:0 10px 35px #26352b24}
+.bottom-nav{position:fixed;z-index:1000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 28px));display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;background:#fffefaee;backdrop-filter:blur(16px);border:1px solid #dfe3dc;border-radius:22px;box-shadow:0 10px 35px #26352b24}
 .bottom-nav button{border:0;background:transparent;color:#78847d;border-radius:15px;min-height:55px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:800;cursor:pointer}
 .bottom-nav button .nav-icon{font-size:20px;line-height:1.1}
 .bottom-nav button.active{background:#f5e8dc;color:#b87545}
@@ -376,7 +376,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .leaderboard-period-controls button:disabled{opacity:.4;cursor:not-allowed}
 .leaderboard-range{font-size:11px;color:var(--muted);font-weight:750;margin-left:auto}
 @media(max-width:430px){.leaderboard-range{width:100%;margin-left:0}}
-.community-hidden{padding:13px;background:#f7f9f8;border:1px dashed #dfe3dc;border-radius:12px;color:#687789;font-size:12px}.maintenance-notice{margin:0 auto 18px;padding:14px 17px;max-width:1040px;border:1px solid #cfe9e2;border-radius:15px;background:#f1faf7;color:#285f57;font-size:13px;line-height:1.55}.maintenance-notice strong{display:block;margin-bottom:3px;font-size:14px}#notificationsButton,#notificationsPanel{display:none!important}
+.community-hidden{padding:13px;background:#f7f9f8;border:1px dashed #dfe3dc;border-radius:12px;color:#687789;font-size:12px}
 @media(max-width:650px){header{flex-wrap:wrap}.auth-tools{width:100%;justify-content:center;flex-wrap:wrap}.community-grid{grid-template-columns:1fr}.phase4-panel{padding:15px}.community-search{flex-wrap:wrap}.community-search input{flex-basis:100%}.leaderboard-hours{font-size:11px}}
 
 
@@ -652,7 +652,7 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   <label class="language-picker" aria-label="Language"><span>🌐</span><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
   <span class="auth-user" id="authUser"></span>
   <button class="auth-btn" id="profileJump" type="button">Profile</button>
-  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn notification-button" id="announcementsButton" type="button">Announcements <span id="announcementBadge" hidden>0</span></button>
+  <button class="auth-btn" id="communityJump" type="button"><span>Community</span><span class="section-unread-badge" id="communityUnreadBadge" hidden>0</span></button><button class="auth-btn" id="leaderboardJump" type="button">Leaderboard</button><button class="auth-btn" id="roomsJump" type="button"><span>Study Rooms</span><span class="section-unread-badge" id="roomsUnreadBadge" hidden>0</span></button><button class="auth-btn notification-button" id="announcementsButton" type="button">Announcements <span id="announcementBadge" hidden>0</span></button>
   <button class="auth-btn notification-button" id="notificationsButton" type="button" hidden>Notifications <span id="notificationBadge" hidden>0</span></button>
   <button class="auth-btn" id="authButton" type="button">Log in</button>
   <button class="iconbtn" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">♫</button>
@@ -697,8 +697,7 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   <div class="announcement-popup-actions"><button type="button" id="announcementPopupRead">Read announcement</button><button type="button" class="secondary" id="announcementPopupDismiss">Dismiss</button></div>
  </section>
 </div>
-<div class="room-notification-toast" id="siteNotificationToast" role="status" aria-live="polite" hidden></div>
-<section class="maintenance-notice nav-page" data-nav-page="home" role="status"><strong>Study Rooms are temporarily under maintenance.</strong><span>We are improving this feature. Your previous study data is preserved.</span></section>
+
 
 <section class="intro nav-page" data-nav-page="home">
  <h1>Choose your card</h1>
@@ -956,14 +955,14 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
  <button type="button" data-page="home" class="active" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
  <button type="button" data-page="community"><span class="nav-icon" aria-hidden="true">✉</span><span>Friends</span><span class="section-unread-badge" id="friendsNavUnreadBadge" hidden>0</span></button>
  <button type="button" data-page="leaderboard"><span class="nav-icon" aria-hidden="true">🏆</span><span>Ranking</span></button>
- 
+ <button type="button" data-page="rooms"><span class="nav-icon" aria-hidden="true">♧</span><span>Rooms</span><span class="section-unread-badge" id="roomsNavUnreadBadge" hidden>0</span></button>
  <button type="button" data-page="profile"><span class="nav-icon" aria-hidden="true">◉</span><span>Profile</span></button>
 </nav>
 
 <script>
 (function(){
  window.viroSwitchTab=function(page){
-  const valid=['home','community','leaderboard','profile'];
+  const valid=['home','community','leaderboard','rooms','profile'];
   if(!valid.includes(page))return;
   document.body.dataset.activePage=page;
   document.querySelectorAll('[data-nav-page]').forEach(el=>{
@@ -980,9 +979,10 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   const ft=document.getElementById('friendsTab'),lt=document.getElementById('leaderboardTab');
   if(friends&&board){friends.hidden=page==='leaderboard';board.hidden=page!=='leaderboard';}
   if(ft&&lt){ft.classList.toggle('active',page!=='leaderboard');lt.classList.toggle('active',page==='leaderboard');}
-  if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}
+  if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}if(page==='rooms')window.viroMarkSectionNotificationsRead?.('rooms');
   window.scrollTo({top:0,behavior:'instant'});
-    if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
+  if(page==='rooms'&&typeof window.viroLoadRooms==='function')window.viroLoadRooms();
+  if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
  };
  document.querySelectorAll('#bottomNav button').forEach(btn=>btn.addEventListener('click',()=>window.viroSwitchTab(btn.dataset.page)));
  window.viroSwitchTab('home');
@@ -1692,7 +1692,7 @@ if ("serviceWorker" in navigator) {
  const dictionaries={
  fr:{
  "Draw your hours. Make them count.":"Planifie tes heures. Fais-les compter.",
- "Profile":"Profil","Community":"Communauté","Leaderboard":"Classement","Study Rooms":"Salles d’étude","Study Rooms are temporarily under maintenance.":"Les salles d’étude sont temporairement en maintenance.","We are improving this feature. Your previous study data is preserved.":"Nous améliorons cette fonctionnalité. Vos anciennes données d’étude sont conservées.","Notifications":"Notifications","Log in":"Connexion","Log out":"Déconnexion","Mark all read":"Tout marquer comme lu","No notifications yet.":"Aucune notification pour le moment.",
+ "Profile":"Profil","Community":"Communauté","Leaderboard":"Classement","Study Rooms":"Salles d’étude","Notifications":"Notifications","Log in":"Connexion","Log out":"Déconnexion","Mark all read":"Tout marquer comme lu","No notifications yet.":"Aucune notification pour le moment.",
  "Choose your card":"Choisis une carte","Number cards · بطاقات الأرقام":"Cartes numérotées","YOUR CARDS TODAY · بطاقات اليوم":"VOS CARTES DU JOUR","TOTAL: 0H":"TOTAL : 0 H","Cards you pick":"Les cartes choisies","will move here":"apparaîtront ici","Start draw · ابدأ السحب":"Lancer le tirage","YOUR RESULT · نتيجتك":"TON RÉSULTAT","hours of focus":"heures de concentration","Focus session":"Session de concentration","Stay focused. One moment at a time.":"Reste concentré. Une étape à la fois.","TIME REMAINING":"TEMPS RESTANT","GOAL TIME COMPLETED":"OBJECTIF ATTEINT","Study subject":"Matière étudiée","Mathematics":"Mathématiques","Programming":"Programmation","Languages":"Langues","Physics":"Physique","Other":"Autre","THIS SESSION":"CETTE SESSION","TODAY TOTAL":"TOTAL DU JOUR","PLANNED TIME":"DURÉE PRÉVUE","Pause":"Pause","Resume":"Reprendre","End session":"Terminer la session","Choose a new session duration · اختر مدة جديدة":"Choisir la durée de la prochaine session","25 minutes":"25 minutes","50 minutes":"50 minutes","1 hour":"1 heure","1 hour 30 min":"1 h 30","2 hours":"2 heures","Custom duration":"Durée personnalisée","Start new session":"Démarrer une nouvelle session","Active timer state is kept on this device; completed focus sessions sync to your account when signed in.":"Le minuteur actif reste sur cet appareil ; les sessions terminées sont synchronisées avec ton compte après connexion.",
  "Daily goal · الهدف اليومي":"Objectif quotidien","Daily progress":"Progression du jour","Today's target · calculated from your UNO cards":"Objectif du jour · calculé à partir de tes cartes UNO","Draw cards to build today's target.":"Tire des cartes pour définir ton objectif du jour.","0m studied":"0 min étudiées","Draw cards to set a goal":"Tire des cartes pour définir un objectif","Daily goal completed. Excellent work — you reached your target today!":"Objectif quotidien atteint. Bravo, tu as atteint ta cible !","DAILY STREAK":"SÉRIE QUOTIDIENNE","BEST STREAK":"MEILLEURE SÉRIE","ACHIEVEMENT":"RÉUSSITE","Locked":"Verrouillé","Statistics · الإحصائيات":"Statistiques","Actual focus time":"Temps réel de concentration","Daily":"Jour","Weekly":"Semaine","Monthly":"Mois","Total":"Total","Focused today":"Concentration aujourd’hui","Recent daily activity · آخر 7 أيام":"Activité récente · 7 derniers jours","Only recorded focus time is counted. Paused time is excluded.":"Seul le temps réellement enregistré est comptabilisé. Les pauses sont exclues.","Local data · sign in to sync across devices":"Données locales · connecte-toi pour synchroniser tes appareils","Next regular draw: available now":"Prochain tirage : disponible","Redraw available only for 7–9":"Nouveau tirage possible uniquement pour 7–9","Special cards · البطاقات الإضافية":"Cartes spéciales","2 draws every 8 hours · جوج سحبات كل 8 ساعات":"2 tirages toutes les 8 heures","Draw a secret card":"Tirer une carte secrète","2 draws available · جوج سحبات متاحتين":"2 tirages disponibles","Subjects · المواد الدراسية":"Matières","Your actual focus time by subject":"Ton temps réel par matière","Add a custom subject…":"Ajouter une matière personnalisée…","Add subject":"Ajouter","Subject":"Matière","All subjects":"Toutes les matières","Your subject statistics will appear here after a focus session.":"Les statistiques par matière apparaîtront après une session.",
  "Profile · الملف الشخصي":"Profil","Your study identity":"Ton profil d’études","Log in to view your profile, sync your achievements, and keep your progress connected to your account.":"Connecte-toi pour consulter ton profil, synchroniser tes réussites et conserver ta progression.","USERNAME":"NOM D’UTILISATEUR","PROFILE PICTURE":"PHOTO DE PROFIL","Save profile":"Enregistrer le profil","Upload picture":"Importer une image","Show me on Leaderboard":"Afficher mon profil dans le classement","Allow Friend Requests":"Autoriser les demandes d’amitié","JOINED":"INSCRIT LE","TOTAL FOCUS HOURS":"TOTAL DES HEURES DE CONCENTRATION","DAILY GOALS ACHIEVED":"OBJECTIFS QUOTIDIENS ATTEINTS","CURRENT STREAK":"SÉRIE ACTUELLE","LONGEST STREAK":"PLUS LONGUE SÉRIE","Import guest progress":"Importer la progression locale","Achievements · الإنجازات":"Succès",
@@ -1700,7 +1700,7 @@ if ("serviceWorker" in navigator) {
  },
  ar:{
  "Draw your hours. Make them count.":"خطّط لساعاتك واجعلها ذات قيمة.",
- "Profile":"الملف الشخصي","Community":"المجتمع","Leaderboard":"الترتيب","Study Rooms":"غرف الدراسة","Study Rooms are temporarily under maintenance.":"غرف الدراسة متوقفة مؤقتاً للصيانة.","We are improving this feature. Your previous study data is preserved.":"نعمل على تحسين هذه الميزة. بيانات دراستك السابقة محفوظة.","Notifications":"الإشعارات","Log in":"تسجيل الدخول","Log out":"تسجيل الخروج","Continue with Google":"المتابعة باستخدام Google","OR":"أو","Mark all read":"تحديد الكل كمقروء","No notifications yet.":"لا توجد إشعارات حالياً.",
+ "Profile":"الملف الشخصي","Community":"المجتمع","Leaderboard":"الترتيب","Study Rooms":"غرف الدراسة","Notifications":"الإشعارات","Log in":"تسجيل الدخول","Log out":"تسجيل الخروج","Continue with Google":"المتابعة باستخدام Google","OR":"أو","Mark all read":"تحديد الكل كمقروء","No notifications yet.":"لا توجد إشعارات حالياً.",
  "Choose your card":"اختر بطاقة","Number cards · بطاقات الأرقام":"بطاقات الأرقام","YOUR CARDS TODAY · بطاقات اليوم":"بطاقاتك اليوم","TOTAL: 0H":"المجموع: 0 ساعة","Cards you pick":"البطاقات التي تختارها","will move here":"ستظهر هنا","Start draw · ابدأ السحب":"ابدأ السحب","YOUR RESULT · نتيجتك":"نتيجتك","Focus session":"جلسة تركيز","Stay focused. One moment at a time.":"حافظ على تركيزك، خطوة بخطوة.","TIME REMAINING":"الوقت المتبقي","GOAL TIME COMPLETED":"اكتمل الوقت المحدد","Study subject":"المادة الدراسية","Mathematics":"الرياضيات","Programming":"البرمجة","Languages":"اللغات","Physics":"الفيزياء","Other":"أخرى","THIS SESSION":"هذه الجلسة","TODAY TOTAL":"مجموع اليوم","PLANNED TIME":"المدة المحددة","Pause":"إيقاف مؤقت","Resume":"استئناف","End session":"إنهاء الجلسة","Choose a new session duration · اختر مدة جديدة":"اختر مدة الجلسة القادمة","25 minutes":"25 دقيقة","50 minutes":"50 دقيقة","1 hour":"ساعة واحدة","1 hour 30 min":"ساعة ونصف","2 hours":"ساعتان","Custom duration":"مدة مخصصة","Start new session":"ابدأ جلسة جديدة","Active timer state is kept on this device; completed focus sessions sync to your account when signed in.":"يُحفظ المؤقت النشط على هذا الجهاز، وتتم مزامنة الجلسات المكتملة مع حسابك بعد تسجيل الدخول.",
  "Daily goal · الهدف اليومي":"الهدف اليومي","Daily progress":"التقدم اليومي","Today's target · calculated from your UNO cards":"هدف اليوم · يُحسب انطلاقاً من بطاقات UNO","Draw cards to build today's target.":"اسحب البطاقات لتحديد هدف اليوم.","0m studied":"0 دقيقة من الدراسة","Draw cards to set a goal":"اسحب البطاقات لتحديد الهدف","Daily goal completed. Excellent work — you reached your target today!":"أكملت هدفك اليومي. أحسنت، لقد وصلت إلى هدفك!","DAILY STREAK":"سلسلة الأيام","BEST STREAK":"أفضل سلسلة","ACHIEVEMENT":"الإنجاز","Locked":"مغلق","Statistics · الإحصائيات":"الإحصائيات","Actual focus time":"وقت التركيز الفعلي","Daily":"يومي","Weekly":"أسبوعي","Monthly":"شهري","Total":"الإجمالي","Focused today":"تركيز اليوم","Recent daily activity · آخر 7 أيام":"النشاط اليومي · آخر 7 أيام","Only recorded focus time is counted. Paused time is excluded.":"يُحتسب وقت التركيز المسجل فقط، ولا تُحتسب فترات التوقف.","Local data · sign in to sync across devices":"بيانات محلية · سجّل الدخول للمزامنة بين الأجهزة","Next regular draw: available now":"السحب العادي القادم: متاح الآن","Redraw available only for 7–9":"إعادة السحب متاحة فقط للأرقام 7–9","Special cards · البطاقات الإضافية":"البطاقات الإضافية","2 draws every 8 hours · جوج سحبات كل 8 ساعات":"سحبتان كل 8 ساعات","Draw a secret card":"اسحب بطاقة سرية","2 draws available · جوج سحبات متاحتين":"سحبتان متاحتان","Subjects · المواد الدراسية":"المواد الدراسية","Your actual focus time by subject":"وقت التركيز الفعلي حسب المادة","Add a custom subject…":"أضف مادة مخصصة…","Add subject":"إضافة مادة","Subject":"المادة","All subjects":"كل المواد","Your subject statistics will appear here after a focus session.":"ستظهر إحصائيات المواد بعد إتمام جلسة تركيز.",
  "Profile · الملف الشخصي":"الملف الشخصي","Your study identity":"ملفك الدراسي","Log in to view your profile, sync your achievements, and keep your progress connected to your account.":"سجّل الدخول لعرض ملفك ومزامنة إنجازاتك والحفاظ على تقدمك.","USERNAME":"اسم المستخدم","PROFILE PICTURE":"الصورة الشخصية","Save profile":"حفظ الملف الشخصي","Upload picture":"رفع صورة","Show me on Leaderboard":"إظهار اسمي في الترتيب","Allow Friend Requests":"السماح بطلبات الصداقة","JOINED":"تاريخ الانضمام","TOTAL FOCUS HOURS":"مجموع ساعات التركيز","DAILY GOALS ACHIEVED":"الأهداف اليومية المكتملة","CURRENT STREAK":"السلسلة الحالية","LONGEST STREAK":"أطول سلسلة","Import guest progress":"استيراد التقدم المحلي","Achievements · الإنجازات":"الإنجازات",
@@ -2286,20 +2286,64 @@ $auth('importGuestData').addEventListener('click',()=>{const count=window.viroIm
 // Phase 4 · privacy-preserving community features
 let activeLeaderboardPeriod='daily',activeLeaderboardDate='',presenceTimer=null,communityRefreshTimer=null,leaderboardRefreshTimer=null;
 function communityMessage(id,message,type=''){const el=$auth(id);if(!el)return;el.textContent=message;el.className='community-message'+(type?' '+type:'');}
-let notificationChannel=null;
+let notificationRows=[],knownNotificationIds=new Set(),notificationFirstLoad=false,notificationChannel=null;
 let sectionUnreadCounts={friends:0,rooms:0};
 function setSectionBadge(id,count){const el=$auth(id);if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;}
 function renderSectionUnreadBadges(){const friendsTotal=sectionUnreadCounts.friends+[...unreadDirectCounts.values()].reduce((sum,count)=>sum+count,0);setSectionBadge('communityUnreadBadge',friendsTotal);setSectionBadge('friendsNavUnreadBadge',friendsTotal);setSectionBadge('friendsTabUnreadBadge',friendsTotal);setSectionBadge('roomsUnreadBadge',sectionUnreadCounts.rooms);setSectionBadge('roomsNavUnreadBadge',sectionUnreadCounts.rooms);}
-async function refreshSectionNotificationCounts(){if(!currentUser)return;const uid=currentUser.id;const {data,error}=await supabase.rpc('viro_get_notification_counts');if(error){console.warn('Could not load section notification counts:',error.message);return;}if(currentUser?.id!==uid)return;const row=Array.isArray(data)?data[0]:data;sectionUnreadCounts={friends:Number(row?.friends_unread||0),rooms:0};renderSectionUnreadBadges();}
-function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-friend-request-notifications-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid||payload.new?.event_type!=='friend_request')return;refreshSectionNotificationCounts();showSiteNotification(payload.new?.message||'You received a friend request.');if(!$auth('friendsView').hidden)loadFriends();}).subscribe();}
-async function markSectionNotificationsRead(section){if(!currentUser||section!=='friends')return;const {error}=await supabase.rpc('viro_mark_section_notifications_read',{p_section:'friends'});if(error){console.warn('Could not mark friend-request notifications read:',error.message);return;}await refreshSectionNotificationCounts();}
+async function refreshSectionNotificationCounts(){if(!currentUser)return;const uid=currentUser.id;const {data,error}=await supabase.rpc('viro_get_notification_counts');if(error){console.warn('Could not load section notification counts:',error.message);return;}if(currentUser?.id!==uid)return;const row=Array.isArray(data)?data[0]:data;sectionUnreadCounts={friends:Number(row?.friends_unread||0),rooms:Number(row?.rooms_unread||0)};renderSectionUnreadBadges();}
+function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid)return;refreshSectionNotificationCounts();if(payload.eventType==='INSERT'){loadNotifications(true);if(payload.new?.event_type==='room_invite'&&!activeRoomId)loadRoomInvitations();}}).subscribe();}
+async function markSectionNotificationsRead(section){if(!currentUser||!['friends','rooms'].includes(section))return;const {error}=await supabase.rpc('viro_mark_section_notifications_read',{p_section:section});if(error){console.warn('Could not mark section notifications read:',error.message);return;}await Promise.all([refreshSectionNotificationCounts(),loadNotifications(false)]);}
 window.viroMarkSectionNotificationsRead=markSectionNotificationsRead;
+function renderNotifications(){
+ const list=$auth('notificationsList');if(!list)return;list.innerHTML='';
+ const unread=notificationRows.filter(x=>!x.read_at).length;
+ $auth('notificationBadge').textContent=unread>99?'99+':String(unread);
+ $auth('notificationBadge').hidden=unread===0;
+ if(!notificationRows.length){list.innerHTML='<div class="community-empty">No notifications yet. New completed study sessions will appear here.</div>';return;}
+ notificationRows.forEach(n=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='notification-item'+(!n.read_at?' unread':'');
+  const msg=document.createElement('span');msg.textContent=n.message;
+  const time=document.createElement('small');time.textContent=new Date(n.created_at).toLocaleString();
+  btn.append(msg,time);btn.addEventListener('click',()=>markNotificationsRead([n.notification_id]));list.appendChild(btn);
+ });
+}
 function showSiteNotification(message){
- const toast=$auth('siteNotificationToast');if(!toast)return;
+ const toast=$auth('roomNotificationToast');if(!toast)return;
  toast.textContent=message;toast.hidden=false;
  clearTimeout(window.viroSiteNotificationTimer);
  window.viroSiteNotificationTimer=setTimeout(()=>toast.hidden=true,5000);
 }
+async function loadNotifications(showNew=false){
+ if(!currentUser)return;
+ const {data,error}=await supabase.rpc('viro_get_notifications',{p_limit:30});
+ if(error){console.warn('Could not load notifications:',error.message);return;}
+ const rows=data||[];
+ if(!notificationFirstLoad){
+  const unread=rows.filter(x=>!x.read_at);
+  if(unread.length)showSiteNotification('While you were away: '+unread[0].message);
+ }else if(showNew){
+  const fresh=rows.filter(x=>!knownNotificationIds.has(x.notification_id));
+  if(fresh.length)showSiteNotification(fresh[0].message);
+ }
+ rows.forEach(x=>knownNotificationIds.add(x.notification_id));
+ notificationRows=rows;notificationFirstLoad=true;renderNotifications();
+}
+async function markNotificationsRead(ids=null){
+ if(!currentUser)return;
+ const {error}=await supabase.rpc('viro_mark_notifications_read',{p_notification_ids:ids});
+ if(error){console.warn('Could not mark notifications read:',error.message);return;}
+ await Promise.all([loadNotifications(false),refreshSectionNotificationCounts()]);
+}
+$auth('notificationsButton').addEventListener('click',async()=>{
+ const panel=$auth('notificationsPanel');panel.hidden=!panel.hidden;
+ if(!panel.hidden)await loadNotifications(false);
+});
+$auth('markAllNotificationsRead').addEventListener('click',()=>markNotificationsRead(null));
+document.addEventListener('click',e=>{
+ if(!$auth('notificationsPanel').hidden&&!$auth('notificationsPanel').contains(e.target)&&!$auth('notificationsButton').contains(e.target))$auth('notificationsPanel').hidden=true;
+});
+
+
 const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
 let announcementRows=[],announcementReadMap=new Map(),announcementPopupQueue=[],announcementEditingId=null,announcementPopupCurrent=null;
 const announcementTypeNames={general:'GENERAL',update:'UPDATE',important:'IMPORTANT',urgent:'URGENT'};
@@ -2477,7 +2521,7 @@ function makeUserRow(user,actionLabel,action,extra=''){
  if(extra==='Online'||extra==='Offline'){
   const actions=document.createElement('div');actions.className='friend-row-actions';
   const add=(label,fn,secondary=true)=>{const b=document.createElement('button');b.type='button';b.className='community-action'+(secondary?' secondary':'');b.textContent=label;b.addEventListener('click',fn);actions.appendChild(b);};
-  add('Message',()=>openDirectChat(user),false);row.appendChild(actions);
+  add('Message',()=>openDirectChat(user),false);add('Invite to room',()=>inviteFriendToRoom(user));row.appendChild(actions);
  }
  return row;
 }
@@ -2508,7 +2552,7 @@ window.viroLoadFriends=loadFriends;
 let activeDirectFriend=null, directChatChannel=null, directInboxChannel=null, unreadDirectCounts=new Map();
 function updateDirectUnreadBadges(){document.querySelectorAll('.friend-unread-badge').forEach(badge=>{const count=unreadDirectCounts.get(badge.dataset.friendId)||0;badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;});renderSectionUnreadBadges();}
 async function refreshUnreadDirectCounts(){if(!currentUser)return;const uid=currentUser.id;const {data,error}=await supabase.rpc('viro_unread_direct_message_counts');if(error){console.warn('Could not load unread direct-message counts:',error.message);return;}if(currentUser?.id!==uid)return;const next=new Map();(data||[]).forEach(row=>next.set(row.sender_id,Number(row.unread_count)||0));unreadDirectCounts=next;updateDirectUnreadBadges();}
-function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages',filter:`recipient_id=eq.${uid}`},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&!$auth('friendChatPanel').hidden&&document.visibilityState==='visible'){loadDirectMessages();return;}refreshUnreadDirectCounts();showSiteNotification(senderName+': '+m.body);}).subscribe();}
+function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages'},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&!$auth('friendChatPanel').hidden&&document.visibilityState==='visible'){loadDirectMessages();return;}refreshUnreadDirectCounts();showSiteNotification(senderName+': '+m.body);}).subscribe();}
 function renderDirectMessages(rows,forceBottom=false){const box=$auth('friendChatMessages');const stickToBottom=forceBottom||!box.children.length||(box.scrollHeight-box.scrollTop-box.clientHeight<80);box.innerHTML='';if(!rows?.length){box.innerHTML='<div class="community-empty">No messages yet. Say hello to start the conversation.</div>';return;}rows.slice().reverse().forEach(m=>{const mine=m.sender_id===currentUser.id;const bubble=document.createElement('div');bubble.className='friend-chat-bubble '+(mine?'mine':'theirs');const sender=document.createElement('strong');sender.className='friend-chat-sender';sender.textContent=m.sender_username||(mine?'You':'Friend');const body=document.createElement('div');body.textContent=m.body;const meta=document.createElement('small');meta.textContent=new Date(m.created_at).toLocaleString();bubble.append(sender,body,meta);box.appendChild(bubble);});if(stickToBottom)box.scrollTop=box.scrollHeight;}
 async function loadDirectMessages(forceBottom=false){if(!activeDirectFriend||!currentUser)return;const id=activeDirectFriend.user_id;const {data,error}=await supabase.rpc('viro_direct_messages_with',{p_friend:id});if(error){const box=$auth('friendChatMessages');box.innerHTML='';const notice=document.createElement('div');notice.className='community-empty';notice.textContent='Could not load this conversation. Please try again.';box.appendChild(notice);communityMessage('friendChatStatus',error.message||'Could not load messages.','error');return;}if(activeDirectFriend?.user_id===id){renderDirectMessages(data||[],forceBottom);unreadDirectCounts.delete(id);updateDirectUnreadBadges();refreshUnreadDirectCounts();}}
 async function openDirectChat(user){activeDirectFriend=user;document.querySelector('.friends-chat-layout')?.classList.add('chat-open');$auth('friendChatPanel').hidden=false;$auth('friendChatTitle').textContent='Chat with '+(user.username||'friend');$auth('friendChatMessages').innerHTML='<div class="community-empty">Loading conversation…</div>';communityMessage('friendChatStatus','','');document.body.classList.add('direct-chat-mobile-open');await loadDirectMessages(true);}
@@ -2540,8 +2584,8 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList');list.innerH
 }
 async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLeaderboardDate){if(!currentUser)return;activeLeaderboardPeriod=period;activeLeaderboardDate=dateKey||getClientStudyDay();if(activeLeaderboardDate>getClientStudyDay())activeLeaderboardDate=getClientStudyDay();updateLeaderboardDateControls();communityMessage('leaderboardMessage','Updating rankings…');const {data,error}=await supabase.rpc('viro_get_leaderboard',{p_period:period,p_today:activeLeaderboardDate});if(error){communityMessage('leaderboardMessage',error.message,'error');$auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Check the Phase 4 SQL setup.</div>';return;}renderLeaderboard(data||[]);communityMessage('leaderboardMessage','Rankings use actual recorded focus time, not planned hours.','success');}
 window.viroLoadLeaderboard=()=>loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
-async function startCommunityPresence(){stopCommunityPresence();const ping=async()=>{if(!currentUser||document.visibilityState==='hidden')return;const {error}=await supabase.rpc('viro_presence_ping');if(error)console.warn('Presence update failed:',error.message);};await ping();await refreshSectionNotificationCounts();subscribeNotificationInbox();await refreshUnreadDirectCounts();subscribeDirectInbox();presenceTimer=setInterval(ping,60000);communityRefreshTimer=setInterval(()=>{if(currentUser&&document.visibilityState!=='hidden'&&!$auth('friendsView').hidden)loadFriends();},300000);leaderboardRefreshTimer=setInterval(()=>{if(currentUser&&document.visibilityState!=='hidden'&&!$auth('leaderboardView').hidden)loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);},900000);document.addEventListener('visibilitychange',onCommunityVisibility);}
-function onCommunityVisibility(){if(currentUser&&document.visibilityState==='visible'){supabase.rpc('viro_presence_ping');if(!$auth('friendsView').hidden)loadFriends();refreshSectionNotificationCounts();refreshUnreadDirectCounts();if(!$auth('leaderboardView').hidden)loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);if(activeDirectFriend&&!$auth('friendChatPanel').hidden)loadDirectMessages();}}
+async function startCommunityPresence(){stopCommunityPresence();const ping=async()=>{if(!currentUser||document.visibilityState==='hidden')return;const {error}=await supabase.rpc('viro_presence_ping');if(error)console.warn('Presence update failed:',error.message);};await ping();await loadNotifications(false);await refreshSectionNotificationCounts();subscribeNotificationInbox();await refreshUnreadDirectCounts();subscribeDirectInbox();presenceTimer=setInterval(ping,60000);communityRefreshTimer=setInterval(()=>{if(currentUser&&document.visibilityState!=='hidden'&&!$auth('friendsView').hidden)loadFriends();},300000);leaderboardRefreshTimer=setInterval(()=>{if(currentUser&&document.visibilityState!=='hidden'&&!$auth('leaderboardView').hidden)loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);},900000);document.addEventListener('visibilitychange',onCommunityVisibility);}
+function onCommunityVisibility(){if(currentUser&&document.visibilityState==='visible'){supabase.rpc('viro_presence_ping');if(!$auth('friendsView').hidden)loadFriends();if(!$auth('notificationsPanel').hidden)loadNotifications(true);refreshSectionNotificationCounts();refreshUnreadDirectCounts();if(!$auth('leaderboardView').hidden)loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);if(activeDirectFriend&&!$auth('friendChatPanel').hidden)loadDirectMessages();}}
 function stopCommunityPresence(){if(presenceTimer)clearInterval(presenceTimer);if(communityRefreshTimer)clearInterval(communityRefreshTimer);if(leaderboardRefreshTimer)clearInterval(leaderboardRefreshTimer);presenceTimer=communityRefreshTimer=leaderboardRefreshTimer=null;if(directInboxChannel){supabase.removeChannel(directInboxChannel);directInboxChannel=null;}if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}sectionUnreadCounts={friends:0,rooms:0};renderSectionUnreadBadges();document.removeEventListener('visibilitychange',onCommunityVisibility);}
 $auth('friendSearchForm').addEventListener('submit',e=>{e.preventDefault();searchUsers();});
 $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$auth('friendSearchInput').value='';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';}});
@@ -2556,9 +2600,6 @@ $auth('communityJump').addEventListener('click',()=>window.viroSwitchTab('commun
 $auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('leaderboard'));
 
 // Phase 5 · Subjects, Study Rooms and server-timed group sessions
-const ROOMS_MAINTENANCE=true;
-$auth('roomsPanel').addEventListener('click',e=>{if(ROOMS_MAINTENANCE){e.preventDefault();e.stopImmediatePropagation();}},true);
-$auth('roomsPanel').addEventListener('submit',e=>{if(ROOMS_MAINTENANCE){e.preventDefault();e.stopImmediatePropagation();}},true);
 const DEFAULT_SUBJECTS=['Mathematics','Programming','Languages','Physics','Other'];
 let subjectPeriod='daily',roomList=[],activeRoomId=null,activeRoom=null,roomSession=null,roomChannel=null,roomPoll=null,roomTimer=null,roomPingTimer=null,roomLastMessages=[],roomMuted=false,roomSeenMessageIds=new Set(),roomServerOffsetMs=0,roomInitialMessagesLoaded=false;
 function phase5Msg(id,msg,type=''){const el=$auth(id);if(el){el.textContent=msg;el.className='community-message'+(type?' '+type:'');}}
@@ -2575,7 +2616,7 @@ $auth('addCustomSubject').addEventListener('click',addCustomSubject);$auth('subj
 
 function roomError(id,e){phase5Msg(id,e?.message||'Something went wrong.','error');}
 function roomAvatar(url,name){const wrap=document.createElement('div');wrap.className='community-avatar';if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>wrap.textContent=(name||'?').slice(0,1).toUpperCase();wrap.appendChild(img);}else wrap.textContent=(name||'?').slice(0,1).toUpperCase();return wrap;}
-async function loadRooms(){if(ROOMS_MAINTENANCE||!currentUser)return;const isViroAdmin=currentUser.id===VIRO_ADMIN_ID;const {data,error}=await supabase.rpc(isViroAdmin?'viro_admin_list_rooms':'viro_list_rooms');if(error){$auth('roomsList').innerHTML='<div class="community-empty">Could not load rooms. Check the Phase 5 SQL migration.</div>';roomError('roomsMessage',error);return;}roomList=data||[];renderRooms();await loadRoomInvitations();phase5Msg('roomsMessage',`${roomList.length} room(s) available.`,'success');}
+async function loadRooms(){if(!currentUser)return;const isViroAdmin=currentUser.id===VIRO_ADMIN_ID;const {data,error}=await supabase.rpc(isViroAdmin?'viro_admin_list_rooms':'viro_list_rooms');if(error){$auth('roomsList').innerHTML='<div class="community-empty">Could not load rooms. Check the Phase 5 SQL migration.</div>';roomError('roomsMessage',error);return;}roomList=data||[];renderRooms();await loadRoomInvitations();phase5Msg('roomsMessage',`${roomList.length} room(s) available.`,'success');}
 window.viroLoadRooms=loadRooms;
 function renderRooms(){const isViroAdmin=currentUser?.id===VIRO_ADMIN_ID;const list=$auth('roomsList');list.innerHTML='';if(!roomList.length){list.innerHTML='<div class="community-empty">No study rooms yet. Create one or join with a private room code.</div>';return;}roomList.forEach(r=>{const card=document.createElement('article');card.className='room-card';const title=document.createElement('h4');title.textContent=r.name;const desc=document.createElement('p');desc.textContent=r.description||'A quiet space to focus together.';const meta=document.createElement('div');meta.className='room-card-meta';const left=document.createElement('span');left.textContent=`${r.subject} · ${r.member_count} member(s)`;const right=document.createElement('span');right.className='room-visibility';right.textContent=r.visibility==='private'?'Private':'Public';meta.append(left,right);const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent=r.is_member?'Open room':'Join & open';if(isViroAdmin&&!r.is_member&&r.visibility==='private'){btn.textContent='Private room · admin view';btn.disabled=true;}btn.addEventListener('click',async()=>{btn.disabled=true;try{if(!r.is_member){const {error}=await supabase.rpc('viro_join_public_room',{p_room_id:r.room_id});if(error)throw error;}await openRoom(r.room_id);}catch(e){phase5Msg('roomsMessage',e.message,'error');}finally{btn.disabled=false;}});card.append(title,desc,meta,btn);if(isViroAdmin||r.is_owner){
   const archiveRoomBtn=document.createElement('button');
@@ -2631,7 +2672,7 @@ async function respondRoomInvitation(invitationId,accept,button){
 }
 let roomCreateInFlight=false;
 async function createRoom(e){
- e.preventDefault();if(ROOMS_MAINTENANCE)return;
+ e.preventDefault();
  if(!currentUser){phase5Msg('createRoomMessage','Log in to create a study room.','error');return;}
  if(roomCreateInFlight)return;
  const form=$auth('createRoomForm'),submit=form.querySelector('button[type="submit"]');
@@ -2660,7 +2701,7 @@ $auth('joinRoomCode').addEventListener('click',async()=>{const code=$auth('roomC
 $auth('refreshRooms').addEventListener('click',loadRooms);
 let roomOpenInFlight=false;
 async function openRoom(roomId){
- if(ROOMS_MAINTENANCE||!currentUser||roomOpenInFlight)return;
+ if(!currentUser||roomOpenInFlight)return;
  roomOpenInFlight=true;const browse=$auth('roomsBrowseView'),detail=$auth('roomDetailView'),previousId=activeRoomId;
  try{
   if(!navigator.onLine)throw new Error('Reconnect to the internet before opening a study room.');
@@ -2690,7 +2731,7 @@ async function openRoom(roomId){
  }finally{roomOpenInFlight=false;}
 }
 async function loadRoomDetail(){
- if(ROOMS_MAINTENANCE||!activeRoomId||!currentUser)return;
+ if(!activeRoomId||!currentUser)return;
  const id=activeRoomId;
  const results=await Promise.allSettled([
   supabase.rpc('viro_get_room',{p_room_id:id}),
@@ -2797,7 +2838,7 @@ async function refreshRoomMessagesOnly(){
  roomLastMessages=data||[];renderRoomMessages();
 }
 function subscribeRoom(){
- if(roomChannel)supabase.removeChannel(roomChannel);if(ROOMS_MAINTENANCE||!activeRoomId)return;const id=activeRoomId;
+ if(roomChannel)supabase.removeChannel(roomChannel);if(!activeRoomId)return;const id=activeRoomId;
  roomChannel=supabase.channel('viro-room-'+id)
   .on('postgres_changes',{event:'*',schema:'public',table:'viro_rooms',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime())
   .on('postgres_changes',{event:'*',schema:'public',table:'viro_room_members',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime())
@@ -2903,7 +2944,8 @@ $auth('roomMessageForm').addEventListener('submit',async e=>{
  }catch(error){roomError('roomChatMessage',error);}
  finally{roomMessageSending=false;button.disabled=false;}
 });
-async function roomHeartbeat(){if(ROOMS_MAINTENANCE||!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
+async function roomHeartbeat(){if(!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
+$auth('roomsPanel').addEventListener('click',()=>{if(currentUser&&!activeRoomId){loadRooms();markSectionNotificationsRead('rooms');}});
 window.addEventListener('online',()=>{if(activeRoomId){refreshRoomFromRealtime();roomHeartbeat();}});document.addEventListener('visibilitychange',()=>{if(activeRoomId&&document.visibilityState==='visible'){refreshRoomFromRealtime();roomHeartbeat();}});
 
 function authMessage(message, success=false) {$auth('authMessage').textContent=message;$auth('authMessage').classList.toggle('success',success);}
@@ -2943,7 +2985,7 @@ function handleAuthRedirect(event,session){
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
- $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=true;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;}
+ $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
  initializedAuth=true;
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
@@ -2956,7 +2998,8 @@ async function renderAuth(user){
  profileMessage('Connecting your profile…');renderAchievements();
  const tasks=[
   ['study sync',async()=>{try{await loadUserStudyData(newId,generation,nextUser);}catch(e){if(generation===authGeneration){console.error('Study sync failed:',e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}throw e;}}],
-    ['community presence',async()=>{if(generation===authGeneration)await startCommunityPresence();}],
+  ['room focus status',async()=>{const {data,error}=await supabase.rpc('viro_my_active_room_focus');if(error)throw error;if(generation!==authGeneration)return;window.viroRoomFocusActive=!!(data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');}],
+  ['community presence',async()=>{if(generation===authGeneration)await startCommunityPresence();}],
   ['announcements',async()=>{if(generation===authGeneration)await loadAnnouncements();}],
   ['subjects',async()=>{if(generation===authGeneration)await loadSubjects();}],
   ['focus sound preferences',async()=>{if(generation===authGeneration)await loadFocusSoundPreferences(newId);}]
@@ -2967,6 +3010,7 @@ async function renderAuth(user){
  }
  if(generation!==authGeneration)return;
 }
+$auth('roomsJump').addEventListener('click',()=>window.viroSwitchTab('rooms'));
 $auth('profileJump').addEventListener('click',()=>window.viroSwitchTab('profile'));
 $auth('authButton').addEventListener('click',async()=>{
  if(!currentUser){setAuthMode('login');openAuth();return;}
