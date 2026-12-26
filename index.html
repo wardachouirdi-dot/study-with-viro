@@ -2679,16 +2679,15 @@ function roomError(id,e){phase5Msg(id,e?.message||'Something went wrong.','error
 function roomAvatar(url,name){const wrap=document.createElement('div');wrap.className='community-avatar';if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>wrap.textContent=(name||'?').slice(0,1).toUpperCase();wrap.appendChild(img);}else wrap.textContent=(name||'?').slice(0,1).toUpperCase();return wrap;}
 async function loadRooms(){if(!currentUser)return;const isViroAdmin=currentUser.id===VIRO_ADMIN_ID;const {data,error}=await supabase.rpc(isViroAdmin?'viro_admin_list_rooms':'viro_list_rooms');if(error){$auth('roomsList').innerHTML='<div class="community-empty">Could not load rooms. Check the Phase 5 SQL migration.</div>';roomError('roomsMessage',error);return;}roomList=data||[];renderRooms();await loadRoomInvitations();phase5Msg('roomsMessage',`${roomList.length} room(s) available.`,'success');}
 window.viroLoadRooms=loadRooms;
-function renderRooms(){const isViroAdmin=currentUser?.id===VIRO_ADMIN_ID;const list=$auth('roomsList');list.innerHTML='';if(!roomList.length){list.innerHTML='<div class="community-empty">No study rooms yet. Create one or join with a private room code.</div>';return;}roomList.forEach(r=>{const card=document.createElement('article');card.className='room-card';const title=document.createElement('h4');title.textContent=r.name;const desc=document.createElement('p');desc.textContent=r.description||'A quiet space to focus together.';const meta=document.createElement('div');meta.className='room-card-meta';const left=document.createElement('span');left.textContent=`${r.subject} · ${r.member_count} member(s)`;const right=document.createElement('span');right.className='room-visibility';right.textContent=r.visibility==='private'?'Private':'Public';meta.append(left,right);const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent=r.is_member?'Open room':'Join & open';if(isViroAdmin&&!r.is_member&&r.visibility==='private'){btn.textContent='Private room · admin view';btn.disabled=true;}btn.addEventListener('click',async()=>{btn.disabled=true;try{if(!r.is_member){const {error}=await supabase.rpc('viro_join_public_room',{p_room_id:r.room_id});if(error)throw error;}await openRoom(r.room_id);}catch(e){phase5Msg('roomsMessage',e.message,'error');}finally{btn.disabled=false;}});card.append(title,desc,meta,btn);if(isViroAdmin&&['running','paused'].includes(r.active_session_status)){const archiveSessionBtn=document.createElement('button');archiveSessionBtn.className='secondary room-delete-list-btn';archiveSessionBtn.type='button';archiveSessionBtn.textContent=window.viroTranslate?.('Archive session')||'Archive session';archiveSessionBtn.addEventListener('click',async()=>{if(!confirm(`Archive the shared session in “${r.name}” for everyone? Focus time already earned will be saved.`))return;archiveSessionBtn.disabled=true;try{const {error}=await supabase.rpc('viro_end_room_session',{p_room_id:r.room_id});if(error)throw error;if(activeRoomId===r.room_id)await loadRoomDetail();await refreshPersonalFocusData();await loadRooms();phase5Msg('roomsMessage',`Session archived for “${r.name}”. Focus records were preserved.`,'success');}catch(e){roomError('roomsMessage',e);}finally{archiveSessionBtn.disabled=false;}});card.appendChild(archiveSessionBtn);}
- if(r.is_owner){
-  const deleteBtn=document.createElement('button');
-  deleteBtn.className='secondary room-delete-list-btn';
-  deleteBtn.type='button';
-  deleteBtn.textContent=window.viroTranslate?.('Archive room')||'Archive room';
-  deleteBtn.addEventListener('click',async()=>{
+function renderRooms(){const isViroAdmin=currentUser?.id===VIRO_ADMIN_ID;const list=$auth('roomsList');list.innerHTML='';if(!roomList.length){list.innerHTML='<div class="community-empty">No study rooms yet. Create one or join with a private room code.</div>';return;}roomList.forEach(r=>{const card=document.createElement('article');card.className='room-card';const title=document.createElement('h4');title.textContent=r.name;const desc=document.createElement('p');desc.textContent=r.description||'A quiet space to focus together.';const meta=document.createElement('div');meta.className='room-card-meta';const left=document.createElement('span');left.textContent=`${r.subject} · ${r.member_count} member(s)`;const right=document.createElement('span');right.className='room-visibility';right.textContent=r.visibility==='private'?'Private':'Public';meta.append(left,right);const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent=r.is_member?'Open room':'Join & open';if(isViroAdmin&&!r.is_member&&r.visibility==='private'){btn.textContent='Private room · admin view';btn.disabled=true;}btn.addEventListener('click',async()=>{btn.disabled=true;try{if(!r.is_member){const {error}=await supabase.rpc('viro_join_public_room',{p_room_id:r.room_id});if(error)throw error;}await openRoom(r.room_id);}catch(e){phase5Msg('roomsMessage',e.message,'error');}finally{btn.disabled=false;}});card.append(title,desc,meta,btn);if(isViroAdmin||r.is_owner){
+  const archiveRoomBtn=document.createElement('button');
+  archiveRoomBtn.className='secondary room-delete-list-btn';
+  archiveRoomBtn.type='button';
+  archiveRoomBtn.textContent=window.viroTranslate?.('Archive room')||'Archive room';
+  archiveRoomBtn.addEventListener('click',async()=>{
    const prompt=window.viroTranslate?.('Archive this room? Focus history and messages will be preserved.')||'Archive this room? Focus history and messages will be preserved.';
    if(!confirm(prompt))return;
-   deleteBtn.disabled=true;
+   archiveRoomBtn.disabled=true;
    try{
     const {error}=await supabase.rpc('viro_delete_room',{p_room_id:r.room_id});
     if(error)throw error;
@@ -2697,9 +2696,9 @@ function renderRooms(){const isViroAdmin=currentUser?.id===VIRO_ADMIN_ID;const l
     await refreshPersonalFocusData();
     await loadRooms();
    }catch(e){roomError('roomsMessage',e);}
-   finally{deleteBtn.disabled=false;}
+   finally{archiveRoomBtn.disabled=false;}
   });
-  card.appendChild(deleteBtn);
+  card.appendChild(archiveRoomBtn);
  }
  list.appendChild(card);});}
 async function loadRoomInvitations(){
