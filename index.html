@@ -834,17 +834,7 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   </div>
   <div id="guestImportBox" class="profile-signed-out" hidden style="margin-top:14px">Guest progress from this device is available. Import it into this account only if it belongs to you. <button class="secondary" id="importGuestData" type="button" style="margin-left:8px;padding:8px 12px">Import guest progress</button></div>
  </div>
- <section class="viro-admin-tools" id="viroSessionAdmin" hidden aria-labelledby="viroSessionAdminTitle">
-  <div class="topline"><h3 id="viroSessionAdminTitle">Viro Admin · Session Management</h3><span class="small">Admin only</span></div>
-  <p class="profile-hint">Manage any user's focus sessions. Archived sessions are excluded from statistics and rankings; deletion is permanent.</p>
-  <form class="viro-admin-filters" id="viroAdminSessionForm">
-   <input id="viroAdminSessionQuery" type="search" maxlength="40" placeholder="Search username or subject…" autocomplete="off">
-   <select id="viroAdminSessionStatus" aria-label="Session status"><option value="active">Active sessions</option><option value="archived">Archived sessions</option><option value="all">All sessions</option></select>
-   <button class="secondary" id="viroAdminRefresh" type="submit">Refresh</button>
-  </form>
-  <p class="community-message" id="viroAdminSessionMessage" aria-live="polite"></p>
-  <div class="viro-admin-session-list" id="viroAdminSessionList"><div class="community-empty">Load sessions to manage them.</div></div>
- </section>
+
  <div class="achievement-heading"><h2>Achievements · الإنجازات</h2><span class="achievement-count" id="achievementCount">0 / 7 unlocked</span></div>
  <div class="achievement-grid" id="achievementGrid"></div>
 </section>
@@ -2358,58 +2348,6 @@ const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
 let announcementRows=[],announcementReadMap=new Map(),announcementPopupQueue=[],announcementEditingId=null,announcementPopupCurrent=null;
 const announcementTypeNames={general:'GENERAL',update:'UPDATE',important:'IMPORTANT',urgent:'URGENT'};
 function announcementIsAdmin(){return !!currentUser&&currentUser.id===VIRO_ADMIN_ID;}
-function renderViroSessionAdmin(){
- const panel=$auth('viroSessionAdmin');if(!panel)return;
- panel.hidden=!announcementIsAdmin();
- if(!panel.hidden)loadViroAdminSessions();
-}
-function setViroAdminSessionMessage(message,error=false){
- const el=$auth('viroAdminSessionMessage');if(!el)return;el.textContent=message||'';el.classList.toggle('error',!!error);el.classList.toggle('success',!!message&&!error);
-}
-async function loadViroAdminSessions(){
- if(!announcementIsAdmin())return;
- const list=$auth('viroAdminSessionList');list.innerHTML='<div class="community-empty">Loading sessions…</div>';
- const {data,error}=await supabase.rpc('viro_admin_list_focus_sessions',{
-  p_query:$auth('viroAdminSessionQuery').value.trim()||null,
-  p_status:$auth('viroAdminSessionStatus').value,
-  p_limit:150
- });
- if(error){list.innerHTML='<div class="community-empty">Could not load sessions.</div>';setViroAdminSessionMessage(error.message||'Could not load sessions.',true);return;}
- list.innerHTML='';
- if(!data?.length){list.innerHTML='<div class="community-empty">No sessions found.</div>';setViroAdminSessionMessage('');return;}
- data.forEach(session=>{
-  const row=document.createElement('article');row.className='viro-admin-session-row';
-  const copy=document.createElement('div');copy.className='viro-admin-session-copy';
-  const title=document.createElement('strong');title.textContent=(session.username||'Student')+' · '+(session.subject_name||'Other');
-  const details=document.createElement('small');
-  const kind=session.source_room_session_id?'Room focus':'Personal focus';
-  const date=session.started_at?new Date(session.started_at).toLocaleString():'Unknown date';
-  details.textContent=date+' · '+formatDuration(Number(session.actual_ms)||0)+' · '+kind+' · '+session.study_day;
-  const state=document.createElement('small');state.textContent=session.archived_at?'Archived':'Active';
-  copy.append(title,details,state);row.appendChild(copy);
-  const actions=document.createElement('div');actions.className='viro-admin-session-actions';
-  const archive=document.createElement('button');archive.type='button';archive.textContent=session.archived_at?'Restore':'Archive';
-  archive.addEventListener('click',async()=>{
-   archive.disabled=true;setViroAdminSessionMessage(session.archived_at?'Restoring session…':'Archiving session…');
-   const {error}=await supabase.rpc('viro_admin_set_focus_session_archived',{p_session_id:session.session_id,p_archived:!session.archived_at});
-   if(error){setViroAdminSessionMessage(error.message||'Could not update session.',true);archive.disabled=false;return;}
-   setViroAdminSessionMessage(session.archived_at?'Session restored.':'Session archived.');
-   await loadViroAdminSessions();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
-  });
-  const remove=document.createElement('button');remove.type='button';remove.className='delete';remove.textContent='Delete permanently';
-  remove.addEventListener('click',async()=>{
-   if(!window.confirm('Delete this session permanently? This cannot be undone.'))return;
-   remove.disabled=true;const {error}=await supabase.rpc('viro_admin_delete_focus_session',{p_session_id:session.session_id});
-   if(error){setViroAdminSessionMessage(error.message||'Could not delete session.',true);remove.disabled=false;return;}
-   setViroAdminSessionMessage('Session deleted permanently.');await loadViroAdminSessions();
-   if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
-  });
-  actions.append(archive,remove);row.appendChild(actions);list.appendChild(row);
- });
- setViroAdminSessionMessage(data.length+' session(s) loaded.');
-}
-$auth('viroAdminSessionForm').addEventListener('submit',e=>{e.preventDefault();loadViroAdminSessions();});
-$auth('viroAdminSessionStatus').addEventListener('change',loadViroAdminSessions);
 function announcementDate(value){if(!value)return '';try{return new Date(value).toLocaleString();}catch(e){return '';}}
 function announcementActive(item){return item.is_published===true&&item.is_archived!==true&&(!item.expires_at||new Date(item.expires_at).getTime()>Date.now());}
 function announcementSetMessage(message){$auth('announcementAdminMessage').textContent=message||'';}
@@ -3063,7 +3001,6 @@ async function renderAuth(user){
   ['room focus status',async()=>{const {data,error}=await supabase.rpc('viro_my_active_room_focus');if(error)throw error;if(generation!==authGeneration)return;window.viroRoomFocusActive=!!(data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');}],
   ['community presence',async()=>{if(generation===authGeneration)await startCommunityPresence();}],
   ['announcements',async()=>{if(generation===authGeneration)await loadAnnouncements();}],
-  ['Viro session admin',async()=>{if(generation===authGeneration&&announcementIsAdmin())renderViroSessionAdmin();}],
   ['subjects',async()=>{if(generation===authGeneration)await loadSubjects();}],
   ['focus sound preferences',async()=>{if(generation===authGeneration)await loadFocusSoundPreferences(newId);}]
  ];
