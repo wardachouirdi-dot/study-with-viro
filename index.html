@@ -2286,7 +2286,7 @@ $auth('importGuestData').addEventListener('click',()=>{const count=window.viroIm
 // Phase 4 · privacy-preserving community features
 let activeLeaderboardPeriod='daily',activeLeaderboardDate='',presenceTimer=null,communityRefreshTimer=null,leaderboardRefreshTimer=null;
 function communityMessage(id,message,type=''){const el=$auth(id);if(!el)return;el.textContent=message;el.className='community-message'+(type?' '+type:'');}
-let notificationRows=[],knownNotificationIds=new Set(),notificationFirstLoad=false,notificationChannel=null;
+let notificationChannel=null;
 let sectionUnreadCounts={friends:0,rooms:0};
 function setSectionBadge(id,count){const el=$auth(id);if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;}
 function renderSectionUnreadBadges(){const friendsTotal=sectionUnreadCounts.friends+[...unreadDirectCounts.values()].reduce((sum,count)=>sum+count,0);setSectionBadge('communityUnreadBadge',friendsTotal);setSectionBadge('friendsNavUnreadBadge',friendsTotal);setSectionBadge('friendsTabUnreadBadge',friendsTotal);setSectionBadge('roomsUnreadBadge',sectionUnreadCounts.rooms);setSectionBadge('roomsNavUnreadBadge',sectionUnreadCounts.rooms);}
@@ -2294,19 +2294,6 @@ async function refreshSectionNotificationCounts(){if(!currentUser)return;const u
 function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-friend-request-notifications-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid||payload.new?.event_type!=='friend_request')return;refreshSectionNotificationCounts();showSiteNotification(payload.new?.message||'You received a friend request.');if(!$auth('friendsView').hidden)loadFriends();}).subscribe();}
 async function markSectionNotificationsRead(section){if(!currentUser||section!=='friends')return;const {error}=await supabase.rpc('viro_mark_section_notifications_read',{p_section:'friends'});if(error){console.warn('Could not mark friend-request notifications read:',error.message);return;}await refreshSectionNotificationCounts();}
 window.viroMarkSectionNotificationsRead=markSectionNotificationsRead;
-function renderNotifications(){
- const list=$auth('notificationsList');if(!list)return;list.innerHTML='';
- const unread=notificationRows.filter(x=>!x.read_at).length;
- $auth('notificationBadge').textContent=unread>99?'99+':String(unread);
- $auth('notificationBadge').hidden=unread===0;
- if(!notificationRows.length){list.innerHTML='<div class="community-empty">No notifications yet. New completed study sessions will appear here.</div>';return;}
- notificationRows.forEach(n=>{
-  const btn=document.createElement('button');btn.type='button';btn.className='notification-item'+(!n.read_at?' unread':'');
-  const msg=document.createElement('span');msg.textContent=n.message;
-  const time=document.createElement('small');time.textContent=new Date(n.created_at).toLocaleString();
-  btn.append(msg,time);btn.addEventListener('click',()=>markNotificationsRead([n.notification_id]));list.appendChild(btn);
- });
-}
 function showSiteNotification(message){
  const toast=$auth('siteNotificationToast');if(!toast)return;
  toast.textContent=message;toast.hidden=false;
@@ -2601,6 +2588,8 @@ $auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('lead
 
 // Phase 5 · Subjects, Study Rooms and server-timed group sessions
 const ROOMS_MAINTENANCE=true;
+$auth('roomsPanel').addEventListener('click',e=>{if(ROOMS_MAINTENANCE){e.preventDefault();e.stopImmediatePropagation();}},true);
+$auth('roomsPanel').addEventListener('submit',e=>{if(ROOMS_MAINTENANCE){e.preventDefault();e.stopImmediatePropagation();}},true);
 const DEFAULT_SUBJECTS=['Mathematics','Programming','Languages','Physics','Other'];
 let subjectPeriod='daily',roomList=[],activeRoomId=null,activeRoom=null,roomSession=null,roomChannel=null,roomPoll=null,roomTimer=null,roomPingTimer=null,roomLastMessages=[],roomMuted=false,roomSeenMessageIds=new Set(),roomServerOffsetMs=0,roomInitialMessagesLoaded=false;
 function phase5Msg(id,msg,type=''){const el=$auth(id);if(el){el.textContent=msg;el.className='community-message'+(type?' '+type:'');}}
@@ -2732,7 +2721,7 @@ async function openRoom(roomId){
  }finally{roomOpenInFlight=false;}
 }
 async function loadRoomDetail(){
- if(!activeRoomId||!currentUser)return;
+ if(ROOMS_MAINTENANCE||!activeRoomId||!currentUser)return;
  const id=activeRoomId;
  const results=await Promise.allSettled([
   supabase.rpc('viro_get_room',{p_room_id:id}),
@@ -2839,7 +2828,7 @@ async function refreshRoomMessagesOnly(){
  roomLastMessages=data||[];renderRoomMessages();
 }
 function subscribeRoom(){
- if(roomChannel)supabase.removeChannel(roomChannel);if(!activeRoomId)return;const id=activeRoomId;
+ if(roomChannel)supabase.removeChannel(roomChannel);if(ROOMS_MAINTENANCE||!activeRoomId)return;const id=activeRoomId;
  roomChannel=supabase.channel('viro-room-'+id)
   .on('postgres_changes',{event:'*',schema:'public',table:'viro_rooms',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime())
   .on('postgres_changes',{event:'*',schema:'public',table:'viro_room_members',filter:`room_id=eq.${id}`},()=>refreshRoomFromRealtime())
@@ -2945,7 +2934,7 @@ $auth('roomMessageForm').addEventListener('submit',async e=>{
  }catch(error){roomError('roomChatMessage',error);}
  finally{roomMessageSending=false;button.disabled=false;}
 });
-async function roomHeartbeat(){if(!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
+async function roomHeartbeat(){if(ROOMS_MAINTENANCE||!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
 window.addEventListener('online',()=>{if(activeRoomId){refreshRoomFromRealtime();roomHeartbeat();}});document.addEventListener('visibilitychange',()=>{if(activeRoomId&&document.visibilityState==='visible'){refreshRoomFromRealtime();roomHeartbeat();}});
 
 function authMessage(message, success=false) {$auth('authMessage').textContent=message;$auth('authMessage').classList.toggle('success',success);}
@@ -2985,7 +2974,7 @@ function handleAuthRedirect(event,session){
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
- $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=true;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
+ $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=true;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;}
  if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
  initializedAuth=true;
  const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
