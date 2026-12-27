@@ -1281,7 +1281,7 @@ function startFocusSession(fromNextPicker=false){
   return;
  }
  const now=Date.now();
- const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:PERSONAL_SUBJECTS_ENABLED?selectedSubject('focusSubject','focusOtherSubject'):'Other'};
+ const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:'Other'};
  data.focusSession=s;save();startFocusCloudHeartbeat();
  $('startNextSession').hidden=true;
  $('durationPicker').hidden=true;
