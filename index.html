@@ -2605,9 +2605,9 @@ $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$
 $auth('friendsTab').addEventListener('click',()=>{markSectionNotificationsRead('friends');$auth('friendsTab').classList.add('active');$auth('leaderboardTab').classList.remove('active');$auth('friendsView').hidden=false;$auth('leaderboardView').hidden=true;loadFriends();});
 $auth('leaderboardTab').addEventListener('click',()=>{$auth('leaderboardTab').classList.add('active');$auth('friendsTab').classList.remove('active');$auth('friendsView').hidden=true;$auth('leaderboardView').hidden=false;loadLeaderboard(activeLeaderboardPeriod);});
 document.querySelectorAll('.leaderboard-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.leaderboard-tab').forEach(x=>x.classList.toggle('active',x===b));activeLeaderboardDate=getClientStudyDay();loadLeaderboard(b.dataset.period,activeLeaderboardDate);}));
-$auth('leaderboardPrev').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod));
-$auth('leaderboardNext').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod));
-$auth('leaderboardDate').addEventListener('change',()=>loadLeaderboard(activeLeaderboardPeriod));
+$auth('leaderboardPrev').addEventListener('click',()=>shiftLeaderboardPeriod(-1));
+$auth('leaderboardNext').addEventListener('click',()=>shiftLeaderboardPeriod(1));
+$auth('leaderboardDate').addEventListener('change',()=>loadLeaderboard(activeLeaderboardPeriod,$auth('leaderboardDate').value));
 $auth('languageSelect').addEventListener('change',()=>updateLeaderboardDateControls());
 $auth('communityJump').addEventListener('click',()=>window.viroSwitchTab('community'));
 $auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('leaderboard'));
