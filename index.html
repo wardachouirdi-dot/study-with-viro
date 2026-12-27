@@ -1257,9 +1257,12 @@ function showRoomFocusBlockedToast(){
  const inline=document.getElementById('roomFocusBlockNotice');if(inline)inline.hidden=false;
 }
 function startFocusSession(fromNextPicker=false){
- // Use actual room membership/focus state. A room detail element can remain unhidden
- // inside a hidden parent view, which must not block a personal session.
- const isInsideRoom=!!(window.viroActiveRoomId||window.viroRoomFocusActive);
+ // Only block personal focus when a room is actually open on screen,
+ // or a shared room-focus interval is still active. A stale room ID alone
+ // must not prevent starting a personal session after leaving a room.
+ const roomView=document.getElementById('roomDetailView');
+ const roomActuallyVisible=!!(roomView&&!roomView.hidden&&roomView.getClientRects().length>0);
+ const isInsideRoom=!!window.viroRoomFocusActive||!!(window.viroActiveRoomId&&roomActuallyVisible);
  if(isInsideRoom){
   showRoomFocusBlockedToast();
   $('focusMessage').textContent='Personal focus is blocked while you are inside a study room. Leave the room first.';
@@ -1594,7 +1597,16 @@ $('specialDraw').onclick=special;
 $('pauseFocus').onclick=pauseFocus;
 $('resumeFocus').onclick=resumeFocus;
 $('endFocus').onclick=()=>finishFocus('manual');
-$('startNextSession').onclick=()=>startFocusSession(false);
+$('startNextSession').onclick=()=>{
+ const button=$('startNextSession');
+ try{
+  startFocusSession(false);
+ }catch(error){
+  console.error('Could not start a new focus session',error);
+  $('focusMessage').textContent='Could not start the session. Please reload the page and try again.';
+  button.disabled=false;
+ }
+};
 $('focusDuration').addEventListener('change',()=>{$('customDuration').style.display=$('focusDuration').value==='custom'?'block':'none';});
 $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
 $('soundToggle').textContent=data.sound?'♫':'♪';
