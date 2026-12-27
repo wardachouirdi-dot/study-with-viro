@@ -2580,12 +2580,12 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$au
  rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';if(u.avatar_url){const img=document.createElement('img');img.src=u.avatar_url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();avatar.appendChild(img);}else avatar.textContent=(u.username||'?').slice(0,1).toUpperCase();const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
 }
 let leaderboardRowsCache=[],leaderboardClientCache=new Map();
-async function loadLeaderboard(period=activeLeaderboardPeriod){
+async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLeaderboardDate||getClientStudyDay()){
  if(!currentUser)return;
- activeLeaderboardPeriod=period;activeLeaderboardDate=getClientStudyDay();updateLeaderboardDateControls();
+ activeLeaderboardPeriod=period;activeLeaderboardDate=dateKey||getClientStudyDay();updateLeaderboardDateControls();
  const periodRange=leaderboardPeriodRange(period,activeLeaderboardDate),cacheKey=period+':'+periodRange.key;
  const cached=leaderboardClientCache.get(cacheKey);
- if(cached&&(period!=='daily'||Date.now()-cached.at<300000)){
+ if(cached&&(period!=='daily'||periodRange.startKey!==getClientStudyDay()||Date.now()-cached.at<300000)){
   leaderboardRowsCache=cached.rows;renderLeaderboard(leaderboardRowsCache);
   communityMessage('leaderboardMessage','Rankings use the completed saved focus time.','success');return;
  }
