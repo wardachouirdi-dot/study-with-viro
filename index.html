@@ -641,7 +641,11 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
 .room-invitation-row strong,.room-invitation-row small{display:block}
 .room-invitation-row small{color:var(--muted);margin-top:4px}
 .room-new-messages{display:block;margin:8px auto}.room-code-share[hidden],.room-invitations-panel[hidden],.room-new-messages[hidden]{display:none!important}
-@media(max-width:560px){.room-invitation-row{align-items:flex-start;flex-direction:column}.room-invite-form{align-items:stretch;flex-direction:column}.room-code-share{align-items:stretch;flex-direction:column}}
+.room-maintenance-card{max-width:680px;margin:28px auto;padding:28px 22px;text-align:center;background:#fff;border:1px solid #dcebe6;border-radius:22px;box-shadow:0 12px 32px #24324712}
+.room-maintenance-icon{font-size:34px;margin-bottom:10px}.room-maintenance-card h3{margin:0 0 9px;font-size:20px;color:#243247}.room-maintenance-card p{margin:7px 0;color:#687789;font-size:14px;line-height:1.7}
+.room-maintenance-copy{display:none}html[lang="en"] .rooms-maintenance-en{display:block}html[lang="fr"] .rooms-maintenance-fr{display:block}html[lang="ar"] .rooms-maintenance-ar{display:block}
+#roomsPanel #roomsSignedOut,#roomsPanel #roomsContent{display:none!important}#roomsNavUnreadBadge,#roomsUnreadBadge{display:none!important}
+@media(max-width:560px){.room-invitation-row{align-items:flex-start;flex-direction:column}.room-invite-form{align-items:stretch;flex-direction:column}.room-code-share{align-items:stretch;flex-direction:column}.room-maintenance-card{margin:18px auto;padding:23px 17px}}
 </style>
 </head>
 <body data-active-page="home">
@@ -889,6 +893,13 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
 
 <section class="phase5-rooms-panel nav-page" data-nav-page="rooms" id="roomsPanel" aria-labelledby="roomsTitle">
  <div class="topline"><h2 id="roomsTitle">Study Rooms · غرف الدراسة</h2><span class="small">Focus together, keep your own progress</span></div>
+ <div class="room-maintenance-card" id="roomsMaintenanceNotice" role="status" aria-live="polite">
+  <div class="room-maintenance-icon" aria-hidden="true">🛠️</div>
+  <h3>Temporary maintenance</h3>
+  <p class="room-maintenance-copy rooms-maintenance-en" lang="en">Study Rooms are temporarily unavailable while we carry out maintenance and reduce server load. Your existing rooms and focus history are preserved. We will reopen this feature after the improvements are ready.</p>
+  <p class="room-maintenance-copy rooms-maintenance-fr" lang="fr">Les salles d’étude sont temporairement indisponibles pendant une opération de maintenance visant à réduire la charge du serveur. Vos salles existantes et votre historique de concentration sont conservés. Cette fonctionnalité sera réactivée après les améliorations.</p>
+  <p class="room-maintenance-copy rooms-maintenance-ar" lang="ar" dir="rtl">غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات.</p>
+ </div>
  <div id="roomsSignedOut" class="profile-signed-out">Log in to create or join study rooms.</div>
  <div id="roomsContent" hidden>
   <div id="roomsBrowseView">
@@ -979,9 +990,9 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   const ft=document.getElementById('friendsTab'),lt=document.getElementById('leaderboardTab');
   if(friends&&board){friends.hidden=page==='leaderboard';board.hidden=page!=='leaderboard';}
   if(ft&&lt){ft.classList.toggle('active',page!=='leaderboard');lt.classList.toggle('active',page==='leaderboard');}
-  if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}if(page==='rooms')window.viroMarkSectionNotificationsRead?.('rooms');
+  if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}
   window.scrollTo({top:0,behavior:'instant'});
-  if(page==='rooms'&&typeof window.viroLoadRooms==='function')window.viroLoadRooms();
+  
   if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
  };
  document.querySelectorAll('#bottomNav button').forEach(btn=>btn.addEventListener('click',()=>window.viroSwitchTab(btn.dataset.page)));
@@ -2291,7 +2302,7 @@ let sectionUnreadCounts={friends:0,rooms:0};
 function setSectionBadge(id,count){const el=$auth(id);if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;}
 function renderSectionUnreadBadges(){const friendsTotal=sectionUnreadCounts.friends+[...unreadDirectCounts.values()].reduce((sum,count)=>sum+count,0);setSectionBadge('communityUnreadBadge',friendsTotal);setSectionBadge('friendsNavUnreadBadge',friendsTotal);setSectionBadge('friendsTabUnreadBadge',friendsTotal);setSectionBadge('roomsUnreadBadge',sectionUnreadCounts.rooms);setSectionBadge('roomsNavUnreadBadge',sectionUnreadCounts.rooms);}
 async function refreshSectionNotificationCounts(){if(!currentUser)return;const uid=currentUser.id;const {data,error}=await supabase.rpc('viro_get_notification_counts');if(error){console.warn('Could not load section notification counts:',error.message);return;}if(currentUser?.id!==uid)return;const row=Array.isArray(data)?data[0]:data;sectionUnreadCounts={friends:Number(row?.friends_unread||0),rooms:Number(row?.rooms_unread||0)};renderSectionUnreadBadges();}
-function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid)return;refreshSectionNotificationCounts();if(payload.eventType==='INSERT'){loadNotifications(true);if(payload.new?.event_type==='room_invite'&&!activeRoomId)loadRoomInvitations();}}).subscribe();}
+function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-notifications-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid)return;refreshSectionNotificationCounts();if(payload.eventType==='INSERT')loadNotifications(true);}).subscribe();}
 async function markSectionNotificationsRead(section){if(!currentUser||!['friends','rooms'].includes(section))return;const {error}=await supabase.rpc('viro_mark_section_notifications_read',{p_section:section});if(error){console.warn('Could not mark section notifications read:',error.message);return;}await Promise.all([refreshSectionNotificationCounts(),loadNotifications(false)]);}
 window.viroMarkSectionNotificationsRead=markSectionNotificationsRead;
 function renderNotifications(){
@@ -2521,7 +2532,7 @@ function makeUserRow(user,actionLabel,action,extra=''){
  if(extra==='Online'||extra==='Offline'){
   const actions=document.createElement('div');actions.className='friend-row-actions';
   const add=(label,fn,secondary=true)=>{const b=document.createElement('button');b.type='button';b.className='community-action'+(secondary?' secondary':'');b.textContent=label;b.addEventListener('click',fn);actions.appendChild(b);};
-  add('Message',()=>openDirectChat(user),false);add('Invite to room',()=>inviteFriendToRoom(user));row.appendChild(actions);
+  add('Message',()=>openDirectChat(user),false);row.appendChild(actions);
  }
  return row;
 }
@@ -2557,7 +2568,6 @@ function renderDirectMessages(rows,forceBottom=false){const box=$auth('friendCha
 async function loadDirectMessages(forceBottom=false){if(!activeDirectFriend||!currentUser)return;const id=activeDirectFriend.user_id;const {data,error}=await supabase.rpc('viro_direct_messages_with',{p_friend:id});if(error){const box=$auth('friendChatMessages');box.innerHTML='';const notice=document.createElement('div');notice.className='community-empty';notice.textContent='Could not load this conversation. Please try again.';box.appendChild(notice);communityMessage('friendChatStatus',error.message||'Could not load messages.','error');return;}if(activeDirectFriend?.user_id===id){renderDirectMessages(data||[],forceBottom);unreadDirectCounts.delete(id);updateDirectUnreadBadges();refreshUnreadDirectCounts();}}
 async function openDirectChat(user){activeDirectFriend=user;document.querySelector('.friends-chat-layout')?.classList.add('chat-open');$auth('friendChatPanel').hidden=false;$auth('friendChatTitle').textContent='Chat with '+(user.username||'friend');$auth('friendChatMessages').innerHTML='<div class="community-empty">Loading conversation…</div>';communityMessage('friendChatStatus','','');document.body.classList.add('direct-chat-mobile-open');await loadDirectMessages(true);}
 async function sendDirectChatMessage(e){e.preventDefault();if(!activeDirectFriend)return;const input=$auth('friendChatInput'),body=input.value.trim();if(!body)return;const submit=$auth('friendChatForm').querySelector('button');submit.disabled=true;try{const {error}=await supabase.rpc('viro_send_direct_message',{p_friend:activeDirectFriend.user_id,p_body:body});if(error)throw error;input.value='';await loadDirectMessages(true);}catch(err){communityMessage('friendChatStatus',err.message||'Could not send message.','error');}finally{submit.disabled=false;input.focus();}}
-async function inviteFriendToRoom(user){try{const {data,error}=await supabase.rpc('viro_my_invitable_rooms');if(error)throw error;if(!data?.length){communityMessage('friendsMessage','Join or create a study room first, then you can invite a friend.','error');return;}const choices=data.map((r,i)=>`${i+1}. ${r.name} (${r.subject}, ${r.visibility})`).join('\\n');const answer=window.prompt('Choose a room number to invite '+(user.username||'your friend')+':\\n'+choices);if(answer===null)return;const index=Number(answer)-1;if(!Number.isInteger(index)||index<0||index>=data.length){communityMessage('friendsMessage','Invalid room selection.','error');return;}const {error:inviteError}=await supabase.rpc('viro_invite_friend_to_room',{p_room_id:data[index].room_id,p_friend:user.user_id});if(inviteError)throw inviteError;communityMessage('friendsMessage',(user.username||'Your friend')+' has been added to '+data[index].name+'.','success');}catch(err){communityMessage('friendsMessage',err.message||'Could not invite friend.','error');}}
 function closeDirectChat(){ $auth('friendChatPanel').hidden=true;activeDirectFriend=null;document.querySelector('.friends-chat-layout')?.classList.remove('chat-open');document.body.classList.remove('direct-chat-mobile-open'); }
 $auth('friendChatForm').addEventListener('submit',sendDirectChatMessage);$auth('closeFriendChat').addEventListener('click',closeDirectChat);$auth('closeFriendChatDesktop').addEventListener('click',closeDirectChat);
 function getClientStudyDay(){return localStudyDayKey();}
@@ -2617,7 +2627,7 @@ $auth('addCustomSubject').addEventListener('click',addCustomSubject);$auth('subj
 function roomError(id,e){phase5Msg(id,e?.message||'Something went wrong.','error');}
 function roomAvatar(url,name){const wrap=document.createElement('div');wrap.className='community-avatar';if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>wrap.textContent=(name||'?').slice(0,1).toUpperCase();wrap.appendChild(img);}else wrap.textContent=(name||'?').slice(0,1).toUpperCase();return wrap;}
 async function loadRooms(){if(!currentUser)return;const isViroAdmin=currentUser.id===VIRO_ADMIN_ID;const {data,error}=await supabase.rpc(isViroAdmin?'viro_admin_list_rooms':'viro_list_rooms');if(error){$auth('roomsList').innerHTML='<div class="community-empty">Could not load rooms. Check the Phase 5 SQL migration.</div>';roomError('roomsMessage',error);return;}roomList=data||[];renderRooms();await loadRoomInvitations();phase5Msg('roomsMessage',`${roomList.length} room(s) available.`,'success');}
-window.viroLoadRooms=loadRooms;
+window.viroLoadRooms=()=>{};
 function renderRooms(){const isViroAdmin=currentUser?.id===VIRO_ADMIN_ID;const list=$auth('roomsList');list.innerHTML='';if(!roomList.length){list.innerHTML='<div class="community-empty">No study rooms yet. Create one or join with a private room code.</div>';return;}roomList.forEach(r=>{const card=document.createElement('article');card.className='room-card';const title=document.createElement('h4');title.textContent=r.name;const desc=document.createElement('p');desc.textContent=r.description||'A quiet space to focus together.';const meta=document.createElement('div');meta.className='room-card-meta';const left=document.createElement('span');left.textContent=`${r.subject} · ${r.member_count} member(s)`;const right=document.createElement('span');right.className='room-visibility';right.textContent=r.visibility==='private'?'Private':'Public';meta.append(left,right);const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent=r.is_member?'Open room':'Join & open';if(isViroAdmin&&!r.is_member&&r.visibility==='private'){btn.textContent='Private room · admin view';btn.disabled=true;}btn.addEventListener('click',async()=>{btn.disabled=true;try{if(!r.is_member){const {error}=await supabase.rpc('viro_join_public_room',{p_room_id:r.room_id});if(error)throw error;}await openRoom(r.room_id);}catch(e){phase5Msg('roomsMessage',e.message,'error');}finally{btn.disabled=false;}});card.append(title,desc,meta,btn);if(isViroAdmin||r.is_owner){
   const archiveRoomBtn=document.createElement('button');
   archiveRoomBtn.className='secondary room-delete-list-btn';
@@ -2945,8 +2955,7 @@ $auth('roomMessageForm').addEventListener('submit',async e=>{
  finally{roomMessageSending=false;button.disabled=false;}
 });
 async function roomHeartbeat(){if(!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
-$auth('roomsPanel').addEventListener('click',()=>{if(currentUser&&!activeRoomId){loadRooms();markSectionNotificationsRead('rooms');}});
-window.addEventListener('online',()=>{if(activeRoomId){refreshRoomFromRealtime();roomHeartbeat();}});document.addEventListener('visibilitychange',()=>{if(activeRoomId&&document.visibilityState==='visible'){refreshRoomFromRealtime();roomHeartbeat();}});
+
 
 function authMessage(message, success=false) {$auth('authMessage').textContent=message;$auth('authMessage').classList.toggle('success',success);}
 function setAuthMode(mode) {authMode=mode;const login=mode==='login',signup=mode==='signup',forgot=mode==='forgot';$auth('loginTab').classList.toggle('active',login);$auth('signupTab').classList.toggle('active',signup);$auth('forgotPasswordTab').classList.toggle('active',forgot);$auth('loginTab').hidden=false;$auth('signupTab').hidden=false;$auth('forgotPasswordTab').hidden=false;$auth('authForm').hidden=forgot;$auth('authForgotForm').hidden=!forgot;$auth('authRecoveryForm').hidden=true;$auth('authDivider').hidden=forgot;$auth('googleAuthButton').hidden=forgot;$auth('authTitle').textContent=forgot?'Reset your password':'Your Study with Viro account';$auth('authSub').textContent=forgot?'Enter your email and we will send you a password reset link.':'Sign in to connect your account and keep building your study history.';if(!forgot)$auth('authSubmit').textContent=login?'Log in':'Create account';$auth('authPassword').autocomplete=login?'current-password':'new-password';authMessage('');if(forgot)setTimeout(()=>$auth('authForgotEmail').focus(),20);}
@@ -2998,7 +3007,6 @@ async function renderAuth(user){
  profileMessage('Connecting your profile…');renderAchievements();
  const tasks=[
   ['study sync',async()=>{try{await loadUserStudyData(newId,generation,nextUser);}catch(e){if(generation===authGeneration){console.error('Study sync failed:',e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}throw e;}}],
-  ['room focus status',async()=>{const {data,error}=await supabase.rpc('viro_my_active_room_focus');if(error)throw error;if(generation!==authGeneration)return;window.viroRoomFocusActive=!!(data||[]).length;if(window.viroRoomFocusActive)phase5Msg('roomsMessage','You have an active room focus session. Stop it in that room before starting a personal timer.','success');}],
   ['community presence',async()=>{if(generation===authGeneration)await startCommunityPresence();}],
   ['announcements',async()=>{if(generation===authGeneration)await loadAnnouncements();}],
   ['subjects',async()=>{if(generation===authGeneration)await loadSubjects();}],
