@@ -743,7 +743,7 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
     <div class="timer-caption" id="timerCaption">TIME REMAINING</div>
    </div>
   </div>
-  <div class="subject-picker-row"><label for="focusSubject">Study subject</label><select id="focusSubject"><option>Mathematics</option><option>Programming</option><option>Languages</option><option>Physics</option><option>Other</option></select><input id="focusOtherSubject" class="other-subject-input" type="text" maxlength="32" placeholder="Type your subject…" hidden></div>
+  <div class="subject-picker-row" hidden style="display:none"><label for="focusSubject">Study subject</label><select id="focusSubject"><option>Mathematics</option><option>Programming</option><option>Languages</option><option>Physics</option><option>Other</option></select><input id="focusOtherSubject" class="other-subject-input" type="text" maxlength="32" placeholder="Type your subject…" hidden></div>
   <div class="focus-stats">
    <div class="focus-stat"><strong id="actualTime">00:00:00</strong><span>THIS SESSION</span></div>
    <div class="focus-stat"><strong id="todayTotal">00:00:00</strong><span>TODAY TOTAL</span></div>
@@ -1305,11 +1305,9 @@ function startFocusSession(fromNextPicker=false){
   $('focusMessage').textContent='Choose a duration between 1 and 720 minutes.';
   return;
  }
- const subject=selectedSubject('focusSubject','focusOtherSubject');
- if(!subject||subject.length<2||subject.length>32){$('focusMessage').textContent='When you choose Other, type a subject name between 2 and 32 characters.';return;}
  primeCompletionAudio();
  const now=Date.now();
- const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:selectedSubject('focusSubject','focusOtherSubject')};
+ const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:PERSONAL_SUBJECTS_ENABLED?selectedSubject('focusSubject','focusOtherSubject'):'Other'};
  data.focusSession=s;save();startFocusCloudHeartbeat();
  $('startNextSession').hidden=true;
  $('durationPicker').hidden=true;
@@ -2636,6 +2634,8 @@ $auth('communityJump').addEventListener('click',()=>window.viroSwitchTab('commun
 $auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('leaderboard'));
 
 // Phase 5 · Subjects, Study Rooms and server-timed group sessions
+// PERSONAL SUBJECTS TEMPORARY SWITCH: set to true to restore personal subject selection and statistics.
+const PERSONAL_SUBJECTS_ENABLED=false;
 const DEFAULT_SUBJECTS=['Mathematics','Programming','Languages','Physics','Other'];
 let subjectPeriod='daily',roomList=[],activeRoomId=null,activeRoom=null,roomSession=null,roomChannel=null,roomPoll=null,roomTimer=null,roomPingTimer=null,roomLastMessages=[],roomMuted=false,roomSeenMessageIds=new Set(),roomServerOffsetMs=0,roomInitialMessagesLoaded=false;
 function phase5Msg(id,msg,type=''){const el=$auth(id);if(el){el.textContent=msg;el.className='community-message'+(type?' '+type:'');}}
@@ -2644,7 +2644,7 @@ function dateForStudyKey(k){const [y,m,d]=k.split('-').map(Number);return new Da
 function subjectOptions(){const custom=profileSubjects.map(x=>x.subject_name).filter(x=>!DEFAULT_SUBJECTS.includes(x)&&!['Computer Science','Artificial Intelligence'].includes(x));const fill=(sel,defaultValue)=>{if(!sel)return;const keep=sel.value||defaultValue;sel.innerHTML=[...DEFAULT_SUBJECTS,...custom].map(x=>`<option value="${safeText(x)}">${safeText(x)}</option>`).join('');if([...sel.options].some(o=>o.value===keep))sel.value=keep;};fill($auth('focusSubject'),'Mathematics');fill($auth('roomSubjectInput'),'Mathematics');}
 let profileSubjects=[];
 async function loadSubjects(){if(!currentUser)return;const {data,error}=await supabase.rpc('viro_list_subjects');if(error){phase5Msg('subjectMessage','Could not load subjects: '+error.message,'error');return;}const saved=data||[];const names=new Set(saved.map(x=>x.subject_name));(window.viroGetCloudData()?.sessionHistory||[]).forEach(x=>{const name=x.subjectName||'Other';if(!DEFAULT_SUBJECTS.includes(name)&&!names.has(name)){saved.push({subject_name:name,is_custom:true});names.add(name);}});profileSubjects=saved;subjectOptions();const stats=$auth('subjectStatsSelect');const prev=stats.value;stats.innerHTML='<option value="all">All subjects</option>'+[...DEFAULT_SUBJECTS,...profileSubjects.map(x=>x.subject_name)].filter((v,i,a)=>a.indexOf(v)===i).map(x=>`<option value="${safeText(x)}">${safeText(x)}</option>`).join('');if([...stats.options].some(o=>o.value===prev))stats.value=prev;renderSubjectStats();}
-function renderSubjectStats(){const selected=$auth('subjectStatsSelect')?.value||'all',range=focusPeriodRange(subjectPeriod,selectedStatsWeekOffset),from=range.from,to=range.to,caption=range.caption;
+function renderSubjectStats(){if(!PERSONAL_SUBJECTS_ENABLED)return;const selected=$auth('subjectStatsSelect')?.value||'all',range=focusPeriodRange(subjectPeriod,selectedStatsWeekOffset),from=range.from,to=range.to,caption=range.caption;
   const totals={};(window.viroGetUniqueFocusContributions?.()||[]).forEach(x=>{const name=x.subjectName||'Other',d=dateForStudyKey(x.studyDay||localStudyDayKey());if(selected!=='all'&&name!==selected)return;if(from&&(d<from||d>to))return;totals[name]=(totals[name]||0)+(Number(x.actualMs)||0);});const sum=Object.values(totals).reduce((a,b)=>a+b,0);$auth('subjectTotal').textContent=formatDuration(sum);$auth('subjectPeriodCaption').textContent=caption;const box=$auth('subjectBreakdown');box.innerHTML='';const entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);if(!entries.length){box.innerHTML='<div class="community-empty">No completed focus time for this subject and period yet.</div>';return;}const max=entries[0][1]||1;entries.forEach(([name,ms],index)=>{const card=document.createElement('article');card.className='subject-stat-card';const head=document.createElement('div');head.className='subject-rank-head';const rank=document.createElement('span');rank.className='subject-rank-number';rank.textContent=String(index+1).padStart(2,'0');const title=document.createElement('strong');title.textContent=name;const val=document.createElement('span');val.className='subject-rank-time';val.textContent=formatDuration(ms);head.append(rank,title,val);const track=document.createElement('div');track.className='subject-rank-track';const fill=document.createElement('span');fill.style.width=(ms/max*100)+'%';track.append(fill);const meta=document.createElement('div');meta.className='subject-rank-meta';const share=document.createElement('span');share.textContent=sum?Math.round(ms/sum*100)+'% of focus time':'0%';const position=document.createElement('span');position.textContent='RANK '+(index+1);meta.append(share,position);card.append(head,track,meta);box.append(card);});}
 window.addEventListener('viro:room-live-focus-change',()=>renderSubjectStats());
 async function addCustomSubject(){if(!currentUser){phase5Msg('subjectMessage','Log in to save custom subjects.','error');return;}const input=$auth('customSubjectInput'),name=input.value.trim();if(name.length<2||name.length>32){phase5Msg('subjectMessage','Use a subject name between 2 and 32 characters.','error');return;}const {error}=await supabase.rpc('viro_add_subject',{p_subject_name:name});if(error){phase5Msg('subjectMessage',error.message,'error');return;}input.value='';await loadSubjects();$auth('focusSubject').value=name;phase5Msg('subjectMessage','Custom subject added.','success');}
