@@ -2116,16 +2116,17 @@ function isSyncablePersonalFocusSession(x){
 }
 // Only send local card draws that are missing or newer than the last server version.
 const CARD_SYNC_COLUMNS='draw_id,drawn_at,study_day,value,is_special';
-let cardCloudRows=new Map(),cardCloudGeneration=-1;
+let cardCloudRows=new Map(),cardDeferredRows=new Map(),cardCloudGeneration=-1;
 function cardRowForSync(x,uid){
  const drawnAt=Number(x?.drawnAt);
  if(!x?.drawId||!Number.isFinite(drawnAt)||drawnAt<=0)return null;
  return {draw_id:x.drawId,user_id:uid,drawn_at:new Date(drawnAt).toISOString(),study_day:cardStudyDay(x),value:Number(x.value)||0,is_special:!!x.isSpecial};
 }
-function cardDelta(localRows,remoteRows,uid){
+function cardDelta(localRows,remoteRows,uid,deferredRows=new Map(),now=Date.now()){
  const missing=[],changed=[];
  for(const x of localRows||[]){
   const row=cardRowForSync(x,uid);if(!row)continue;
+  const deferred=deferredRows.get(row.draw_id);if(deferred&&deferred.drawnAt===row.drawn_at&&now<deferred.retryAt)continue;
   const remote=remoteRows.get(row.draw_id);
   if(!remote)missing.push(row);
   else if(Date.parse(row.drawn_at)>Date.parse(remote.drawn_at))changed.push(row);
@@ -2145,7 +2146,7 @@ async function loadAllCardRows(uid,generation){
 async function persistPendingCards(uid,generation){
  const valid=()=>currentUser?.id===uid&&generation===authGeneration&&cardCloudGeneration===generation&&cardSyncReady;
  if(!valid())return 0;
- const {missing,changed}=cardDelta(window.viroGetCloudData()?.cardHistory||[],cardCloudRows,uid);
+ const {missing,changed}=cardDelta(window.viroGetCloudData()?.cardHistory||[],cardCloudRows,uid,cardDeferredRows);
  let writes=0;
  // Insert missing cards in batches; a concurrent device's existing card is never overwritten blindly.
  for(let offset=0;offset<missing.length;offset+=100){
@@ -2168,6 +2169,7 @@ async function persistPendingCards(uid,generation){
    const existing=await supabase.from('viro_card_draws').select(CARD_SYNC_COLUMNS).eq('draw_id',draw_id).eq('user_id',uid).maybeSingle();
    if(existing.error)throw existing.error;if(!valid())return writes;
    if(existing.data)cardCloudRows.set(draw_id,existing.data);
+   else{cardDeferredRows.set(draw_id,{drawnAt:row.drawn_at,retryAt:Date.now()+300000});console.warn('Card not accepted by server; local copy retained for a later retry.');}
   }
  }
  return writes;
@@ -2191,7 +2193,7 @@ async function loadUserStudyData(uid,generation,user){
   supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name,focus_segments,source_room_session_id,archived_at').eq('user_id',uid).order('started_at'),
   loadAllCardRows(uid,generation)
  ]);
- if(currentUser?.id!==uid||generation!==authGeneration)return;if(r.error)throw r.error;cardSyncReady=!c.error;cardCloudRows=new Map((c.data||[]).map(x=>[x.draw_id,x]));cardCloudGeneration=generation;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);
+ if(currentUser?.id!==uid||generation!==authGeneration)return;if(r.error)throw r.error;cardSyncReady=!c.error;cardCloudRows=new Map((c.data||[]).map(x=>[x.draw_id,x]));cardDeferredRows=new Map();cardCloudGeneration=generation;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);
  const localCloudData=window.viroGetCloudData?.()||{};
  const localSessions=(localCloudData.sessionHistory||[]).slice();
  const localCardDraws=(localCloudData.cardHistory||[]).slice();
