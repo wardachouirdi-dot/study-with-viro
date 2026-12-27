@@ -2114,13 +2114,84 @@ function isSyncablePersonalFocusSession(x){
   return Number.isFinite(a)&&Number.isFinite(b)&&b>a;
  });
 }
+// Only send local card draws that are missing or newer than the last server version.
+const CARD_SYNC_COLUMNS='draw_id,drawn_at,study_day,value,is_special';
+let cardCloudRows=new Map(),cardCloudGeneration=-1;
+function cardRowForSync(x,uid){
+ const drawnAt=Number(x?.drawnAt);
+ if(!x?.drawId||!Number.isFinite(drawnAt)||drawnAt<=0)return null;
+ return {draw_id:x.drawId,user_id:uid,drawn_at:new Date(drawnAt).toISOString(),study_day:cardStudyDay(x),value:Number(x.value)||0,is_special:!!x.isSpecial};
+}
+function cardDelta(localRows,remoteRows,uid){
+ const missing=[],changed=[];
+ for(const x of localRows||[]){
+  const row=cardRowForSync(x,uid);if(!row)continue;
+  const remote=remoteRows.get(row.draw_id);
+  if(!remote)missing.push(row);
+  else if(Date.parse(row.drawn_at)>Date.parse(remote.drawn_at))changed.push(row);
+ }
+ return {missing,changed};
+}
+async function loadAllCardRows(uid,generation){
+ const rows=[],pageSize=500;
+ for(let offset=0;;offset+=pageSize){
+  if(currentUser?.id!==uid||generation!==authGeneration)return {data:[],error:null};
+  const result=await supabase.from('viro_card_draws').select(CARD_SYNC_COLUMNS).eq('user_id',uid).order('draw_id').range(offset,offset+pageSize-1);
+  if(result.error)return result;
+  const page=result.data||[];rows.push(...page);
+  if(page.length<pageSize)return {data:rows,error:null};
+ }
+}
+async function persistPendingCards(uid,generation){
+ const valid=()=>currentUser?.id===uid&&generation===authGeneration&&cardCloudGeneration===generation&&cardSyncReady;
+ if(!valid())return 0;
+ const {missing,changed}=cardDelta(window.viroGetCloudData()?.cardHistory||[],cardCloudRows,uid);
+ let writes=0;
+ // Insert missing cards in batches; a concurrent device's existing card is never overwritten blindly.
+ for(let offset=0;offset<missing.length;offset+=100){
+  if(!valid())return writes;
+  const batch=missing.slice(offset,offset+100);
+  const {data,error}=await supabase.from('viro_card_draws').upsert(batch,{onConflict:'draw_id',ignoreDuplicates:true}).select(CARD_SYNC_COLUMNS);
+  if(error)throw error;if(!valid())return writes;
+  const inserted=new Set((data||[]).map(x=>x.draw_id));
+  for(const x of data||[]){cardCloudRows.set(x.draw_id,x);writes++;}
+  for(const row of batch)if(!inserted.has(row.draw_id))changed.push(row);
+ }
+ // Redraws reuse the draw ID. Only a strictly newer timestamp may replace the server's version.
+ for(const row of changed){
+  if(!valid())return writes;
+  const {draw_id,user_id,...fields}=row;
+  const {data,error}=await supabase.from('viro_card_draws').update(fields).eq('draw_id',draw_id).eq('user_id',uid).lt('drawn_at',row.drawn_at).select(CARD_SYNC_COLUMNS).maybeSingle();
+  if(error)throw error;if(!valid())return writes;
+  if(data){cardCloudRows.set(draw_id,data);writes++;}
+  else{
+   const existing=await supabase.from('viro_card_draws').select(CARD_SYNC_COLUMNS).eq('draw_id',draw_id).eq('user_id',uid).maybeSingle();
+   if(existing.error)throw existing.error;if(!valid())return writes;
+   if(existing.data)cardCloudRows.set(draw_id,existing.data);
+  }
+ }
+ return writes;
+}
+function flushCardOutbox(uid=currentUser?.id){
+ if(!uid||!cloudReady||!cardSyncReady||currentUser?.id!==uid)return cloudQueue;
+ const generation=authGeneration;
+ cloudQueue=cloudQueue.then(async()=>{
+  if(!cloudReady||currentUser?.id!==uid||generation!==authGeneration)return;
+  const writes=await persistPendingCards(uid,generation);
+  if(writes&&currentUser?.id===uid&&generation===authGeneration){
+   await refreshAchievements(uid,generation);renderProfileStats();
+   window.viroSetCloudStatus('Synced with Supabase · changes saved');
+  }
+ }).catch(e=>{console.warn('Card sync deferred:',e);if(currentUser?.id===uid&&generation===authGeneration)window.viroSetCloudStatus('Card changes saved on this device · sync will retry when connection returns');});
+ return cloudQueue;
+}
 async function loadUserStudyData(uid,generation,user){
  cloudReady=false;cardSyncReady=false;window.viroSetCloudStatus('Loading your synced study data…');
  const [r,c]=await Promise.all([
   supabase.from('viro_focus_sessions').select('session_id,started_at,ended_at,planned_minutes,actual_ms,end_reason,study_day,subject_name,focus_segments,source_room_session_id,archived_at').eq('user_id',uid).order('started_at'),
-  supabase.from('viro_card_draws').select('draw_id,drawn_at,study_day,value,is_special').eq('user_id',uid).order('drawn_at')
+  loadAllCardRows(uid,generation)
  ]);
- if(r.error)throw r.error;cardSyncReady=!c.error;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);if(currentUser?.id!==uid||generation!==authGeneration)return;
+ if(currentUser?.id!==uid||generation!==authGeneration)return;if(r.error)throw r.error;cardSyncReady=!c.error;cardCloudRows=new Map((c.data||[]).map(x=>[x.draw_id,x]));cardCloudGeneration=generation;if(c.error)console.warn('Card history cloud sync is not ready. Run the card-goals SQL migration:',c.error.message);
  const localCloudData=window.viroGetCloudData?.()||{};
  const localSessions=(localCloudData.sessionHistory||[]).slice();
  const localCardDraws=(localCloudData.cardHistory||[]).slice();
@@ -2128,19 +2199,23 @@ async function loadUserStudyData(uid,generation,user){
  const sessions=allCloudSessions.filter(x=>!x.archived_at).map(x=>({sessionId:x.session_id,startedAt:Date.parse(x.started_at),endedAt:Date.parse(x.ended_at),plannedHours:x.planned_minutes/60,plannedMinutes:x.planned_minutes,actualMs:Number(x.actual_ms),reason:x.end_reason,studyDay:x.study_day,subjectName:x.subject_name||'Other',focusSegments:Array.isArray(x.focus_segments)?x.focus_segments.map(s=>({startedAt:Number(s.startedAt),endedAt:s.endedAt==null?null:Number(s.endedAt),unsegmentedMs:Number(s.unsegmentedMs)||0})):[],sourceRoomSessionId:x.source_room_session_id||null}));
  const cloudSessionIds=new Set(allCloudSessions.map(x=>x.session_id));
  localSessions.forEach(x=>{if(!cloudSessionIds.has(x?.sessionId)&&isSyncablePersonalFocusSession(x))window.viroQueueFocusSession?.(x);});
- const cloudCardDraws=(cardSyncReady?(c.data||[]):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return {drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special};});
- const cardIds=new Set(cloudCardDraws.map(x=>x.drawId));
- localCardDraws.forEach(x=>{if(x?.drawId&&!cardIds.has(x.drawId)){const drawnAt=Number(x.drawnAt);const normalized={...x,studyDay:cardStudyDay(x)};if(Number.isFinite(drawnAt)&&drawnAt>0)normalized.studyDay=localStudyDayKey(drawnAt);cloudCardDraws.push(normalized);cardIds.add(x.drawId);}});
- const cardDraws=cloudCardDraws.sort((a,b)=>a.drawnAt-b.drawnAt);
+ const mergedCardDraws=new Map((cardSyncReady?(c.data||[]):[]).map(x=>{const drawnAt=Date.parse(x.drawn_at);return [x.draw_id,{drawId:x.draw_id,drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(x.value),isSpecial:!!x.is_special}];}));
+ for(const x of localCardDraws){
+  if(!x?.drawId)continue;const drawnAt=Number(x.drawnAt),remote=mergedCardDraws.get(x.drawId);
+  if(!Number.isFinite(drawnAt)||drawnAt<=0)continue;
+  if(!remote||drawnAt>remote.drawnAt)mergedCardDraws.set(x.drawId,{...x,drawnAt,studyDay:cardStudyDay(x)});
+ }
+ const cardDraws=[...mergedCardDraws.values()].sort((a,b)=>a.drawnAt-b.drawnAt);
  window.viroApplyCloudData({sessions,cardDraws});
  await refreshRoomLiveFocus();
- const cardRows=(window.viroGetCloudData().cardHistory||[]).map(x=>({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:cardStudyDay(x),value:Number(x.value)||0,is_special:!!x.isSpecial}));
- if(cardSyncReady&&cardRows.length){const {error}=await supabase.from('viro_card_draws').upsert(cardRows,{onConflict:'draw_id'});if(error)throw error;}
+ if(currentUser?.id!==uid||generation!==authGeneration)return;
+ if(cardSyncReady)await persistPendingCards(uid,generation);
  if(currentUser?.id!==uid||generation!==authGeneration)return;
  cloudReady=true;window.viroSetCloudStatus(cardSyncReady?'Synced with Supabase · account data loaded':'Account connected · card history remains on this device until the card-goals SQL migration is run');
  await flushFocusOutbox(uid);
+ await flushCardOutbox(uid);
  await syncRoomFocusOutbox(uid);
- await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
+ await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
 }
 async function flushFocusOutbox(uid=currentUser?.id){
  if(!uid||!cloudReady||currentUser?.id!==uid)return cloudQueue;
@@ -2172,22 +2247,19 @@ async function syncChange(d,uid){
   window.viroQueueFocusSession?.(d.record);
   if(!cloudReady||!uid){window.viroSetCloudStatus('Focus session saved locally · waiting for connection');return;}
   await flushFocusOutbox(uid);
-  if(!(window.viroGetPendingFocusSessions?.()||[]).length&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();renderSubjectStats();if(!$auth('leaderboardView').hidden)await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);}
+  if(!(window.viroGetPendingFocusSessions?.()||[]).length&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();renderSubjectStats();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());}
   return;
  }
- if(!cloudReady||!uid)return;
- cloudQueue=cloudQueue.then(async()=>{
-  if(!cloudReady||currentUser?.id!==uid)return;
-  if(d.type==='card'&&d.record&&cardSyncReady){const x=d.record;const {error}=await supabase.from('viro_card_draws').upsert({draw_id:x.drawId,user_id:uid,drawn_at:new Date(x.drawnAt).toISOString(),study_day:cardStudyDay(x),value:Number(x.value)||0,is_special:!!x.isSpecial},{onConflict:'draw_id'});if(error)throw error;}
-  if(d.type==='card'&&cardSyncReady&&currentUser?.id===uid){await refreshAchievements(uid);renderProfileStats();}
-  window.viroSetCloudStatus(d.type==='card'&&!cardSyncReady?'Card saved on this device · run the card-goals SQL migration to sync across devices':'Synced with Supabase · changes saved');
- }).catch(e=>{console.error(e);window.viroSetCloudStatus('Sync failed: '+e.message);});return cloudQueue;
+ if(d?.type==='card'&&d.record){
+  if(!cloudReady||!uid||!cardSyncReady){window.viroSetCloudStatus('Card saved on this device · waiting for connection');return;}
+  await flushCardOutbox(uid);
+ }
 }
 window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detail,currentUser.id);});
 let reconnectSyncPromise=null;
 async function retryCloudConnection(){
  if(!currentUser)return;
- if(cloudReady){await flushFocusOutbox(currentUser.id);await syncRoomFocusOutbox(currentUser.id);return;}
+ if(cloudReady){const uid=currentUser.id;await flushFocusOutbox(uid);await flushCardOutbox(uid);if(currentUser?.id===uid)await syncRoomFocusOutbox(uid);return;}
  if(reconnectSyncPromise)return reconnectSyncPromise;
  const user=currentUser;
  reconnectSyncPromise=renderAuth(user).catch(e=>console.warn('Reconnect sync retry failed:',e)).finally(()=>{reconnectSyncPromise=null;});
@@ -2278,13 +2350,71 @@ $auth('importGuestData').addEventListener('click',()=>{const count=window.viroIm
 // Phase 4 · privacy-preserving community features
 let activeLeaderboardPeriod='daily',activeLeaderboardDate='',presenceTimer=null,communityRefreshTimer=null,leaderboardRefreshTimer=null;
 function communityMessage(id,message,type=''){const el=$auth(id);if(!el)return;el.textContent=message;el.className='community-message'+(type?' '+type:'');}
+// Account-scoped, in-memory cache; merge duplicate reads, never persist private data.
+const communityReads=new Map();
+function invalidateCommunityReads(...keys){for(const key of keys)communityReads.delete(key);}
+function freshCommunityRead(key,ttl){
+ const entry=communityReads.get(key);
+ return !!(entry&&entry.uid===currentUser?.id&&entry.generation===authGeneration&&entry.value&&Date.now()-entry.at<ttl);
+}
+async function communityRead(key,ttl,run){
+ const uid=currentUser?.id,generation=authGeneration;
+ if(!uid)return null;
+ let entry=communityReads.get(key);
+ if(entry&&entry.uid===uid&&entry.generation===generation){
+  if(entry.promise)return entry.promise;
+  if(entry.value&&Date.now()-entry.at<ttl)return entry.value;
+ }
+ entry={uid,generation,at:0,value:null,promise:null};
+ communityReads.set(key,entry);
+ entry.promise=Promise.resolve().then(run).then(result=>{
+  if(currentUser?.id!==uid||authGeneration!==generation||communityReads.get(key)!==entry)return null;
+  if(!result?.error){entry.value=result;entry.at=Date.now();}
+  else communityReads.delete(key);
+  return result;
+ }).catch(error=>{if(communityReads.get(key)!==entry||currentUser?.id!==uid||authGeneration!==generation)return null;communityReads.delete(key);return {error};}).finally(()=>{entry.promise=null;});
+ return entry.promise;
+}
+function communityViewVisible(id){
+ const page=document.body.dataset.activePage;
+ return document.visibilityState==='visible'&&['community','leaderboard'].includes(page)&&!$auth('communityContent').hidden&&!$auth(id).hidden;
+}
+function getFriendLists(){
+ return communityRead('friends',60000,async()=>{
+  const [f,r]=await Promise.all([supabase.rpc('viro_list_friends'),supabase.rpc('viro_list_friend_requests')]);
+  return {f,r,error:f.error||r.error};
+ });
+}
 let notificationRows=[],knownNotificationIds=new Set(),notificationFirstLoad=false,notificationChannel=null;
 let sectionUnreadCounts={friends:0,rooms:0};
 function setSectionBadge(id,count){const el=$auth(id);if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;}
 function renderSectionUnreadBadges(){const friendsTotal=sectionUnreadCounts.friends+[...unreadDirectCounts.values()].reduce((sum,count)=>sum+count,0);setSectionBadge('communityUnreadBadge',friendsTotal);setSectionBadge('friendsNavUnreadBadge',friendsTotal);setSectionBadge('friendsTabUnreadBadge',friendsTotal);setSectionBadge('roomsUnreadBadge',sectionUnreadCounts.rooms);setSectionBadge('roomsNavUnreadBadge',sectionUnreadCounts.rooms);}
-async function refreshSectionNotificationCounts(){if(!currentUser)return;const uid=currentUser.id;const {data,error}=await supabase.rpc('viro_get_notification_counts');if(error){console.warn('Could not load section notification counts:',error.message);return;}if(currentUser?.id!==uid)return;const row=Array.isArray(data)?data[0]:data;sectionUnreadCounts={friends:Number(row?.friends_unread||0),rooms:Number(row?.rooms_unread||0)};renderSectionUnreadBadges();}
-function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-notifications-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid)return;if(payload.eventType==='INSERT'&&payload.new?.event_type!=='friend_request')return;refreshSectionNotificationCounts();if(payload.eventType==='INSERT')loadNotifications(true);}).subscribe();}
-async function markSectionNotificationsRead(section){if(!currentUser||!['friends','rooms'].includes(section))return;const {error}=await supabase.rpc('viro_mark_section_notifications_read',{p_section:section});if(error){console.warn('Could not mark section notifications read:',error.message);return;}await Promise.all([refreshSectionNotificationCounts(),loadNotifications(false)]);}
+async function refreshSectionNotificationCounts(){
+ const result=await communityRead('sectionCounts',30000,()=>supabase.rpc('viro_get_notification_counts'));
+ if(!result)return;const {data,error}=result;if(error){console.warn('Could not load section notification counts:',error.message);return;}
+ const row=Array.isArray(data)?data[0]:data;sectionUnreadCounts={friends:Number(row?.friends_unread||0),rooms:Number(row?.rooms_unread||0)};renderSectionUnreadBadges();
+}
+let notificationRefreshTimer=null;
+function scheduleNotificationRefresh(uid){
+ clearTimeout(notificationRefreshTimer);
+ notificationRefreshTimer=setTimeout(()=>{
+  if(currentUser?.id!==uid)return;
+  invalidateCommunityReads('sectionCounts','notifications','friends');
+  refreshSectionNotificationCounts();loadNotifications(true);
+  if(communityViewVisible('friendsView'))loadFriends();
+  if(!$auth('announcementsPanel').hidden)announcementLoadFriendState();
+ },200);
+}
+function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-notifications-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid)return;if(payload.eventType==='INSERT'&&payload.new?.event_type!=='friend_request')return;scheduleNotificationRefresh(uid);}).subscribe();}
+async function markSectionNotificationsRead(section){
+ if(!currentUser||!['friends','rooms'].includes(section))return;
+ if(freshCommunityRead('sectionCounts',30000)&&!sectionUnreadCounts[section])return;
+ const uid=currentUser.id,generation=authGeneration;
+ const {error}=await supabase.rpc('viro_mark_section_notifications_read',{p_section:section});
+ if(currentUser?.id!==uid||generation!==authGeneration)return;
+ if(error){console.warn('Could not mark section notifications read:',error.message);return;}
+ invalidateCommunityReads('sectionCounts','notifications');await Promise.all([refreshSectionNotificationCounts(),loadNotifications(false)]);
+}
 window.viroMarkSectionNotificationsRead=markSectionNotificationsRead;
 function renderNotifications(){
  const list=$auth('notificationsList');if(!list)return;list.innerHTML='';
@@ -2307,7 +2437,7 @@ function showSiteNotification(message){
 }
 async function loadNotifications(showNew=false){
  if(!currentUser)return;
- const {data,error}=await supabase.rpc('viro_get_notifications',{p_limit:30});
+ const result=await communityRead('notifications',30000,()=>supabase.rpc('viro_get_notifications',{p_limit:30}));if(!result)return;const {data,error}=result;
  if(error){console.warn('Could not load notifications:',error.message);return;}
  const rows=data||[];
  if(!notificationFirstLoad){
@@ -2321,10 +2451,11 @@ async function loadNotifications(showNew=false){
  notificationRows=rows;notificationFirstLoad=true;renderNotifications();
 }
 async function markNotificationsRead(ids=null){
- if(!currentUser)return;
+ if(!currentUser)return;const uid=currentUser.id,generation=authGeneration;
  const {error}=await supabase.rpc('viro_mark_notifications_read',{p_notification_ids:ids});
+ if(currentUser?.id!==uid||generation!==authGeneration)return;
  if(error){console.warn('Could not mark notifications read:',error.message);return;}
- await Promise.all([loadNotifications(false),refreshSectionNotificationCounts()]);
+ invalidateCommunityReads('notifications','sectionCounts');await Promise.all([loadNotifications(false),refreshSectionNotificationCounts()]);
 }
 $auth('notificationsButton').addEventListener('click',async()=>{
  const panel=$auth('notificationsPanel');panel.hidden=!panel.hidden;
@@ -2351,9 +2482,9 @@ async function announcementLoadFriendState(){
  if(announcementIsAdmin()){$auth('announcementConnectCard').hidden=true;return;}
  $auth('announcementConnectCard').hidden=false;
  btn.disabled=true;btn.textContent='Checking status…';
- const [friends,requests]=await Promise.all([supabase.rpc('viro_list_friends'),supabase.rpc('viro_list_friend_requests')]);
- if(currentUser?.id!==uid)return;
- if(friends.error||requests.error){btn.disabled=false;btn.textContent='＋ Add Viro';return;}
+ const result=await getFriendLists();if(!result||currentUser?.id!==uid)return;
+ const friends=result.f,requests=result.r;
+ if(result.error||!friends||!requests){btn.disabled=false;btn.textContent='＋ Add Viro';return;}
  const isFriend=(friends.data||[]).some(x=>x.user_id===VIRO_ADMIN_ID);
  const incoming=(requests.data||[]).some(x=>x.direction==='incoming'&&x.user_id===VIRO_ADMIN_ID);
  const outgoing=(requests.data||[]).some(x=>x.direction==='outgoing'&&x.user_id===VIRO_ADMIN_ID);
@@ -2368,8 +2499,9 @@ async function announcementAddViro(){
  const result=state==='incoming'
   ? await supabase.rpc('viro_respond_friend_request',{p_requester:VIRO_ADMIN_ID,p_accept:true})
   : await supabase.rpc('viro_send_friend_request',{p_target_user:VIRO_ADMIN_ID});
+ invalidateCommunityReads('friends');
  if(result.error){await announcementLoadFriendState();if(btn.dataset.state==='none'){btn.disabled=false;btn.textContent=result.error.message||'Could not send request';}return;}
- await announcementLoadFriendState();await loadFriends();
+ await announcementLoadFriendState();if(communityViewVisible('friendsView'))await loadFriends();
 }
 
 function announcementRenderBanner(){
@@ -2522,7 +2654,7 @@ async function actionHandler(action,userId,button){if(!currentUser)return;button
  if(action==='accept'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:true});if(error)throw error;}
  if(action==='decline'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:false});if(error)throw error;}
  if(action==='remove'){const {error}=await supabase.rpc('viro_remove_friend',{p_friend_user:userId});if(error)throw error;}
- await loadFriends();if($auth('friendSearchInput').value.trim())await searchUsers();
+ invalidateCommunityReads('friends');await loadFriends();if($auth('friendSearchInput').value.trim())await searchUsers();
  }catch(e){communityMessage(action==='send'?'friendSearchMessage':'friendsMessage',e.message||'Action failed.','error');button.disabled=false;}}
 async function searchUsers(){if(!currentUser)return;const q=$auth('friendSearchInput').value.trim();if(q.length<2){$auth('friendSearchResults').innerHTML='<div class="community-empty">Enter at least 2 characters.</div>';return;}
  communityMessage('friendSearchMessage','Searching…');const {data,error}=await supabase.rpc('viro_search_users',{p_query:q});if(error){communityMessage('friendSearchMessage',error.message,'error');return;}
@@ -2530,7 +2662,7 @@ async function searchUsers(){if(!currentUser)return;const q=$auth('friendSearchI
  data.forEach(u=>{let label='Add friend',action='send',extra='';if(u.relation_status==='friends'){label='Friends';action='';extra='Already friends';}else if(u.relation_status==='sent'){label='Pending';action='';extra='Request sent';}else if(u.relation_status==='received'){label='Accept';action='accept';extra='They sent you a request';}else if(!u.can_receive_requests){label='Unavailable';action='';extra='Not accepting requests';}box.appendChild(makeUserRow(u,label,action,extra));});communityMessage('friendSearchMessage',`${data.length} result(s).`,'success');
 }
 async function loadFriends(){if(!currentUser)return;
- const [f,r]=await Promise.all([supabase.rpc('viro_list_friends'),supabase.rpc('viro_list_friend_requests')]);
+ const result=await getFriendLists();if(!result)return;const f=result.f||{error:result.error},r=result.r||{error:result.error};
  if(f.error||r.error){const details=[f.error&&('Friends list: '+f.error.message),r.error&&('Requests list: '+r.error.message)].filter(Boolean).join(' · ');const message='Could not load friends: '+details+' · Verify the Phase 4 SQL is installed in the same Supabase project used by this page.';['friendsList','incomingRequests','outgoingRequests'].forEach(id=>{$auth(id).innerHTML='<div class="community-empty">'+safeText(message)+'</div>';});communityMessage('friendsMessage',message,'error');console.error('Friend loading failed',{friendsError:f.error,requestsError:r.error});return;}
  const friends=$auth('friendsList');friends.innerHTML='';if(!f.data?.length)friends.innerHTML='<div class="community-empty">No friends yet. Search for a username and send a request to get started.</div>';
  (f.data||[]).forEach(u=>{const status=u.is_online?'Online':'Offline';const row=makeUserRow(u,'Remove','remove',status);const dot=document.createElement('span');dot.className='presence-dot'+(u.is_online?' online':'');row.querySelector('.community-user-copy small').prepend(dot);friends.appendChild(row);});
@@ -2543,10 +2675,10 @@ async function loadFriends(){if(!currentUser)return;
 window.viroLoadFriends=loadFriends;
 let activeDirectFriend=null, directChatChannel=null, directInboxChannel=null, unreadDirectCounts=new Map();
 function updateDirectUnreadBadges(){document.querySelectorAll('.friend-unread-badge').forEach(badge=>{const count=unreadDirectCounts.get(badge.dataset.friendId)||0;badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;});renderSectionUnreadBadges();}
-async function refreshUnreadDirectCounts(){if(!currentUser)return;const uid=currentUser.id;const {data,error}=await supabase.rpc('viro_unread_direct_message_counts');if(error){console.warn('Could not load unread direct-message counts:',error.message);return;}if(currentUser?.id!==uid)return;const next=new Map();(data||[]).forEach(row=>next.set(row.sender_id,Number(row.unread_count)||0));unreadDirectCounts=next;updateDirectUnreadBadges();}
-function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages',filter:`recipient_id=eq.${uid}`},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&!$auth('friendChatPanel').hidden&&document.visibilityState==='visible'){loadDirectMessages();return;}refreshUnreadDirectCounts();showSiteNotification(senderName+': '+m.body);}).subscribe();}
+async function refreshUnreadDirectCounts(){const result=await communityRead('directCounts',30000,()=>supabase.rpc('viro_unread_direct_message_counts'));if(!result)return;const {data,error}=result;if(error){console.warn('Could not load unread direct-message counts:',error.message);return;}const next=new Map();(data||[]).forEach(row=>next.set(row.sender_id,Number(row.unread_count)||0));unreadDirectCounts=next;updateDirectUnreadBadges();}
+function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages',filter:`recipient_id=eq.${uid}`},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&communityViewVisible('friendsView')&&!$auth('friendChatPanel').hidden){loadDirectMessages();return;}invalidateCommunityReads('directCounts');refreshUnreadDirectCounts();showSiteNotification(senderName+': '+m.body);}).subscribe();}
 function renderDirectMessages(rows,forceBottom=false){const box=$auth('friendChatMessages');const stickToBottom=forceBottom||!box.children.length||(box.scrollHeight-box.scrollTop-box.clientHeight<80);box.innerHTML='';if(!rows?.length){box.innerHTML='<div class="community-empty">No messages yet. Say hello to start the conversation.</div>';return;}rows.slice().reverse().forEach(m=>{const mine=m.sender_id===currentUser.id;const bubble=document.createElement('div');bubble.className='friend-chat-bubble '+(mine?'mine':'theirs');const sender=document.createElement('strong');sender.className='friend-chat-sender';sender.textContent=m.sender_username||(mine?'You':'Friend');const body=document.createElement('div');body.textContent=m.body;const meta=document.createElement('small');meta.textContent=new Date(m.created_at).toLocaleString();bubble.append(sender,body,meta);box.appendChild(bubble);});if(stickToBottom)box.scrollTop=box.scrollHeight;}
-async function loadDirectMessages(forceBottom=false){if(!activeDirectFriend||!currentUser)return;const id=activeDirectFriend.user_id;const {data,error}=await supabase.rpc('viro_direct_messages_with',{p_friend:id});if(error){const box=$auth('friendChatMessages');box.innerHTML='';const notice=document.createElement('div');notice.className='community-empty';notice.textContent='Could not load this conversation. Please try again.';box.appendChild(notice);communityMessage('friendChatStatus',error.message||'Could not load messages.','error');return;}if(activeDirectFriend?.user_id===id){renderDirectMessages(data||[],forceBottom);unreadDirectCounts.delete(id);updateDirectUnreadBadges();refreshUnreadDirectCounts();}}
+async function loadDirectMessages(forceBottom=false){if(!activeDirectFriend||!currentUser)return;const id=activeDirectFriend.user_id;const {data,error}=await supabase.rpc('viro_direct_messages_with',{p_friend:id});if(error){const box=$auth('friendChatMessages');box.innerHTML='';const notice=document.createElement('div');notice.className='community-empty';notice.textContent='Could not load this conversation. Please try again.';box.appendChild(notice);communityMessage('friendChatStatus',error.message||'Could not load messages.','error');return;}if(activeDirectFriend?.user_id===id){renderDirectMessages(data||[],forceBottom);unreadDirectCounts.delete(id);updateDirectUnreadBadges();invalidateCommunityReads('directCounts');refreshUnreadDirectCounts();}}
 async function openDirectChat(user){activeDirectFriend=user;document.querySelector('.friends-chat-layout')?.classList.add('chat-open');$auth('friendChatPanel').hidden=false;$auth('friendChatTitle').textContent='Chat with '+(user.username||'friend');$auth('friendChatMessages').innerHTML='<div class="community-empty">Loading conversation…</div>';communityMessage('friendChatStatus','','');document.body.classList.add('direct-chat-mobile-open');await loadDirectMessages(true);}
 async function sendDirectChatMessage(e){e.preventDefault();if(!activeDirectFriend)return;const input=$auth('friendChatInput'),body=input.value.trim();if(!body)return;const submit=$auth('friendChatForm').querySelector('button');submit.disabled=true;try{const {error}=await supabase.rpc('viro_send_direct_message',{p_friend:activeDirectFriend.user_id,p_body:body});if(error)throw error;input.value='';await loadDirectMessages(true);}catch(err){communityMessage('friendChatStatus',err.message||'Could not send message.','error');}finally{submit.disabled=false;input.focus();}}
 function closeDirectChat(){ $auth('friendChatPanel').hidden=true;activeDirectFriend=null;document.querySelector('.friends-chat-layout')?.classList.remove('chat-open');document.body.classList.remove('direct-chat-mobile-open'); }
@@ -2610,9 +2742,57 @@ async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLead
  renderLeaderboard(leaderboardRowsCache);communityMessage('leaderboardMessage','Rankings use the completed saved focus time.','success');
 }
 window.viroLoadLeaderboard=()=>loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
-async function startCommunityPresence(){stopCommunityPresence();const ping=async()=>{if(!currentUser||document.visibilityState==='hidden')return;const {error}=await supabase.rpc('viro_presence_ping');if(error)console.warn('Presence update failed:',error.message);};await ping();await loadNotifications(false);await refreshSectionNotificationCounts();subscribeNotificationInbox();await refreshUnreadDirectCounts();subscribeDirectInbox();presenceTimer=setInterval(ping,120000);communityRefreshTimer=setInterval(()=>{if(currentUser&&document.visibilityState!=='hidden'&&!$auth('friendsView').hidden)loadFriends();},300000);leaderboardRefreshTimer=setInterval(()=>{if(currentUser&&activeLeaderboardPeriod==='daily'&&activeLeaderboardDate===getClientStudyDay()&&document.visibilityState!=='hidden'&&!$auth('leaderboardView').hidden)loadLeaderboard('daily',getClientStudyDay());},900000);document.addEventListener('visibilitychange',onCommunityVisibility);}
-function onCommunityVisibility(){if(currentUser&&document.visibilityState==='visible'){supabase.rpc('viro_presence_ping');if(!$auth('friendsView').hidden)loadFriends();if(!$auth('notificationsPanel').hidden)loadNotifications(true);refreshSectionNotificationCounts();refreshUnreadDirectCounts();if(!$auth('leaderboardView').hidden)loadLeaderboard(activeLeaderboardPeriod);if(activeDirectFriend&&!$auth('friendChatPanel').hidden)loadDirectMessages();}}
-function stopCommunityPresence(){if(presenceTimer)clearInterval(presenceTimer);if(communityRefreshTimer)clearInterval(communityRefreshTimer);if(leaderboardRefreshTimer)clearInterval(leaderboardRefreshTimer);presenceTimer=communityRefreshTimer=leaderboardRefreshTimer=null;if(directInboxChannel){supabase.removeChannel(directInboxChannel);directInboxChannel=null;}if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}sectionUnreadCounts={friends:0,rooms:0};renderSectionUnreadBadges();document.removeEventListener('visibilitychange',onCommunityVisibility);}
+// A heartbeat is enough every two minutes across tabs on the same browser/account.
+let presenceInFlight=null,presenceUid=null,presenceLastAt=0;
+async function pingCommunityPresence(){
+ const uid=currentUser?.id,generation=authGeneration;
+ if(!uid||document.visibilityState==='hidden')return;
+ if(presenceUid!==uid){presenceUid=uid;presenceLastAt=0;presenceInFlight=null;}
+ if(presenceInFlight)return presenceInFlight;
+ const key='viro-presence-last-'+uid;
+ const run=async()=>{
+  if(currentUser?.id!==uid||generation!==authGeneration||document.visibilityState==='hidden')return;
+  let last=presenceLastAt;
+  try{last=Math.max(last,Number(localStorage.getItem(key))||0);}catch(e){}
+  const now=Date.now();if(last<=now&&now-last<110000)return;
+  const {error}=await supabase.rpc('viro_presence_ping');
+  if(error){console.warn('Presence update failed:',error.message);return;}
+  if(currentUser?.id!==uid||generation!==authGeneration)return;
+  presenceLastAt=Date.now();try{localStorage.setItem(key,String(presenceLastAt));}catch(e){}
+ };
+ let task;
+ task=(async()=>{
+  if(navigator.locks?.request){try{await navigator.locks.request('viro-presence-'+uid,{ifAvailable:true},lock=>lock?run():undefined);return;}catch(e){console.warn('Presence lock unavailable:',e.message);}}
+  await run();
+ })().catch(e=>console.warn('Presence update failed:',e.message)).finally(()=>{if(presenceInFlight===task)presenceInFlight=null;});
+ presenceInFlight=task;return task;
+}
+async function startCommunityPresence(){
+ stopCommunityPresence();
+ const uid=currentUser?.id,generation=authGeneration;
+ const valid=()=>currentUser?.id===uid&&generation===authGeneration;
+ if(!uid)return;
+ await pingCommunityPresence();if(!valid())return;
+ subscribeNotificationInbox();subscribeDirectInbox();
+ await Promise.all([loadNotifications(false),refreshSectionNotificationCounts(),refreshUnreadDirectCounts()]);
+ if(!valid())return;
+ if(communityViewVisible('friendsView'))loadFriends();
+ if(communityViewVisible('leaderboardView'))loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
+ presenceTimer=setInterval(pingCommunityPresence,120000);
+ communityRefreshTimer=setInterval(()=>{if(currentUser&&communityViewVisible('friendsView'))loadFriends();},300000);
+ leaderboardRefreshTimer=setInterval(()=>{if(currentUser&&activeLeaderboardPeriod==='daily'&&activeLeaderboardDate===getClientStudyDay()&&communityViewVisible('leaderboardView'))loadLeaderboard('daily',getClientStudyDay());},900000);
+ document.addEventListener('visibilitychange',onCommunityVisibility);
+}
+function onCommunityVisibility(){
+ if(!currentUser||document.visibilityState!=='visible')return;
+ pingCommunityPresence();
+ if(communityViewVisible('friendsView'))loadFriends();
+ if(!$auth('notificationsPanel').hidden)loadNotifications(true);
+ refreshSectionNotificationCounts();refreshUnreadDirectCounts();
+ if(communityViewVisible('leaderboardView'))loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
+ if(activeDirectFriend&&communityViewVisible('friendsView')&&!$auth('friendChatPanel').hidden)loadDirectMessages();
+}
+function stopCommunityPresence(){communityReads.clear();clearTimeout(notificationRefreshTimer);notificationRefreshTimer=null;if(presenceTimer)clearInterval(presenceTimer);if(communityRefreshTimer)clearInterval(communityRefreshTimer);if(leaderboardRefreshTimer)clearInterval(leaderboardRefreshTimer);presenceTimer=communityRefreshTimer=leaderboardRefreshTimer=null;if(directInboxChannel){supabase.removeChannel(directInboxChannel);directInboxChannel=null;}if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}sectionUnreadCounts={friends:0,rooms:0};renderSectionUnreadBadges();document.removeEventListener('visibilitychange',onCommunityVisibility);}
 $auth('friendSearchForm').addEventListener('submit',e=>{e.preventDefault();searchUsers();});
 $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$auth('friendSearchInput').value='';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';}});
 $auth('friendsTab').addEventListener('click',()=>{markSectionNotificationsRead('friends');$auth('friendsTab').classList.add('active');$auth('leaderboardTab').classList.remove('active');$auth('friendsView').hidden=false;$auth('leaderboardView').hidden=true;loadFriends();});
