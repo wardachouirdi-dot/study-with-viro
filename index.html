@@ -1257,8 +1257,9 @@ function showRoomFocusBlockedToast(){
  const inline=document.getElementById('roomFocusBlockNotice');if(inline)inline.hidden=false;
 }
 function startFocusSession(fromNextPicker=false){
- const roomView=document.getElementById('roomDetailView');
- const isInsideRoom=!!(window.viroActiveRoomId||window.viroRoomFocusActive||(roomView&&!roomView.hidden));
+ // Use actual room membership/focus state. A room detail element can remain unhidden
+ // inside a hidden parent view, which must not block a personal session.
+ const isInsideRoom=!!(window.viroActiveRoomId||window.viroRoomFocusActive);
  if(isInsideRoom){
   showRoomFocusBlockedToast();
   $('focusMessage').textContent='Personal focus is blocked while you are inside a study room. Leave the room first.';
