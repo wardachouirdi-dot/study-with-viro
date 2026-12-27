@@ -797,11 +797,11 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
   <div class="stats-footnote">Streaks use actual focus time. Overlapping Personal Focus and opted-in Room Focus are counted once; paused time is excluded.</div><div class="sync-status" id="syncStatus">Local data · sign in to sync across devices</div>
  </section>
  <div class="toast" id="toast" aria-live="polite"></div>
- <div class="status">
+ <div class="status" hidden style="display:none">
   <span class="pill" id="cooldown">Next regular draw: available now</span>
  </div>
 
- <section class="phase5-subject-panel nav-page" data-nav-page="home" id="subjectStatsPanel">
+ <section class="phase5-subject-panel nav-page" data-nav-page="home" id="subjectStatsPanel" hidden style="display:none">
   <div class="topline"><h2>Subjects · المواد الدراسية</h2><span class="small">Your actual focus time by subject</span></div>
   <div class="subject-add-row"><input id="customSubjectInput" maxlength="32" placeholder="Add a custom subject…"><button class="secondary" id="addCustomSubject" type="button">Add subject</button></div>
   <div class="subject-stats-controls"><label for="subjectStatsSelect">Subject</label><select id="subjectStatsSelect"><option value="all">All subjects</option></select><div class="subject-period-tabs"><button class="subject-period active" data-period="daily" type="button">Daily</button><button class="subject-period" data-period="weekly" type="button">Weekly</button><button class="subject-period" data-period="monthly" type="button">Monthly</button><button class="subject-period" data-period="total" type="button">Total</button></div></div>
