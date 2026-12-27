@@ -374,7 +374,7 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .leaderboard-period-controls input{min-width:145px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fbfcf8;color:var(--ink);font:inherit;font-size:12px}
 .leaderboard-period-controls button{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fbfcf8;color:#806d5b;font-weight:900;cursor:pointer}
 .leaderboard-period-controls button:disabled{opacity:.4;cursor:not-allowed}
-.leaderboard-period-controls label,.leaderboard-period-controls input,.leaderboard-period-controls button{display:none!important}
+.leaderboard-period-controls label,.leaderboard-period-controls input{display:none!important}
 .leaderboard-range{font-size:11px;color:var(--muted);font-weight:750;margin-left:auto}
 @media(max-width:430px){.leaderboard-range{width:100%;margin-left:0}}
 .community-hidden{padding:13px;background:#f7f9f8;border:1px dashed #dfe3dc;border-radius:12px;color:#687789;font-size:12px}
@@ -2552,15 +2552,26 @@ function leaderboardPeriodRange(period,todayKey=getClientStudyDay()){
 }
 function updateLeaderboardDateControls(){
  const input=$auth('leaderboardDate'),prev=$auth('leaderboardPrev'),next=$auth('leaderboardNext'),label=$auth('leaderboardDateLabel'),range=$auth('leaderboardRange');if(!input||!range)return;
- const today=getClientStudyDay();activeLeaderboardDate=today;input.value=today;input.max=today;
- [input,prev,next,label].forEach(el=>{if(el)el.hidden=true;});
- const periodRange=leaderboardPeriodRange(activeLeaderboardPeriod,today);
+ const today=getClientStudyDay();if(!activeLeaderboardDate)activeLeaderboardDate=today;input.value=activeLeaderboardDate;input.max=today;
+ [input,label].forEach(el=>{if(el)el.hidden=true;});[prev,next].forEach(el=>{if(el)el.hidden=false;});
+ const periodRange=leaderboardPeriodRange(activeLeaderboardPeriod,activeLeaderboardDate);
  const lang=document.documentElement.lang||'en',locale=lang==='ar'?'ar-MA':lang==='fr'?'fr-FR':'en-GB';
  const fmt=(d,options={day:'numeric',month:'short',year:'numeric'})=>d.toLocaleDateString(locale,options);
- const labels=lang==='ar'?{daily:'اليوم',weekly:'الأسبوع السابق',monthly:'الشهر السابق'}:lang==='fr'?{daily:'Aujourd’hui',weekly:'Semaine précédente',monthly:'Mois précédent'}:{daily:'Today',weekly:'Previous week',monthly:'Previous month'};
+ const labels=lang==='ar'?{daily:'اليوم',weekly:'الأسبوع',monthly:'الشهر',previous:'الفترة السابقة',next:'الفترة التالية'}:lang==='fr'?{daily:'Jour',weekly:'Semaine',monthly:'Mois',previous:'Période précédente',next:'Période suivante'}:{daily:'Day',weekly:'Week',monthly:'Month',previous:'Previous period',next:'Next period'};
  if(activeLeaderboardPeriod==='daily')range.textContent=labels.daily+' · '+fmt(periodRange.start);
  else if(activeLeaderboardPeriod==='weekly')range.textContent=labels.weekly+' · '+fmt(periodRange.start,{day:'numeric',month:'short'})+' – '+fmt(periodRange.end);
  else range.textContent=labels.monthly+' · '+fmt(periodRange.start,{month:'long',year:'numeric'});
+ if(prev){prev.hidden=false;prev.disabled=false;prev.title=labels.previous;prev.setAttribute('aria-label',labels.previous);}
+ if(next){next.hidden=false;next.disabled=activeLeaderboardDate>=today;next.title=labels.next;next.setAttribute('aria-label',labels.next);}
+}
+function shiftLeaderboardPeriod(direction){
+ const current=leaderboardDateObject(activeLeaderboardDate||getClientStudyDay());
+ if(activeLeaderboardPeriod==='daily')current.setDate(current.getDate()+direction);
+ else if(activeLeaderboardPeriod==='weekly')current.setDate(current.getDate()+(7*direction));
+ else {const shifted=new Date(current.getFullYear(),current.getMonth()+direction,1);current.setTime(shifted.getTime());}
+ const today=getClientStudyDay(),nextKey=leaderboardDateKey(current);
+ if(nextKey>today)return;
+ activeLeaderboardDate=nextKey;loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
 }
 function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$auth('leaderboardCurrent');list.innerHTML='';const monthlyEmpty=activeLeaderboardPeriod==='monthly'&&!rows?.length;current.hidden=monthlyEmpty;const me=rows?.find(x=>x.is_me);if(me)current.textContent=`Your rank: #${me.rank} · ${formatDuration(me.total_ms)}`;
  else if(profileRow?.show_on_leaderboard===false)current.textContent='You are hidden from the public leaderboard. Change this in Profile privacy settings.';
@@ -2593,7 +2604,7 @@ $auth('friendSearchForm').addEventListener('submit',e=>{e.preventDefault();searc
 $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$auth('friendSearchInput').value='';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';}});
 $auth('friendsTab').addEventListener('click',()=>{markSectionNotificationsRead('friends');$auth('friendsTab').classList.add('active');$auth('leaderboardTab').classList.remove('active');$auth('friendsView').hidden=false;$auth('leaderboardView').hidden=true;loadFriends();});
 $auth('leaderboardTab').addEventListener('click',()=>{$auth('leaderboardTab').classList.add('active');$auth('friendsTab').classList.remove('active');$auth('friendsView').hidden=true;$auth('leaderboardView').hidden=false;loadLeaderboard(activeLeaderboardPeriod);});
-document.querySelectorAll('.leaderboard-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.leaderboard-tab').forEach(x=>x.classList.toggle('active',x===b));loadLeaderboard(b.dataset.period);}));
+document.querySelectorAll('.leaderboard-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.leaderboard-tab').forEach(x=>x.classList.toggle('active',x===b));activeLeaderboardDate=getClientStudyDay();loadLeaderboard(b.dataset.period,activeLeaderboardDate);}));
 $auth('leaderboardPrev').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod));
 $auth('leaderboardNext').addEventListener('click',()=>loadLeaderboard(activeLeaderboardPeriod));
 $auth('leaderboardDate').addEventListener('change',()=>loadLeaderboard(activeLeaderboardPeriod));
