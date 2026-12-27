@@ -1865,6 +1865,7 @@ const reverse={};
  }
  function fromEnglish(key,lang){
   if(lang==='en')return englishAliases[key]||key;
+  if(key==='The monthly ranking will appear after this month ends.')return lang==='fr'?'Le classement mensuel apparaîtra après la fin de ce mois.':'سيظهر الترتيب الشهري بعد انتهاء هذا الشهر.';
   if(dictionaries[lang][key])return dictionaries[lang][key];
   if(key.startsWith('While you were away: '))return (lang==='fr'?'Pendant ton absence : ':'أثناء غيابك: ')+fromEnglish(key.slice('While you were away: '.length),lang);
   if(key.startsWith('Daily activity · '))return (lang==='fr'?'Activité quotidienne · ':'النشاط اليومي · ')+key.slice('Daily activity · '.length);
