@@ -2042,8 +2042,9 @@ const ACHIEVEMENTS=[
 function profileMessage(text,success=false){$auth('profileStatus').textContent=text;$auth('profileStatus').style.color=success?'#287568':'#687789';}
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // Bounded cache only for public project avatars, never private API responses.
-const AVATAR_CACHE_NAME='viro-public-avatars-v1', AVATAR_CACHE_LIMIT=120, AVATAR_CACHE_MAX_BYTES=512*1024;
-const avatarPending=new Map(), avatarObserved=new Map();
+const AVATAR_CACHE_NAME='viro-public-avatars-v1', AVATAR_CACHE_LIMIT=400, AVATAR_CACHE_MAX_BYTES=2*1024*1024, AVATAR_CACHE_BUDGET=32*1024*1024;
+const avatarPending=new Map(),avatarObserved=new Map(),avatarMemory=new Map(),avatarRetryUntil=new Map();
+let avatarCacheWrites=0;
 let avatarObserver=null;
 function publicAvatarUrl(raw){
  try{
@@ -2052,33 +2053,81 @@ function publicAvatarUrl(raw){
   return u.href;
  }catch(e){return null;}
 }
+function avatarTtl(url){return new URL(url).search?30*86400000:3*86400000;}
+function rememberAvatarBlob(url,blob,at=Date.now()){
+ avatarMemory.delete(url);avatarMemory.set(url,{blob,at});
+ while(avatarMemory.size>80)avatarMemory.delete(avatarMemory.keys().next().value);
+}
+async function compactAvatarBlob(blob){
+ if(blob.size<=24*1024||typeof createImageBitmap!=='function')return blob;
+ let bitmap;
+ try{
+  bitmap=await createImageBitmap(blob);
+  const scale=Math.min(1,192/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)return blob;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.72));
+  return compressed?.size&&compressed.size<blob.size?compressed:blob;
+ }catch(e){return blob;}finally{bitmap?.close?.();}
+}
+async function trimPublicAvatarCache(cache){
+ const keys=await cache.keys(),overflow=Math.max(0,keys.length-AVATAR_CACHE_LIMIT);
+ for(const key of keys.slice(0,overflow))await cache.delete(key);
+ // Periodically check byte budget using only local cache headers.
+ if(++avatarCacheWrites%20!==1&&overflow===0)return;
+ const live=keys.slice(overflow),sizes=[];let total=0;
+ for(const key of live){
+  const response=await cache.match(key);
+  if(!response)continue;
+  const size=Number(response.headers.get('x-viro-cached-bytes')||response.headers.get('content-length'))||128*1024;
+  sizes.push({key,size});total+=size;
+ }
+ for(const item of sizes){if(total<=AVATAR_CACHE_BUDGET)break;await cache.delete(item.key);total-=item.size;}
+}
+async function storeAvatarBlob(url,blob,cache){
+ if(blob.size>AVATAR_CACHE_MAX_BYTES)return;
+ rememberAvatarBlob(url,blob);
+ try{
+  const c=cache||await caches.open(AVATAR_CACHE_NAME);
+  await c.put(url,new Response(blob,{headers:{'Content-Type':blob.type||'image/jpeg','x-viro-cached-at':String(Date.now()),'x-viro-cached-bytes':String(blob.size)}}));
+  await trimPublicAvatarCache(c);
+ }catch(e){}
+}
+function setAvatarRetry(url,ms){
+ avatarRetryUntil.delete(url);avatarRetryUntil.set(url,Date.now()+ms);
+ while(avatarRetryUntil.size>400)avatarRetryUntil.delete(avatarRetryUntil.keys().next().value);
+}
 function fetchCachedAvatar(url){
  if(avatarPending.has(url))return avatarPending.get(url);
+ const memory=avatarMemory.get(url),ttl=avatarTtl(url);
+ if(memory&&Date.now()-memory.at<ttl)return Promise.resolve({blob:memory.blob});
  const task=(async()=>{
-  let cache=null;
+  let cache=null,stale=memory?.blob||null;
   try{cache=await caches.open(AVATAR_CACHE_NAME);}catch(e){}
   if(cache){
    try{
-    const hit=await cache.match(url),ttl=new URL(url).search?7*86400000:86400000;
-    const storedAt=Number(hit?.headers.get('x-viro-cached-at'));
-    if(hit&&storedAt>0&&Date.now()-storedAt<ttl)return {blob:await hit.blob()};
+    const hit=await cache.match(url),storedAt=Number(hit?.headers.get('x-viro-cached-at'));
+    if(hit){
+     const cachedBlob=await hit.blob();
+     if(storedAt>0&&Date.now()-storedAt<ttl){rememberAvatarBlob(url,cachedBlob,storedAt);return {blob:cachedBlob};}
+     stale=cachedBlob;
+    }
    }catch(e){}
   }
+  if((avatarRetryUntil.get(url)||0)>Date.now())return stale?{blob:stale}:{failed:true};
   let response;
-  try{response=await fetch(url,{mode:'cors',credentials:'omit',cache:'default',referrerPolicy:'no-referrer'});}catch(e){return {direct:true};}
-  if(!response.ok)return {failed:true};
-  if(!/^image\/(jpeg|png|webp|gif)(;|$)/i.test(response.headers.get('content-type')||''))return {direct:true};
-  let blob;try{blob=await response.blob();}catch(e){return {failed:true};}
-  if(!blob.size)return {failed:true};
-  if(cache&&blob.size<=AVATAR_CACHE_MAX_BYTES){
-   try{
-    await cache.put(url,new Response(blob,{headers:{'Content-Type':blob.type||'image/jpeg','x-viro-cached-at':String(Date.now())}}));
-    const keys=await cache.keys();
-    for(const key of keys.slice(0,Math.max(0,keys.length-AVATAR_CACHE_LIMIT)))await cache.delete(key);
-   }catch(e){}
-  }
+  try{response=await fetch(url,{mode:'cors',credentials:'omit',cache:'default',referrerPolicy:'no-referrer'});}
+  catch(e){if(stale){setAvatarRetry(url,120000);return {blob:stale};}return {direct:true};}
+  if(!response.ok){setAvatarRetry(url,response.status===402||response.status===429?300000:60000);return stale?{blob:stale}:{failed:true};}
+  if(!/^image\/(jpeg|png|webp|gif)(;|$)/i.test(response.headers.get('content-type')||''))return stale?{blob:stale}:{direct:true};
+  let blob;try{blob=await response.blob();}catch(e){return stale?{blob:stale}:{failed:true};}
+  if(!blob.size)return stale?{blob:stale}:{failed:true};
+  blob=await compactAvatarBlob(blob);
+  await storeAvatarBlob(url,blob,cache);
+  avatarRetryUntil.delete(url);
   return {blob};
- })().catch(()=>({direct:true})).finally(()=>avatarPending.delete(url));
+ })().catch(()=>memory?{blob:memory.blob}:{direct:true}).finally(()=>avatarPending.delete(url));
  avatarPending.set(url,task);return task;
 }
 async function loadVisibleAvatar(img,url){
@@ -2103,7 +2152,7 @@ function mountAvatar(box,raw,username,alt=''){
  img.onerror=()=>{if(box.contains(img))box.textContent=initial;};
  box.textContent='';box.appendChild(img);
  const url=publicAvatarUrl(raw);
- if(!url||!('caches' in window)||typeof IntersectionObserver!=='function'||typeof URL.createObjectURL!=='function'){img.src=raw;return;}
+ if(!url||typeof IntersectionObserver!=='function'||typeof URL.createObjectURL!=='function'){img.src=raw;return;}
  if(!avatarObserver)avatarObserver=new IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting)continue;
@@ -2504,16 +2553,17 @@ async function uploadAvatar(){
  if(!avatarCropImage){$auth('profileAvatarFile').click();return;}
  const button=$auth('avatarCropApply');button.disabled=true;button.textContent='Uploading…';
  try{
-  const output=document.createElement('canvas');output.width=256;output.height=256;
+  const output=document.createElement('canvas');output.width=192;output.height=192;
   const ctx=output.getContext('2d');ctx.scale(output.width/avatarCropCanvas.width,output.height/avatarCropCanvas.height);
   ctx.drawImage(avatarCropImage,avatarCropX,avatarCropY,avatarCropImage.naturalWidth*avatarCropBase*avatarCropScale,avatarCropImage.naturalHeight*avatarCropBase*avatarCropScale);
-  const blob=await new Promise(resolve=>output.toBlob(resolve,'image/jpeg',0.72));
+  let blob=await new Promise(resolve=>output.toBlob(resolve,'image/jpeg',0.72));
   if(!blob)throw new Error('Could not process this image.');
+  if(blob.size>24*1024){const smaller=await new Promise(resolve=>output.toBlob(resolve,'image/jpeg',0.58));if(smaller?.size&&smaller.size<blob.size)blob=smaller;}
   const path=`${currentUser.id}/avatar.jpg`;
-  const {error:uploadError}=await supabase.storage.from('viro-avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'604800'});if(uploadError)throw uploadError;
+  const {error:uploadError}=await supabase.storage.from('viro-avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'2592000'});if(uploadError)throw uploadError;
   const {data:publicData}=supabase.storage.from('viro-avatars').getPublicUrl(path);const avatarUrl=publicData.publicUrl+'?v='+Date.now();
   const {data,error}=await supabase.from('viro_profiles').upsert({user_id:currentUser.id,username:profileRow?.username||'student',avatar_url:avatarUrl,show_on_leaderboard:profileRow?.show_on_leaderboard!==false,allow_friend_requests:profileRow?.allow_friend_requests!==false,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single();if(error)throw error;
-  profileRow=data;leaderboardClientCache.clear();invalidateCommunityReads('friends');renderProfileAvatar(avatarUrl,profileRow.username);profileMessage('Profile picture updated',true);$auth('profileAvatarFile').value='';closeAvatarCrop();
+  profileRow=data;leaderboardClientCache.clear();invalidateCommunityReads('friends');const cacheUrl=publicAvatarUrl(avatarUrl);if(cacheUrl)await storeAvatarBlob(cacheUrl,blob);renderProfileAvatar(avatarUrl,profileRow.username);profileMessage('Profile picture updated',true);$auth('profileAvatarFile').value='';closeAvatarCrop();
  }catch(e){profileMessage('Upload failed: '+e.message);}
  finally{button.disabled=false;button.textContent='Apply & upload';}
 }
