@@ -1787,6 +1787,7 @@ if ("serviceWorker" in navigator) {
 (function(){
  const dictionaries={
  fr:{
+ "This username is already taken. Choose another one.":"Ce nom d’utilisateur est déjà utilisé. Choisis-en un autre.","Could not create your profile. Please try again.":"Impossible de créer ton profil. Réessaie.","Could not save your profile. Please try again.":"Impossible d’enregistrer ton profil. Réessaie.",
  "Paused · Play":"En pause · Lecture","Muted · Play":"Muet · Lecture","Paused with Focus. Tap Play to resume.":"En pause avec la session. Appuie sur Lecture pour reprendre.","Audio paused by the browser. Tap Play to resume.":"Audio suspendu par le navigateur. Appuie sur Lecture pour reprendre.","Volume is muted. Tap Play or raise the volume.":"Volume coupé. Appuie sur Lecture ou augmente le volume.",
  "Owner":"Propriétaire","Site owner":"Propriétaire du site",
  "Draw your hours. Make them count.":"Planifie tes heures. Fais-les compter.",
@@ -1797,6 +1798,7 @@ if ("serviceWorker" in navigator) {
  "Community · Friends & Leaderboard":"Communauté · Amis et classement","Study together, grow consistently":"Étudiez ensemble et progressez régulièrement","Log in to find friends and view the focus leaderboard.":"Connecte-toi pour trouver des amis et consulter le classement.","Friends":"Amis","Find people by username":"Trouver des personnes par nom d’utilisateur","Search":"Rechercher","Search for a username to find study partners.":"Recherche un nom d’utilisateur pour trouver des partenaires d’étude.","Incoming requests":"Demandes reçues","No incoming friend requests.":"Aucune demande reçue.","Sent requests":"Demandes envoyées","No pending requests sent.":"Aucune demande en attente envoyée.","My friends":"Mes amis","Your friends will appear here after they accept your request.":"Tes amis apparaîtront ici après avoir accepté ta demande.","Focus hours ranking":"Classement des heures de concentration","Actual focus time only":"Temps réel de concentration uniquement","Your position will appear here.":"Ta position apparaîtra ici.","Loading leaderboard…":"Chargement du classement…","Study Rooms · غرف الدراسة":"Salles d’étude","Focus together, keep your own progress":"Concentre-toi ensemble, garde ta progression personnelle","Log in to create or join study rooms.":"Connecte-toi pour créer ou rejoindre une salle.","Create a study room":"Créer une salle d’étude","Room name":"Nom de la salle","Description":"Description","Visibility":"Visibilité","Public":"Publique","Private · invitation code":"Privée · code d’invitation","Create room":"Créer la salle","Join private room":"Rejoindre une salle privée","Discover rooms":"Découvrir les salles","Refresh":"Actualiser","Loading study rooms…":"Chargement des salles…","← All rooms":"← Toutes les salles","Study room":"Salle d’étude","SHARED FOCUS SESSION":"SESSION DE CONCENTRATION PARTAGÉE","No active group session.":"Aucune session de groupe active.","GROUP FOCUS":"CONCENTRATION DE GROUPE","Start group session":"Démarrer la session de groupe","I'm focusing":"Je me concentre","Stop my focus":"Arrêter ma concentration","Join shared time":"Rejoindre le temps partagé","Stop my time":"Arrêter mon temps","Archive room":"Archiver la salle","In shared session":"Dans la session partagée","The owner controls the timer. Members present during the session are included automatically. Use Stop my time to opt out.":"Le propriétaire contrôle le minuteur. Les membres présents pendant la session sont inclus automatiquement. Utilise Arrêter mon temps pour te retirer.","Room chat":"Discussion de la salle","Mute notifications":"Désactiver les notifications","No messages yet. Send a short encouragement.":"Aucun message. Envoie un petit encouragement.","Message":"Message","Encouragement":"Encouragement","Send":"Envoyer","Members":"Membres","Leave room":"Quitter la salle","Delete room":"Supprimer la salle","Home":"Accueil","Ranking":"Classement","Rooms":"Salles","Your Study with Viro account":"Ton compte Study with Viro","Sign in to connect your account and keep building your study history.":"Connecte-toi pour synchroniser et conserver ton historique d’étude.","Create account":"Créer un compte","Email address":"Adresse e-mail","Password":"Mot de passe","Continue with Google":"Continuer avec Google","OR":"OU","Language":"Langue","Achievement unlocked":"Succès débloqué"
  },
  ar:{
+ "This username is already taken. Choose another one.":"اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.","Could not create your profile. Please try again.":"تعذر إنشاء ملفك الشخصي. حاول مجدداً.","Could not save your profile. Please try again.":"تعذر حفظ ملفك الشخصي. حاول مجدداً.",
  "Paused · Play":"متوقف · تشغيل","Muted · Play":"صامت · تشغيل","Paused with Focus. Tap Play to resume.":"توقف الصوت مع الجلسة. اضغط تشغيل للاستئناف.","Audio paused by the browser. Tap Play to resume.":"أوقف المتصفح الصوت. اضغط تشغيل للاستئناف.","Volume is muted. Tap Play or raise the volume.":"الصوت مكتوم. اضغط تشغيل أو ارفع مستوى الصوت.",
  "Owner":"المالكة","Site owner":"مالكة الموقع",
  "Draw your hours. Make them count.":"خطّط لساعاتك واجعلها ذات قيمة.",
@@ -2026,7 +2028,8 @@ const AUTH_RECOVERY_REDIRECT_URL = AUTH_REDIRECT_URL + '?auth=reset';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $auth = id => document.getElementById(id);
 let authMode = 'login';
-let currentUser = null, cloudReady=false, cardSyncReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false;
+let currentUser = null, cloudReady=false, cardSyncReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false, authInitializingUid=null;
+let profileLoadInFlight=null,profileRetryAt=0;
 window.addEventListener('viro:sound-preferences-change',e=>{if(!currentUser)return;const p=e.detail||{};supabase.from('viro_focus_sound_preferences').upsert({user_id:currentUser.id,favorites:p.favorites||[],volume:p.volume??.55,pause_behavior:p.pause_behavior||'pause',stop_on_end:p.stop_on_end!==false,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.warn('Focus Sounds preference sync failed:',error.message);});});
 async function loadFocusSoundPreferences(uid){if(!uid)return;const {data,error}=await supabase.from('viro_focus_sound_preferences').select('favorites,volume,pause_behavior,stop_on_end').eq('user_id',uid).maybeSingle();if(error){console.warn('Could not load Focus Sounds preferences:',error.message);return;}if(currentUser?.id!==uid)return;if(data)window.viroApplySoundPreferences(data);else{const p=window.viroGetSoundPreferences();const {error:e}=await supabase.from('viro_focus_sound_preferences').upsert({user_id:uid,favorites:p.favorites,volume:p.volume,pause_behavior:p.pause_behavior,stop_on_end:p.stop_on_end},{onConflict:'user_id'});if(e)console.warn('Could not initialize Focus Sounds preferences:',e.message);}}
 let profileRow=null, achievementRows=[];
@@ -2297,23 +2300,49 @@ async function refreshRoomLiveFocus(){
   try{localStorage.setItem(liveKey,JSON.stringify({roomId:activeRoomId,roomSessionId:roomSession.room_session_id,startedAt,lastSeenAt:Date.now()}));}catch(e){}
  }
 }
-async function loadProfile(user){
- const {data,error}=await supabase.from('viro_profiles').select('user_id,username,avatar_url,show_on_leaderboard,allow_friend_requests,created_at,updated_at').eq('user_id',user.id).maybeSingle();
- if(error)throw error;
- if(data)profileRow=data;
- else{
-  const prefix=(user.email||'student').split('@')[0].replace(/[^a-zA-Z0-9_]/g,'').slice(0,14)||'student';const username=(prefix+'_'+user.id.slice(0,4)).slice(0,20);
-  const {data:created,error:createError}=await supabase.from('viro_profiles').insert({user_id:user.id,username}).select().single();
-  if(createError)throw createError;profileRow=created;
- }
- $auth('profileUsername').value=profileRow.username||'';
- $auth('privacyLeaderboard').checked=profileRow.show_on_leaderboard!==false;
- $auth('privacyRequests').checked=profileRow.allow_friend_requests!==false;
- $auth('profileDisplayName').textContent=profileRow.username||'Student';appendOwnerBadge($auth('profileDisplayName'),user.id);
- $auth('profileEmail').textContent=user.email||'';
- $auth('profileJoined').textContent=user.created_at?new Date(user.created_at).toLocaleDateString():new Date(profileRow.created_at).toLocaleDateString();
- $auth('guestImportBox').hidden=!window.viroHasGuestProgress();
- renderProfileAvatar(profileRow.avatar_url,profileRow.username);renderProfileStats();profileMessage('Profile loaded',true);
+const PROFILE_FIELDS='user_id,username,avatar_url,show_on_leaderboard,allow_friend_requests,created_at,updated_at';
+function loadProfile(user,generation=authGeneration){
+ const uid=user?.id;if(!uid||currentUser?.id!==uid||generation!==authGeneration)return Promise.resolve(null);
+ if(profileLoadInFlight?.uid===uid&&profileLoadInFlight.generation===generation)return profileLoadInFlight.promise;
+ const request={uid,generation,promise:null};
+ const stillCurrent=()=>currentUser?.id===uid&&generation===authGeneration;
+ const read=()=>supabase.from('viro_profiles').select(PROFILE_FIELDS).eq('user_id',uid).maybeSingle();
+ request.promise=(async()=>{
+  const {data,error}=await read();if(error)throw error;if(!stillCurrent())return null;
+  let row=data;
+  if(!row){
+   const prefix=(user.email||'student').split('@')[0].replace(/[^a-zA-Z0-9_]/g,'').slice(0,14)||'student';
+   const candidates=[(prefix+'_'+uid.slice(0,4)).slice(0,20),'student_'+uid.replace(/-/g,'').slice(0,12)];
+   for(const username of candidates){
+    if(!stillCurrent())return null;
+    const result=await supabase.from('viro_profiles').upsert({user_id:uid,username},{onConflict:'user_id',ignoreDuplicates:true}).select(PROFILE_FIELDS).maybeSingle();
+    if(!stillCurrent())return null;
+    if(result.error&&result.error.code!=='23505')throw result.error;
+    if(result.data){row=result.data;break;}
+    // Another tab may have just created the user row. Never overwrite that row.
+    const existing=await read();if(existing.error)throw existing.error;if(!stillCurrent())return null;
+    if(existing.data){row=existing.data;break;}
+   }
+   if(!row)throw new Error('Could not create your profile. Please try again.');
+  }
+  if(!stillCurrent())return null;
+  profileRow=row;profileRetryAt=0;
+  $auth('profileUsername').value=row.username||'';
+  $auth('privacyLeaderboard').checked=row.show_on_leaderboard!==false;
+  $auth('privacyRequests').checked=row.allow_friend_requests!==false;
+  $auth('profileDisplayName').textContent=row.username||'Student';appendOwnerBadge($auth('profileDisplayName'),uid);
+  $auth('profileEmail').textContent=user.email||'';
+  $auth('profileJoined').textContent=user.created_at?new Date(user.created_at).toLocaleDateString():new Date(row.created_at).toLocaleDateString();
+  $auth('guestImportBox').hidden=!window.viroHasGuestProgress();
+  renderProfileAvatar(row.avatar_url,row.username);renderProfileStats();profileMessage('Profile loaded',true);
+  return row;
+ })().finally(()=>{if(profileLoadInFlight===request)profileLoadInFlight=null;});
+ profileLoadInFlight=request;return request.promise;
+}
+async function retryProfileIfNeeded(user=currentUser,generation=authGeneration){
+ if(!user||currentUser?.id!==user.id||generation!==authGeneration||profileRow?.user_id===user.id||Date.now()<profileRetryAt)return;
+ profileRetryAt=Date.now()+60000;
+ try{await loadProfile(user,generation);}catch(error){if(currentUser?.id===user.id&&generation===authGeneration)profileMessage('Could not load profile: '+error.message);}
 }
 function focusTimestampMs(value){
  if(typeof value==='number'&&Number.isFinite(value))return value;
@@ -2447,7 +2476,7 @@ async function loadUserStudyData(uid,generation,user){
  await flushFocusOutbox(uid);
  await flushCardOutbox(uid);
  await syncRoomFocusOutbox(uid);
- await loadProfile(user);if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
+ if(currentUser?.id!==uid||generation!==authGeneration)return;await refreshAchievements(uid,generation);renderProfileStats();renderSubjectStats();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
 }
 async function flushFocusOutbox(uid=currentUser?.id){
  if(!uid||!cloudReady||currentUser?.id!==uid)return cloudQueue;
@@ -2491,7 +2520,7 @@ window.addEventListener('viro:data-change',e=>{if(currentUser)syncChange(e.detai
 let reconnectSyncPromise=null,reconnectRetryAt=0,reconnectRetryDelay=15000;
 async function retryCloudConnection(){
  if(!currentUser)return;
- if(cloudReady){const uid=currentUser.id;await flushFocusOutbox(uid);await flushCardOutbox(uid);if(currentUser?.id===uid)await syncRoomFocusOutbox(uid);return;}
+ if(cloudReady){const uid=currentUser.id;await retryProfileIfNeeded(currentUser,authGeneration);if(currentUser?.id!==uid)return;await flushFocusOutbox(uid);await flushCardOutbox(uid);if(currentUser?.id===uid)await syncRoomFocusOutbox(uid);return;}
  if(reconnectSyncPromise)return reconnectSyncPromise;
  if(Date.now()<reconnectRetryAt)return;
  const user=currentUser;
@@ -2512,10 +2541,24 @@ window.addEventListener('pagehide',()=>{
 });
 
 async function saveProfile(){
- if(!currentUser)return;const username=$auth('profileUsername').value.trim();
+ const user=currentUser,uid=user?.id,generation=authGeneration;if(!uid)return;
+ const username=$auth('profileUsername').value.trim(),button=$auth('saveProfile');
  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){profileMessage('Use 3–20 letters, numbers, or underscores.');return;}
- const {data,error}=await supabase.from('viro_profiles').upsert({user_id:currentUser.id,username,avatar_url:profileRow?.avatar_url||null,show_on_leaderboard:$auth('privacyLeaderboard').checked,allow_friend_requests:$auth('privacyRequests').checked,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single();
- if(error){profileMessage(error.message);return;}profileRow=data;$auth('profileDisplayName').textContent=username;appendOwnerBadge($auth('profileDisplayName'),profileRow.user_id);renderProfileAvatar(profileRow.avatar_url,username);profileMessage('Profile and privacy settings saved',true);invalidateCommunityReads('friends');leaderboardClientCache.clear();if(communityViewVisible('friendsView'))await loadFriends();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
+ if(button.disabled)return;
+ const visibility=$auth('privacyLeaderboard').checked,requests=$auth('privacyRequests').checked;
+ button.disabled=true;profileMessage('Saving…');
+ try{
+  if(profileRow?.user_id!==uid)await loadProfile(user,generation);
+  if(currentUser?.id!==uid||generation!==authGeneration)return;
+  const {data,error}=await supabase.from('viro_profiles').update({username,show_on_leaderboard:visibility,allow_friend_requests:requests,updated_at:new Date().toISOString()}).eq('user_id',uid).select(PROFILE_FIELDS).single();
+  if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;
+  profileRow=data;$auth('profileUsername').value=username;$auth('privacyLeaderboard').checked=visibility;$auth('privacyRequests').checked=requests;
+  $auth('profileDisplayName').textContent=username;appendOwnerBadge($auth('profileDisplayName'),uid);renderProfileAvatar(profileRow.avatar_url,username);
+  profileMessage('Profile and privacy settings saved',true);invalidateCommunityReads('friends');leaderboardClientCache.clear();
+  if(communityViewVisible('friendsView'))await loadFriends();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
+ }catch(error){
+  if(currentUser?.id===uid&&generation===authGeneration){$auth('profileUsername').value=username;$auth('privacyLeaderboard').checked=visibility;$auth('privacyRequests').checked=requests;profileMessage(error?.code==='23505'?'This username is already taken. Choose another one.':error?.message||'Could not save your profile. Please try again.');}
+ }finally{button.disabled=false;}
 }
 let avatarCropImage=null,avatarCropUrl=null,avatarCropScale=1,avatarCropX=0,avatarCropY=0,avatarCropBase=1,avatarCropDragging=false,avatarCropLastX=0,avatarCropLastY=0;
 const avatarCropCanvas=$auth('avatarCropCanvas'),avatarCropCtx=avatarCropCanvas.getContext('2d');
@@ -3445,9 +3488,9 @@ async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
  $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButton').textContent=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
- if(initializedAuth&&oldId===newId&&((!newId)||cloudReady))return;
+ if(initializedAuth&&oldId===newId){if(!newId||authInitializingUid===newId)return;if(cloudReady){await retryProfileIfNeeded(nextUser,authGeneration);return;}}
  initializedAuth=true;
- const generation=++authGeneration;cloudReady=false;achievementRows=[];profileRow=null;
+ const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){profileRow=null;profileRetryAt=0;}
  if(oldId!==newId){reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId);
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
@@ -3456,17 +3499,17 @@ async function renderAuth(user){
  if(!currentUser){window.viroSetSoundUser?.(null);stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();loadAnnouncements();return;}
  profileMessage('Connecting your profile…');renderAchievements();
  const tasks=[
-  ['study sync',async()=>{try{await loadUserStudyData(newId,generation,nextUser);}catch(e){if(generation===authGeneration){console.error('Study sync failed:',e);window.viroSetCloudStatus('Sync failed: '+e.message);profileMessage('Could not load profile: '+e.message);}throw e;}}],
+  ['profile',async()=>{if(generation===authGeneration&&profileRow?.user_id!==newId){try{await loadProfile(nextUser,generation);}catch(e){if(generation===authGeneration){profileRetryAt=Date.now()+60000;profileMessage('Could not load profile: '+e.message);}throw e;}}}],
+  ['study sync',async()=>{try{await loadUserStudyData(newId,generation,nextUser);}catch(e){if(generation===authGeneration){console.error('Study sync failed:',e);window.viroSetCloudStatus('Sync failed: '+e.message);}throw e;}}],
   ['community presence',async()=>{if(generation===authGeneration)await startCommunityPresence();}],
   ['announcements',async()=>{if(generation===authGeneration)await loadAnnouncements();}],
   ['subjects',async()=>{if(generation===authGeneration)await loadSubjects();}],
   ['focus sound preferences',async()=>{if(generation===authGeneration)await loadFocusSoundPreferences(newId);}]
  ];
- for(const [name,run] of tasks){
+ try{for(const [name,run] of tasks){
   if(generation!==authGeneration)return;
   try{await run();}catch(error){console.error('Independent app section failed ('+name+'):',error);}
- }
- if(generation!==authGeneration)return;
+ }}finally{if(generation===authGeneration)authInitializingUid=null;}
 }
 $auth('roomsJump').addEventListener('click',()=>window.viroSwitchTab('rooms'));
 $auth('profileJump').addEventListener('click',()=>window.viroSwitchTab('profile'));
