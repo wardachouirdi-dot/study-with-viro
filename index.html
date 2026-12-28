@@ -1018,9 +1018,9 @@ const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem(activeStorageKey,JSON.stringify(data));}catch(e){console.error('Local save failed',e);}}
 
 const FOCUS_SOUNDS=[['rain','Rain','🌧️','Soft steady rainfall'],['ocean','Ocean Waves','🌊','Slow rolling waves'],['birds','Forest Birds','🐦','Birdsong in a quiet forest'],['coffee','Coffee Shop','☕','Gentle café ambience'],['fire','Fireplace','🔥','Warm crackling fire'],['white','White Noise','▫️','Even broadband noise'],['brown','Brown Noise','🟤','Deep, soft noise'],['wind','Wind','🍃','A calm breeze through trees'],['thunder','Thunderstorm','⛈️','Rain with distant low thunder']].map(([id,name,icon,desc])=>({id,name,icon,desc}));
-let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},soundPrefsKey='viroFocusSounds_guest',audioCtx=null,audioMaster=null,whiteNoise=null;const soundBuffers=new Map(),playingSounds=new Map(),pendingSounds=new Map();let pausedByFocus=false,soundGeneration=0,soundUserInitialized=false,ambientPreviewWhilePaused=false;
+let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},soundPrefsKey='viroFocusSounds_guest',whiteNoise=null;const soundBuffers=new Map(),playingSounds=new Map(),pendingSounds=new Map(),ambientMediaUrls=new Map();let pausedByFocus=false,soundGeneration=0,soundUserInitialized=false,ambientPreviewWhilePaused=false;
 function safeSoundVolume(value){const n=Number(value??.55);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.55;}
-function applyAmbientVolume(){if(audioMaster&&audioCtx&&audioCtx.state!=='closed')audioMaster.gain.setTargetAtTime(pausedByFocus?0:soundPrefs.volume,audioCtx.currentTime,.045);}
+function applyAmbientVolume(){const volume=safeSoundVolume(soundPrefs.volume)*(playingSounds.size>1?.72:1);for(const record of playingSounds.values()){try{record.audio.volume=volume;record.audio.muted=false;}catch(e){}}}
 const soundSnapshot=()=>({favorites:[...soundPrefs.favorites],volume:soundPrefs.volume,pause_behavior:soundPrefs.pauseBehavior,stop_on_end:soundPrefs.stopOnEnd});
 function saveSoundPrefs(){try{localStorage.setItem(soundPrefsKey,JSON.stringify(soundSnapshot()));}catch(e){}window.dispatchEvent(new CustomEvent('viro:sound-preferences-change',{detail:soundSnapshot()}));}
 function setSoundPrefs(p,local=true){soundPrefs={favorites:Array.isArray(p?.favorites)?p.favorites.filter(x=>FOCUS_SOUNDS.some(s=>s.id===x)):[],volume:safeSoundVolume(p?.volume),pauseBehavior:(p?.pause_behavior||p?.pauseBehavior)==='continue'?'continue':'pause',stopOnEnd:p?.stop_on_end===false||p?.stopOnEnd===false?false:true};if(local)try{localStorage.setItem(soundPrefsKey,JSON.stringify(soundSnapshot()));}catch(e){}applyAmbientVolume();renderSoundPanels();syncAmbientAudioPauseState();}
@@ -1028,30 +1028,41 @@ function setSoundUser(uid){const nextKey='viroFocusSounds_'+(uid||'guest');if(so
 window.viroSetSoundUser=setSoundUser;window.viroApplySoundPreferences=p=>setSoundPrefs(p,true);window.viroGetSoundPreferences=soundSnapshot;
 function soundMarkup(){return `<div class="focus-sounds-head"><div><h3>Focus Sounds / Ambient Sounds</h3><p>Choose one sound or blend two. Generated locally in your browser; no external audio files.</p></div><span class="focus-sounds-now" data-sound-now>No sound playing</span></div><div class="focus-sounds-controls"><label class="focus-sounds-volume">Volume <input type="range" min="0" max="1" step="0.01" value="${soundPrefs.volume}" data-sound-volume aria-label="Ambient sound volume"></label><button type="button" class="focus-sounds-stop" data-sound-stop>Stop All Sounds</button></div><div class="focus-sounds-grid">${FOCUS_SOUNDS.map(s=>`<div class="focus-sound-card" data-sound-card="${s.id}"><button type="button" class="focus-sound-play" data-sound-play="${s.id}" aria-pressed="false"><span class="focus-sound-icon">${s.icon}</span><span><span class="focus-sound-name">${s.name}</span><span class="focus-sound-state" data-sound-state="${s.id}">Play</span></span></button><button type="button" class="focus-sound-fav ${soundPrefs.favorites.includes(s.id)?'active':''}" data-sound-fav="${s.id}" aria-label="Toggle favorite" aria-pressed="${soundPrefs.favorites.includes(s.id)}">${soundPrefs.favorites.includes(s.id)?'★':'☆'}</button></div>`).join('')}</div><div class="focus-sounds-settings"><label>When Focus pauses <select data-sound-pause><option value="pause" ${soundPrefs.pauseBehavior==='pause'?'selected':''}>Pause sounds</option><option value="continue" ${soundPrefs.pauseBehavior==='continue'?'selected':''}>Keep sounds playing</option></select></label><label><input type="checkbox" data-sound-stop-end ${soundPrefs.stopOnEnd?'checked':''}> Stop sounds when Focus ends</label></div><p class="focus-sounds-status" data-sound-status aria-live="polite">Ready. Up to two sounds can play together.</p>`;}
 function renderSoundPanels(){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id);if(el)el.innerHTML=soundMarkup();});updateSoundPanels();}
-function updateSoundPanels(){const names=[...playingSounds.keys()].map(id=>FOCUS_SOUNDS.find(s=>s.id===id)?.name).filter(Boolean);['personalFocusSounds','roomFocusSounds'].forEach(id=>{const root=$(id);if(!root)return;root.querySelectorAll('[data-sound-now]').forEach(x=>x.innerHTML=names.length?names.map(n=>'<span>'+n+'</span>').join(' + '):'No sound playing');root.querySelectorAll('[data-sound-volume]').forEach(x=>x.value=String(soundPrefs.volume));root.querySelectorAll('[data-sound-pause]').forEach(x=>x.value=soundPrefs.pauseBehavior);root.querySelectorAll('[data-sound-stop-end]').forEach(x=>x.checked=soundPrefs.stopOnEnd);root.querySelectorAll('[data-sound-play]').forEach(btn=>{const id=btn.dataset.soundPlay,on=playingSounds.has(id);btn.setAttribute('aria-pressed',String(on));const st=root.querySelector('[data-sound-state="'+id+'"]');if(st)st.textContent=on?(pausedByFocus||audioCtx?.state!=='running'?'Paused · Play':soundPrefs.volume===0?'Muted · Play':'Playing · Pause'):'Play';const card=root.querySelector('[data-sound-card="'+id+'"]');if(card)card.classList.toggle('is-playing',on);});root.querySelectorAll('[data-sound-fav]').forEach(btn=>{const on=soundPrefs.favorites.includes(btn.dataset.soundFav);btn.classList.toggle('active',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',String(on));});});}
+function updateSoundPanels(){const names=[...playingSounds.keys()].map(id=>FOCUS_SOUNDS.find(s=>s.id===id)?.name).filter(Boolean);['personalFocusSounds','roomFocusSounds'].forEach(id=>{const root=$(id);if(!root)return;root.querySelectorAll('[data-sound-now]').forEach(x=>x.innerHTML=names.length?names.map(n=>'<span>'+n+'</span>').join(' + '):'No sound playing');root.querySelectorAll('[data-sound-volume]').forEach(x=>x.value=String(soundPrefs.volume));root.querySelectorAll('[data-sound-pause]').forEach(x=>x.value=soundPrefs.pauseBehavior);root.querySelectorAll('[data-sound-stop-end]').forEach(x=>x.checked=soundPrefs.stopOnEnd);root.querySelectorAll('[data-sound-play]').forEach(btn=>{const id=btn.dataset.soundPlay,on=playingSounds.has(id);btn.setAttribute('aria-pressed',String(on));const st=root.querySelector('[data-sound-state="'+id+'"]');if(st)st.textContent=on?(pausedByFocus||playingSounds.get(id)?.audio.paused||!playingSounds.get(id)?.started?'Paused · Play':soundPrefs.volume===0?'Muted · Play':'Playing · Pause'):'Play';const card=root.querySelector('[data-sound-card="'+id+'"]');if(card)card.classList.toggle('is-playing',on);});root.querySelectorAll('[data-sound-fav]').forEach(btn=>{const on=soundPrefs.favorites.includes(btn.dataset.soundFav);btn.classList.toggle('active',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',String(on));});});}
 function soundStatus(msg){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id)?.querySelector('[data-sound-status]');if(el)el.textContent=msg;});}
 function bindSoundPanel(id){const root=$(id);if(!root)return;root.addEventListener('click',e=>{const p=e.target.closest('[data-sound-play]');if(p){toggleAmbientSound(p.dataset.soundPlay);return;}const f=e.target.closest('[data-sound-fav]');if(f){const id=f.dataset.soundFav;soundPrefs.favorites=soundPrefs.favorites.includes(id)?soundPrefs.favorites.filter(x=>x!==id):[...soundPrefs.favorites,id];saveSoundPrefs();updateSoundPanels();return;}if(e.target.closest('[data-sound-stop]'))stopAllAmbientSounds(true);});root.addEventListener('input',e=>{if(!e.target.matches('[data-sound-volume]'))return;soundPrefs.volume=safeSoundVolume(e.target.value);applyAmbientVolume();updateSoundPanels();});root.addEventListener('change',e=>{if(e.target.matches('[data-sound-volume]'))saveSoundPrefs();if(e.target.matches('[data-sound-pause]')){soundPrefs.pauseBehavior=e.target.value;ambientPreviewWhilePaused=false;saveSoundPrefs();syncAmbientAudioPauseState();}if(e.target.matches('[data-sound-stop-end]')){soundPrefs.stopOnEnd=e.target.checked;saveSoundPrefs();}});}
 bindSoundPanel('personalFocusSounds');bindSoundPanel('roomFocusSounds');
-function getAudioContext(){
- if(audioCtx?.state==='closed'){[...playingSounds.keys()].forEach(stopAmbientSound);audioCtx=null;audioMaster=null;whiteNoise=null;soundBuffers.clear();}
- if(!audioCtx){
-  const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Web Audio is not supported in this browser.');
-  const ctx=new C();audioCtx=ctx;audioMaster=ctx.createGain();audioMaster.gain.value=pausedByFocus?0:soundPrefs.volume;
-  // Keep the signal audible at normal volume and compress unexpected mixed peaks.
-  const limiter=ctx.createDynamicsCompressor();
-  limiter.threshold.value=-12;limiter.knee.value=18;limiter.ratio.value=4;limiter.attack.value=.008;limiter.release.value=.2;
-  audioMaster.connect(limiter);limiter.connect(ctx.destination);
-  ctx.onstatechange=()=>{if(audioCtx!==ctx||!playingSounds.size)return;updateSoundPanels();if(ctx.state!=='running')soundStatus('Audio paused by the browser. Tap Play to resume.');else if(!pausedByFocus)soundStatus(soundPrefs.volume===0?'Volume is muted. Tap Play or raise the volume.':'Playing');};
+// Generate the existing sound waveforms into a small in-memory PCM WAV.
+// Native HTML audio is the actual playback path, not a Web Audio graph.
+const AMBIENT_SAMPLE_RATE=24000;
+const ambientBufferFactory={sampleRate:AMBIENT_SAMPLE_RATE,createBuffer(_channels,length,sampleRate){const pcm=new Float32Array(length);return {length,sampleRate,getChannelData(){return pcm;}};}};
+function trimAmbientMediaCache(){
+ for(const [id,url] of ambientMediaUrls){
+  if(ambientMediaUrls.size<=3)break;
+  if(!playingSounds.has(id)&&!pendingSounds.has(id)){URL.revokeObjectURL(url);ambientMediaUrls.delete(id);}
  }
- return audioCtx;
 }
-async function ensureAmbientAudioRunning(ctx){
- if(ctx.state==='running')return;
- let timer;
- try{
-  await Promise.race([ctx.resume(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Audio paused by the browser. Tap Play to resume.')),3000);})]);
-  if(ctx.state!=='running')throw new Error('Audio paused by the browser. Tap Play to resume.');
- }finally{clearTimeout(timer);}
+function getAmbientMediaUrl(id){
+ if(ambientMediaUrls.has(id))return ambientMediaUrls.get(id);
+ const q=soundConfig[id],sr=AMBIENT_SAMPLE_RATE,buffer=getSoundBuffer(ambientBufferFactory,id),samples=buffer.getChannelData(0),n=samples.length;
+ // Apply the same filter character and slow modulation as the previous engine.
+ const omega=2*Math.PI*Math.min(q[1],sr*.47)/sr,cos=Math.cos(omega),alpha=Math.sin(omega)/(2*q[2]);
+ const den=1+alpha,b0=(q[0]==='bandpass'?alpha:(1-cos)/2)/den,b1=(q[0]==='bandpass'?0:1-cos)/den,b2=(q[0]==='bandpass'?-alpha:(1-cos)/2)/den,a1=-2*cos/den,a2=(1-alpha)/den;
+ const filtered=new Float32Array(n),cycles=Math.max(1,Math.round(q[5]*n/sr)),lfoStep=2*Math.PI*cycles/n;
+ let x1=0,x2=0,y1=0,y2=0,sum=0,peak=0;
+ for(let index=-1024;index<n;index++){
+  const x=samples[(index+n)%n],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;
+  x2=x1;x1=x;y2=y1;y1=y;
+  if(index<0)continue;
+  const sample=y*(q[3]+Math.sin(lfoStep*index)*q[4]);filtered[index]=sample;sum+=sample*sample;peak=Math.max(peak,Math.abs(sample));
+ }
+ const rms=Math.sqrt(sum/n)||.001,normalization=Math.min(16,.12/rms,.60/(peak||.001));
+ const wave=new ArrayBuffer(44+n*2),view=new DataView(wave);
+ const tag=(offset,text)=>{for(let k=0;k<text.length;k++)view.setUint8(offset+k,text.charCodeAt(k));};
+ tag(0,'RIFF');view.setUint32(4,36+n*2,true);tag(8,'WAVE');tag(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sr,true);view.setUint32(28,sr*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);tag(36,'data');view.setUint32(40,n*2,true);
+ for(let k=0;k<n;k++){const amplitude=Math.max(-.6,Math.min(.6,filtered[k]*normalization));view.setInt16(44+k*2,Math.round(amplitude*32767),true);}
+ const url=URL.createObjectURL(new Blob([wave],{type:'audio/wav'}));
+ ambientMediaUrls.set(id,url);soundBuffers.delete(id);trimAmbientMediaCache();return url;
 }
 function currentFocusIsPaused(){
  const p=data.focusSession,room=!!window.viroRoomFocusActive,rs=window.viroRoomSessionStatus;
@@ -1060,7 +1071,7 @@ function currentFocusIsPaused(){
 function unmuteAmbientOnPlay(){
  if(soundPrefs.volume===0){soundPrefs.volume=.55;try{localStorage.setItem(soundPrefsKey,JSON.stringify(soundSnapshot()));}catch(e){}}
  if(currentFocusIsPaused())ambientPreviewWhilePaused=true;
- pausedByFocus=false;applyAmbientVolume();
+ const wasPaused=pausedByFocus;pausedByFocus=false;applyAmbientVolume();if(wasPaused)for(const [id,record] of playingSounds)if(record.audio.paused)resumeAmbientMedia(id,record);
 }
 function makeSeamlessLoopBuffer(ctx,raw){const src=raw.getChannelData(0),fade=Math.min(Math.floor(ctx.sampleRate*1.5),Math.floor(src.length/4)),n=src.length-fade,out=ctx.createBuffer(1,n,ctx.sampleRate),dst=out.getChannelData(0),middle=src.length-2*fade;dst.set(src.subarray(fade,src.length-fade));for(let i=0;i<fade;i++){const t=i/Math.max(1,fade-1),angle=t*Math.PI/2;dst[middle+i]=src[src.length-fade+i]*Math.cos(angle)+src[i]*Math.sin(angle);}return out;}
 function getWhiteNoise(ctx){if(whiteNoise)return whiteNoise;const n=ctx.sampleRate*60,b=ctx.createBuffer(1,n,ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*.28;whiteNoise=makeSeamlessLoopBuffer(ctx,b);return whiteNoise;}
@@ -1088,49 +1099,67 @@ function getSoundBuffer(ctx,id){
  const loop=makeSeamlessLoopBuffer(ctx,b);soundBuffers.set(id,loop);return loop;
 }
 const soundConfig={rain:['bandpass',1700,.65,.58,.11,.17],ocean:['lowpass',850,.4,.72,.23,.085],birds:['lowpass',6200,.3,.65,.025,.25],coffee:['lowpass',1250,.45,.65,.035,.12],fire:['lowpass',1900,.5,.75,.055,.3],white:['lowpass',9500,.2,.49,.015,.2],brown:['lowpass',750,.5,.58,.025,.12],wind:['lowpass',520,.45,.75,.16,.07],thunder:['lowpass',420,.6,.78,.14,.045]};
-async function toggleAmbientSound(id){
- if(!soundConfig[id]||pendingSounds.has(id))return;
- if(playingSounds.has(id)){
-  if(audioCtx?.state==='running'&&!pausedByFocus&&soundPrefs.volume>0){stopAmbientSound(id);soundStatus('Sound paused.');return;}
-  try{const ctx=getAudioContext();if(!playingSounds.has(id))return toggleAmbientSound(id);unmuteAmbientOnPlay();await ensureAmbientAudioRunning(ctx);updateSoundPanels();soundStatus('Playing');}catch(e){soundStatus(e.message||'Could not start ambient audio.');updateSoundPanels();}return;
- }
- if(playingSounds.size+pendingSounds.size>=2){soundStatus('You can blend up to two sounds. Stop one to choose another.');return;}
- const generation=soundGeneration,request={};pendingSounds.set(id,request);
- let src,filter,gain,lfo,depth;
- try{
-  const ctx=getAudioContext();unmuteAmbientOnPlay();
-  await ensureAmbientAudioRunning(ctx);
-  if(generation!==soundGeneration)return;
-  const q=soundConfig[id];src=ctx.createBufferSource();filter=ctx.createBiquadFilter();gain=ctx.createGain();
-  src.buffer=getSoundBuffer(ctx,id);src.loop=true;filter.type=q[0];filter.frequency.value=q[1];filter.Q.value=q[2];gain.gain.value=q[3];
-  src.connect(filter);filter.connect(gain);gain.connect(audioMaster);
-  lfo=ctx.createOscillator();depth=ctx.createGain();lfo.frequency.value=q[5];depth.gain.value=q[4];lfo.connect(depth);depth.connect(gain.gain);lfo.start();src.start();
-  playingSounds.set(id,{src,filter,gain,lfo,depth});
-  src.onended=()=>{if(playingSounds.get(id)?.src===src){stopAmbientSound(id);}};
-  syncAmbientAudioPauseState();updateSoundPanels();
-  soundStatus(pausedByFocus?'Paused with Focus. Tap Play to resume.':'Playing');
- }catch(e){
-  try{src?.stop();}catch(_){}try{lfo?.stop();}catch(_){}
-  [src,filter,gain,lfo,depth].forEach(n=>{try{n?.disconnect();}catch(_){}});
-  soundStatus(e.message||'Could not start ambient audio.');updateSoundPanels();
- }finally{if(pendingSounds.get(id)===request)pendingSounds.delete(id);}
+function resumeAmbientMedia(id,record){
+ if(playingSounds.get(id)!==record)return Promise.resolve(false);
+ record.audio.muted=false;applyAmbientVolume();
+ // Invoke play directly from the click handler for mobile autoplay policies.
+ let playResult;
+ try{playResult=record.audio.play();}catch(e){playResult=Promise.reject(e);}
+ return Promise.resolve(playResult).then(()=>{
+  if(playingSounds.get(id)!==record)return false;
+  if(pausedByFocus){record.audio.pause();return false;}
+  record.started=!record.audio.paused;updateSoundPanels();
+  if(record.started)soundStatus('Playing');
+  return record.started;
+ }).catch(e=>{
+  if(playingSounds.get(id)===record&&!pausedByFocus){record.started=false;updateSoundPanels();soundStatus(e?.name==='NotAllowedError'?'Audio paused by the browser. Tap Play to resume.':'Could not start ambient audio.');}
+  return false;
+ });
 }
-function stopAmbientSound(id){const x=playingSounds.get(id);if(!x)return;playingSounds.delete(id);try{x.src.onended=null;x.src.stop();}catch(e){}try{x.lfo.stop();}catch(e){}[x.src,x.filter,x.gain,x.lfo,x.depth].forEach(n=>{try{n.disconnect();}catch(e){}});if(!['rain','ocean','wind','white'].includes(id))soundBuffers.delete(id);updateSoundPanels();}
+function toggleAmbientSound(id){
+ if(!soundConfig[id]||pendingSounds.has(id))return;
+ const old=playingSounds.get(id);
+ if(old){
+  if(old.started&&!old.audio.paused&&!pausedByFocus&&soundPrefs.volume>0){stopAmbientSound(id);soundStatus('Sound paused.');return;}
+  unmuteAmbientOnPlay();resumeAmbientMedia(id,old);return;
+ }
+ if(playingSounds.size>=2){soundStatus('You can blend up to two sounds. Stop one to choose another.');return;}
+ const generation=soundGeneration,request={};pendingSounds.set(id,request);
+ let record;
+ try{
+  unmuteAmbientOnPlay();
+  const url=getAmbientMediaUrl(id),audio=document.createElement('audio');
+  audio.loop=true;audio.preload='auto';audio.playsInline=true;audio.setAttribute('playsinline','');audio.setAttribute('aria-hidden','true');audio.hidden=true;audio.muted=false;
+  record={audio,started:false};playingSounds.set(id,record);document.body.appendChild(audio);audio.src=url;
+  const current=()=>playingSounds.get(id)===record&&generation===soundGeneration;
+  audio.addEventListener('playing',()=>{if(!current())return;if(pausedByFocus){audio.pause();return;}record.started=true;updateSoundPanels();soundStatus('Playing');});
+  audio.addEventListener('pause',()=>{if(!current())return;record.started=false;updateSoundPanels();if(!pausedByFocus)soundStatus('Audio paused by the browser. Tap Play to resume.');});
+  audio.addEventListener('error',()=>{if(!current())return;record.started=false;updateSoundPanels();soundStatus('Could not start ambient audio.');});
+  updateSoundPanels();resumeAmbientMedia(id,record).finally(()=>{if(pendingSounds.get(id)===request)pendingSounds.delete(id);});
+ }catch(e){
+  if(record&&playingSounds.get(id)===record)stopAmbientSound(id);
+  if(pendingSounds.get(id)===request)pendingSounds.delete(id);
+  soundStatus(e.message||'Could not start ambient audio.');updateSoundPanels();
+ }
+}
+function stopAmbientSound(id){
+ const record=playingSounds.get(id);if(!record)return;
+ playingSounds.delete(id);pendingSounds.delete(id);
+ try{record.audio.pause();record.audio.removeAttribute('src');record.audio.load();record.audio.remove();}catch(e){}
+ applyAmbientVolume();trimAmbientMediaCache();updateSoundPanels();
+}
 function stopAllAmbientSounds(show=true){
- soundGeneration++;pendingSounds.clear();[...playingSounds.keys()].forEach(stopAmbientSound);
- pausedByFocus=false;ambientPreviewWhilePaused=false;applyAmbientVolume();
- // Do not suspend the context here: rapid Stop / Play was racing browser resume().
+ soundGeneration++;pendingSounds.clear();[...playingSounds.keys()].forEach(stopAmbientSound);pausedByFocus=false;ambientPreviewWhilePaused=false;
  if(show)soundStatus('All ambient sounds stopped.');updateSoundPanels();
 }
 function syncAmbientAudioPauseState(){
- const focusPaused=currentFocusIsPaused();
- if(!focusPaused)ambientPreviewWhilePaused=false;
+ const focusPaused=currentFocusIsPaused();if(!focusPaused)ambientPreviewWhilePaused=false;
  const should=soundPrefs.pauseBehavior==='pause'&&focusPaused&&!ambientPreviewWhilePaused;
  const changed=pausedByFocus!==should;pausedByFocus=should;applyAmbientVolume();
  if(!playingSounds.size)return;
- if(should){updateSoundPanels();if(changed)soundStatus('Paused with Focus. Tap Play to resume.');}
- else if(audioCtx?.state==='running'){updateSoundPanels();if(changed)soundStatus(soundPrefs.volume===0?'Volume is muted. Tap Play or raise the volume.':'Playing');}
- else if(changed&&audioCtx?.state!=='closed'){ensureAmbientAudioRunning(audioCtx).catch(()=>soundStatus('Audio paused by the browser. Tap Play to resume.'));updateSoundPanels();}
+ if(should){for(const record of playingSounds.values()){record.audio.pause();record.started=false;}updateSoundPanels();if(changed)soundStatus('Paused with Focus. Tap Play to resume.');}
+ else if(changed){for(const [id,record] of playingSounds)resumeAmbientMedia(id,record);}
+ else updateSoundPanels();
 }
 function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=data.focusSession,personal=!!p&&['running','paused'].includes(p.status),room=!!window.viroRoomFocusActive;if(!personal&&!room&&(playingSounds.size||pendingSounds.size))stopAllAmbientSounds(true);}
 
