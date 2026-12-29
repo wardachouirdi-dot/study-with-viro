@@ -373,6 +373,15 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .leaderboard-rank{width:36px;flex:none;text-align:center;font-weight:950;color:#8b715d;font-size:13px}
 .leaderboard-row.top-1 .leaderboard-rank{color:#bd8a29;font-size:20px}.leaderboard-row.top-2 .leaderboard-rank{color:#7f8b98;font-size:18px}.leaderboard-row.top-3 .leaderboard-rank{color:#ae7654;font-size:18px}
 .leaderboard-hours{font-size:12px;font-weight:900;color:#526276;white-space:nowrap}
+@media(max-width:650px){
+ .leaderboard-row .community-user-copy strong.leaderboard-owner-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+ .leaderboard-row .leaderboard-owner-name .owner-badge{display:flex;width:max-content;max-width:none;margin-inline-start:0;margin-top:4px}
+}
+@media(max-width:380px){
+ .leaderboard-row{gap:7px;padding-inline:9px}
+ .leaderboard-row .leaderboard-rank{width:30px}
+ .leaderboard-row .community-avatar{width:34px;height:34px}
+}
 .leaderboard-current{padding:12px 14px;margin:10px 0 12px;border-radius:13px;background:#fff5e9;border:1px solid #eedbc9;font-size:12px;color:#785e49}
 .leaderboard-period-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #eceee8;border-radius:13px;background:#fff}
 .leaderboard-period-controls label{font-size:11px;font-weight:800;color:#806d5b}
@@ -3117,7 +3126,7 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$au
  else if(profileRow?.show_on_leaderboard===false)current.textContent='You are hidden from the public leaderboard. Change this in Profile privacy settings.';
  else current.textContent='Your position is not ranked yet. Complete and sync a focus session to appear.';
  if(!rows?.length){list.innerHTML='<div class="community-empty">No focus sessions have been recorded for this period yet.</div>';return;}
- rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';mountAvatar(avatar,u.avatar_url,u.username);const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');appendOwnerBadge(name,u.user_id);const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
+ rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';mountAvatar(avatar,u.avatar_url,u.username);const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');if(u.user_id===VIRO_ADMIN_ID)name.classList.add('leaderboard-owner-name');appendOwnerBadge(name,u.user_id);const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
 }
 let leaderboardRowsCache=[],leaderboardClientCache=new Map(),leaderboardInFlight=new Map();
 const leaderboardPageSize=20;
