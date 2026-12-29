@@ -1822,7 +1822,7 @@ if ("serviceWorker" in navigator) {
  };
 
  Object.assign(dictionaries.fr,{
-  "No notifications yet. New completed study sessions will appear here.":"Aucune notification. Les nouveaux événements importants apparaîtront ici.",
+  "No notifications yet.":"Aucune notification. Les nouveaux événements importants apparaîtront ici.",
   "While you were away: ":"Pendant ton absence : ","Updating rankings…":"Mise à jour du classement…","Could not load the leaderboard. Check the Phase 4 SQL setup.":"Impossible de charger le classement. Vérifie la configuration SQL.",
   "Your position is not ranked yet. Complete and sync a focus session to appear.":"Tu n’es pas encore classé. Termine et synchronise une session pour apparaître.",
   "You are hidden from the public leaderboard. Change this in Profile privacy settings.":"Tu es masqué du classement public. Modifie ce choix dans les paramètres de confidentialité du profil.",
@@ -2719,13 +2719,13 @@ function getFriendLists(){
  });
 }
 let notificationRows=[],knownNotificationIds=new Set(),notificationFirstLoad=false,notificationChannel=null;
-let sectionUnreadCounts={friends:0,rooms:0};
+let sectionUnreadCounts={friends:0,rooms:0,support:0};
 function setSectionBadge(id,count){const el=$auth(id);if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;}
 function renderSectionUnreadBadges(){const friendsTotal=sectionUnreadCounts.friends+[...unreadDirectCounts.values()].reduce((sum,count)=>sum+count,0);setSectionBadge('communityUnreadBadge',friendsTotal);setSectionBadge('friendsNavUnreadBadge',friendsTotal);setSectionBadge('friendsTabUnreadBadge',friendsTotal);setSectionBadge('roomsUnreadBadge',sectionUnreadCounts.rooms);setSectionBadge('roomsNavUnreadBadge',sectionUnreadCounts.rooms);}
 async function refreshSectionNotificationCounts(){
- const result=await communityRead('sectionCounts',120000,()=>supabase.rpc('viro_get_notification_counts'));
+ const result=await communityRead('sectionCounts',120000,()=>supabase.rpc('viro_get_notification_counts_v2'));
  if(!result)return;const {data,error}=result;if(error){console.warn('Could not load section notification counts:',error.message);return;}
- const row=Array.isArray(data)?data[0]:data;sectionUnreadCounts={friends:Number(row?.friends_unread||0),rooms:Number(row?.rooms_unread||0)};renderSectionUnreadBadges();
+ const row=Array.isArray(data)?data[0]:data;sectionUnreadCounts={friends:Number(row?.friends_unread||0),rooms:Number(row?.rooms_unread||0),support:Number(row?.support_unread||0)};renderSectionUnreadBadges();setSectionBadge('notificationBadge',sectionUnreadCounts.friends+sectionUnreadCounts.support);
 }
 let notificationRefreshTimer=null;
 function scheduleNotificationRefresh(uid){
@@ -2738,7 +2738,7 @@ function scheduleNotificationRefresh(uid){
   if(!$auth('announcementsPanel').hidden)announcementLoadFriendState();
  },200);
 }
-function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-notifications-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid)return;if(payload.eventType==='INSERT'&&payload.new?.event_type!=='friend_request')return;scheduleNotificationRefresh(uid);}).subscribe();}
+function subscribeNotificationInbox(){if(notificationChannel)supabase.removeChannel(notificationChannel);if(!currentUser)return;const uid=currentUser.id;notificationChannel=supabase.channel('viro-notifications-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_notifications',filter:`user_id=eq.${uid}`},payload=>{if(currentUser?.id!==uid)return;if(payload.new?.event_type==='support'){invalidateCommunityReads('sectionCounts','notifications');refreshSectionNotificationCounts();loadNotifications(true);return;}if(payload.new?.event_type!=='friend_request')return;scheduleNotificationRefresh(uid);}).subscribe();}
 async function markSectionNotificationsRead(section){
  if(!currentUser||!['friends','rooms'].includes(section))return;
  if(freshCommunityRead('sectionCounts',120000)&&!sectionUnreadCounts[section])return;
@@ -3232,7 +3232,7 @@ function onCommunityVisibility(){
  if(communityViewVisible('leaderboardView'))loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
  if(activeDirectFriend&&communityViewVisible('friendsView')&&!$auth('friendChatPanel').hidden)loadDirectMessages();
 }
-function stopCommunityPresence(){communityReads.clear();clearTimeout(notificationRefreshTimer);notificationRefreshTimer=null;if(presenceTimer)clearInterval(presenceTimer);if(communityRefreshTimer)clearInterval(communityRefreshTimer);if(leaderboardRefreshTimer)clearInterval(leaderboardRefreshTimer);presenceTimer=communityRefreshTimer=leaderboardRefreshTimer=null;if(directInboxChannel){supabase.removeChannel(directInboxChannel);directInboxChannel=null;}if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}sectionUnreadCounts={friends:0,rooms:0};renderSectionUnreadBadges();document.removeEventListener('visibilitychange',onCommunityVisibility);}
+function stopCommunityPresence(){communityReads.clear();clearTimeout(notificationRefreshTimer);notificationRefreshTimer=null;if(presenceTimer)clearInterval(presenceTimer);if(communityRefreshTimer)clearInterval(communityRefreshTimer);if(leaderboardRefreshTimer)clearInterval(leaderboardRefreshTimer);presenceTimer=communityRefreshTimer=leaderboardRefreshTimer=null;if(directInboxChannel){supabase.removeChannel(directInboxChannel);directInboxChannel=null;}if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}if(notificationChannel){supabase.removeChannel(notificationChannel);notificationChannel=null;}sectionUnreadCounts={friends:0,rooms:0,support:0};renderSectionUnreadBadges();document.removeEventListener('visibilitychange',onCommunityVisibility);}
 $auth('friendSearchForm').addEventListener('submit',e=>{e.preventDefault();searchUsers();});
 $auth('friendSearchInput').addEventListener('keydown',e=>{if(e.key==='Escape'){$auth('friendSearchInput').value='';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';}});
 $auth('friendsTab').addEventListener('click',()=>{markSectionNotificationsRead('friends');$auth('friendsTab').classList.add('active');$auth('leaderboardTab').classList.remove('active');$auth('friendsView').hidden=false;$auth('leaderboardView').hidden=true;loadFriends();});
