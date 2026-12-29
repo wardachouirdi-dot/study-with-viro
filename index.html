@@ -3203,7 +3203,15 @@ async function startCommunityPresence(){
  if(communityViewVisible('leaderboardView'))loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
  presenceTimer=setInterval(pingCommunityPresence,300000);
  communityRefreshTimer=setInterval(()=>{if(currentUser&&communityViewVisible('friendsView'))loadFriends();},300000);
- leaderboardRefreshTimer=setInterval(()=>{if(currentUser&&activeLeaderboardPeriod==='daily'&&activeLeaderboardDate===getClientStudyDay()&&communityViewVisible('leaderboardView'))loadLeaderboard('daily',getClientStudyDay());},900000);
+ // Local checks are cheap; fetch only after five minutes, only for an open live ranking.
+ let lastAutoLeaderboardAttempt=0;
+ leaderboardRefreshTimer=setInterval(()=>{
+  if(!currentUser||activeLeaderboardPeriod!=='daily'||activeLeaderboardDate!==getClientStudyDay()||!communityViewVisible('leaderboardView'))return;
+  const date=getClientStudyDay(),key='daily:'+leaderboardPeriodRange('daily',date).key,now=Date.now(),cached=leaderboardClientCache.get(key);
+  if(now-lastAutoLeaderboardAttempt<300000||(cached&&now-cached.at<300000))return;
+  lastAutoLeaderboardAttempt=now;
+  loadLeaderboard('daily',date);
+ },30000);
  document.addEventListener('visibilitychange',onCommunityVisibility);
 }
 function onCommunityVisibility(){
