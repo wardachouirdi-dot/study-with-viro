@@ -346,6 +346,14 @@ body{background:linear-gradient(180deg,#FFF8F0 0%,#F8FBFA 100%);color:var(--ink)
 .community-search button,.community-action{border:0;border-radius:11px;padding:10px 13px;background:#d69b6b;color:#fff;font-weight:850;font-size:11px;cursor:pointer}
 .community-action.secondary{background:#f7e9dc;color:#8b6a4f;border:1px solid #eadbcd}
 .community-action.danger{background:#fff0ed;color:#a34e45;border:1px solid #f0d0ca}
+.friend-remove-dialog{width:min(390px,calc(100% - 32px));max-width:390px;margin:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 12px 42px #26352b38}
+.friend-remove-dialog::backdrop{background:#26352b70}
+.friend-remove-dialog h3{margin:0 0 9px;font-size:18px}
+.friend-remove-dialog p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.friend-remove-actions{display:flex;gap:10px}
+.friend-remove-actions button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font-weight:800;cursor:pointer}
+.friend-remove-actions button[value="remove"]{background:#b34b45;border-color:#b34b45;color:#fff}
+.friend-remove-actions button:focus-visible{outline:2px solid #d69b6b;outline-offset:2px}
 .community-list{display:grid;gap:8px}
 .community-user{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;background:#fff;border:1px solid #eceee8;border-radius:13px}
 .community-avatar{width:39px;height:39px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#f5e8dc;color:#9b7051;font-weight:900}
@@ -1739,6 +1747,16 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
  </div>
 </div>
 
+<dialog class="friend-remove-dialog" id="friendRemoveDialog" aria-labelledby="friendRemoveTitle" aria-describedby="friendRemoveText">
+ <form method="dialog">
+  <h3 id="friendRemoveTitle">Remove friend?</h3>
+  <p id="friendRemoveText"></p>
+  <div class="friend-remove-actions">
+   <button type="submit" value="cancel" autofocus>Cancel</button>
+   <button type="submit" value="remove">Remove</button>
+  </div>
+ </form>
+</dialog>
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="auth-box">
   <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button>
@@ -1819,7 +1837,7 @@ if ("serviceWorker" in navigator) {
   "No focus sessions have been recorded for this period yet.":"Aucune session de concentration n’a encore été enregistrée pour cette période.",
   "Loading your friends…":"Chargement de tes amis…","Loading requests…":"Chargement des demandes…","Loading your synced study data…":"Chargement de tes données synchronisées…",
   "Completed today":"Terminé aujourd’hui","Waiting for cards":"En attente de cartes","Goal completed":"Objectif atteint","Daily progress":"Progression du jour",
-  "Accept":"Accepter","Decline":"Refuser","Pending":"En attente","Wants to connect":"Souhaite se connecter","Remove friend":"Supprimer l’ami","Send request":"Envoyer une demande",
+  "Accept":"Accepter","Decline":"Refuser","Pending":"En attente","Wants to connect":"Souhaite se connecter","Remove friend":"Supprimer l’ami","Remove":"Supprimer","Remove friend?":"Supprimer cet ami ?","Are you sure you want to remove {username} from your friends list?":"Veux-tu vraiment supprimer {username} de ta liste d’amis ?","Send request":"Envoyer une demande",
   "Choose a duration between 1 and 720 minutes.":"Choisis une durée entre 1 et 720 minutes.",
   "The timer is running. Pauses are not counted.":"Le minuteur fonctionne. Les pauses ne sont pas comptées.",
   "The timer is paused. No time is being counted.":"Le minuteur est en pause. Aucun temps n’est comptabilisé.",
@@ -1837,7 +1855,7 @@ if ("serviceWorker" in navigator) {
   "No focus sessions have been recorded for this period yet.":"لم يتم تسجيل جلسات تركيز خلال هذه الفترة بعد.",
   "Loading your friends…":"جارٍ تحميل أصدقائك…","Loading requests…":"جارٍ تحميل الطلبات…","Loading your synced study data…":"جارٍ تحميل بياناتك المتزامنة…",
   "Completed today":"اكتمل اليوم","Waiting for cards":"في انتظار البطاقات","Goal completed":"اكتمل الهدف","Daily progress":"التقدم اليومي",
-  "Accept":"قبول","Decline":"رفض","Pending":"قيد الانتظار","Wants to connect":"يرغب في التواصل","Remove friend":"إزالة الصديق","Send request":"إرسال طلب",
+  "Accept":"قبول","Decline":"رفض","Pending":"قيد الانتظار","Wants to connect":"يرغب في التواصل","Remove friend":"إزالة الصديق","Remove":"إزالة","Remove friend?":"إزالة صديق؟","Are you sure you want to remove {username} from your friends list?":"هل أنت متأكد من أنك تريد إزالة {username} من قائمة أصدقائك؟","Send request":"إرسال طلب",
   "Choose a duration between 1 and 720 minutes.":"اختر مدة بين دقيقة واحدة و720 دقيقة.",
   "The timer is running. Pauses are not counted.":"المؤقت يعمل. لا يتم احتساب فترات التوقف.",
   "The timer is paused. No time is being counted.":"المؤقت متوقف مؤقتاً. لا يتم احتساب الوقت حالياً.",
@@ -3001,7 +3019,7 @@ function makeUserRow(user,actionLabel,action,extra=''){
  const avatar=document.createElement('div');avatar.className='community-avatar';
  mountAvatar(avatar,user.avatar_url,user.username);
  const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=user.username||'Student';appendOwnerBadge(name,user.user_id);if(extra==='Online'||extra==='Offline'){const badge=document.createElement('span');badge.className='friend-unread-badge';badge.dataset.friendId=user.user_id;badge.hidden=true;name.appendChild(badge);}const sub=document.createElement('small');sub.textContent=extra;copy.append(name,sub);row.append(avatar,copy);
- if(actionLabel && action){const btn=document.createElement('button');btn.type='button';btn.className='community-action danger';btn.textContent=actionLabel;btn.addEventListener('click',()=>actionHandler(action,user.user_id,btn));row.appendChild(btn);}
+ if(actionLabel && action){const btn=document.createElement('button');btn.type='button';btn.className='community-action danger';btn.textContent=actionLabel;btn.addEventListener('click',()=>actionHandler(action,user.user_id,btn,user.username));row.appendChild(btn);}
  if(extra==='Online'||extra==='Offline'){
   const actions=document.createElement('div');actions.className='friend-row-actions';
   const add=(label,fn,secondary=true)=>{const b=document.createElement('button');b.type='button';b.className='community-action'+(secondary?' secondary':'');b.textContent=label;b.addEventListener('click',fn);actions.appendChild(b);};
@@ -3009,7 +3027,26 @@ function makeUserRow(user,actionLabel,action,extra=''){
  }
  return row;
 }
-async function actionHandler(action,userId,button){if(!currentUser)return;button.disabled=true;try{
+function confirmFriendRemoval(username){
+ const translate=window.viroTranslate||((value)=>value);
+ const message=translate('Are you sure you want to remove {username} from your friends list?').replace('{username}',()=>username||translate('Friend'));
+ const dialog=$auth('friendRemoveDialog');
+ if(!dialog||typeof dialog.showModal!=='function')return Promise.resolve(window.confirm(message));
+ if(dialog.open)return Promise.resolve(false);
+ $auth('friendRemoveText').textContent=message;
+ dialog.returnValue='cancel';
+ return new Promise(resolve=>{
+  const onClose=()=>resolve(dialog.returnValue==='remove');
+  dialog.addEventListener('close',onClose,{once:true});
+  try{dialog.showModal();}catch(e){dialog.removeEventListener('close',onClose);resolve(window.confirm(message));}
+ });
+}
+async function actionHandler(action,userId,button,username){if(!currentUser||button.disabled)return;
+ if(action==='remove'){
+  const uid=currentUser.id,generation=authGeneration;
+  if(!await confirmFriendRemoval(username)||currentUser?.id!==uid||authGeneration!==generation||button.disabled)return;
+ }
+ button.disabled=true;try{
  if(action==='send'){const {error}=await supabase.rpc('viro_send_friend_request',{p_target_user:userId});if(error)throw error;communityMessage('friendSearchMessage','Request sent. It will appear in your friends list after the recipient accepts.','success');}
  if(action==='accept'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:true});if(error)throw error;}
  if(action==='decline'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:false});if(error)throw error;}
