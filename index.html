@@ -733,20 +733,7 @@ body[data-active-page="home"] .home-streak .streak-row>div:nth-child(3){grid-col
 .home-streak .streak-row>div:nth-child(3) strong{font-size:12px;color:#788377}
 body[data-active-page="home"] .home-streak .streak-calendar{padding:16px 0 0;margin:16px 0 0;background:transparent;border:0;border-top:1px solid #ebe8df;border-radius:0;box-shadow:none}
 .home-streak .streak-calendar-summary>div{background:#f6f7f2;border-color:#edf0e8}
-#personalFocusSounds{max-width:none;width:100%;text-align:start;padding:22px;margin:0;border-radius:22px}
-#personalFocusSounds .focus-sounds-head{margin-bottom:16px}
-#personalFocusSounds .focus-sounds-head h3{font-size:19px;color:#343a36}
-#personalFocusSounds .focus-sounds-head p{font-size:11px}
-#personalFocusSounds .focus-sounds-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#personalFocusSounds .focus-sound-card{position:relative;display:block;padding:12px 8px;background:#f7f7f2;border-color:#eceee7;min-width:0;border-radius:15px}
-#personalFocusSounds .focus-sound-card.is-playing{background:#e8f1e8;border-color:#b5cfb7;box-shadow:0 0 0 1px #b5cfb7}
-#personalFocusSounds .focus-sound-play{width:100%;padding:16px 2px 2px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-height:105px}
-#personalFocusSounds .focus-sound-icon{background:#fffefa;width:43px;height:43px;font-size:24px;border-radius:13px}
-#personalFocusSounds .focus-sound-name{display:block;font-size:12px;line-height:1.3}
-#personalFocusSounds .focus-sound-state{font-size:10px;color:#789b83}
-#personalFocusSounds .focus-sound-fav{position:absolute;top:3px;inset-inline-end:5px;z-index:1;padding:5px}
-#personalFocusSounds .focus-sounds-controls{background:#f7f8f4}
-#personalFocusSounds .focus-sounds-volume input{accent-color:#789b83}
+#personalFocusSounds{width:min(100%,780px);max-width:780px;margin:0 auto;padding:15px;border-radius:17px;text-align:start;box-shadow:0 10px 26px #3442381a}
 .home-rules{background:#fffefa!important;border-color:#e9e5da!important;padding:15px!important;margin-top:22px!important}
 .home-rules>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;margin:0;padding:15px;background:#f6e7d8;border-radius:16px}
 .home-rules>summary::-webkit-details-marker{display:none}
@@ -767,8 +754,8 @@ body[data-active-page="home"] .home-streak .streak-calendar{padding:16px 0 0;mar
 .home-rules .rule-copy strong{font-size:14px;color:#343a36}
 .home-rules .rule-copy p{font-size:12px;color:#687069;line-height:1.65}
 @media(min-width:850px){.home-dashboard .home-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.home-goal{grid-column:1/-1}.home-rules .rules-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.home-rules .rule-card:nth-child(2){border-top:0!important}}
-@media(max-width:560px){.home-dashboard,.home-dashboard .home-progress{gap:18px}.home-dashboard .home-block,body[data-active-page="home"] .home-dashboard .home-goal,#personalFocusSounds,.home-dashboard>.focus-panel{padding:16px;border-radius:18px}.home-goal-numbers #goalTodayTime{font-size:23px}.home-block-heading{margin-bottom:15px}.monthly-activity-grid{gap:3px}.monthly-activity-cell{min-height:47px;padding:3px 1px}.monthly-activity-cell strong{font-size:10px}.monthly-activity-cell small,.monthly-activity-weekday{font-size:9px}.home-statistics .stats-tabs .stats-tab{font-size:11px}.home-streak .streak-row>div{padding:10px!important}#personalFocusSounds .focus-sound-card{padding:9px 4px}#personalFocusSounds .focus-sounds-grid{gap:6px}#personalFocusSounds .focus-sound-name{font-size:11px}.home-rules>summary{padding:12px}.home-rules .rule-card{padding:15px 0}}
-@media(max-width:350px){#personalFocusSounds .focus-sounds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-statistics .stats-tabs .stats-tab{font-size:10px}.home-goal-numbers #goalTodayTime{font-size:20px}}
+@media(max-width:560px){.home-dashboard,.home-dashboard .home-progress{gap:18px}.home-dashboard .home-block,body[data-active-page="home"] .home-dashboard .home-goal,.home-dashboard>.focus-panel{padding:16px;border-radius:18px}.home-goal-numbers #goalTodayTime{font-size:23px}.home-block-heading{margin-bottom:15px}.monthly-activity-grid{gap:3px}.monthly-activity-cell{min-height:47px;padding:3px 1px}.monthly-activity-cell strong{font-size:10px}.monthly-activity-cell small,.monthly-activity-weekday{font-size:9px}.home-statistics .stats-tabs .stats-tab{font-size:11px}.home-streak .streak-row>div{padding:10px!important}#personalFocusSounds{width:calc(100% - 20px);padding:11px;border-radius:16px}.home-rules>summary{padding:12px}.home-rules .rule-card{padding:15px 0}}
+@media(max-width:350px){.home-statistics .stats-tabs .stats-tab{font-size:10px}.home-goal-numbers #goalTodayTime{font-size:20px}}
 
 </style>
 </head>
