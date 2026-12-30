@@ -684,14 +684,23 @@ html[dir="rtl"] .announcement-banner-open{text-align:right}
 .home-heading-icon.goal-icon,.home-heading-icon.streak-icon{background:#faeddf;color:#c87b42}
 body[data-active-page="home"] .home-dashboard .home-goal{padding:22px;background:#fffefa;border:1px solid #e9e5da;border-radius:22px}
 .home-dashboard .home-goal:after{display:none}
-.home-goal-numbers{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 14px}
-.home-goal-numbers>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0}
-.home-goal-numbers #goalTodayTime{color:#343a36;font-size:27px;font-variant-numeric:tabular-nums}
-.home-goal-numbers #goalCardTotal,.home-goal-slash{font-size:17px;color:#859087;font-weight:750}
+.home-goal .home-goal-heading{border-bottom:1px solid #eee6db;padding-bottom:17px;margin-bottom:20px;gap:12px}
+.home-goal .home-goal-heading .goal-icon{width:48px;height:48px;background:#f5e3d0;border-radius:13px;font-size:24px}
+.home-goal #homeGoalTitle{font-size:clamp(24px,4vw,29px);font-weight:850;line-height:1.2;color:#343a36;letter-spacing:-.4px}
+.home-goal-numbers{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 17px}
+.home-goal-numbers .home-goal-metric{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.home-goal-numbers .home-goal-target{align-items:flex-end;text-align:end}
+.home-goal-metric small{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#829087;font-weight:850}
+.home-goal-numbers #goalTodayTime,.home-goal-numbers #goalCardTotal{font-size:clamp(24px,4vw,31px);font-weight:850;line-height:1.2;font-variant-numeric:tabular-nums}
+.home-goal-numbers #goalTodayTime{color:#343a36}
+.home-goal-numbers #goalCardTotal{color:#c8874f}
 #homeGoalPercent{font-size:14px;color:#63856a;white-space:nowrap}
-body[data-active-page="home"] .home-goal .goal-progress-track{height:12px;background:#f0e8df;border:0}
-body[data-active-page="home"] .home-goal .goal-progress-track span{background:#789b83}
-.home-goal .goal-numbers{gap:12px;flex-wrap:wrap}
+body[data-active-page="home"] .home-goal .home-goal-segments{height:16px;background:#f0e7db;border:0;border-radius:4px;position:relative}
+body[data-active-page="home"] .home-goal .home-goal-segments span{background:#789b83;border-radius:0}
+.home-goal .home-goal-segments:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to right,transparent 0,transparent calc(8.333333% - 3px),#fffefa calc(8.333333% - 3px),#fffefa 8.333333%)}
+.home-goal .home-goal-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:11px}
+.home-goal-percentage{font-size:13px;font-weight:750;color:#63856a}
+.home-goal #goalRemaining{font-size:12px;color:#777f78}
 .home-goal .goal-journey-breakdown{margin:12px 0;color:#777f78;font-size:12px}
 .home-goal-completed{display:flex;align-items:center;gap:12px;background:#edf3ed;border:1px solid #e0eadf;padding:14px;border-radius:14px;margin-top:16px;color:#4c6753}
 .home-goal-completed .home-heading-icon{background:#dce9dd;font-size:23px}
@@ -754,8 +763,8 @@ body[data-active-page="home"] .home-streak .streak-calendar{padding:16px 0 0;mar
 .home-rules .rule-copy strong{font-size:14px;color:#343a36}
 .home-rules .rule-copy p{font-size:12px;color:#687069;line-height:1.65}
 @media(min-width:850px){.home-dashboard .home-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.home-goal{grid-column:1/-1}.home-rules .rules-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.home-rules .rule-card:nth-child(2){border-top:0!important}}
-@media(max-width:560px){.home-dashboard,.home-dashboard .home-progress{gap:18px}.home-dashboard .home-block,body[data-active-page="home"] .home-dashboard .home-goal,.home-dashboard>.focus-panel{padding:16px;border-radius:18px}.home-goal-numbers #goalTodayTime{font-size:23px}.home-block-heading{margin-bottom:15px}.monthly-activity-grid{gap:3px}.monthly-activity-cell{min-height:47px;padding:3px 1px}.monthly-activity-cell strong{font-size:10px}.monthly-activity-cell small,.monthly-activity-weekday{font-size:9px}.home-statistics .stats-tabs .stats-tab{font-size:11px}.home-streak .streak-row>div{padding:10px!important}#personalFocusSounds{width:calc(100% - 20px);padding:11px;border-radius:16px}.home-rules>summary{padding:12px}.home-rules .rule-card{padding:15px 0}}
-@media(max-width:350px){.home-statistics .stats-tabs .stats-tab{font-size:10px}.home-goal-numbers #goalTodayTime{font-size:20px}}
+@media(max-width:560px){.home-dashboard,.home-dashboard .home-progress{gap:18px}.home-dashboard .home-block,body[data-active-page="home"] .home-dashboard .home-goal,.home-dashboard>.focus-panel{padding:16px;border-radius:18px}.home-goal-numbers #goalTodayTime,.home-goal-numbers #goalCardTotal{font-size:25px}.home-block-heading{margin-bottom:15px}.monthly-activity-grid{gap:3px}.monthly-activity-cell{min-height:47px;padding:3px 1px}.monthly-activity-cell strong{font-size:10px}.monthly-activity-cell small,.monthly-activity-weekday{font-size:9px}.home-statistics .stats-tabs .stats-tab{font-size:11px}.home-streak .streak-row>div{padding:10px!important}#personalFocusSounds{width:calc(100% - 20px);padding:11px;border-radius:16px}.home-rules>summary{padding:12px}.home-rules .rule-card{padding:15px 0}}
+@media(max-width:350px){.home-statistics .stats-tabs .stats-tab{font-size:10px}.home-goal-numbers #goalTodayTime,.home-goal-numbers #goalCardTotal{font-size:22px}}
 
 </style>
 </head>
@@ -871,10 +880,14 @@ body[data-active-page="home"] .home-streak .streak-calendar{padding:16px 0 0;mar
  <section class="focus-sounds-panel home-block home-sounds" id="personalFocusSounds" aria-label="Focus Sounds"></section>
  <section class="home-progress" id="progressPanel">
   <section class="home-block goal-journey home-goal" aria-labelledby="homeGoalTitle">
-   <div class="home-block-heading"><span class="home-heading-icon goal-icon" aria-hidden="true">🎯</span><h2 id="homeGoalTitle">Daily Goal</h2></div>
-   <div class="home-goal-numbers"><div><strong id="goalTodayTime">0m studied</strong><span class="home-goal-slash"> / </span><strong id="goalCardTotal">0h</strong></div><strong id="homeGoalPercent">0%</strong></div>
-   <div class="goal-progress-track"><span id="goalProgressFill"></span></div>
-   <div class="goal-numbers"><span id="goalRemaining">Draw cards to set a goal</span><span id="goalStatus">Daily progress</span></div>
+   <div class="home-block-heading home-goal-heading"><span class="home-heading-icon goal-icon" aria-hidden="true">🎯</span><h2 id="homeGoalTitle">Daily Goal</h2></div>
+   <div class="home-goal-numbers">
+    <div class="home-goal-metric"><small>Focused today</small><strong id="goalTodayTime">0m</strong></div>
+    <div class="home-goal-metric home-goal-target"><small>Target</small><strong id="goalCardTotal">0h</strong></div>
+   </div>
+   <div class="goal-progress-track home-goal-segments" id="homeGoalProgress" role="progressbar" aria-label="Daily progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="goalProgressFill"></span></div>
+   <div class="goal-numbers home-goal-caption"><span class="home-goal-percentage"><strong id="homeGoalPercent">0%</strong> <span>completed</span></span><span id="goalRemaining">Draw cards to set a goal</span></div>
+   <span id="goalStatus" hidden>Daily progress</span>
    <p class="goal-journey-breakdown" id="goalCardBreakdown">Draw cards to build today's target.</p>
    <div class="goal-congrats" id="goalCongrats" role="status" hidden>Daily goal completed. Excellent work — you reached your target today!</div>
    <div class="home-goal-completed"><span class="home-heading-icon" aria-hidden="true">✓</span><div><strong>Daily goals completed</strong><small>Since joining</small></div><b id="homeGoalDays">0</b></div>
@@ -1664,10 +1677,12 @@ function renderProgress(){
  const goalCompleted=hasGoal&&(goalHours===0||v>=goal);
  $('goalCardTotal').textContent=goalHours+'h';
  $('homeGoalDays').textContent=String(completedGoalCount(t,goals));
- $('homeGoalPercent').textContent=(!hasGoal?0:goalHours===0?100:Math.min(100,Math.round(v/goal*100)))+'%';
+ const goalPercent=!hasGoal?0:goalHours===0?100:Math.min(100,Math.round(v/goal*1000)/10);
+ $('homeGoalPercent').textContent=goalPercent+'%';
+ $('homeGoalProgress').setAttribute('aria-valuenow',String(goalPercent));
  $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
- $('goalTodayTime').textContent=formatDuration(v)+' studied';
- $('goalRemaining').textContent=!hasGoal?'Draw cards to set a goal':goalCompleted?'Goal completed':formatDuration(goal-v)+' remaining';
+ $('goalTodayTime').textContent=monthlyCompactDuration(v);
+ $('goalRemaining').textContent=!hasGoal?'Draw cards to set a goal':goalCompleted?'Goal completed':monthlyCompactDuration(goal-v)+' '+(window.viroTranslate?.('remaining')||'remaining');
  $('goalProgressFill').style.width=!hasGoal?'0%':goalHours===0?'100%':Math.min(100,v/goal*100)+'%';
  $('goalStatus').textContent=!hasGoal?'Waiting for cards':goalCompleted?'Completed today':'Daily progress';
  $('goalCongrats').hidden=!goalCompleted;
@@ -2096,6 +2111,8 @@ Object.assign(dictionaries.fr,{"Already have an account? Log in with your email 
 Object.assign(dictionaries.ar,{"Already have an account? Log in with your email and password.":"هل لديك حساب بالفعل؟ سجّل الدخول باستخدام بريدك الإلكتروني وكلمة المرور.","New to Study with Viro? Continue with Google to create your account.":"مستخدم جديد في Study with Viro؟ تابع باستخدام Google لإنشاء حسابك.","This email link is invalid or has expired. Contact Study with Viro Support for help.":"هذا الرابط غير صالح أو انتهت صلاحيته. تواصل مع دعم Study with Viro للمساعدة.","The password reset link could not be verified. Contact Study with Viro Support for help.":"تعذر التحقق من رابط استعادة كلمة المرور. تواصل مع دعم Study with Viro للمساعدة.","Could not update the password. Contact Study with Viro Support for help.":"تعذر تحديث كلمة المرور. تواصل مع دعم Study with Viro للمساعدة."});
 Object.assign(dictionaries.fr,{"Regular draw":"Tirage normal","Secret cards":"Cartes secrètes","Daily Goal":"Objectif quotidien","Weekly & monthly leaders":"Leaders de la semaine et du mois","Daily Streak":"Série quotidienne","Study Streak":"Série de travail","Daily goals completed":"Objectifs quotidiens atteints","Since joining":"Depuis l’inscription","Focus Sounds":"Sons de concentration","Monthly activity":"Activité mensuelle","Today's focus time will be added after the study day ends.":"Le temps de concentration d’aujourd’hui sera ajouté à la fin de la journée d’étude.","Focus time this month · completed days":"Temps de concentration ce mois-ci · jours terminés","Focus time in selected month":"Temps de concentration du mois sélectionné","Today":"Aujourd’hui"});
 Object.assign(dictionaries.ar,{"Regular draw":"السحب العادي","Secret cards":"البطاقات السرية","Daily Goal":"الهدف اليومي","Weekly & monthly leaders":"أبطال الأسبوع والشهر","Daily Streak":"سلسلة الاستمرارية","Study Streak":"سلسلة الدراسة","Daily goals completed":"الأهداف اليومية المكتملة","Since joining":"منذ التسجيل","Focus Sounds":"أصوات التركيز","Monthly activity":"النشاط الشهري","Today's focus time will be added after the study day ends.":"سيُضاف وقت التركيز لليوم الحالي بعد انتهاء يوم الدراسة.","Focus time this month · completed days":"وقت التركيز لهذا الشهر · الأيام المنتهية","Focus time in selected month":"وقت التركيز في الشهر المحدد","Today":"اليوم"});
+Object.assign(dictionaries.fr,{"Target":"Objectif","completed":"atteint","remaining":"restant"});
+Object.assign(dictionaries.ar,{"Target":"الهدف","completed":"مكتمل","remaining":"متبقية"});
 const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
