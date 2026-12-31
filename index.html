@@ -453,7 +453,7 @@ html[dir="rtl"] .room-message-form,html[dir="rtl"] .subject-add-row{direction:rt
 .friends-chat-layout.chat-open{grid-template-columns:minmax(250px,.85fr) minmax(0,1.15fr)}
 .friends-list-card{min-width:0;margin:0!important;align-self:start;display:flex;flex-direction:column}
 .friends-list-card #friendsList{max-height:430px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
-.friend-chat-card{min-width:0;width:100%;margin:0!important;display:flex;flex-direction:column;gap:10px;height:480px;min-height:0;max-height:70vh;box-shadow:0 8px 24px rgba(36,50,71,.07)}
+.friend-chat-card{min-width:0;width:100%;margin:0!important;display:flex;flex-direction:column;gap:10px;height:480px;min-height:0;max-height:70vh;box-shadow:0 8px 24px var(--viro-card-shadow,#24324712)}
 .friend-chat-card[hidden]{display:none!important}
 .friend-chat-header{display:flex;align-items:center;gap:9px;margin:0!important;flex:none}
 .friend-chat-header h3{margin:0!important;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -872,6 +872,43 @@ html[data-viro-theme]:not([data-viro-theme="original"]) .viro-header .language-p
 .announcement-card.unread .announcement-card-actions button{background:var(--viro-theme-unreadBadge,#ad5f32);color:var(--viro-theme-unreadBadgeText,#fff8f1);border-color:var(--viro-theme-unreadBadge,#ad5f32)}
 .viro-header .viro-tool.notification-button span,.notification-button span,.friend-unread-badge,.section-unread-badge{background:var(--viro-theme-unreadBadge,#ad5149);color:var(--viro-theme-unreadBadgeText,#fffdf9)}
 .viro-header .notification-button:has(>span:not([hidden])){background:var(--viro-theme-unreadSoft,#fff0df)!important;color:var(--viro-theme-unreadEdge,#ad5f32)}
+
+/* Remaining interface colors: all eight palettes, including cards already drawn. */
+html[data-viro-theme="lavender-calm"]{--viro-card-face:#FFFCFF;--viro-card-border:#dcd7df;--viro-card-shadow:#2d263526;--viro-card-outline:#cbc5d0;--viro-card-secret:#856b77;--viro-card-0:#866a73;--viro-card-1:#816671;--viro-card-2:#7c6370;--viro-card-3:#775f6e;--viro-card-4:#725c6c;--viro-card-5:#786c8d;--viro-card-6:#746889;--viro-card-7:#716585;--viro-card-8:#6d6180;--viro-card-9:#695d7c}
+html[data-viro-theme="blue-hour"]{--viro-card-face:#FDFEFF;--viro-card-border:#d4d9e0;--viro-card-shadow:#1a253626;--viro-card-outline:#c0c6d0;--viro-card-secret:#7c706e;--viro-card-0:#806f68;--viro-card-1:#786b67;--viro-card-2:#716767;--viro-card-3:#696266;--viro-card-4:#625e66;--viro-card-5:#5b7595;--viro-card-6:#577090;--viro-card-7:#536c8b;--viro-card-8:#4f6786;--viro-card-9:#4b6282}
+html[data-viro-theme="cozy-library"]{--viro-card-face:#FCF8F1;--viro-card-border:#dad3cb;--viro-card-shadow:#2d241d26;--viro-card-outline:#c9c1b9;--viro-card-secret:#89694e;--viro-card-0:#8f674c;--viro-card-1:#89634a;--viro-card-2:#836048;--viro-card-3:#7d5c45;--viro-card-4:#775943;--viro-card-5:#737057;--viro-card-6:#706c54;--viro-card-7:#6d6751;--viro-card-8:#69634d;--viro-card-9:#665e4a}
+html[data-viro-theme="midnight-blue"]{--viro-card-face:#2C394D;--viro-card-border:#525d6f;--viro-card-shadow:#12182126;--viro-card-outline:#646f80;--viro-card-secret:#cfa380;--viro-card-0:#e0a36f;--viro-card-1:#e1aa7c;--viro-card-2:#e2b189;--viro-card-3:#e2b896;--viro-card-4:#e3bfa3;--viro-card-5:#88a7ce;--viro-card-6:#91aed2;--viro-card-7:#9ab4d6;--viro-card-8:#a3bbda;--viro-card-9:#acc2de}
+html[data-viro-theme="plum-dusk"]{--viro-card-face:#403645;--viro-card-border:#645a68;--viro-card-shadow:#1a161c26;--viro-card-outline:#756c79;--viro-card-secret:#d6a099;--viro-card-0:#e0a28f;--viro-card-1:#e2a999;--viro-card-2:#e3b0a2;--viro-card-3:#e5b7ac;--viro-card-4:#e7bdb5;--viro-card-5:#b19fca;--viro-card-6:#b7a6ce;--viro-card-7:#bdadd2;--viro-card-8:#c4b4d6;--viro-card-9:#cabcda}
+html[data-viro-theme="rose-milk"]{--viro-card-face:#FFFAFC;--viro-card-border:#dfd7da;--viro-card-shadow:#35282d26;--viro-card-outline:#d0c5c9;--viro-card-secret:#906574;--viro-card-0:#936474;--viro-card-1:#8e6171;--viro-card-2:#8a5f6e;--viro-card-3:#855c6a;--viro-card-4:#805a67;--viro-card-5:#856a74;--viro-card-6:#826771;--viro-card-7:#7e646e;--viro-card-8:#7b616a;--viro-card-9:#775d67}
+html[data-viro-theme="berry-night"]{--viro-card-face:#49344E;--viro-card-border:#6b586f;--viro-card-shadow:#1e152026;--viro-card-outline:#7c6a80;--viro-card-secret:#d595be;--viro-card-0:#dc93b9;--viro-card-1:#de9bbf;--viro-card-2:#e1a3c4;--viro-card-3:#e3acca;--viro-card-4:#e5b4d0;--viro-card-5:#b89fd1;--viro-card-6:#bea6d4;--viro-card-7:#c3add8;--viro-card-8:#c9b4db;--viro-card-9:#cfbbdf}
+html[data-viro-theme="original"]{--viro-card-face:#fffefa;--viro-card-border:#d6d7d3;--viro-card-shadow:#6b403326;--viro-card-outline:#c2c3bf;--viro-card-secret:#9f643e;--viro-card-0:#a95f35;--viro-card-1:#9e5b35;--viro-card-2:#935835;--viro-card-3:#885435;--viro-card-4:#7d5135;--viro-card-5:#607867;--viro-card-6:#5c7262;--viro-card-7:#586c5e;--viro-card-8:#536659;--viro-card-9:#4f6054}
+html[data-viro-theme] .front.c0,html[data-viro-theme] .taken-card.c0{--card-color:var(--viro-card-0);background:var(--card-color)!important}
+html[data-viro-theme] .front.c1,html[data-viro-theme] .taken-card.c1{--card-color:var(--viro-card-1);background:var(--card-color)!important}
+html[data-viro-theme] .front.c2,html[data-viro-theme] .taken-card.c2{--card-color:var(--viro-card-2);background:var(--card-color)!important}
+html[data-viro-theme] .front.c3,html[data-viro-theme] .taken-card.c3{--card-color:var(--viro-card-3);background:var(--card-color)!important}
+html[data-viro-theme] .front.c4,html[data-viro-theme] .taken-card.c4{--card-color:var(--viro-card-4);background:var(--card-color)!important}
+html[data-viro-theme] .front.c5,html[data-viro-theme] .taken-card.c5{--card-color:var(--viro-card-5);background:var(--card-color)!important}
+html[data-viro-theme] .front.c6,html[data-viro-theme] .taken-card.c6{--card-color:var(--viro-card-6);background:var(--card-color)!important}
+html[data-viro-theme] .front.c7,html[data-viro-theme] .taken-card.c7{--card-color:var(--viro-card-7);background:var(--card-color)!important}
+html[data-viro-theme] .front.c8,html[data-viro-theme] .taken-card.c8{--card-color:var(--viro-card-8);background:var(--card-color)!important}
+html[data-viro-theme] .front.c9,html[data-viro-theme] .taken-card.c9{--card-color:var(--viro-card-9);background:var(--card-color)!important}
+html[data-viro-theme] .front{background:var(--card-color,var(--viro-card-secret))!important;color:var(--card-color,var(--viro-card-secret));border-color:var(--viro-card-border);box-shadow:inset 0 0 0 2px var(--viro-card-outline);-webkit-text-stroke:0;text-shadow:none}
+html[data-viro-theme] .front:before{background:var(--viro-card-face);box-shadow:0 0 0 2px var(--viro-card-border)}
+html[data-viro-theme] .front:after{color:var(--card-color,var(--viro-card-secret))}
+html[data-viro-theme] .taken-card{background:var(--card-color,var(--viro-card-secret))!important;border-color:var(--viro-card-border);color:var(--viro-card-face);box-shadow:0 2px 7px var(--viro-card-shadow)}
+html[data-viro-theme] .taken-card:before{border-color:var(--viro-card-border)}
+html[data-viro-theme] .taken-card span{text-shadow:none}
+html[data-viro-theme] .taken-card.special-taken{--card-color:var(--viro-card-secret)}
+html[data-viro-theme] .fox g[stroke]{stroke:var(--viro-theme-accentText,#ad5f32)}
+html[data-viro-theme]:not([data-viro-theme="original"]) .friend-chat-bubble.mine{background:var(--viro-theme-buttonFill);color:var(--viro-theme-buttonText)}
+html[data-viro-theme]:not([data-viro-theme="original"]) .friend-chat-bubble.mine .friend-chat-sender,html[data-viro-theme]:not([data-viro-theme="original"]) .friend-chat-bubble.mine small{color:var(--viro-theme-buttonText)}
+html[data-viro-theme]:not([data-viro-theme="original"]) .stats-tab.active{background:var(--viro-theme-secondaryButtonFill)!important;border-color:var(--viro-theme-secondaryButtonFill)!important;color:var(--viro-theme-secondaryButtonText)!important}
+html[data-viro-theme]:not([data-viro-theme="original"]) .rule-new-badge{background:var(--viro-theme-buttonFill);color:var(--viro-theme-buttonText)}
+html[data-viro-theme]:not([data-viro-theme="original"]) input::placeholder,html[data-viro-theme]:not([data-viro-theme="original"]) textarea::placeholder{color:var(--viro-theme-muted);opacity:1}
+html[data-viro-theme]:not([data-viro-theme="original"]) ::selection{color:var(--viro-theme-buttonText);background:var(--viro-theme-buttonFill)}
+html[data-viro-theme]:not([data-viro-theme="original"]) :focus-visible{outline-color:var(--viro-theme-accentText)}
+html[data-viro-theme]:not([data-viro-theme="original"]){accent-color:var(--viro-theme-buttonFill);scrollbar-color:var(--viro-theme-secondaryText) var(--viro-theme-subtle)}
+html[data-viro-theme] #avatarCropCanvas{background:var(--viro-theme-subtle,#edf1ef)}
 </style>
 </head>
 <body data-active-page="home">
@@ -1590,8 +1627,7 @@ function renderTakenCards(){
  const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).sort((a,b)=>a.drawnAt-b.drawnAt);
  const total=cards.reduce((sum,x)=>sum+(Number(x.value)||0),0);const totalEl=$('takenTotal');if(totalEl)totalEl.textContent=`TOTAL: ${total}H`;
  if(!cards.length){wrap.innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
- const palette=['#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf','#269b83','#e7b82e','#e34b42','#2588cf'];
- cards.forEach(x=>{const card=document.createElement('div');card.className='taken-card'+(x.isSpecial?' special-taken':'');card.style.background=x.isSpecial?'#F07836':palette[Number(x.value)]||'#829fc5';card.innerHTML=`<span>${x.isSpecial?'+':''}${Number(x.value)||0}</span>`;wrap.appendChild(card);});
+ cards.forEach(x=>{const card=document.createElement('div');card.className='taken-card'+(x.isSpecial?' special-taken':' c'+Math.min(9,Math.max(0,Math.trunc(Number(x.value)||0))));card.innerHTML=`<span>${x.isSpecial?'+':''}${Number(x.value)||0}</span>`;wrap.appendChild(card);});
 }
 function recordCardDraw(value,isSpecial=false){
  const drawnAt=Date.now();const record={drawId:crypto.randomUUID(),drawnAt,studyDay:localStudyDayKey(drawnAt),value:Number(value)||0,isSpecial:!!isSpecial};
@@ -3018,7 +3054,7 @@ function drawAvatarCrop(){
  const scale=avatarCropBase*avatarCropScale,sw=avatarCropImage.naturalWidth*scale,sh=avatarCropImage.naturalHeight*scale;
  const minX=w-sw,maxX=0,minY=h-sh,maxY=0;
  avatarCropX=Math.min(maxX,Math.max(minX,avatarCropX));avatarCropY=Math.min(maxY,Math.max(minY,avatarCropY));
- avatarCropCtx.clearRect(0,0,w,h);avatarCropCtx.fillStyle='#edf1ef';avatarCropCtx.fillRect(0,0,w,h);
+ avatarCropCtx.clearRect(0,0,w,h);
  avatarCropCtx.drawImage(avatarCropImage,avatarCropX,avatarCropY,sw,sh);
  $auth('avatarCropZoomValue').textContent=avatarCropScale.toFixed(1)+'×';
 }
