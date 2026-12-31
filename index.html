@@ -971,6 +971,86 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
 .viro-language-check{visibility:hidden;text-align:center;font-size:15px;font-weight:900;color:var(--viro-theme-secondaryText,#53775e)}
 .viro-language-choice[aria-pressed="true"] .viro-language-check{visibility:visible}
 @media(prefers-reduced-motion:reduce){.viro-language-panel:not([hidden]){animation:none}}
+
+/* To-do: fixed Home shortcut, theme-matched drawer, local-first state. */
+#viroTodoTrigger[hidden],#viroTodoBadge[hidden],#viroTodoOverlay[hidden],#viroTodoDrawer [hidden],#viroTodoFocusTask[hidden]{display:none!important}
+body:not([data-active-page="home"]) #viroTodoTrigger,body:not([data-active-page="home"]) #viroTodoOverlay{display:none!important}
+.viro-todo-trigger{position:fixed;z-index:1100;inset-inline-end:max(12px,calc((100vw - 1040px)/2 - 90px));top:54%;transform:translateY(-50%);width:76px;height:76px;border-radius:17px;background:var(--viro-theme-secondaryButtonFill,#52745a);color:var(--viro-theme-secondaryButtonText,#fff);border:1px solid var(--viro-theme-secondary,#789b83);box-shadow:0 7px 20px var(--viro-theme-shadow-a24,#26352b24);display:grid;align-content:center;justify-items:center;gap:4px;font-size:10px;font-weight:850;cursor:pointer;line-height:1.15;padding:6px}
+.viro-todo-trigger b{position:absolute;top:-6px;inset-inline-end:-5px;min-width:20px;height:20px;border:2px solid var(--paper);border-radius:99px;background:var(--viro-theme-buttonFill,#ad5f32);color:var(--viro-theme-buttonText,#fff);display:grid;place-items:center;padding:0 3px;font-size:10px}
+.viro-todo-backdrop{position:fixed;inset:0;z-index:11000;background:var(--viro-theme-shadow-a88,#26352b88);display:flex;justify-content:flex-end}
+.viro-todo-drawer{width:min(460px,100%);height:100%;height:100dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;display:flex;flex-direction:column;gap:15px;padding:22px 20px max(24px,env(safe-area-inset-bottom));background:var(--paper);color:var(--ink);border-inline-start:1px solid var(--line);box-shadow:0 0 35px var(--viro-theme-shadow-a33,#26352b33);text-align:start}
+.viro-todo-drawer button,.viro-todo-drawer input,.viro-todo-drawer textarea,.viro-todo-drawer select{font:inherit;box-sizing:border-box}
+.viro-todo-drawer button{cursor:pointer}
+.viro-todo-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viro-todo-head h2{font-size:23px;line-height:1.2;margin:0;color:var(--ink)}
+.viro-todo-date{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.viro-todo-icon{border:1px solid var(--line);background:var(--viro-theme-subtle,#f4f3ef);color:var(--ink);border-radius:11px;width:36px;height:36px;line-height:1;font-size:24px!important}
+.viro-todo-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.viro-todo-overview>div{min-width:0;display:grid;gap:6px;padding:12px 9px;border-radius:14px;background:var(--viro-theme-dashboardNeutral,#f5f4ed);color:var(--viro-theme-dashboardInk,#343a36);border:1px solid var(--line)}
+.viro-todo-overview>div:nth-child(2){background:var(--viro-theme-dashboardSecondary,#e5eee4)}
+.viro-todo-overview>div:nth-child(3){background:var(--viro-theme-dashboardAccent,#f9e8d6)}
+.viro-todo-overview small{font-size:10px;overflow-wrap:anywhere;color:inherit}
+.viro-todo-overview strong{font-size:24px;color:inherit;line-height:1}
+.viro-todo-progress-row{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}
+.viro-todo-progress{height:8px;flex:1;background:var(--viro-theme-subtle,#e8eee6);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.viro-todo-progress span{display:block;height:100%;background:var(--viro-theme-secondary,#789b83);border-radius:99px;width:0}
+.viro-todo-sync{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
+.viro-todo-sync span{font-size:11px;color:var(--muted);line-height:1.35;flex:1}
+.viro-todo-sync button,.viro-todo-conflict button,.viro-todo-form-actions button,.viro-todo-actions button,.viro-todo-focus-task button{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--viro-theme-subtle,#f5f5f0);color:var(--ink);font-size:11px;font-weight:750}
+.viro-todo-sync button:disabled{opacity:.55;cursor:default}
+.viro-todo-conflict{background:var(--viro-theme-accentSoft,#fff1e3);border:1px solid var(--viro-theme-accentLine,#ecd0bb);padding:10px;border-radius:12px;font-size:12px}
+.viro-todo-conflict p{margin:6px 0;font-size:11px;color:var(--muted)}
+.viro-todo-conflict>div{display:flex;gap:8px}
+.viro-todo-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+.viro-todo-tabs button{white-space:nowrap;flex:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:99px;font-size:11px;font-weight:750;padding:7px 10px}
+.viro-todo-tabs button[aria-pressed="true"]{background:var(--viro-theme-secondaryButtonFill,#52745a);color:var(--viro-theme-secondaryButtonText,#fff);border-color:var(--viro-theme-secondary,#789b83)}
+.viro-todo-tools{display:flex;gap:7px;align-items:center}
+.viro-todo-tools input{flex:1;min-width:0}
+.viro-todo-tools select{max-width:42%}
+.viro-todo-drawer input:not([type="checkbox"]),.viro-todo-drawer textarea,.viro-todo-drawer select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12px;min-height:36px}
+.viro-todo-drawer input::placeholder,.viro-todo-drawer textarea::placeholder{color:var(--muted)}
+.viro-todo-form{display:grid;gap:10px;border:1px solid var(--viro-theme-secondaryLine,#dce7d9);background:var(--viro-theme-subtle,#f6f5ef);border-radius:14px;padding:13px}
+.viro-todo-form h3{font-size:16px;margin:0}
+.viro-todo-form label{display:grid;gap:4px;font-size:11px;font-weight:750;min-width:0}
+.viro-todo-form input,.viro-todo-form select,.viro-todo-form textarea{width:100%;min-width:0}
+.viro-todo-form textarea{resize:vertical}
+.viro-todo-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.viro-todo-form-actions{display:flex;gap:8px}
+.viro-todo-form-actions button[type="submit"],.viro-todo-conflict button:first-child{background:var(--viro-theme-buttonFill,#ad5f32);color:var(--viro-theme-buttonText,#fff);border-color:transparent}
+.viro-todo-list{display:grid;align-content:start;gap:9px}
+.viro-todo-empty{padding:26px 12px;text-align:center;border:1px dashed var(--line);border-radius:12px;font-size:12px;color:var(--muted)}
+.viro-todo-task{border:1px solid var(--line);border-radius:13px;background:var(--paper);padding:11px;min-width:0}
+.viro-todo-task.pinned{border-color:var(--viro-theme-accent,#d6a18d)}
+.viro-todo-task.drag-over{outline:2px solid var(--viro-theme-secondary,#789b83)}
+.viro-todo-task-top{display:flex;align-items:flex-start;gap:8px}
+.viro-todo-task input[type="checkbox"]{margin-top:3px;accent-color:#22c55e;width:17px;height:17px;flex:none;cursor:pointer}
+.viro-todo-task-copy{flex:1;min-width:0}
+.viro-todo-task-copy strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere;display:block}
+.viro-todo-task.done .viro-todo-task-copy strong{color:var(--muted);text-decoration:line-through}
+.viro-todo-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;font-size:10px;line-height:1.3;color:var(--muted)}
+.viro-todo-priority{font-size:9px;font-weight:850;line-height:1;white-space:nowrap;padding:5px 6px;border-radius:8px;background:var(--viro-theme-secondarySoft,#eaf1e9);color:var(--viro-theme-secondaryText,#53775e)}
+.viro-todo-priority.high{background:var(--viro-theme-accentTint,#fae2cc);color:var(--viro-theme-accentText,#9a542a)}
+.viro-todo-priority.medium{background:var(--viro-theme-accentSoft,#f7eee3);color:var(--viro-theme-accentText,#9a542a)}
+.viro-todo-task-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;color:var(--muted);font-size:11px}
+.viro-todo-subtasks{display:grid;gap:3px;margin-top:8px;padding-inline-start:22px}
+.viro-todo-subtasks label{display:flex;gap:5px;align-items:center;font-size:11px;overflow-wrap:anywhere}
+.viro-todo-subtasks input[type="checkbox"]{width:14px;height:14px;margin:0}
+.viro-todo-subtasks label:has(input:checked) span{text-decoration:line-through;color:var(--muted)}
+.viro-todo-menu{flex:none}
+.viro-todo-menu summary{cursor:pointer;list-style:none;color:var(--muted);font-weight:900;padding:0 4px;line-height:1.2}
+.viro-todo-menu summary::-webkit-details-marker{display:none}
+.viro-todo-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+.viro-todo-actions button{font-size:10px;padding:5px 7px}
+.viro-todo-actions button.danger{color:var(--viro-theme-dangerText,#a33f34)}
+.viro-todo-add{position:sticky;bottom:0;min-height:43px;border:0;border-radius:12px;background:var(--viro-theme-buttonFill,#ad5f32);color:var(--viro-theme-buttonText,#fff);font-weight:850;box-shadow:0 3px 10px var(--viro-theme-shadow-a18,#26352b18);padding:9px 12px;flex:none}
+.viro-todo-focus-task{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;margin:10px 0;border:1px solid var(--viro-theme-secondaryLine,#dce7d9);border-radius:13px;color:var(--ink);background:var(--viro-theme-secondarySoft,#eaf1e9);font-size:12px}
+.viro-todo-focus-task span{color:var(--viro-theme-secondaryText,#53775e);font-weight:800}
+.viro-todo-focus-task strong{flex:1;min-width:0;overflow-wrap:anywhere}
+@media(max-width:1190px){.viro-todo-trigger{inset-inline-end:13px;top:auto;transform:none;bottom:calc(max(15px,env(safe-area-inset-bottom)) + 70px);width:59px;height:59px;border-radius:14px;font-size:9px}.viro-todo-trigger svg{width:22px;height:22px}}
+@media(max-width:640px){.viro-todo-drawer{width:100%;border:0;padding:calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));gap:12px}.viro-todo-trigger{inset-inline-end:10px}.viro-todo-overview>div{padding:11px 8px}}
+
+body.viro-todo-open{overflow:hidden}
+.viro-todo-drag{display:inline-block;cursor:grab;user-select:none;border:1px solid var(--line);border-radius:9px;padding:5px 7px;font-size:10px;color:var(--muted)}
 </style>
 </head>
 <body data-active-page="home">
@@ -1179,6 +1259,7 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
  </div>
   <section class="special"><div class="topline"><h2>Special cards · البطاقات الإضافية</h2><span class="small">2 draws every 8 hours · جوج سحبات كل 8 ساعات</span></div><button class="secret-card" id="specialDraw" type="button"><span class="secret-back"><span class="secret-fox">?</span></span><span class="secret-copy"><strong>Draw a secret card</strong><small>اسحب بطاقة سرية، واكتشف واش +2 أو +4</small><span class="count" id="specialCount">2 draws available · جوج سحبات متاحتين</span></span><span class="secret-arrow">↗</span></button></section>
  </section>
+ <div id="viroTodoFocusTask" class="viro-todo-focus-task" data-viro-no-translate hidden><span data-todo-text="focusTask">Focus task</span><strong id="viroTodoFocusName"></strong><button type="button" id="viroTodoFocusClear" data-todo-text="clear">Clear</button></div>
  <section class="focus-sounds-panel home-block home-sounds" id="personalFocusSounds" aria-label="Focus Sounds"></section>
  <section class="home-progress" id="progressPanel">
   <section class="home-block goal-journey home-goal" aria-labelledby="homeGoalTitle">
@@ -1404,6 +1485,37 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
 </div>
 </div>
 
+<button id="viroTodoTrigger" class="viro-todo-trigger" type="button" aria-controls="viroTodoDrawer" aria-expanded="false" data-viro-no-translate>
+ <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7.5 8.5 1.5 1.5 2.5-2.5M13.5 9H17m-9.5 5.5 1.5 1.5 2.5-2.5M13.5 15H17"/></svg>
+ <span data-todo-text="title">To-Do List</span><b id="viroTodoBadge" hidden>0</b>
+</button>
+<div class="viro-todo-backdrop" id="viroTodoOverlay" data-viro-no-translate hidden>
+ <aside id="viroTodoDrawer" class="viro-todo-drawer" role="dialog" aria-modal="true" aria-labelledby="viroTodoHeading" tabindex="-1">
+  <header class="viro-todo-head"><div><h2 id="viroTodoHeading" data-todo-text="title">To-Do List</h2><span id="viroTodoDate" class="viro-todo-date"></span></div><button id="viroTodoClose" class="viro-todo-icon" type="button" data-todo-aria="close" aria-label="Close">×</button></header>
+  <div class="viro-todo-overview">
+   <div><small data-todo-text="today">Today</small><strong id="viroTodoTotal">0</strong></div><div><small data-todo-text="completed">Completed</small><strong id="viroTodoDone">0</strong></div><div><small data-todo-text="remaining">Remaining</small><strong id="viroTodoRemaining">0</strong></div>
+  </div>
+  <div class="viro-todo-progress-row"><small id="viroTodoProgressLabel">0%</small><div id="viroTodoProgress" class="viro-todo-progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></div>
+  <div class="viro-todo-sync"><span id="viroTodoSyncStatus" role="status" aria-live="polite"></span><button id="viroTodoSync" type="button" data-todo-text="sync">Sync</button></div>
+  <section id="viroTodoConflict" class="viro-todo-conflict" hidden><strong data-todo-text="conflict">Changes on another device</strong><p data-todo-text="conflictHint">Choose which version to keep. Your local edits are still saved.</p><div><button id="viroTodoKeepMine" type="button" data-todo-text="keepMine">Keep mine</button><button id="viroTodoUseRemote" type="button" data-todo-text="useRemote">Use synced</button></div></section>
+  <div class="viro-todo-tabs" id="viroTodoTabs" aria-label="Task filters">
+   <button type="button" data-todo-filter="today" aria-pressed="true" data-todo-text="today">Today</button><button type="button" data-todo-filter="upcoming" aria-pressed="false" data-todo-text="upcoming">Upcoming</button><button type="button" data-todo-filter="overdue" aria-pressed="false" data-todo-text="overdue">Overdue</button><button type="button" data-todo-filter="all" aria-pressed="false" data-todo-text="all">All</button><button type="button" data-todo-filter="completed" aria-pressed="false" data-todo-text="completed">Completed</button>
+  </div>
+  <div class="viro-todo-tools"><input id="viroTodoSearch" type="search" maxlength="160" data-todo-placeholder="search" placeholder="Search tasks or subjects" data-todo-aria="search" aria-label="Search tasks or subjects"><select id="viroTodoPriorityFilter" data-todo-aria="priority" aria-label="Priority"><option value="" data-todo-text="allPriorities">All priorities</option><option value="high" data-todo-text="high">High</option><option value="medium" data-todo-text="medium">Medium</option><option value="low" data-todo-text="low">Low</option></select></div>
+  <form id="viroTodoForm" class="viro-todo-form" hidden>
+   <h3 id="viroTodoFormTitle" data-todo-text="newTask">New task</h3>
+   <label><span data-todo-text="taskName">Task name</span><input id="viroTodoTitle" required maxlength="160" autocomplete="off"></label>
+   <label><span data-todo-text="subject">Subject (optional)</span><input id="viroTodoSubject" maxlength="60" autocomplete="off"></label>
+   <div class="viro-todo-form-grid"><label><span data-todo-text="due">Due date</span><input id="viroTodoDue" type="date"></label><label><span data-todo-text="priority">Priority</span><select id="viroTodoPriority"><option value="medium" data-todo-text="medium">Medium</option><option value="high" data-todo-text="high">High</option><option value="low" data-todo-text="low">Low</option></select></label>
+   <label><span data-todo-text="minutes">Estimated minutes</span><input id="viroTodoMinutes" type="number" min="1" max="720" inputmode="numeric"></label><label><span data-todo-text="repeat">Repeat</span><select id="viroTodoRepeat"><option value="none" data-todo-text="none">Never</option><option value="daily" data-todo-text="daily">Daily</option><option value="weekly" data-todo-text="weekly">Weekly</option></select></label></div>
+   <label><span data-todo-text="notes">Notes</span><textarea id="viroTodoNotes" maxlength="500" rows="2"></textarea></label>
+   <label><span data-todo-text="subtasks">Subtasks (one per line)</span><textarea id="viroTodoSubtasks" maxlength="1400" rows="3"></textarea></label>
+   <div class="viro-todo-form-actions"><button type="submit" data-todo-text="save">Save task</button><button type="button" id="viroTodoCancel" data-todo-text="cancel">Cancel</button></div>
+  </form>
+  <div id="viroTodoList" class="viro-todo-list" aria-live="polite"></div>
+  <button type="button" id="viroTodoAdd" class="viro-todo-add"><span aria-hidden="true">＋</span> <span data-todo-text="add">Add task</span></button>
+ </aside>
+</div>
 <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
  <button type="button" data-page="home" class="active" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
  <button type="button" data-page="community"><span class="nav-icon" aria-hidden="true">✉</span><span>Friends</span><span class="section-unread-badge" id="friendsNavUnreadBadge" hidden>0</span></button>
@@ -1411,6 +1523,129 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
  <button type="button" data-page="rooms"><span class="nav-icon" aria-hidden="true">♧</span><span>Rooms</span><span class="section-unread-badge" id="roomsNavUnreadBadge" hidden>0</span></button>
  <button type="button" data-page="profile"><span class="nav-icon" aria-hidden="true">◉</span><span>Profile</span></button>
 </nav>
+<script>
+(function todoApp(){
+ const SYNC_ENABLED=true, MAX_TASKS=500, AUTO_DELAY=45000,AUTO_GAP=90000,PULL_TTL=300000;
+ const $=id=>document.getElementById(id), overlay=$('viroTodoOverlay'), trigger=$('viroTodoTrigger'), drawer=$('viroTodoDrawer'), list=$('viroTodoList'), form=$('viroTodoForm'), syncButton=$('viroTodoSync');
+ if(!overlay||!trigger||!list||!form)return;
+ const labels={
+  title:["To-Do List","Liste de tâches","قائمة المهام"],today:["Today","Aujourd’hui","اليوم"],completed:["Completed","Terminées","مكتملة"],remaining:["Remaining","Restantes","متبقية"],upcoming:["Upcoming","À venir","القادمة"],overdue:["Overdue","En retard","متأخرة"],all:["All","Toutes","الكل"],close:["Close","Fermer","إغلاق"],sync:["Sync","Synchroniser","مزامنة"],search:["Search tasks or subjects","Rechercher une tâche ou matière","ابحث عن مهمة أو مادة"],allPriorities:["All priorities","Toutes les priorités","كل الأولويات"],high:["High","Haute","عالية"],medium:["Medium","Moyenne","متوسطة"],low:["Low","Basse","منخفضة"],newTask:["New task","Nouvelle tâche","مهمة جديدة"],editTask:["Edit task","Modifier la tâche","تعديل المهمة"],taskName:["Task name","Nom de la tâche","اسم المهمة"],subject:["Subject (optional)","Matière (facultatif)","المادة (اختياري)"],due:["Due date","Échéance","تاريخ الإنجاز"],priority:["Priority","Priorité","الأولوية"],minutes:["Estimated minutes","Minutes estimées","المدة المتوقعة بالدقائق"],repeat:["Repeat","Répétition","التكرار"],none:["Never","Jamais","بدون تكرار"],daily:["Daily","Quotidien","يومي"],weekly:["Weekly","Hebdomadaire","أسبوعي"],notes:["Notes","Notes","ملاحظات"],subtasks:["Subtasks (one per line)","Sous-tâches (une par ligne)","مهام فرعية (واحدة في كل سطر)"],save:["Save task","Enregistrer","حفظ المهمة"],cancel:["Cancel","Annuler","إلغاء"],add:["Add task","Ajouter une tâche","إضافة مهمة"],empty:["No tasks here yet.","Aucune tâche ici.","لا توجد مهام هنا."],edit:["Edit","Modifier","تعديل"],duplicate:["Duplicate","Dupliquer","نسخ"],pin:["Pin","Épingler","تثبيت"],unpin:["Unpin","Détacher","إلغاء التثبيت"],tomorrow:["Move to tomorrow","Reporter à demain","نقلها إلى الغد"],del:["Delete","Supprimer","حذف"],moveUp:["Move up","Monter","تحريك للأعلى"],moveDown:["Move down","Descendre","تحريك للأسفل"],focusTask:["Focus task","Tâche de concentration","مهمة التركيز"],focus:["Focus on this","Se concentrer","التركيز على هذه المهمة"],clear:["Clear","Effacer","إزالة"],local:["Saved on this device","Enregistré sur cet appareil","محفوظ على هذا الجهاز"],pending:["Saved locally · sync pending","Enregistré localement · synchronisation en attente","محفوظ محلياً · بانتظار المزامنة"],synced:["Synced","Synchronisé","تمت المزامنة"],syncing:["Syncing…","Synchronisation…","تتم المزامنة…"],offline:["Offline · saved locally","Hors ligne · enregistré localement","بدون اتصال · محفوظ محلياً"],failed:["Sync unavailable · local changes kept","Synchronisation indisponible · modifications locales conservées","المزامنة غير متاحة · التعديلات المحلية محفوظة"],notSynced:["Saved locally · open or sync to update","Enregistré localement · synchronisez pour actualiser","محفوظ محلياً · زامن للتحديث"],conflict:["Changes on another device","Modifications sur un autre appareil","تعديلات على جهاز آخر"],conflictHint:["Choose which version to keep. Your local edits are still saved.","Choisissez la version à conserver. Vos modifications locales sont sauvegardées.","اختر النسخة التي تريد الاحتفاظ بها. تعديلاتك المحلية محفوظة."],keepMine:["Keep mine","Garder mes modifications","الاحتفاظ بتعديلاتي"],useRemote:["Use synced","Utiliser la version synchronisée","استعمال النسخة المتزامنة"],deleteConfirm:["Delete this task?","Supprimer cette tâche ?","حذف هذه المهمة؟"],remoteConfirm:["Replace the conflicting local edits with the synced versions?","Remplacer les modifications locales en conflit par les versions synchronisées ?","استبدال التعديلات المحلية المتعارضة بالنسخ المتزامنة؟"],storageError:["Device storage is full or unavailable. Changes may not survive a reload.","Stockage local indisponible ou plein. Les modifications peuvent être perdues.","التخزين المحلي ممتلئ أو غير متاح. قد تضيع التعديلات بعد التحديث."],limit:["Task limit reached. Delete old tasks first.","Limite atteinte. Supprimez d’anciennes tâches.","تم بلوغ حد المهام. احذف بعض المهام القديمة."],markDone:["Mark complete","Marquer comme terminée","تحديد كمكتملة"],markOpen:["Mark incomplete","Marquer comme non terminée","تحديد كغير مكتملة"],actions:["Task actions","Actions de la tâche","إجراءات المهمة"],reorder:["Drag to reorder","Glisser pour réorganiser","اسحب لإعادة الترتيب"],progress:["Progress","Progression","التقدم"],filter:["Task filters","Filtres des tâches","تصفية المهام"],noDue:["No due date","Sans échéance","دون تاريخ"],min:["min","min","د"],conflictTask:["Sync conflict","Conflit de synchronisation","تعارض في المزامنة"]
+ };
+ const t=k=>{const lang=document.documentElement.lang;return (labels[k]||[k,k,k])[lang==='fr'?1:lang==='ar'?2:0];};
+ const keyFor=id=>'viro-todo-v1-'+(id||'guest');
+ let uid=null, storageKey=keyFor(null), send=null, state=read(storageKey), generation=0, filter='today', editing=null, editingVersion=0, openOnce=false,lastPull=0,lastAttempt=0, syncing=false, syncTimer=null,lastError='',storageError=false, previousFocus=null, shiftDragged=null;
+ function read(key){try{const x=JSON.parse(localStorage.getItem(key)||'null');if(x&&x.rows&&typeof x.rows==='object'&&!Array.isArray(x.rows))return {rows:x.rows,focusId:x.focusId||null};}catch(e){}return{rows:{},focusId:null};}
+ function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state));storageError=false;}catch(e){storageError=true;}}
+ function id(){return crypto.randomUUID();}
+ function today(){try{if(typeof localStudyDayKey==='function')return localStudyDayKey();}catch(e){}const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+ function addDays(value,n){const d=new Date(`${value||today()}T12:00:00Z`);if(!Number.isFinite(d.getTime()))return today();d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+ function dateLabel(value){if(!value)return t('noDue');const d=new Date(value+'T12:00:00Z');if(!Number.isFinite(d.getTime()))return value;return new Intl.DateTimeFormat(document.documentElement.lang||'en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(d);}
+ function normalize(x){const a=x&&typeof x==='object'?x:{};return {title:String(a.title||'').slice(0,160),subject:String(a.subject||'').slice(0,60),notes:String(a.notes||'').slice(0,500),due:/^\d{4}-\d{2}-\d{2}$/.test(a.due||'')?a.due:'',priority:['high','medium','low'].includes(a.priority)?a.priority:'medium',minutes:Number.isFinite(Number(a.minutes))?Math.max(0,Math.min(720,Math.trunc(Number(a.minutes)))):0,repeat:['none','daily','weekly'].includes(a.repeat)?a.repeat:'none',nextId:typeof a.nextId==='string'?a.nextId:null,subtasks:Array.isArray(a.subtasks)?a.subtasks.slice(0,12).map(x=>({title:String(x?.title||'').slice(0,100),done:!!x?.done})).filter(x=>x.title):[],done:!!a.done,completedDate:/^\d{4}-\d{2}-\d{2}$/.test(a.completedDate||'')?a.completedDate:'',pinned:!!a.pinned,rank:Number.isFinite(Number(a.rank))?Number(a.rank):Date.now()};}
+ function remoteRow(r){return{task_id:r.task_id,version:Number(r.version)||0,last_op:r.last_op||null,deleted:!!r.deleted,task:r.deleted?{}:normalize(r.task),dirty:false,op_id:null,conflict:null};}
+ function visibleRows(){return Object.values(state.rows).filter(r=>r&&!r.deleted&&r.task?.title);}
+ function dirtyRows(){return Object.values(state.rows).filter(r=>r&&r.dirty&&!r.conflict);}
+ function conflictRows(){return Object.values(state.rows).filter(r=>r?.conflict);}
+ function put(taskId,data,deleted=false){const before=state.rows[taskId];state.rows[taskId]={task_id:taskId,version:Number(before?.version)||0,last_op:before?.last_op||null,task:deleted?{}:normalize(data),deleted:!!deleted,dirty:true,op_id:id(),conflict:before?.conflict||null};}
+ function mutate(fn){fn();persist();render();schedule();}
+ function newTask(data){if(visibleRows().length>=MAX_TASKS){alert(t('limit'));return false;}put(id(),data);return true;}
+ function editTask(taskId,patch){const r=state.rows[taskId];if(!r||r.deleted)return;mutate(()=>put(taskId,{...r.task,...patch}));}
+ function make(tag,cls,content){const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el;}
+ function button(label,fn,cls){const b=make('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;}
+ function stateText(){if(storageError)return t('storageError');if(syncing)return t('syncing');if(!uid||!SYNC_ENABLED)return t('local');if(lastError)return t('failed');if(navigator.onLine===false)return t('offline');if(dirtyRows().length||conflictRows().length)return t('pending');return lastPull?t('synced'):t('notSynced');}
+ function refreshStatus(){$('viroTodoSyncStatus').textContent=stateText();syncButton.hidden=!uid||!SYNC_ENABLED;syncButton.disabled=syncing;$('viroTodoConflict').hidden=!conflictRows().length;}
+ function renderFocusLink(){const r=state.rows[state.focusId];const show=!!r&&!r.deleted&&!r.task.done&&!!r.task.title;$('viroTodoFocusTask').hidden=!show;$('viroTodoFocusName').textContent=show?r.task.title:'';}
+ function renderBadge(){const rows=visibleRows(),d=today(),count=rows.filter(r=>!r.task.done&&(!r.task.due||r.task.due<=d)).length;const badge=$('viroTodoBadge');badge.hidden=count===0;badge.textContent=count>99?'99+':String(count);renderFocusLink();}
+ function sortedRows(rows){return rows.slice().sort((a,b)=>Number(b.task.pinned)-Number(a.task.pinned)||Number(a.task.done)-Number(b.task.done)||a.task.rank-b.task.rank||a.task_id.localeCompare(b.task_id));}
+ function filteredRows(){const d=today(),query=$('viroTodoSearch').value.trim().toLocaleLowerCase(),priority=$('viroTodoPriorityFilter').value;
+  const rows=visibleRows().filter(r=>{const a=r.task;if(priority&&a.priority!==priority)return false;if(query&&!`${a.title} ${a.subject} ${a.notes}`.toLocaleLowerCase().includes(query))return false;
+   if(filter==='today')return !a.due||a.due===d;if(filter==='upcoming')return !a.done&&a.due>d;if(filter==='overdue')return !a.done&&!!a.due&&a.due<d;if(filter==='completed')return a.done;return true;});
+  return filter==='completed'?rows.sort((a,b)=>(b.task.completedDate||'').localeCompare(a.task.completedDate||'')||a.task.rank-b.task.rank):sortedRows(rows);
+ }
+ function render(){
+  renderBadge();refreshStatus();if(overlay.hidden)return;
+  const d=today(),todayRows=visibleRows().filter(r=>!r.task.due||r.task.due===d),done=todayRows.filter(r=>r.task.done).length,total=todayRows.length,pct=total?Math.round(done/total*100):0;
+  $('viroTodoDate').textContent=dateLabel(d);$('viroTodoTotal').textContent=total;$('viroTodoDone').textContent=done;$('viroTodoRemaining').textContent=total-done;$('viroTodoProgressLabel').textContent=pct+'%';$('viroTodoProgress').setAttribute('aria-valuenow',pct);$('viroTodoProgress').firstElementChild.style.width=pct+'%';
+  $('viroTodoTabs').querySelectorAll('[data-todo-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.todoFilter===filter)));
+  const rows=filteredRows(),fragment=document.createDocumentFragment();
+  if(!rows.length)fragment.append(make('div','viro-todo-empty',t('empty')));
+  let group=null;
+  rows.forEach(r=>{if(filter==='completed'&&r.task.completedDate!==group){group=r.task.completedDate;fragment.append(make('small','viro-todo-date',group?dateLabel(group):t('completed')));}
+   fragment.append(renderTask(r));});
+  list.replaceChildren(fragment);
+ }
+ function mark(taskId,done){const r=state.rows[taskId];if(!r||r.deleted||r.task.done===done)return;mutate(()=>{let task={...r.task,done,completedDate:done?today():''};
+   if(done&&task.repeat!=='none'&&visibleRows().length<MAX_TASKS){
+    const nextId=task.nextId||id();task.nextId=nextId;
+    if(!state.rows[nextId]){let due=addDays(task.due||today(),task.repeat==='weekly'?7:1);while(due<=today())due=addDays(due,task.repeat==='weekly'?7:1);put(nextId,{...task,due,done:false,completedDate:'',nextId:id(),subtasks:task.subtasks.map(x=>({...x,done:false})),rank:Date.now()});}
+   }
+   put(taskId,task);
+  });}
+ function move(taskId,dir,targetId){const r=state.rows[taskId];if(!r||r.deleted)return;const rows=sortedRows(visibleRows().filter(x=>x.task.pinned===r.task.pinned&&x.task.done===r.task.done));const i=rows.findIndex(x=>x.task_id===taskId),j=targetId?rows.findIndex(x=>x.task_id===targetId):i+dir;if(i===j||i<0||j<0||j>=rows.length)return;
+  mutate(()=>{const a=rows[i],b=rows[j],ar=a.task.rank,br=b.task.rank;if(ar!==br){put(a.task_id,{...a.task,rank:br});put(b.task_id,{...b.task,rank:ar});}else{rows.splice(i,1);rows.splice(j,0,a);const base=Math.min(...rows.map(x=>x.task.rank));rows.forEach((x,k)=>{const rank=base+k;if(x.task.rank!==rank)put(x.task_id,{...x.task,rank});});}});
+ }
+ function renderTask(r){const a=r.task,card=make('article','viro-todo-task'+(a.done?' done':'')+(a.pinned?' pinned':''));card.dataset.todoId=r.task_id;
+  const top=make('div','viro-todo-task-top'),check=make('input');check.type='checkbox';check.checked=a.done;check.setAttribute('aria-label',t(a.done?'markOpen':'markDone')+': '+a.title);check.addEventListener('change',()=>mark(r.task_id,check.checked));
+  const copy=make('div','viro-todo-task-copy'),name=make('strong','',a.title),meta=make('div','viro-todo-meta');if(a.subject)meta.append(make('span','',a.subject));if(a.due)meta.append(make('span','',dateLabel(a.due)));if(a.minutes)meta.append(make('span','',a.minutes+' '+t('min')));if(a.repeat!=='none')meta.append(make('span','','↻ '+t(a.repeat)));if(a.subtasks.length)meta.append(make('span','',a.subtasks.filter(x=>x.done).length+'/'+a.subtasks.length));if(a.pinned)meta.append(make('span','','📌'));if(r.conflict)meta.append(make('span','',t('conflictTask')));copy.append(name,meta);
+  const priority=make('span','viro-todo-priority '+a.priority,t(a.priority));
+  const menu=make('details','viro-todo-menu'),summary=make('summary','','⋯');summary.setAttribute('aria-label',t('actions'));menu.append(summary);top.append(check,copy,priority,menu);card.append(top);
+  if(a.notes)card.append(make('p','viro-todo-task-notes',a.notes));
+  if(a.subtasks.length){const sub=make('div','viro-todo-subtasks');a.subtasks.forEach((st,i)=>{const label=make('label'),cb=make('input');cb.type='checkbox';cb.checked=st.done;cb.setAttribute('aria-label',st.title);cb.addEventListener('change',()=>editTask(r.task_id,{subtasks:a.subtasks.map((x,k)=>k===i?{...x,done:cb.checked}:x)}));label.append(cb,make('span','',st.title));sub.append(label);});card.append(sub);}
+  const actions=make('div','viro-todo-actions');actions.hidden=true;menu.addEventListener('toggle',()=>actions.hidden=!menu.open);
+  const handle=make('span','viro-todo-drag','↕ '+t('reorder'));handle.draggable=true;handle.title=t('reorder');handle.addEventListener('dragstart',ev=>{shiftDragged=r.task_id;ev.dataTransfer?.setData('text/plain',r.task_id);if(ev.dataTransfer)ev.dataTransfer.effectAllowed='move';});handle.addEventListener('dragend',()=>{shiftDragged=null;list.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));});
+  actions.append(button(t('edit'),()=>openForm(r.task_id)),button(t('duplicate'),()=>mutate(()=>newTask({...a,done:false,completedDate:'',subtasks:a.subtasks.map(x=>({...x,done:false})),nextId:a.repeat==='none'?null:id(),pinned:false,rank:Date.now()}))),button(t(a.pinned?'unpin':'pin'),()=>editTask(r.task_id,{pinned:!a.pinned})),button(t('tomorrow'),()=>editTask(r.task_id,{due:addDays(today(),1)})),button(t('moveUp'),()=>move(r.task_id,-1)),button(t('moveDown'),()=>move(r.task_id,1)),handle);
+  if(!a.done)actions.append(button(t('focus'),()=>{state.focusId=r.task_id;persist();renderFocusLink();closeDrawer();$('viroTodoFocusTask').scrollIntoView?.({behavior:'smooth',block:'center'});}));
+  actions.append(button(t('del'),()=>{if(confirm(t('deleteConfirm')))mutate(()=>{put(r.task_id,{},true);if(state.focusId===r.task_id)state.focusId=null;});},'danger'));
+  card.append(actions);card.addEventListener('dragover',ev=>{if(shiftDragged&&shiftDragged!==r.task_id){ev.preventDefault();card.classList.add('drag-over');}});card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));card.addEventListener('drop',ev=>{ev.preventDefault();card.classList.remove('drag-over');if(shiftDragged)move(shiftDragged,0,r.task_id);shiftDragged=null;});
+  return card;
+ }
+ function openForm(taskId=null){const r=taskId?state.rows[taskId]:null;if(taskId&&(!r||r.deleted))return;editing=taskId;editingVersion=r?.version||0;const a=r?.task||normalize({due:today(),rank:Date.now()});$('viroTodoFormTitle').textContent=t(taskId?'editTask':'newTask');$('viroTodoTitle').value=a.title;$('viroTodoSubject').value=a.subject;$('viroTodoDue').value=a.due;$('viroTodoPriority').value=a.priority;$('viroTodoMinutes').value=a.minutes||'';$('viroTodoRepeat').value=a.repeat;$('viroTodoNotes').value=a.notes;$('viroTodoSubtasks').value=a.subtasks.map(x=>x.title).join('\n');form.hidden=false;form.scrollIntoView?.({block:'nearest'});$('viroTodoTitle').focus();}
+ function closeForm(){editing=null;editingVersion=0;form.hidden=true;form.reset();}
+ function formSave(event){event.preventDefault();const title=$('viroTodoTitle').value.trim();if(!title)return;const existing=editing?state.rows[editing]:null;if(editing&&!existing){closeForm();return;}if(!editing&&visibleRows().length>=MAX_TASKS){alert(t('limit'));return;}const a=existing?.task||normalize({rank:Date.now()}),repeat=$('viroTodoRepeat').value;
+  const subtasks=$('viroTodoSubtasks').value.split(/\r?\n/).map(x=>x.trim().slice(0,100)).filter(Boolean).slice(0,12).map(title=>({title,done:!!a.subtasks.find(x=>x.title===title)?.done}));
+  const task={...a,title,subject:$('viroTodoSubject').value.trim(),due:$('viroTodoDue').value,priority:$('viroTodoPriority').value,minutes:$('viroTodoMinutes').value,repeat,notes:$('viroTodoNotes').value.trim(),subtasks,nextId:repeat==='none'?null:a.repeat===repeat&&a.nextId?a.nextId:id()};const taskId=editing||id();
+  mutate(()=>{const newer=existing&&existing.version>editingVersion&&!existing.dirty?existing:null;put(taskId,task);if(newer){state.rows[taskId].version=editingVersion;state.rows[taskId].conflict={remote:remoteRow(newer)};}});closeForm();if(filter==='completed'&&!task.done||filter==='overdue'&&(!task.due||task.due>=today())||filter==='upcoming'&&task.due<=today()||filter==='today'&&task.due&&task.due!==today()){filter='all';render();}
+ }
+ function clearTimer(){if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}}
+ function schedule(){if(!SYNC_ENABLED||!uid||!send||!openOnce||syncing||!dirtyRows().length||navigator.onLine===false)return;clearTimer();syncTimer=setTimeout(()=>{syncTimer=null;runSync(false,false);},Math.max(AUTO_DELAY,lastAttempt+(lastError?PULL_TTL:AUTO_GAP)-Date.now()));}
+ async function runSync(pull=false,manual=false){if(!SYNC_ENABLED||!uid||!send||syncing||navigator.onLine===false){refreshStatus();return;}
+  if(manual&&Date.now()-lastAttempt<10000){refreshStatus();return;}
+  const pending=dirtyRows().slice(0,100);if(!pull&&!pending.length)return;
+  if(!pull&&!manual&&Date.now()-lastAttempt<AUTO_GAP){schedule();return;}
+  clearTimer();syncing=true;lastError='';lastAttempt=Date.now();refreshStatus();
+  const token=generation,account=uid,call=send,changes=pending.map(r=>({task_id:r.task_id,op_id:r.op_id,base_version:r.version,deleted:r.deleted,task:r.deleted?{}:r.task})),sent=new Map(changes.map(c=>[c.task_id,c]));let ok=false;
+  try{
+   const response=await call(account,changes,pull);if(token!==generation||uid!==account)return;if(!Array.isArray(response))throw Error('Invalid sync response');
+   const returned=new Set();
+   response.forEach(row=>{if(!row?.task_id)return;const rid=row.task_id;returned.add(rid);const remote=remoteRow(row),local=state.rows[rid],attempt=sent.get(rid);
+    if(!local||!local.dirty){if(!local||remote.version>=local.version)state.rows[rid]=remote;return;}
+    if(remote.last_op===local.op_id){state.rows[rid]=remote;return;}
+    if(attempt&&remote.last_op===attempt.op_id){local.version=remote.version;local.last_op=remote.last_op;local.conflict=null;return;}
+    if(remote.version>local.version||attempt&&remote.version!==attempt.base_version){local.conflict={remote};}
+   });
+   sent.forEach((attempt,rid)=>{if(!returned.has(rid)){const local=state.rows[rid];if(local?.dirty&&local.op_id===attempt.op_id)local.conflict={remote:null};}});
+   if(pull)lastPull=Date.now();
+   persist();ok=true;
+  }catch(e){if(token===generation)lastError='sync';}
+  finally{if(token===generation){syncing=false;render();if(ok&&dirtyRows().length)schedule();}}
+ }
+ function resolveConflicts(keep){if(!keep&&!confirm(t('remoteConfirm')))return;mutate(()=>conflictRows().forEach(r=>{const remote=r.conflict.remote;if(keep){r.version=remote?.version||0;r.last_op=remote?.last_op||null;r.op_id=id();r.conflict=null;r.dirty=true;}else if(remote)state.rows[r.task_id]=remote;else delete state.rows[r.task_id];}));}
+ function openDrawer(){if(!overlay.hidden)return;previousFocus=document.activeElement;overlay.hidden=false;document.body.classList.add('viro-todo-open');trigger.setAttribute('aria-expanded','true');drawer.focus();openOnce=true;render();if(SYNC_ENABLED&&uid&&send&&(!lastPull||Date.now()-lastPull>PULL_TTL||lastError)&&(!lastError||Date.now()-lastAttempt>PULL_TTL)&&Date.now()-lastAttempt>=10000)runSync(true,false);else schedule();}
+ function closeDrawer(restore=true){if(overlay.hidden)return;overlay.hidden=true;document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','false');if(restore)previousFocus?.focus?.();schedule();}
+ function languageChanged(){document.querySelectorAll('[data-todo-text]').forEach(el=>{if(el.id==='viroTodoFormTitle'&&editing)el.textContent=t('editTask');else el.textContent=t(el.dataset.todoText);});document.querySelectorAll('[data-todo-placeholder]').forEach(el=>el.placeholder=t(el.dataset.todoPlaceholder));document.querySelectorAll('[data-todo-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.todoAria)));$('viroTodoTabs').setAttribute('aria-label',t('filter'));$('viroTodoProgress').setAttribute('aria-label',t('progress'));render();}
+ window.viroTodoSetAccount=(newId,sender)=>{const next=newId||null;send=sender;if(next===uid)return;generation++;clearTimer();uid=next;storageKey=keyFor(uid);state=read(storageKey);lastPull=0;lastAttempt=0;lastError='';syncing=false;storageError=false;filter='today';$('viroTodoSearch').value='';$('viroTodoPriorityFilter').value='';closeForm();openOnce=!overlay.hidden;render();if(openOnce&&uid&&SYNC_ENABLED)runSync(true,false);};
+ window.viroTodoLanguageChanged=languageChanged;window.viroTodoPageChanged=page=>{if(page!=='home')closeDrawer(false);};
+ trigger.addEventListener('click',openDrawer);$('viroTodoClose').addEventListener('click',()=>closeDrawer());
+ overlay.addEventListener('click',ev=>{if(ev.target===overlay)closeDrawer();});
+ document.addEventListener('keydown',ev=>{if(overlay.hidden)return;if(ev.key==='Escape'){ev.preventDefault();if(!form.hidden)closeForm();else closeDrawer();}else if(ev.key==='Tab'){const focusable=[...drawer.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(x=>x.getClientRects().length&&!x.closest('[hidden]'));if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(ev.shiftKey&&(document.activeElement===first||document.activeElement===drawer)){ev.preventDefault();last.focus();}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}}});
+ $('viroTodoTabs').querySelectorAll('[data-todo-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.todoFilter;render();}));$('viroTodoSearch').addEventListener('input',render);$('viroTodoPriorityFilter').addEventListener('change',render);
+ $('viroTodoAdd').addEventListener('click',()=>openForm());$('viroTodoCancel').addEventListener('click',closeForm);form.addEventListener('submit',formSave);
+ syncButton.addEventListener('click',()=>runSync(true,true));$('viroTodoKeepMine').addEventListener('click',()=>resolveConflicts(true));$('viroTodoUseRemote').addEventListener('click',()=>resolveConflicts(false));
+ $('viroTodoFocusClear').addEventListener('click',()=>{state.focusId=null;persist();renderFocusLink();});
+ window.addEventListener('online',()=>{if(openOnce&&dirtyRows().length)schedule();refreshStatus();});window.addEventListener('offline',refreshStatus);
+ window.addEventListener('storage',ev=>{if(ev.key!==storageKey)return;state=read(storageKey);render();});
+ languageChanged();
+})();
+</script>
 
 <script>
 (function(){
@@ -1418,6 +1653,7 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
   const valid=['home','community','leaderboard','rooms','profile'];
   if(!valid.includes(page))return;
   document.body.dataset.activePage=page;
+  window.viroTodoPageChanged?.(page);
   document.querySelectorAll('[data-nav-page]').forEach(el=>{
    const show=el.getAttribute('data-nav-page')===((page==='leaderboard')?'community':page)&&(el.id!=='subjectStatsPanel'||window.viroPersonalSubjectsEnabled===true);
    el.hidden=!show;
@@ -2537,6 +2773,7 @@ const reverse={};
  }
  function translateValue(value){return fromEnglish(toEnglish(value),current);}
  function translateNode(node){
+  if(node.nodeType===3&&node.parentElement?.closest('[data-viro-no-translate]')||node.nodeType===1&&node.closest('[data-viro-no-translate]'))return;
   if(node.nodeType===3){
    const shown=node.nodeValue||'';let state=originalTextNodes.get(node);if(!state||shown!==state.rendered){state={source:shown,rendered:shown};originalTextNodes.set(node,state);}
    const source=state.source;if(!source.trim()){state.rendered=shown;return;}const leading=(source.match(/^\s*/)||[''])[0],trailing=(source.match(/\s*$/)||[''])[0],core=source.slice(leading.length,source.length-trailing.length),next=leading+translateValue(core)+trailing;
@@ -2551,6 +2788,7 @@ const reverse={};
   current=['en','fr','ar'].includes(lang)?lang:'en';document.documentElement.lang=current;document.documentElement.dir=current==='ar'?'rtl':'ltr';
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   window.viroUpdateLanguagePicker?.();
+  window.viroTodoLanguageChanged?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
@@ -4215,6 +4453,7 @@ function handleAuthRedirect(event,session){
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
+ window.viroTodoSetAccount?.(newId,async(account,changes,pull)=>{if(currentUser?.id!==account)throw new Error('Account changed');const {data,error}=await supabase.rpc('viro_todo_sync',{p_account:account,p_changes:changes,p_pull:pull});if(error)throw error;return data;});
  $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButtonLabel').textContent=currentUser?'Log out':'Log in';$auth('authButton').setAttribute('aria-label',currentUser?'Log out':'Log in');$auth('authButton').title=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;$auth('announcementsButton').classList.remove('has-unread-announcement');$auth('announcementBanner').classList.remove('unread');}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId){if(!newId||authInitializingUid===newId)return;if(cloudReady){await retryProfileIfNeeded(nextUser,authGeneration);return;}}
  initializedAuth=true;
