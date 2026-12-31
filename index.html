@@ -1006,7 +1006,7 @@ body:not([data-active-page="home"]) #viroTodoTrigger,body:not([data-active-page=
 .viro-todo-tabs button[aria-pressed="true"]{background:var(--viro-theme-secondaryButtonFill,#52745a);color:var(--viro-theme-secondaryButtonText,#fff);border-color:var(--viro-theme-secondary,#789b83)}
 .viro-todo-tools{display:flex;gap:7px;align-items:center}
 .viro-todo-tools input{flex:1;min-width:0}
-.viro-todo-tools select{max-width:42%}
+.viro-todo-tools select{width:auto;min-width:124px;max-width:100%;margin-inline-start:auto}
 .viro-todo-drawer input:not([type="checkbox"]),.viro-todo-drawer textarea,.viro-todo-drawer select{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12px;min-height:36px}
 .viro-todo-drawer input::placeholder,.viro-todo-drawer textarea::placeholder{color:var(--muted)}
 .viro-todo-form{display:grid;gap:10px;border:1px solid var(--viro-theme-secondaryLine,#dce7d9);background:var(--viro-theme-subtle,#f6f5ef);border-radius:14px;padding:13px}
@@ -1501,7 +1501,7 @@ body.viro-todo-open{overflow:hidden}
   <div class="viro-todo-tabs" id="viroTodoTabs" aria-label="Task filters">
    <button type="button" data-todo-filter="today" aria-pressed="true" data-todo-text="today">Today</button><button type="button" data-todo-filter="upcoming" aria-pressed="false" data-todo-text="upcoming">Upcoming</button><button type="button" data-todo-filter="overdue" aria-pressed="false" data-todo-text="overdue">Overdue</button><button type="button" data-todo-filter="all" aria-pressed="false" data-todo-text="all">All</button><button type="button" data-todo-filter="completed" aria-pressed="false" data-todo-text="completed">Completed</button>
   </div>
-  <div class="viro-todo-tools"><input id="viroTodoSearch" type="search" maxlength="160" data-todo-placeholder="search" placeholder="Search tasks or subjects" data-todo-aria="search" aria-label="Search tasks or subjects"><select id="viroTodoPriorityFilter" data-todo-aria="priority" aria-label="Priority"><option value="" data-todo-text="allPriorities">All priorities</option><option value="high" data-todo-text="high">High</option><option value="medium" data-todo-text="medium">Medium</option><option value="low" data-todo-text="low">Low</option></select></div>
+  <div class="viro-todo-tools"><select id="viroTodoPriorityFilter" data-todo-aria="priority" aria-label="Priority"><option value="" data-todo-text="allPriorities">All priorities</option><option value="high" data-todo-text="high">High</option><option value="medium" data-todo-text="medium">Medium</option><option value="low" data-todo-text="low">Low</option></select></div>
   <form id="viroTodoForm" class="viro-todo-form" hidden>
    <h3 id="viroTodoFormTitle" data-todo-text="newTask">New task</h3>
    <label><span data-todo-text="taskName">Task name</span><input id="viroTodoTitle" required maxlength="160" autocomplete="off"></label>
@@ -1556,8 +1556,8 @@ body.viro-todo-open{overflow:hidden}
  function renderFocusLink(){const r=state.rows[state.focusId];const show=!!r&&!r.deleted&&!r.task.done&&!!r.task.title;$('viroTodoFocusTask').hidden=!show;$('viroTodoFocusName').textContent=show?r.task.title:'';}
  function renderBadge(){const rows=visibleRows(),d=today(),count=rows.filter(r=>!r.task.done&&(!r.task.due||r.task.due<=d)).length;const badge=$('viroTodoBadge');badge.hidden=count===0;badge.textContent=count>99?'99+':String(count);renderFocusLink();}
  function sortedRows(rows){return rows.slice().sort((a,b)=>Number(b.task.pinned)-Number(a.task.pinned)||Number(a.task.done)-Number(b.task.done)||a.task.rank-b.task.rank||a.task_id.localeCompare(b.task_id));}
- function filteredRows(){const d=today(),query=$('viroTodoSearch').value.trim().toLocaleLowerCase(),priority=$('viroTodoPriorityFilter').value;
-  const rows=visibleRows().filter(r=>{const a=r.task;if(priority&&a.priority!==priority)return false;if(query&&!`${a.title} ${a.subject} ${a.notes}`.toLocaleLowerCase().includes(query))return false;
+ function filteredRows(){const d=today(),priority=$('viroTodoPriorityFilter').value;
+  const rows=visibleRows().filter(r=>{const a=r.task;if(priority&&a.priority!==priority)return false;
    if(filter==='today')return !a.due||a.due===d;if(filter==='upcoming')return !a.done&&a.due>d;if(filter==='overdue')return !a.done&&!!a.due&&a.due<d;if(filter==='completed')return a.done;return true;});
   return filter==='completed'?rows.sort((a,b)=>(b.task.completedDate||'').localeCompare(a.task.completedDate||'')||a.task.rank-b.task.rank):sortedRows(rows);
  }
@@ -1632,12 +1632,12 @@ body.viro-todo-open{overflow:hidden}
  function openDrawer(){if(!overlay.hidden)return;previousFocus=document.activeElement;overlay.hidden=false;document.body.classList.add('viro-todo-open');trigger.setAttribute('aria-expanded','true');drawer.focus();openOnce=true;render();if(SYNC_ENABLED&&uid&&send&&(!lastPull||Date.now()-lastPull>PULL_TTL||lastError)&&(!lastError||Date.now()-lastAttempt>PULL_TTL)&&Date.now()-lastAttempt>=10000)runSync(true,false);else schedule();}
  function closeDrawer(restore=true){if(overlay.hidden)return;overlay.hidden=true;document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','false');if(restore)previousFocus?.focus?.();schedule();}
  function languageChanged(){document.querySelectorAll('[data-todo-text]').forEach(el=>{if(el.id==='viroTodoFormTitle'&&editing)el.textContent=t('editTask');else el.textContent=t(el.dataset.todoText);});document.querySelectorAll('[data-todo-placeholder]').forEach(el=>el.placeholder=t(el.dataset.todoPlaceholder));document.querySelectorAll('[data-todo-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.todoAria)));$('viroTodoTabs').setAttribute('aria-label',t('filter'));$('viroTodoProgress').setAttribute('aria-label',t('progress'));render();}
- window.viroTodoSetAccount=(newId,sender)=>{const next=newId||null;send=sender;if(next===uid)return;generation++;clearTimer();uid=next;storageKey=keyFor(uid);state=read(storageKey);lastPull=0;lastAttempt=0;lastError='';syncing=false;storageError=false;filter='today';$('viroTodoSearch').value='';$('viroTodoPriorityFilter').value='';closeForm();openOnce=!overlay.hidden;render();if(openOnce&&uid&&SYNC_ENABLED)runSync(true,false);};
+ window.viroTodoSetAccount=(newId,sender)=>{const next=newId||null;send=sender;if(next===uid)return;generation++;clearTimer();uid=next;storageKey=keyFor(uid);state=read(storageKey);lastPull=0;lastAttempt=0;lastError='';syncing=false;storageError=false;filter='today';$('viroTodoPriorityFilter').value='';closeForm();openOnce=!overlay.hidden;render();if(openOnce&&uid&&SYNC_ENABLED)runSync(true,false);};
  window.viroTodoLanguageChanged=languageChanged;window.viroTodoPageChanged=page=>{if(page!=='home')closeDrawer(false);};
  trigger.addEventListener('click',openDrawer);$('viroTodoClose').addEventListener('click',()=>closeDrawer());
  overlay.addEventListener('click',ev=>{if(ev.target===overlay)closeDrawer();});
  document.addEventListener('keydown',ev=>{if(overlay.hidden)return;if(ev.key==='Escape'){ev.preventDefault();if(!form.hidden)closeForm();else closeDrawer();}else if(ev.key==='Tab'){const focusable=[...drawer.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(x=>x.getClientRects().length&&!x.closest('[hidden]'));if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(ev.shiftKey&&(document.activeElement===first||document.activeElement===drawer)){ev.preventDefault();last.focus();}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}}});
- $('viroTodoTabs').querySelectorAll('[data-todo-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.todoFilter;render();}));$('viroTodoSearch').addEventListener('input',render);$('viroTodoPriorityFilter').addEventListener('change',render);
+ $('viroTodoTabs').querySelectorAll('[data-todo-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.todoFilter;render();}));$('viroTodoPriorityFilter').addEventListener('change',render);
  $('viroTodoAdd').addEventListener('click',()=>openForm());$('viroTodoCancel').addEventListener('click',closeForm);form.addEventListener('submit',formSave);
  syncButton.addEventListener('click',()=>runSync(true,true));$('viroTodoKeepMine').addEventListener('click',()=>resolveConflicts(true));$('viroTodoUseRemote').addEventListener('click',()=>resolveConflicts(false));
  $('viroTodoFocusClear').addEventListener('click',()=>{state.focusId=null;persist();renderFocusLink();});
