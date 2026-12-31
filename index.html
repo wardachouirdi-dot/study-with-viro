@@ -3616,10 +3616,11 @@ async function saveProfile(){
  try{
   if(profileRow?.user_id!==uid)await loadProfile(user,generation);
   if(currentUser?.id!==uid||generation!==authGeneration)return;
-  const {data,error}=await supabase.from('viro_profiles').update({username,show_on_leaderboard:visibility,allow_friend_requests:requests,updated_at:new Date().toISOString()}).eq('user_id',uid).select(PROFILE_FIELDS).single();
+  const changes={show_on_leaderboard:visibility,allow_friend_requests:requests,updated_at:new Date().toISOString()};if(username!==profileRow?.username)changes.username=username;
+  const {data,error}=await supabase.from('viro_profiles').update(changes).eq('user_id',uid).select(PROFILE_FIELDS).single();
   if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;
   profileRow=data;if(!data.username_review_pending)closeUsernameReview();$auth('profileUsername').value=data.username;$auth('privacyLeaderboard').checked=visibility;$auth('privacyRequests').checked=requests;
-  $auth('profileDisplayName').textContent=username;appendOwnerBadge($auth('profileDisplayName'),uid);renderProfileAvatar(profileRow.avatar_url,username);
+  $auth('profileDisplayName').textContent=data.username;appendOwnerBadge($auth('profileDisplayName'),uid);renderProfileAvatar(profileRow.avatar_url,data.username);
   profileMessage('Profile and privacy settings saved',true);invalidateCommunityReads('friends');leaderboardClientCache.clear();
   if(communityViewVisible('friendsView'))await loadFriends();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
  }catch(error){
