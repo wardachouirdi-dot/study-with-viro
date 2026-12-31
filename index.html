@@ -1112,6 +1112,25 @@ html[data-viro-theme]:not([data-viro-theme="original"]) .viro-todo-priority-grou
 body.streak-export-open{overflow:hidden}
 @media (max-width:600px){.streak-export-actions{margin-top:12px}.streak-export-btn{min-height:33px}.streak-export-dialog{padding:13px;max-height:calc(100dvh - 28px)}}
 
+
+/* One-time username review, consistent with the selected theme. */
+.viro-username-review{width:min(430px,calc(100% - 28px));max-height:calc(100dvh - 28px);box-sizing:border-box;overflow:auto;padding:24px;border-radius:24px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 55px var(--viro-theme-shadow-a33,#26342d33);font-family:inherit}
+.viro-username-review::backdrop{background:var(--viro-theme-shadow-a88,#26342d88)}
+.viro-username-review form{display:grid;gap:10px;margin:0}
+.viro-username-review h2{font-size:22px;line-height:1.25;margin:0}
+.viro-username-review p{font-size:14px;line-height:1.55;color:var(--viro-theme-muted,#687789);margin:0}
+.viro-username-review-current{display:grid;gap:5px;border:1px solid var(--line);border-radius:15px;background:var(--viro-theme-surfaceAlt,var(--paper));padding:14px 16px;margin:4px 0;overflow-wrap:anywhere}
+.viro-username-review-current span,.viro-username-review small{font-size:12px;color:var(--viro-theme-muted,#687789)}
+.viro-username-review-current strong{font-size:23px;letter-spacing:.01em;text-align:start;color:var(--ink)}
+.viro-username-review label{font-weight:650;font-size:13px}
+.viro-username-review input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-family:inherit;font-size:16px;padding:12px}
+.viro-username-review input:focus{outline:2px solid var(--viro-theme-accent,#789B83);outline-offset:1px}
+.viro-username-review-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+.viro-username-review-actions button{white-space:normal;min-height:44px}
+.viro-username-review-later{border:0;background:none;color:var(--viro-theme-muted,#687789);font:inherit;font-size:13px;padding:10px;cursor:pointer;justify-self:center}
+#viroUsernameReviewStatus{color:var(--viro-theme-danger,#b76b62);overflow-wrap:anywhere}
+@media(max-width:400px){.viro-username-review{padding:19px}.viro-username-review-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body data-active-page="home">
@@ -1450,6 +1469,19 @@ body.streak-export-open{overflow:hidden}
  window.viroCloseStreakExport=close;translate();
 })();
 </script>
+<dialog id="viroUsernameReview" class="viro-username-review" data-viro-no-translate aria-labelledby="viroUsernameReviewTitle">
+ <form id="viroUsernameReviewForm">
+  <h2 id="viroUsernameReviewTitle" data-username-review="title">Choose your username</h2>
+  <p data-username-review="description">We've shortened your automatic username. Keep it or choose your own.</p>
+  <div class="viro-username-review-current"><span data-username-review="assigned">Your assigned username</span><strong id="viroUsernameReviewAssigned" dir="ltr"></strong></div>
+  <label for="viroUsernameReviewInput" data-username-review="label">Choose another username</label>
+  <input type="text" id="viroUsernameReviewInput" placeholder="Your username" maxlength="20" minlength="3" autocomplete="nickname" autocapitalize="none" spellcheck="false" dir="ltr">
+  <small data-username-review="hint">3–20 letters, numbers or underscores.</small>
+  <p id="viroUsernameReviewStatus" role="status" aria-live="polite" hidden></p>
+  <div class="viro-username-review-actions"><button type="button" id="viroUsernameReviewKeep" class="secondary" data-username-review="keep">Keep this username</button><button type="submit" id="viroUsernameReviewSave" class="primary" data-username-review="save">Save username</button></div>
+  <button id="viroUsernameReviewLater" type="button" class="viro-username-review-later" data-username-review="later">Decide later</button>
+ </form>
+</dialog>
 <div class="toast" id="toast" aria-live="polite"></div>
  <div class="status" hidden style="display:none">
   <span class="pill" id="cooldown">Next regular draw: available now</span>
@@ -2939,6 +2971,7 @@ const reverse={};
   window.viroUpdateLanguagePicker?.();
   window.viroTodoLanguageChanged?.();
   window.viroStreakExportLanguageChanged?.();
+  window.viroUsernameReviewLanguageChanged?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
@@ -3242,7 +3275,56 @@ async function refreshRoomLiveFocus(){
   try{localStorage.setItem(liveKey,JSON.stringify({roomId:activeRoomId,roomSessionId:roomSession.room_session_id,startedAt,lastSeenAt:Date.now()}));}catch(e){}
  }
 }
-const PROFILE_FIELDS='user_id,username,avatar_url,show_on_leaderboard,allow_friend_requests,created_at,updated_at';
+const PROFILE_FIELDS='user_id,username,avatar_url,show_on_leaderboard,allow_friend_requests,created_at,updated_at,username_review_pending';
+
+// Username review is triggered by the existing profile fetch; no polling or subscription.
+const usernameReviewDialog=$auth('viroUsernameReview'),usernameReviewSeen=new Set();
+let usernameReviewBusy=false,usernameReviewStatusKey='';
+const usernameReviewStrings={
+ en:{title:'Choose your username',description:"We've shortened your automatic username. Keep it or choose your own.",assigned:'Your assigned username',label:'Choose another username',hint:'3–20 letters, numbers or underscores.',keep:'Keep this username',save:'Save username',later:'Decide later',invalid:'Use 3–20 letters, numbers or underscores.',taken:'This username is already taken. Choose another one.',saving:'Saving…',error:'Could not save your username. Please try again.',placeholder:'Your username'},
+ fr:{title:"Choisis ton nom d’utilisateur",description:"Nous avons raccourci ton nom d’utilisateur automatique. Garde-le ou choisis le tien.",assigned:"Ton nom d’utilisateur attribué",label:"Choisir un autre nom d’utilisateur",hint:"3 à 20 lettres, chiffres ou tirets bas.",keep:'Garder ce nom',save:'Enregistrer',later:'Décider plus tard',invalid:'Utilise 3 à 20 lettres, chiffres ou tirets bas.',taken:"Ce nom d’utilisateur est déjà utilisé.",saving:'Enregistrement…',error:"Impossible d’enregistrer ton nom. Réessaie.",placeholder:"Ton nom d’utilisateur"},
+ ar:{title:'اختر اسم المستخدم',description:'اختصرنا اسم المستخدم التلقائي الخاص بك. يمكنك الاحتفاظ به أو اختيار اسم آخر.',assigned:'اسم المستخدم المقترح لك',label:'اختر اسم مستخدم آخر',hint:'من 3 إلى 20 حرفاً لاتينياً أو رقماً أو شرطة سفلية.',keep:'الاحتفاظ بهذا الاسم',save:'حفظ الاسم',later:'الاختيار لاحقاً',invalid:'استخدم من 3 إلى 20 حرفاً لاتينياً أو رقماً أو شرطة سفلية.',taken:'اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.',saving:'جارٍ الحفظ…',error:'تعذر حفظ اسم المستخدم. حاول مجدداً.',placeholder:'اسم المستخدم'}
+};
+const usernameReviewT=key=>(usernameReviewStrings[document.documentElement.lang]||usernameReviewStrings.en)[key]||'';
+function usernameReviewStatus(key=''){usernameReviewStatusKey=key;const el=$auth('viroUsernameReviewStatus');el.hidden=!key;el.textContent=key?usernameReviewT(key):'';}
+function usernameReviewTranslate(){usernameReviewDialog.querySelectorAll('[data-username-review]').forEach(el=>{el.textContent=usernameReviewT(el.dataset.usernameReview);});$auth('viroUsernameReviewInput').placeholder=usernameReviewT('placeholder');usernameReviewStatus(usernameReviewStatusKey);}
+window.viroUsernameReviewLanguageChanged=usernameReviewTranslate;
+function closeUsernameReview(){if(usernameReviewDialog.open)usernameReviewDialog.close();usernameReviewStatus();}
+function maybeShowUsernameReview(row){
+ if(!row?.username_review_pending||row.user_id!==currentUser?.id||usernameReviewSeen.has(row.user_id))return;
+ usernameReviewSeen.add(row.user_id);
+ $auth('viroUsernameReviewAssigned').textContent=row.username;$auth('viroUsernameReviewInput').value='';
+ usernameReviewTranslate();usernameReviewStatus();if(!usernameReviewDialog.open)usernameReviewDialog.showModal();
+ $auth('viroUsernameReviewKeep').focus();
+}
+function usernameReviewAccountChanged(oldId){if(oldId)usernameReviewSeen.delete(oldId);closeUsernameReview();}
+function usernameReviewDisable(busy){usernameReviewBusy=busy;for(const id of ['viroUsernameReviewKeep','viroUsernameReviewSave','viroUsernameReviewLater','viroUsernameReviewInput'])$auth(id).disabled=busy;}
+async function finishUsernameReview(keep){
+ if(usernameReviewBusy)return;
+ const uid=currentUser?.id,generation=authGeneration,row=profileRow;
+ if(!uid||row?.user_id!==uid||!row.username_review_pending){closeUsernameReview();return;}
+ const username=keep?row.username:$auth('viroUsernameReviewInput').value.trim();
+ if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){usernameReviewStatus('invalid');$auth('viroUsernameReviewInput').focus();return;}
+ usernameReviewDisable(true);usernameReviewStatus('saving');
+ try{
+  const changes={username_review_pending:false,updated_at:new Date().toISOString()};
+  if(!keep&&username!==row.username)changes.username=username;
+  const {data,error}=await supabase.from('viro_profiles').update(changes).eq('user_id',uid).eq('username_review_pending',true).eq('username',row.username).select(PROFILE_FIELDS).maybeSingle();
+  if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;
+  if(!data){const latest=await loadProfile(currentUser,generation);if(currentUser?.id!==uid||generation!==authGeneration)return;if(latest?.username_review_pending){$auth('viroUsernameReviewAssigned').textContent=latest.username;usernameReviewStatus('error');return;}closeUsernameReview();return;}
+  profileRow=data;$auth('profileUsername').value=data.username;
+  $auth('profileDisplayName').textContent=data.username;appendOwnerBadge($auth('profileDisplayName'),uid);renderProfileAvatar(data.avatar_url,data.username);
+  if(data.username!==row.username){invalidateCommunityReads('friends');leaderboardClientCache.clear();if(communityViewVisible('friendsView'))loadFriends().catch(()=>{});if(communityViewVisible('leaderboardView'))loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay()).catch(()=>{});}
+  closeUsernameReview();
+ }catch(error){if(currentUser?.id===uid&&generation===authGeneration)usernameReviewStatus(error?.code==='23505'?'taken':'error');}
+ finally{usernameReviewDisable(false);}
+}
+$auth('viroUsernameReviewForm').addEventListener('submit',e=>{e.preventDefault();finishUsernameReview(false);});
+$auth('viroUsernameReviewKeep').addEventListener('click',()=>finishUsernameReview(true));
+$auth('viroUsernameReviewLater').addEventListener('click',()=>{if(!usernameReviewBusy)closeUsernameReview();});
+usernameReviewDialog.addEventListener('cancel',e=>{e.preventDefault();if(!usernameReviewBusy)closeUsernameReview();});
+usernameReviewTranslate();
+
 function loadProfile(user,generation=authGeneration){
  const uid=user?.id;if(!uid||currentUser?.id!==uid||generation!==authGeneration)return Promise.resolve(null);
  if(profileLoadInFlight?.uid===uid&&profileLoadInFlight.generation===generation)return profileLoadInFlight.promise;
@@ -3254,12 +3336,13 @@ function loadProfile(user,generation=authGeneration){
   let row=data;
   if(!row){
    const prefix=(user.email||'student').split('@')[0].replace(/[^a-zA-Z0-9_]/g,'').slice(0,14)||'student';
-   const candidates=[(prefix+'_'+uid.slice(0,4)).slice(0,20),'student_'+uid.replace(/-/g,'').slice(0,12)];
+   const original=(prefix+'_'+uid.slice(0,4)).slice(0,20);
+   const candidates=[...new Set([...Array.from({length:original.length-4},(_,i)=>original.slice(0,5+i)),'student_'+uid.replace(/-/g,'').slice(0,12)])];
    for(const username of candidates){
     if(!stillCurrent())return null;
-    const result=await supabase.from('viro_profiles').upsert({user_id:uid,username},{onConflict:'user_id',ignoreDuplicates:true}).select(PROFILE_FIELDS).maybeSingle();
+    const result=await supabase.from('viro_profiles').upsert({user_id:uid,username,username_review_pending:true},{onConflict:'user_id',ignoreDuplicates:true}).select(PROFILE_FIELDS).maybeSingle();
     if(!stillCurrent())return null;
-    if(result.error&&result.error.code!=='23505')throw result.error;
+    if(result.error){if(result.error.code==='23505')continue;throw result.error;}
     if(result.data){row=result.data;break;}
     // Another tab may have just created the user row. Never overwrite that row.
     const existing=await read();if(existing.error)throw existing.error;if(!stillCurrent())return null;
@@ -3276,7 +3359,7 @@ function loadProfile(user,generation=authGeneration){
   $auth('profileEmail').textContent=user.email||'';
   $auth('profileJoined').textContent=user.created_at?new Date(user.created_at).toLocaleDateString():new Date(row.created_at).toLocaleDateString();
   $auth('guestImportBox').hidden=!window.viroHasGuestProgress();
-  renderProfileAvatar(row.avatar_url,row.username);renderProfileStats();profileMessage('Profile loaded',true);
+  renderProfileAvatar(row.avatar_url,row.username);renderProfileStats();profileMessage('Profile loaded',true);maybeShowUsernameReview(row);
   return row;
  })().finally(()=>{if(profileLoadInFlight===request)profileLoadInFlight=null;});
  profileLoadInFlight=request;return request.promise;
@@ -3535,7 +3618,7 @@ async function saveProfile(){
   if(currentUser?.id!==uid||generation!==authGeneration)return;
   const {data,error}=await supabase.from('viro_profiles').update({username,show_on_leaderboard:visibility,allow_friend_requests:requests,updated_at:new Date().toISOString()}).eq('user_id',uid).select(PROFILE_FIELDS).single();
   if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;
-  profileRow=data;$auth('profileUsername').value=username;$auth('privacyLeaderboard').checked=visibility;$auth('privacyRequests').checked=requests;
+  profileRow=data;if(!data.username_review_pending)closeUsernameReview();$auth('profileUsername').value=data.username;$auth('privacyLeaderboard').checked=visibility;$auth('privacyRequests').checked=requests;
   $auth('profileDisplayName').textContent=username;appendOwnerBadge($auth('profileDisplayName'),uid);renderProfileAvatar(profileRow.avatar_url,username);
   profileMessage('Profile and privacy settings saved',true);invalidateCommunityReads('friends');leaderboardClientCache.clear();
   if(communityViewVisible('friendsView'))await loadFriends();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
@@ -3588,7 +3671,7 @@ async function uploadAvatar(){
   const path=`${currentUser.id}/avatar.jpg`;
   const {error:uploadError}=await supabase.storage.from('viro-avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'2592000'});if(uploadError)throw uploadError;
   const {data:publicData}=supabase.storage.from('viro-avatars').getPublicUrl(path);const avatarUrl=publicData.publicUrl+'?v='+Date.now();
-  const {data,error}=await supabase.from('viro_profiles').upsert({user_id:currentUser.id,username:profileRow?.username||'student',avatar_url:avatarUrl,show_on_leaderboard:profileRow?.show_on_leaderboard!==false,allow_friend_requests:profileRow?.allow_friend_requests!==false,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single();if(error)throw error;
+  const {data,error}=await supabase.from('viro_profiles').update({avatar_url:avatarUrl,updated_at:new Date().toISOString()}).eq('user_id',currentUser.id).select(PROFILE_FIELDS).single();if(error)throw error;
   profileRow=data;leaderboardClientCache.clear();invalidateCommunityReads('friends');const cacheUrl=publicAvatarUrl(avatarUrl);if(cacheUrl)await storeAvatarBlob(cacheUrl,blob);renderProfileAvatar(avatarUrl,profileRow.username);profileMessage('Profile picture updated',true);$auth('profileAvatarFile').value='';closeAvatarCrop();
  }catch(e){profileMessage('Upload failed: '+e.message);}
  finally{button.disabled=false;button.textContent='Apply & upload';}
@@ -4608,7 +4691,7 @@ async function renderAuth(user){
  $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButtonLabel').textContent=currentUser?'Log out':'Log in';$auth('authButton').setAttribute('aria-label',currentUser?'Log out':'Log in');$auth('authButton').title=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;$auth('announcementsButton').classList.remove('has-unread-announcement');$auth('announcementBanner').classList.remove('unread');}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId){if(!newId||authInitializingUid===newId)return;if(cloudReady){await retryProfileIfNeeded(nextUser,authGeneration);return;}}
  initializedAuth=true;
- const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){profileRow=null;profileRetryAt=0;}
+ const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){usernameReviewAccountChanged(oldId);profileRow=null;profileRetryAt=0;}
  if(oldId!==newId){if(oldId)try{sessionStorage.removeItem('viro-friend-cache-v1-'+oldId);}catch(e){}directHistory=null;announcementReadMap.clear();reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId);
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
