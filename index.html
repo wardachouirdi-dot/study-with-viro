@@ -1090,6 +1090,28 @@ html[data-viro-theme]:not([data-viro-theme="original"]) .viro-todo-priority-grou
 .viro-todo-completed-group .viro-todo-task{color:var(--ink);border-radius:10px}
 .viro-todo-completed-group .viro-todo-date{font-size:10px;color:inherit}
 .viro-todo-completed-group .viro-todo-empty{color:inherit;border:0;padding:10px}
+
+/* Monthly streak export: local image generation and preview. */
+.streak-export-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin-top:13px}
+.streak-export-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--viro-theme-secondarySoft,#eaf1e9);color:var(--viro-theme-secondaryText,#52745a);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.streak-export-btn:hover{background:var(--viro-theme-secondaryTint,#dce9d9)}
+.streak-export-btn:focus-visible,.streak-export-dialog button:focus-visible{outline:2px solid var(--viro-theme-accent,#f47735);outline-offset:2px}
+.streak-export-modal[hidden],.streak-export-dialog [hidden]{display:none!important}
+.streak-export-modal{position:fixed;inset:0;z-index:11500;display:flex;align-items:center;justify-content:center;padding:14px;background:var(--viro-theme-shadow-a88,#26342d88);box-sizing:border-box}
+.streak-export-dialog{width:min(460px,100%);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);padding:16px;display:grid;gap:12px;box-shadow:0 14px 40px var(--viro-theme-shadow-a33,#26342d33)}
+.streak-export-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.streak-export-head h2{font-size:16px;line-height:1.3;margin:0}
+.streak-export-head button{font:inherit;font-size:22px;line-height:1;border:1px solid var(--line);border-radius:10px;background:var(--viro-theme-subtle,#f4f3ef);color:var(--ink);width:33px;height:33px;cursor:pointer;flex:none}
+.streak-export-image-box{min-height:50px;display:grid;place-items:center;overflow:hidden}
+.streak-export-image-box img{display:block;width:auto;max-width:100%;max-height:min(60dvh,600px);height:auto;object-fit:contain;border-radius:10px;background:var(--bg)}
+#streakExportStatus{margin:0;color:var(--muted);font-size:11px;line-height:1.4;text-align:center;min-height:1em}
+.streak-export-dialog-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.streak-export-dialog-actions button{border:1px solid var(--line);border-radius:11px;padding:11px 8px;background:var(--viro-theme-secondaryButtonFill,#52745a);color:var(--viro-theme-secondaryButtonText,#fff);font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+.streak-export-dialog-actions button:nth-child(2){background:var(--viro-theme-buttonFill,#ad5f32);color:var(--viro-theme-buttonText,#fff)}
+.streak-export-dialog-actions button:disabled{opacity:.5;cursor:default}
+body.streak-export-open{overflow:hidden}
+@media (max-width:600px){.streak-export-actions{margin-top:12px}.streak-export-btn{min-height:33px}.streak-export-dialog{padding:13px;max-height:calc(100dvh - 28px)}}
+
 </style>
 </head>
 <body data-active-page="home">
@@ -1353,11 +1375,82 @@ html[data-viro-theme]:not([data-viro-theme="original"]) .viro-todo-priority-grou
    <div class="streak-calendar-summary"><div><strong id="streakMonthDays">0</strong><span>days completed</span></div><div><strong id="streakMonthHours">0h</strong><span>focus time</span></div><div><strong id="streakMonthBest">0</strong><span>best run this month</span></div></div>
    <div class="streak-calendar-grid" id="streakCalendarGrid"></div>
    <div class="streak-calendar-legend"><span><i class="legend-fire">🔥</i> 60+ min</span><span><i class="legend-missed">×</i> Missed day</span><span><i class="legend-pending">•</i> Today / upcoming</span></div>
+<div class="streak-export-actions" data-viro-no-translate>
+ <button type="button" id="streakExportSave" class="streak-export-btn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-streak-export-text="save">Save</span></button>
+ <button type="button" id="streakExportShare" class="streak-export-btn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg><span data-streak-export-text="share">Share</span></button>
+</div>
   </div>
    <div class="stats-footnote">Streaks use actual focus time. Overlapping Personal Focus and opted-in Room Focus are counted once; paused time is excluded.</div><div class="sync-status" id="syncStatus">Local data · sign in to sync across devices</div>
   </section>
  </section>
- <div class="toast" id="toast" aria-live="polite"></div>
+ <div id="streakExportModal" class="streak-export-modal" data-viro-no-translate hidden>
+ <section class="streak-export-dialog" role="dialog" aria-modal="true" aria-labelledby="streakExportHeading" tabindex="-1">
+  <div class="streak-export-head"><h2 id="streakExportHeading" data-streak-export-text="preview">Monthly streak image</h2><button id="streakExportClose" type="button" data-streak-export-aria="close" aria-label="Close">×</button></div>
+  <div class="streak-export-image-box"><img id="streakExportImage" alt="Monthly streak" data-streak-export-aria="preview" hidden></div>
+  <p id="streakExportStatus" role="status" aria-live="polite"></p>
+  <div class="streak-export-dialog-actions"><button type="button" id="streakExportDownload" data-streak-export-text="saveImage" disabled>Save image</button><button type="button" id="streakExportNativeShare" data-streak-export-text="shareImage" disabled>Share image</button></div>
+ </section>
+</div>
+<script>
+(function streakExportApp(){
+ const $=id=>document.getElementById(id),modal=$('streakExportModal'),image=$('streakExportImage'),save=$('streakExportDownload'),share=$('streakExportNativeShare'),status=$('streakExportStatus');
+ if(!modal||!image||!save||!share)return;
+ const strings={
+  save:['Save','Enregistrer','حفظ'],share:['Share','Partager','مشاركة'],preview:['Monthly streak image','Image du streak mensuel','صورة سلسلة الاستمرارية الشهرية'],close:['Close','Fermer','إغلاق'],saveImage:['Save image','Enregistrer l’image','حفظ الصورة'],shareImage:['Share image','Partager l’image','مشاركة الصورة'],loading:['Preparing your image…','Préparation de votre image…','جاري إعداد الصورة…'],notReady:['The calendar is not ready yet. Try again.','Le calendrier n’est pas encore prêt. Réessayez.','التقويم غير جاهز بعد. حاول مرة أخرى.'],error:['Could not create the image. Please try again.','Impossible de créer l’image. Réessayez.','تعذر إنشاء الصورة. حاول مرة أخرى.'],download:['Image ready to download.','Image prête à télécharger.','الصورة جاهزة للتحميل.'],fallback:['Sharing files is not supported here. Download the image and share it from your device.','Le partage de fichiers est indisponible. Téléchargez l’image puis partagez-la.','مشاركة الملفات غير مدعومة هنا. حمّل الصورة وشاركها من جهازك.'],shareError:['Could not open the share menu. You can save the image instead.','Impossible d’ouvrir le menu de partage. Vous pouvez enregistrer l’image.','تعذر فتح قائمة المشاركة. يمكنك حفظ الصورة بدلاً من ذلك.']
+ };
+ const t=k=>(strings[k]||[k,k,k])[document.documentElement.lang==='fr'?1:document.documentElement.lang==='ar'?2:0];
+ let blob=null,url=null,filename='study-with-viro-monthly-streak.png',generation=0,previousFocus=null,mode='save';
+ function translate(){document.querySelectorAll('[data-streak-export-text]').forEach(el=>el.textContent=t(el.dataset.streakExportText));document.querySelectorAll('[data-streak-export-aria]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.streakExportAria));if(el.tagName==='IMG')el.alt=t(el.dataset.streakExportAria);});}
+ window.viroStreakExportLanguageChanged=translate;
+ function snap(){
+  const root=$('streakCalendar'),grid=$('streakCalendarGrid');if(!root||!grid)return null;
+  const cells=[...grid.querySelectorAll('.streak-day-cell')].map(el=>({day:el.querySelector('.streak-day-number')?.textContent.trim()||'',state:['empty','completed','missed','today','future'].find(c=>el.classList.contains(c))||'future'}));
+  if(!cells.some(c=>c.day))return null;
+  const styles=getComputedStyle(document.documentElement),v=(name,fallback)=>styles.getPropertyValue('--viro-theme-'+name).trim()||fallback;
+  const p={canvas:v('canvas','#FFF8F1'),paper:v('paper','#FFFEFA'),ink:v('ink','#343A36'),muted:v('muted','#687269'),accent:v('accent','#F47735'),accentText:v('accentText','#A7673B'),secondary:v('secondary','#789B83'),secondaryText:v('secondaryText','#55785E'),completed:v('accentTint','#FFE7CF'),completedLine:v('accentLine','#EBC7A6'),missed:v('subtle','#F1ECE7'),future:v('subtle','#F1ECE7'),line:v('border','#E5DED3'),danger:v('dangerText','#AA7167')};
+  const stats=[...root.querySelectorAll('.streak-calendar-summary>div')].map(el=>({value:el.querySelector('strong')?.textContent.trim()||'0',label:el.querySelector('span')?.textContent.trim()||''}));
+  const labels=[...root.querySelectorAll('.streak-calendar-legend span')].map(el=>{const mark=el.querySelector('i')?.textContent||'';return el.textContent.replace(mark,'').trim();});
+  const month=$('streakMonthLabel')?.textContent.trim()||'';
+  let suffix='month';try{if(typeof streakCalendarMonth!=='undefined'&&streakCalendarMonth)suffix=streakCalendarMonth.getFullYear()+'-'+String(streakCalendarMonth.getMonth()+1).padStart(2,'0');}catch(e){}
+  return {p,cells,stats,labels,month,kicker:root.querySelector('.streak-calendar-kicker')?.textContent.trim()||'MONTHLY STREAK',weekdays:[...grid.querySelectorAll('.streak-weekday')].map(el=>el.textContent.trim()),rtl:document.documentElement.dir==='rtl',filename:'study-with-viro-streak-'+suffix+'.png'};
+ }
+ const fontFamily='-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';
+ function rounded(ctx,x,y,w,h,r,fill,stroke=null,lineWidth=2){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}}
+ function fit(ctx,str,x,y,maxWidth,size,color,weight=600,min=18){str=String(str||'');let n=size;ctx.font=weight+' '+n+'px '+fontFamily;while(n>min&&ctx.measureText(str).width>maxWidth){n-=1;ctx.font=weight+' '+n+'px '+fontFamily;}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y,maxWidth);}
+ function wrapped(ctx,str,x,y,limit,size,color,weight=600){const words=String(str||'').split(/\s+/).filter(Boolean);ctx.font=weight+' '+size+'px '+fontFamily;const lines=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>limit){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);if(lines.length>2){fit(ctx,str,x,y,limit,size,color,weight,16);return;}const gap=size*1.18;lines.forEach((line,i)=>fit(ctx,line,x,y+(i-(lines.length-1)/2)*gap,limit,size,color,weight,18));}
+ function fire(ctx,x,y,size){ctx.save();ctx.translate(x-size/2,y-size/2);ctx.scale(size/40,size/40);ctx.beginPath();ctx.moveTo(20,1);ctx.bezierCurveTo(25,9,22,14,30,12);ctx.bezierCurveTo(29,19,38,22,36,30);ctx.bezierCurveTo(34,37,27,40,20,40);ctx.bezierCurveTo(10,40,3,34,3,25);ctx.bezierCurveTo(3,18,8,13,13,8);ctx.bezierCurveTo(12,15,16,16,17,11);ctx.bezierCurveTo(18,7,19,4,20,1);ctx.closePath();ctx.fillStyle='#F47735';ctx.fill();ctx.beginPath();ctx.moveTo(21,19);ctx.bezierCurveTo(23,24,28,28,27,34);ctx.bezierCurveTo(24,39,16,39,14,33);ctx.bezierCurveTo(12,28,18,24,21,19);ctx.closePath();ctx.fillStyle='#FFD17A';ctx.fill();ctx.restore();}
+ function mark(ctx,state,x,y,size,p){if(state==='completed')fire(ctx,x,y,size);else if(state==='missed')fit(ctx,'×',x,y,size*1.5,size+4,p.danger,800,18);else if(state==='today'||state==='future')fit(ctx,'•',x,y,size,size,p.muted,700,18);}
+ function renderCanvas(snapshot){
+  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');
+  const {p,cells,stats,labels,month,kicker,weekdays,rtl}=snapshot;ctx.direction=rtl?'rtl':'ltr';
+  ctx.fillStyle=p.canvas;ctx.fillRect(0,0,1080,1920);rounded(ctx,40,78,1000,1764,38,p.paper,p.line,2);
+  fit(ctx,'Study with Viro',540,165,900,45,p.secondaryText,750);
+  fit(ctx,kicker,540,258,900,34,p.accentText,800);
+  fit(ctx,month,540,326,920,70,p.ink,800,34);
+  const left=76,width=928,metricGap=14,metricWidth=(width-2*metricGap)/3;
+  stats.slice(0,3).forEach((m,i)=>{const j=rtl?2-i:i,x=left+j*(metricWidth+metricGap);rounded(ctx,x,416,metricWidth,166,24,p.paper,p.line,2);fit(ctx,m.value,x+metricWidth/2,469,metricWidth-24,58,p.ink,800,26);wrapped(ctx,m.label,x+metricWidth/2,535,metricWidth-24,31,p.ink,650);});
+  const gap=12,cellW=(width-gap*6)/7,weeks=Math.ceil(cells.length/7),cellH=Math.min(155,(840-gap*(weeks-1))/weeks),actualH=weeks*cellH+(weeks-1)*gap,gridY=690+(840-actualH)/2;
+  weekdays.slice(0,7).forEach((label,i)=>{const col=rtl?6-i:i;fit(ctx,label,left+col*(cellW+gap)+cellW/2,gridY-42,cellW-4,30,p.ink,750,18);});
+  cells.forEach((cell,i)=>{if(!cell.day||cell.state==='empty')return;const col=rtl?6-i%7:i%7,row=Math.floor(i/7),x=left+col*(cellW+gap),y=gridY+row*(cellH+gap),complete=cell.state==='completed',today=cell.state==='today',bg=complete?p.completed:cell.state==='missed'?p.missed:p.future,edge=today?p.accent:complete?p.completedLine:p.line;rounded(ctx,x,y,cellW,cellH,22,bg,edge,today?5:2);fit(ctx,cell.day,x+cellW/2,y+cellH*.35,cellW-12,54,p.ink,800,28);if(cell.state!=='future')mark(ctx,cell.state,x+cellW/2,y+cellH*.74,33,p);});
+  const legendWidth=width/3,states=['completed','missed','future'],fallback=['60+ min','Missed day','Today / upcoming'];
+  states.forEach((state,i)=>{const j=rtl?2-i:i,cx=left+(j+.5)*legendWidth;mark(ctx,state,cx,1611,32,p);wrapped(ctx,labels[i]||fallback[i],cx,1664,legendWidth-16,30,p.ink,650);});
+  return canvas;
+ }
+ function clearImage(){if(url){URL.revokeObjectURL(url);url=null;}blob=null;image.removeAttribute('src');image.hidden=true;save.disabled=true;share.disabled=true;}
+ function close(){if(modal.hidden)return;generation++;modal.hidden=true;document.body.classList.remove('streak-export-open');clearImage();previousFocus?.focus?.();}
+ async function open(kind){
+  previousFocus=document.activeElement;mode=kind;const token=++generation;clearImage();modal.hidden=false;document.body.classList.add('streak-export-open');status.textContent=t('loading');$('streakExportClose').focus();
+  try{const snapshot=snap();if(!snapshot){status.textContent=t('notReady');return;}const canvas=renderCanvas(snapshot);const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(token!==generation||modal.hidden)return;if(!png)throw Error('no image');filename=snapshot.filename;blob=png;url=URL.createObjectURL(png);image.src=url;image.hidden=false;save.disabled=false;share.disabled=false;status.textContent='';(mode==='share'?share:save).focus();}
+  catch(e){if(token===generation)status.textContent=t('error');}
+ }
+ function download(message){if(!blob||!url)return;const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();status.textContent=message||t('download');}
+ async function nativeShare(){if(!blob)return;try{if(typeof File==='undefined'){download(t('fallback'));return;}const file=new File([blob],filename,{type:'image/png'});const data={files:[file],title:'Study with Viro'};if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){await navigator.share(data);return;}download(t('fallback'));}catch(error){if(error?.name!=='AbortError')status.textContent=t('shareError');}}
+ $('streakExportSave').addEventListener('click',()=>open('save'));$('streakExportShare').addEventListener('click',()=>open('share'));$('streakExportClose').addEventListener('click',close);save.addEventListener('click',()=>download());share.addEventListener('click',nativeShare);modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ document.addEventListener('keydown',event=>{if(modal.hidden)return;if(event.key==='Escape'){event.preventDefault();close();}else if(event.key==='Tab'){const focusable=[...modal.querySelectorAll('button:not(:disabled)')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+ window.viroCloseStreakExport=close;translate();
+})();
+</script>
+<div class="toast" id="toast" aria-live="polite"></div>
  <div class="status" hidden style="display:none">
   <span class="pill" id="cooldown">Next regular draw: available now</span>
  </div>
@@ -1709,6 +1802,7 @@ html[data-viro-theme]:not([data-viro-theme="original"]) .viro-todo-priority-grou
   if(!valid.includes(page))return;
   document.body.dataset.activePage=page;
   window.viroTodoPageChanged?.(page);
+  if(page!=='home')window.viroCloseStreakExport?.();
   document.querySelectorAll('[data-nav-page]').forEach(el=>{
    const show=el.getAttribute('data-nav-page')===((page==='leaderboard')?'community':page)&&(el.id!=='subjectStatsPanel'||window.viroPersonalSubjectsEnabled===true);
    el.hidden=!show;
@@ -2844,6 +2938,7 @@ const reverse={};
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   window.viroUpdateLanguagePicker?.();
   window.viroTodoLanguageChanged?.();
+  window.viroStreakExportLanguageChanged?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
