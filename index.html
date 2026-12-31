@@ -2014,7 +2014,7 @@ window.viroApplyCloudData=p=>{if(!p)return;
  data.sessionHistory=[...m.values()].sort((a,b)=>a.startedAt-b.startedAt);
  if(Array.isArray(p.cardDraws)){data.cardHistory=p.cardDraws.filter(x=>x&&x.drawId).slice().sort((a,b)=>a.drawnAt-b.drawnAt);}
  save();renderTakenCards();renderProgress();renderFocus();};
-window.viroSetCloudStatus=t=>{if($('syncStatus'))$('syncStatus').textContent=t;};
+window.viroSetCloudStatus=t=>{const el=$('syncStatus');if(el){el.textContent=t||'';el.hidden=!t;}};
 window.viroGetCloudData=()=>({sessionHistory:data.sessionHistory||[],cardHistory:data.cardHistory||[]});
 window.viroGetActiveFocusSession=()=>data.focusSession&&['running','paused'].includes(data.focusSession.status)?data.focusSession:null;
 window.viroSetRoomLiveFocusSegments=segments=>{window.viroRoomLiveSegments=Array.isArray(segments)?segments:[];renderProgress();renderFocus();window.dispatchEvent(new CustomEvent('viro:room-live-focus-change'));};
@@ -3482,7 +3482,7 @@ async function flushFocusOutbox(uid=currentUser?.id){
    window.viroAckFocusSessionSync?.(x.sessionId);
   }
   const remaining=(window.viroGetPendingFocusSessions?.()||[]).length;
-  window.viroSetCloudStatus(remaining?(failed?'Connected · '+remaining+' focus session(s) pending validation or retry':'Connected · '+remaining+' focus session(s) waiting to sync'):'Synced with Supabase · all completed focus sessions saved');
+  window.viroSetCloudStatus(remaining?(failed?'Connected · '+remaining+' focus session(s) pending validation or retry':'Connected · '+remaining+' focus session(s) waiting to sync'):'');
  }).catch(e=>{console.error('Focus outbox sync failed:',e);window.viroSetCloudStatus('Focus sessions saved on this device · sync will retry when connection returns');});
  return cloudQueue;
 }
