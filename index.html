@@ -954,6 +954,23 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
 .announcement-card.unread .announcement-type,.announcement-banner.unread .announcement-banner-type,#announcementPopup:not([hidden]) .announcement-type{background:var(--viro-announcement-alert-action)!important;color:var(--viro-announcement-alert-action-text)!important}
 .announcement-card.unread .announcement-card-actions button,#announcementPopup #announcementPopupRead{background:var(--viro-announcement-alert-action)!important;color:var(--viro-announcement-alert-action-text)!important;border-color:var(--viro-announcement-alert-action)!important}
 .announcement-card.unread .announcement-card-actions a,#announcementPopup #announcementPopupDismiss{background:transparent!important;color:var(--viro-announcement-alert-ink)!important;border:1px solid var(--viro-announcement-alert-action)!important}
+
+/* Custom language popover; native select remains the single language state/event source. */
+.viro-header .viro-language-fallback{display:flex;align-items:center;gap:3px}
+.viro-header .viro-language-trigger{display:flex;align-items:center;justify-content:center;gap:3px;min-height:39px;padding:5px 2px;border:0;border-radius:16px;background:transparent;color:inherit;box-shadow:none;font:inherit;font-weight:850;font-size:11px;cursor:pointer}
+.viro-header .viro-language-trigger:hover,.viro-header .viro-language-trigger[aria-expanded="true"]{background:var(--viro-theme-secondarySoft,#eff3ed);color:var(--viro-theme-secondaryText,#647e69)}
+.viro-header .viro-language-trigger:focus-visible,.viro-language-choice:focus-visible{outline:2px solid var(--viro-theme-accent,#d69b6b);outline-offset:2px}
+.viro-language-panel{position:absolute;top:calc(100% + 11px);left:50%;transform:translateX(-50%);width:min(238px,calc(100vw - 30px));max-height:calc(100dvh - 160px);overflow:auto;z-index:161;box-sizing:border-box;padding:8px;display:grid;gap:4px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 36px var(--viro-theme-shadow-a2b,#26342d2b);text-align:start}
+.viro-language-panel:not([hidden]){animation:viroThemeDrop .19s ease-out}
+.viro-language-choice{display:grid;grid-template-columns:35px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;padding:8px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);text-align:start;box-shadow:none;cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.viro-language-choice:hover{background:var(--viro-theme-accentSoft,#fff1e4)}
+.viro-language-choice[aria-pressed="true"]{background:var(--viro-theme-secondaryTint,#e5eee4);border-color:var(--viro-theme-secondary,#789b83)}
+.viro-language-chip{display:grid;place-items:center;height:28px;border-radius:8px;background:var(--viro-theme-subtle,#f4f3ef);color:var(--viro-theme-muted,#78847d);font-size:10px;font-weight:850}
+.viro-language-choice[aria-pressed="true"] .viro-language-chip{background:var(--viro-theme-secondaryButtonFill,#52745a);color:var(--viro-theme-secondaryButtonText,#fff)}
+.viro-language-name{min-width:0;font-size:13px;line-height:1.4}
+.viro-language-check{visibility:hidden;text-align:center;font-size:15px;font-weight:900;color:var(--viro-theme-secondaryText,#53775e)}
+.viro-language-choice[aria-pressed="true"] .viro-language-check{visibility:visible}
+@media(prefers-reduced-motion:reduce){.viro-language-panel:not([hidden]){animation:none}}
 </style>
 </head>
 <body data-active-page="home">
@@ -969,9 +986,17 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
   <button class="auth-btn notification-button viro-tool" id="announcementsButton" type="button" aria-label="Announcements" title="Announcements"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 15-6v14L3 13z"/><path d="M7 14l2 6h3l-2-5M21 8v8"/></svg><span id="announcementBadge" hidden>0</span></button>
   <button class="auth-btn notification-button viro-tool" id="notificationsButton" type="button" aria-label="Notifications" title="Notifications" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="notificationBadge" hidden>0</span></button>
   <button class="viro-tool" id="viroThemeButton" type="button" aria-label="Choose theme" title="Choose theme" aria-expanded="false" aria-controls="viroThemePanel"><svg class="viro-wheel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="#fff8f1" stroke-width="9" id="viroWheelBase"/><circle cx="20" cy="20" r="12" fill="none" stroke="#F47735" stroke-width="9" stroke-dasharray="25.13 50.27" transform="rotate(-90 20 20)" id="viroWheelAccent"/><circle cx="20" cy="20" r="12" fill="none" stroke="#789B83" stroke-width="9" stroke-dasharray="25.13 50.27" transform="rotate(30 20 20)" id="viroWheelSecond"/></svg></button>
-  <label class="language-picker" aria-label="Language"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
+  <div class="language-picker">
+   <label id="viroLanguageFallback" class="viro-language-fallback" aria-label="Language"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg><select id="languageSelect" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></label>
+   <button type="button" id="viroLanguageButton" class="viro-language-trigger" aria-label="Language" title="Language" aria-expanded="false" aria-controls="viroLanguagePanel" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg><span id="viroLanguageCode" dir="ltr">EN</span></button>
+  </div>
   <button class="iconbtn viro-tool" id="soundToggle" aria-label="Toggle sound" title="Toggle sound" type="button">♫</button>
   <button class="auth-btn viro-tool" id="authButton" type="button" aria-label="Log in" title="Log in"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18.5a7 7 0 0 1 13 0"/></svg><span id="authButtonLabel">Log in</span></button>
+  <div id="viroLanguagePanel" class="viro-language-panel" role="group" aria-label="Language" hidden>
+   <button type="button" class="viro-language-choice" data-viro-language-choice="en" aria-pressed="true"><span class="viro-language-chip" dir="ltr">EN</span><span class="viro-language-name" lang="en" dir="ltr">English</span><span class="viro-language-check" aria-hidden="true">✓</span></button>
+   <button type="button" class="viro-language-choice" data-viro-language-choice="fr" aria-pressed="false"><span class="viro-language-chip" dir="ltr">FR</span><span class="viro-language-name" lang="fr" dir="ltr">Français</span><span class="viro-language-check" aria-hidden="true">✓</span></button>
+   <button type="button" class="viro-language-choice" data-viro-language-choice="ar" aria-pressed="false"><span class="viro-language-chip" dir="ltr">AR</span><span class="viro-language-name" lang="ar" dir="rtl">العربية</span><span class="viro-language-check" aria-hidden="true">✓</span></button>
+  </div>
   <section class="viro-theme-panel" id="viroThemePanel" aria-labelledby="viroThemeTitle" hidden>
    <div class="viro-theme-panel-head"><h2 id="viroThemeTitle">Appearance</h2><button type="button" id="viroThemeClose" aria-label="Close" title="Close">×</button></div>
    <div class="viro-theme-choices"><button type="button" class="viro-theme-choice" data-viro-theme-choice="original" aria-pressed="true"><span class="viro-theme-preview" aria-hidden="true"><i style="--swatch:#fff8f1"></i><i style="--swatch:#F47735"></i><i style="--swatch:#789B83"></i></span><span class="viro-theme-name">Original<span class="viro-theme-check" aria-hidden="true">✓</span></span></button>
@@ -1019,6 +1044,44 @@ html[data-viro-theme="original"]{--viro-announcement-alert:#789B83;--viro-announ
  window.addEventListener('storage',e=>{if(e.key==='viro_theme')applyTheme(e.newValue||'original');});
  applyTheme(root.dataset.viroTheme||'original');
  alignHeaderPanels();
+})();
+</script>
+<script>
+(function(){
+ const picker=document.getElementById('languageSelect'),fallback=document.getElementById('viroLanguageFallback'),button=document.getElementById('viroLanguageButton'),panel=document.getElementById('viroLanguagePanel'),code=document.getElementById('viroLanguageCode');
+ if(!picker||!fallback||!button||!panel||!code)return;
+ const choices=Array.from(panel.querySelectorAll('[data-viro-language-choice]'));
+ function sync(){
+  const value=['en','fr','ar'].includes(picker.value)?picker.value:'en',label=value.toUpperCase();
+  if(code.textContent!==label)code.textContent=label;
+  choices.forEach(choice=>choice.setAttribute('aria-pressed',String(choice.dataset.viroLanguageChoice===value)));
+ }
+ function setOpen(open,restore=false){
+  panel.hidden=!open;button.setAttribute('aria-expanded',String(open));
+  if(open){sync();(choices.find(choice=>choice.dataset.viroLanguageChoice===picker.value)||choices[0])?.focus();}
+  else if(restore)button.focus();
+ }
+ button.addEventListener('click',()=>setOpen(panel.hidden));
+ choices.forEach(choice=>choice.addEventListener('click',()=>{
+  const lang=choice.dataset.viroLanguageChoice;
+  if(picker.value!==lang){picker.value=lang;picker.dispatchEvent(new Event('change',{bubbles:true}));}
+  sync();setOpen(false,true);
+ }));
+ picker.addEventListener('change',sync);
+ window.viroUpdateLanguagePicker=sync;
+ document.addEventListener('click',event=>{if(!panel.hidden&&!panel.contains(event.target)&&!button.contains(event.target))setOpen(false);});
+ document.addEventListener('focusin',event=>{if(!panel.hidden&&!panel.contains(event.target)&&!button.contains(event.target))setOpen(false);});
+ document.addEventListener('keydown',event=>{
+  if(panel.hidden)return;
+  if(event.key==='Escape'){event.preventDefault();setOpen(false,true);return;}
+  if(!panel.contains(event.target))return;
+  if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+   event.preventDefault();const index=choices.indexOf(document.activeElement);
+   const next=event.key==='Home'?0:event.key==='End'?choices.length-1:(index+(event.key==='ArrowDown'?1:-1)+choices.length)%choices.length;
+   choices[next]?.focus();
+  }
+ });
+ sync();fallback.hidden=true;button.hidden=false;
 })();
 </script>
 <div class="notifications-panel" id="notificationsPanel" hidden><div class="notifications-panel-head"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all read</button></div><div class="notifications-list" id="notificationsList"><div class="community-empty">No notifications yet.</div></div></div>
@@ -2487,6 +2550,7 @@ const reverse={};
  function applyLanguage(lang){
   current=['en','fr','ar'].includes(lang)?lang:'en';document.documentElement.lang=current;document.documentElement.dir=current==='ar'?'rtl':'ltr';
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
+  window.viroUpdateLanguagePicker?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
