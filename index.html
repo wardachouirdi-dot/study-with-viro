@@ -1131,6 +1131,30 @@ body.streak-export-open{overflow:hidden}
 #viroUsernameReviewStatus{color:var(--viro-theme-danger,#b76b62);overflow-wrap:anywhere}
 @media(max-width:400px){.viro-username-review{padding:19px}.viro-username-review-actions{grid-template-columns:1fr}}
 
+
+/* Daily statistics: the Timeline design. */
+.home-statistics .daily-timeline-summary{margin:14px 0 15px;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--viro-theme-secondaryLine,#dce7d9);border-radius:16px;background:linear-gradient(145deg,var(--viro-theme-subtle,#f0f4ed),var(--viro-theme-secondarySoft,#e4efe3));color:var(--ink)}
+.daily-timeline-total{display:grid;gap:3px;min-width:0}.daily-timeline-date{font-size:12px;font-weight:650;color:var(--viro-theme-muted,#687789)}
+.daily-timeline-total strong{font-size:clamp(30px,6vw,39px);line-height:1.12;font-weight:830;letter-spacing:-1.3px;font-variant-numeric:tabular-nums;margin:3px 0;color:var(--viro-theme-ink,#343a36);overflow-wrap:anywhere}
+.daily-timeline-summary span{font-size:12px;color:var(--viro-theme-muted,#69786d)}
+.daily-timeline-count{text-align:center;display:grid;gap:4px;min-width:0;flex:0 1 104px}
+.daily-timeline-count strong{font-size:24px;line-height:1.15;color:var(--viro-theme-secondaryText,#557964);font-weight:800;font-variant-numeric:tabular-nums}
+.daily-timeline-count span{font-size:11px;line-height:1.35}
+.daily-timeline-heading{font-size:14px;color:var(--ink);font-weight:800;margin:0 0 6px}
+.daily-timeline-list{list-style:none;padding:0;margin:0;max-height:420px;overflow-y:auto;overscroll-behavior-y:contain}
+.daily-timeline-row{min-height:55px;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center}
+.daily-timeline-rail{position:relative;display:grid;place-items:center;align-self:stretch}.daily-timeline-rail::before{content:"";position:absolute;inset-inline-start:6px;top:0;bottom:0;width:2px;background:var(--viro-theme-secondaryLine,var(--line))}
+.daily-timeline-row:first-child .daily-timeline-rail::before{top:50%}.daily-timeline-row:last-child .daily-timeline-rail::before{bottom:50%}
+.daily-timeline-dot{position:relative;z-index:1;width:10px;height:10px;border-radius:50%;background:var(--viro-theme-secondary,#789b83);box-shadow:0 0 0 2px var(--paper);outline:1px solid var(--viro-theme-secondary,#789b83)}
+.daily-timeline-row:nth-child(even) .daily-timeline-dot{background:var(--viro-theme-accent,#e8b88f);outline-color:var(--viro-theme-accent,#e8b88f)}
+.daily-timeline-row-info{display:grid;gap:3px;min-width:0;padding:8px 0}
+.daily-timeline-row-info strong{color:var(--viro-theme-ink,#343a36);font-size:13px;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+.daily-timeline-time{font-size:12px;line-height:1.4;color:var(--viro-theme-muted,#687789);font-variant-numeric:tabular-nums;text-align:start}
+.daily-timeline-duration{font-size:13px;color:var(--viro-theme-ink,#343a36);font-weight:800;font-variant-numeric:tabular-nums;padding-inline-end:4px;white-space:nowrap}
+.daily-timeline-empty{background:var(--viro-theme-subtle,#f3f4f0);color:var(--viro-theme-muted,#687789);border-radius:12px;padding:17px 13px;text-align:center;font-size:13px;line-height:1.5}
+.daily-timeline-note{color:var(--viro-theme-muted,#687789);font-size:11px;line-height:1.5;margin:8px 0 0}
+@media(max-width:400px){.home-statistics .daily-timeline-summary{padding:13px 11px;gap:8px}.daily-timeline-total strong{font-size:29px}.daily-timeline-count{flex-basis:74px}.daily-timeline-row{gap:7px}.daily-timeline-row-info strong,.daily-timeline-duration{font-size:12px}.daily-timeline-time{font-size:11px}}
+
 </style>
 </head>
 <body data-active-page="home">
@@ -1362,6 +1386,16 @@ body.streak-export-open{overflow:hidden}
    <span class="stats-lifetime-icon" id="statsLifetimeIcon" aria-hidden="true" hidden>⏱️</span>
    <span class="stats-lifetime-label" id="statsLifetimeLabel" hidden>Total focus time</span>
    <strong id="periodTotal">0h</strong><span id="periodCaption">Focused today</span>
+  </div>
+  <div id="statsDailyPanel" data-viro-no-translate hidden>
+   <div class="daily-timeline-summary">
+    <div class="daily-timeline-total"><div id="statsDailyDate" class="daily-timeline-date"></div><strong id="statsDailyTotal">0m</strong><span id="statsDailyCaption">Focused today</span></div>
+    <div class="daily-timeline-count"><strong id="statsDailyCount">0</strong><span id="statsDailyCountLabel">Sessions &gt;25 min</span></div>
+   </div>
+   <h3 id="statsDailyHeading" class="daily-timeline-heading">Today's sessions</h3>
+   <ol id="statsDailyList" class="daily-timeline-list" aria-labelledby="statsDailyHeading"></ol>
+   <div id="statsDailyEmpty" class="daily-timeline-empty" hidden>No focus sessions recorded today.</div>
+   <p id="statsDailyOverlap" class="daily-timeline-note" hidden></p>
   </div>
   <div class="stats-week-controls"><button id="statsWeekPrev" type="button">← Previous week</button><strong id="statsWeekLabel">This week</strong><button id="statsWeekNext" type="button" disabled>Next week →</button></div>
   <div class="activity-title" id="activityTitle">Daily activity · this week</div><div class="activity-chart" id="activityChart"></div>
@@ -2438,6 +2472,55 @@ function renderLifetimeActivity(actual){
   track.append(fill);row.append(label,track);monthList.append(row);
  });
 }
+
+const dailyTimelineLabels={
+ en:{caption:'Focused today',count:'Sessions >25 min',heading:"Today's sessions",empty:'No focus sessions recorded today.',morning:'Morning focus',midday:'Midday focus',afternoon:'Afternoon focus',evening:'Evening focus',night:'Night focus',room:'Room focus',session:'Focus session',underMinute:'<1m',overlap:'Individual sessions may overlap. The daily total counts overlapping focus time once.'},
+ fr:{caption:"Concentration aujourd’hui",count:'Sessions >25 min',heading:"Sessions du jour",empty:"Aucune session de concentration enregistrée aujourd’hui.",morning:'Focus du matin',midday:'Focus de midi',afternoon:"Focus de l’après-midi",evening:'Focus du soir',night:'Focus de nuit',room:'Session en salle',session:'Session de concentration',underMinute:'<1 min',overlap:'Les sessions peuvent se chevaucher. Le total quotidien ne compte les périodes communes qu’une seule fois.'},
+ ar:{caption:'وقت التركيز اليوم',count:'جلسات أكثر من 25 د',heading:'جلسات اليوم',empty:'لم تُسجّل أي جلسة تركيز اليوم.',morning:'تركيز الصباح',midday:'تركيز الظهيرة',afternoon:'تركيز بعد الظهر',evening:'تركيز المساء',night:'تركيز الليل',room:'جلسة جماعية',session:'جلسة تركيز',underMinute:'أقل من دقيقة',overlap:'قد تتداخل الجلسات. يُحسب وقت التركيز المتداخل مرة واحدة في الإجمالي اليومي.'}
+};
+function dailyTimelineTimestamp(value){
+ if(value==null||value==='')return NaN;const n=Number(value);return Number.isFinite(n)?(n>0?n:NaN):Date.parse(value);
+}
+function dailyTimelineRows(sessions,today){
+ const seen=new Set(),rows=[];
+ (sessions||[]).forEach((x,i)=>{
+  if(!x||x.studyDay!==today||x.archivedAt||x.archived_at)return;
+  const ms=Number(x.actualMs);if(!Number.isFinite(ms)||ms<=0)return;
+  const id=x.sessionId||'legacy-'+i;if(seen.has(id))return;seen.add(id);
+  rows.push({id,ms,start:dailyTimelineTimestamp(x.startedAt),end:dailyTimelineTimestamp(x.endedAt),room:!!x.sourceRoomSessionId});
+ });
+ return rows.sort((a,b)=>(Number.isFinite(a.start)?a.start:Infinity)-(Number.isFinite(b.start)?b.start:Infinity));
+}
+function renderDailyTimeline(today,totalMs){
+ const lang=document.documentElement.lang||'en',labels=dailyTimelineLabels[lang]||dailyTimelineLabels.en;
+ const rows=dailyTimelineRows(data.sessionHistory,today),list=$('statsDailyList');
+ $('statsDailyDate').textContent=keyDate(today).toLocaleDateString(lang,{weekday:'long',month:'short',day:'numeric'});
+ $('statsDailyTotal').textContent=monthlyCompactDuration(totalMs);$('statsDailyCaption').textContent=labels.caption;
+ $('statsDailyCount').textContent=String(rows.filter(x=>x.ms>25*60000).length);$('statsDailyCountLabel').textContent=labels.count;
+ $('statsDailyHeading').textContent=labels.heading;
+ $('statsDailyEmpty').textContent=labels.empty;$('statsDailyEmpty').hidden=rows.length>0;list.hidden=!rows.length;
+ const overlap=$('statsDailyOverlap');overlap.hidden=rows.reduce((sum,x)=>sum+x.ms,0)<=totalMs+1000;overlap.textContent=labels.overlap;
+ const timeFormat=new Intl.DateTimeFormat(lang,{timeZone:STUDY_TIME_ZONE,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const time=stamp=>Number.isFinite(stamp)?timeFormat.format(new Date(stamp)):'—';
+ const fragment=document.createDocumentFragment();
+ rows.forEach(x=>{
+  const row=document.createElement('li');row.className='daily-timeline-row';
+  const rail=document.createElement('span');rail.className='daily-timeline-rail';rail.setAttribute('aria-hidden','true');
+  const dot=document.createElement('span');dot.className='daily-timeline-dot';rail.append(dot);
+  const info=document.createElement('div');info.className='daily-timeline-row-info';
+  const title=document.createElement('strong');
+  const hour=Number.isFinite(x.start)?studyZonedParts(x.start).hour:null;
+  const part=hour===null?'session':hour<5?'night':hour<11?'morning':hour<15?'midday':hour<18?'afternoon':hour<22?'evening':'night';
+  title.textContent=labels[x.room?'room':part];
+  const timing=document.createElement('span');timing.className='daily-timeline-time';timing.dir='ltr';timing.textContent=time(x.start)+' – '+time(x.end);
+  info.append(title,timing);
+  const duration=document.createElement('strong');duration.className='daily-timeline-duration';duration.textContent=x.ms<60000?labels.underMinute:monthlyCompactDuration(x.ms);
+  row.append(rail,info,duration);fragment.append(row);
+ });
+ list.replaceChildren(fragment);
+}
+window.viroDailyTimelineLanguageChanged=()=>{if(selectedStatsPeriod==='daily'){const today=localStudyDayKey();renderDailyTimeline(today,dailyTotals()[today]||0);}};
+
 function renderProgress(){
  if(!$('progressPanel'))return;
  const t=dailyTotals(),goals=dailyCardGoals(),today=localStudyDayKey(),v=t[today]||0;
@@ -2457,12 +2540,14 @@ function renderProgress(){
  $('goalCongrats').hidden=!goalCompleted;
  $('goalCongrats').textContent=hasGoal&&goalHours===0?'Your 0h Daily Goal is automatically complete.':'Daily goal completed. Excellent work — you reached your target today!';
  const st=streakStats(t);$('streakCount').textContent=st.cur+' days';$('bestStreak').textContent=st.best+' days';$('blackFlameStatus').textContent=st.flame?'Black Flame unlocked':'Locked · 30 days';renderStreakCalendar(t);
- const monthly=selectedStatsPeriod==='monthly',lifetime=selectedStatsPeriod==='total';
+ const daily=selectedStatsPeriod==='daily',monthly=selectedStatsPeriod==='monthly',lifetime=selectedStatsPeriod==='total';
+ $('statsDailyPanel').hidden=!daily;$('homeStatsTotal').hidden=daily;
  $('statsMonthPanel').hidden=!monthly;
  $('statsLifetimePanel').hidden=!lifetime;
  $('statsLifetimeIcon').hidden=!lifetime;$('statsLifetimeLabel').hidden=!lifetime;
  $('homeStatsTotal').classList.toggle('is-lifetime',lifetime);
- $('statsWeekPrev').parentElement.hidden=monthly||lifetime;$('activityTitle').hidden=monthly||lifetime;$('activityChart').hidden=monthly||lifetime;
+ $('statsWeekPrev').parentElement.hidden=daily||monthly||lifetime;$('activityTitle').hidden=daily||monthly||lifetime;$('activityChart').hidden=daily||monthly||lifetime;
+ if(daily){renderDailyTimeline(today,v);return;}
  if(lifetime){renderLifetimeActivity(t);return;}
  if(monthly){$('periodTotal').textContent=formatDuration(renderMonthlyActivity(t,today));$('periodCaption').textContent=selectedStatsMonthOffset===0?'Focus time this month · completed days':'Focus time in selected month';return;}
  const todayDate=keyDate(today),weekStart=statsWeekStart(selectedStatsWeekOffset),weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
@@ -2971,6 +3056,7 @@ const reverse={};
   window.viroUpdateLanguagePicker?.();
   window.viroTodoLanguageChanged?.();
   window.viroStreakExportLanguageChanged?.();
+  window.viroDailyTimelineLanguageChanged?.();
   window.viroUsernameReviewLanguageChanged?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
