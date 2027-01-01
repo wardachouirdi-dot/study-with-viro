@@ -1748,6 +1748,78 @@ html[data-viro-preview="true"][data-vpp-reduced="true"] #focusPanel .viro-clock-
 html[data-viro-preview="true"] #vppBreakNotice{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--viro-theme-secondarySoft,#e5eee4);color:var(--viro-theme-secondaryText,#4e7259);font-size:12px}
 @media(max-width:660px){html[data-viro-preview="true"] #viroPilotProfile .vpp-columns,html[data-viro-preview="true"] #viroPilotProfile [data-vpp-panel="settings"] .vpp-columns{grid-template-columns:1fr}html[data-viro-preview="true"] #viroPilotProfile .vpp-identity{padding:14px;gap:9px}html[data-viro-preview="true"] #viroPilotProfile .profile-avatar{width:58px;height:58px}html[data-viro-preview="true"] #viroPilotProfile .profile-heading h2{font-size:18px}html[data-viro-preview="true"] #viroPilotProfile #vppJoinedSlot{order:3;flex-basis:100%;padding-inline-start:70px}html[data-viro-preview="true"] #viroPilotProfile #vppJoinedSlot .profile-metric{flex-direction:row;align-items:center;gap:6px}html[data-viro-preview="true"] #viroPilotProfile .vpp-tabs button{font-size:11px;padding:10px 3px;gap:4px}html[data-viro-preview="true"] #viroPilotProfile select,html[data-viro-preview="true"] #viroPilotProfile input[type="text"]{font-size:16px}html[data-viro-preview="true"] #viroPilotProfile .achievement-grid{grid-template-columns:1fr}}
 </style>
+<style id="viro-split-inbox-css">
+#vsiToolbar[hidden],#vsiFilters[hidden],#vsiEmptyChat[hidden],#vsiChatAvatar[hidden],#vsiChatStatus[hidden],#vsiChatMute[hidden],#vsiChatPin[hidden],#vsiJumpLatest[hidden]{display:none!important}
+#vsiChatIdentity{display:contents}
+html[data-viro-preview="true"] #friendsView{--si-paper:var(--viro-theme-paper,#fffefa);--si-bg:var(--viro-theme-bg,#fff8f1);--si-ink:var(--viro-theme-ink,#3d3029);--si-muted:var(--viro-theme-muted,#806c5e);--si-line:var(--viro-theme-border,#eaded3);--si-soft:var(--viro-theme-accentSoft,#ffe9d9);--si-accent:var(--viro-theme-accentText,#b14f22);--si-fill:var(--viro-preview-accent-action,#b14f22);--si-on:var(--viro-preview-action-ink,#fffefa);--si-sage:var(--viro-theme-secondarySoft,#e5eee4);--si-secondary:var(--viro-theme-secondaryText,#4d7058)}
+html[data-viro-preview="true"] #vsiToolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:13px 0}
+html[data-viro-preview="true"] #vsiToolbar h2{font-size:21px;color:var(--si-ink);margin:0;letter-spacing:-.55px}
+html[data-viro-preview="true"] .vsi-toolbar-actions{display:flex;gap:7px;flex-wrap:wrap}
+html[data-viro-preview="true"] #vsiToolbar button,html[data-viro-preview="true"] #vsiFilters button{background:var(--si-paper);border:1px solid var(--si-line);border-radius:10px;color:var(--si-ink);padding:9px 12px;font:inherit;font-size:12px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+html[data-viro-preview="true"] #vsiToolbar .vsi-add{background:var(--si-fill);color:var(--si-on);border-color:var(--si-fill)}
+html[data-viro-preview="true"] #vsiToolbar button[aria-expanded="true"]{background:var(--si-soft);color:var(--si-accent);border-color:var(--si-line)}
+html[data-viro-preview="true"] #vsiRequestCount{min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border-radius:99px;background:var(--si-fill);color:var(--si-on);font-size:10px;font-weight:850}
+html[data-viro-preview="true"] #vsiRequestCount[hidden]{display:none}
+html[data-viro-preview="true"] #vsiSearchPanel[hidden],html[data-viro-preview="true"] #vsiRequestsPanel[hidden]{display:none!important}
+html[data-viro-preview="true"] #friendsView .friends-chat-layout,html[data-viro-preview="true"] #friendsView .friends-chat-layout.chat-open{grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr);gap:11px;margin-top:10px;align-items:start}
+html[data-viro-preview="true"] #friendsView .friends-list-card,html[data-viro-preview="true"] #friendsView .friend-chat-card,html[data-viro-preview="true"] #vsiEmptyChat{background:var(--si-paper);border:1px solid var(--si-line);border-radius:16px;padding:13px;box-shadow:0 5px 18px var(--viro-theme-shadow-a08,#3d302908)}
+html[data-viro-preview="true"] #friendsView .friends-list-card{gap:9px}
+html[data-viro-preview="true"] #friendsView .friends-list-card h3{font-size:15px;color:var(--si-ink);margin:0}
+html[data-viro-preview="true"] #vsiFilters{display:grid;gap:8px;min-width:0}
+html[data-viro-preview="true"] #vsiFriendSearch{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--si-line);border-radius:11px;background:var(--si-bg);color:var(--si-ink);font:inherit;font-size:13px}
+html[data-viro-preview="true"] .vsi-filters{display:flex;flex-wrap:wrap;gap:4px}
+html[data-viro-preview="true"] #vsiFilters .vsi-filters button{background:transparent;border:0;padding:7px 9px;color:var(--si-muted);font-size:11px;border-radius:9px}
+html[data-viro-preview="true"] #vsiFilters .vsi-filters button[aria-pressed="true"]{background:var(--si-soft);color:var(--si-accent)}
+html[data-viro-preview="true"] #friendsView #friendsList{max-height:400px;overflow-y:auto;padding:0;gap:5px;min-width:0}
+html[data-viro-preview="true"] #friendsView #friendsList .vsi-friend-row{padding:6px;gap:4px;flex-wrap:nowrap;border:1px solid transparent;background:transparent;border-radius:12px;position:relative}
+html[data-viro-preview="true"] #friendsView #friendsList .vsi-friend-row[data-selected="true"]{background:var(--si-soft);border-color:var(--si-line)}
+html[data-viro-preview="true"] #friendsView #friendsList .vsi-friend-row[hidden]{display:none!important}
+html[data-viro-preview="true"] .vsi-person{min-width:0;flex:1;display:flex;align-items:center;gap:9px;background:transparent;border:0;color:var(--si-ink);padding:4px 2px;text-align:start;cursor:pointer;font:inherit}
+html[data-viro-preview="true"] .vsi-person .community-avatar{width:38px;height:38px;flex:0 0 38px}
+html[data-viro-preview="true"] .vsi-person .community-user-copy{min-width:0;flex:1}
+html[data-viro-preview="true"] .vsi-person .community-user-copy strong{font-size:13px;color:var(--si-ink);line-height:1.4}
+html[data-viro-preview="true"] .vsi-person .community-user-copy small{color:var(--si-muted);font-size:10px;line-height:1.3}
+html[data-viro-preview="true"] .vsi-preview-text{display:block;margin-top:3px;color:var(--si-muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-viro-preview="true"] .vsi-row-tail{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;min-width:0}
+html[data-viro-preview="true"] .vsi-row-tail time{font-size:10px;color:var(--si-muted);white-space:nowrap}
+html[data-viro-preview="true"] .vsi-row-tail .friend-unread-badge{margin:0}
+html[data-viro-preview="true"] .vsi-row-icons{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--si-muted);min-height:0}
+html[data-viro-preview="true"] .vsi-row-icons:empty{display:none}
+html[data-viro-preview="true"] .vsi-row-menu-button{color:var(--si-muted);border:0;background:transparent;border-radius:8px;font-size:20px;line-height:1;min-width:30px;min-height:34px;cursor:pointer}
+html[data-viro-preview="true"] .vsi-row-menu{display:grid;gap:3px;flex-basis:100%;padding:5px;border:1px solid var(--si-line);background:var(--si-paper);border-radius:10px;margin-top:3px}
+html[data-viro-preview="true"] .vsi-row-menu[hidden]{display:none!important}
+html[data-viro-preview="true"] #friendsView #friendsList .vsi-friend-row[data-menu-open="true"]{flex-wrap:wrap;background:var(--si-bg)}
+html[data-viro-preview="true"] .vsi-row-menu button{background:transparent;border:0;border-radius:7px;padding:8px;color:var(--si-ink);font:inherit;font-size:11px;text-align:start;cursor:pointer}
+html[data-viro-preview="true"] .vsi-row-menu button:hover{background:var(--si-soft)}
+html[data-viro-preview="true"] .vsi-row-menu button[data-vsi-remove]{color:var(--viro-theme-dangerText,var(--si-accent))}
+html[data-viro-preview="true"] #vsiNoMatch{font-size:12px;color:var(--si-muted);padding:8px 2px;display:block}
+html[data-viro-preview="true"] #vsiNoMatch[hidden]{display:none}
+html[data-viro-preview="true"] #vsiEmptyChat{min-height:380px;display:grid;place-items:center;text-align:center}
+html[data-viro-preview="true"] #vsiEmptyChat .vsi-empty-inner{display:grid;gap:8px;justify-items:center;color:var(--si-muted);font-size:12px}
+html[data-viro-preview="true"] #vsiEmptyChat .vsi-empty-symbol{display:grid;place-items:center;width:55px;height:55px;border-radius:18px;background:var(--si-sage);color:var(--si-secondary);font-size:26px}
+html[data-viro-preview="true"] #friendsView .friends-chat-layout.chat-open #vsiEmptyChat{display:none}
+html[data-viro-preview="true"] #friendsView .friend-chat-card{height:510px;max-height:min(72vh,560px);min-height:380px;gap:8px;position:relative}
+html[data-viro-preview="true"] #friendsView .friend-chat-header{gap:7px}
+html[data-viro-preview="true"] #vsiChatIdentity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+html[data-viro-preview="true"] #vsiChatIdentity h3{font-size:14px;color:var(--si-ink);margin:0}
+html[data-viro-preview="true"] #vsiChatStatus{font-size:10px;color:var(--si-muted);line-height:1.3}
+html[data-viro-preview="true"] #vsiChatAvatar{width:35px;height:35px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:var(--si-soft);color:var(--si-accent);font-weight:800}
+html[data-viro-preview="true"] #vsiChatAvatar .community-avatar{width:35px;height:35px;border-radius:50%}
+html[data-viro-preview="true"] #vsiChatPin,html[data-viro-preview="true"] #vsiChatMute{min-height:33px;min-width:32px;padding:5px 7px;border:1px solid var(--si-line);background:var(--si-paper);color:var(--si-muted);border-radius:9px;cursor:pointer;font-size:14px}
+html[data-viro-preview="true"] #vsiChatPin[aria-pressed="true"],html[data-viro-preview="true"] #vsiChatMute[aria-pressed="true"]{background:var(--si-soft);color:var(--si-accent)}
+html[data-viro-preview="true"] #friendsView .friend-chat-header .friend-chat-close-desktop{padding:6px 8px;font-size:10px}
+html[data-viro-preview="true"] #friendChatMessages{background:var(--si-bg);border:0;gap:10px;padding:12px 10px;scroll-behavior:auto;color:var(--si-ink)}
+html[data-viro-preview="true"] #friendChatMessages .friend-chat-bubble{max-width:86%;font-size:13px;border:1px solid var(--si-line);padding:9px 11px;background:var(--si-paper);color:var(--si-ink);border-radius:14px 14px 14px 4px;box-shadow:none}
+html[data-viro-preview="true"] #friendChatMessages .friend-chat-bubble.mine{background:var(--si-fill)!important;color:var(--si-on)!important;border-color:transparent;border-radius:14px 14px 4px 14px}
+html[data-viro-preview="true"] #friendChatMessages .friend-chat-bubble.mine small,html[data-viro-preview="true"] #friendChatMessages .friend-chat-bubble.mine .friend-chat-sender{color:var(--si-on)!important}
+html[data-viro-preview="true"] #friendChatMessages .friend-chat-bubble small{font-size:10px;display:flex;justify-content:flex-end;align-items:center;gap:5px}
+html[data-viro-preview="true"] #friendChatMessages .vsi-date{align-self:center;padding:4px 9px;margin:2px 0;background:var(--si-paper);color:var(--si-muted);border:1px solid var(--si-line);border-radius:99px;font-size:10px;white-space:nowrap}
+html[data-viro-preview="true"] #friendChatMessages .vsi-receipt{font-size:9px;white-space:nowrap}
+html[data-viro-preview="true"] #vsiJumpLatest{align-self:flex-end;border:1px solid var(--si-line);background:var(--si-paper);color:var(--si-accent);height:31px;width:31px;border-radius:50%;font-size:19px;line-height:1;cursor:pointer;flex:none;margin-top:-42px;margin-inline-end:8px;z-index:1}
+html[data-viro-preview="true"] #friendChatForm textarea{background:var(--si-bg);color:var(--si-ink);border-color:var(--si-line);border-radius:12px}
+html[data-viro-preview="true"] #friendChatStatus{font-size:11px;margin:0}
+@media(max-width:680px){html[data-viro-preview="true"] #friendsView .friends-chat-layout,html[data-viro-preview="true"] #friendsView .friends-chat-layout.chat-open{grid-template-columns:minmax(0,1fr)}html[data-viro-preview="true"] #vsiEmptyChat{display:none!important}html[data-viro-preview="true"] #friendsView #friendsList{max-height:none;overflow:visible}html[data-viro-preview="true"] #friendsView .friend-chat-card:not([hidden]){height:100dvh;min-height:0;max-height:100dvh;border:0;border-radius:0;position:fixed;inset:0;z-index:10050;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));width:100%;box-shadow:none}html[data-viro-preview="true"] #vsiToolbar h2{font-size:18px}html[data-viro-preview="true"] #vsiToolbar button{font-size:11px;padding:8px}html[data-viro-preview="true"] #vsiFriendSearch,html[data-viro-preview="true"] #friendSearchInput{font-size:16px}html[data-viro-preview="true"] #vsiChatAvatar{width:30px;height:30px}html[data-viro-preview="true"] #vsiChatAvatar .community-avatar{width:30px;height:30px}html[data-viro-preview="true"] #friendsView .friend-chat-header{gap:5px}html[data-viro-preview="true"] #friendsView .friend-chat-back{font-size:11px;padding:7px}html[data-viro-preview="true"] #vsiChatPin,html[data-viro-preview="true"] #vsiChatMute{min-height:32px;min-width:29px;padding:5px}html[data-viro-preview="true"] #friendChatMessages .friend-chat-bubble{max-width:88%}}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -2416,21 +2488,23 @@ html[data-viro-preview="true"] #vppBreakNotice{margin-top:8px;padding:9px 12px;b
    <button class="community-tab" id="leaderboardTab" type="button">Leaderboard</button>
   </div>
   <div id="friendsView">
-   <div class="community-card">
+   <div id="vsiToolbar" hidden><h2>Friends</h2><div class="vsi-toolbar-actions"><button type="button" id="vsiRequestsToggle" aria-expanded="false" aria-controls="vsiRequestsPanel"><span>Friend requests</span><span id="vsiRequestCount" hidden>0</span></button><button type="button" class="vsi-add" id="vsiAddToggle" aria-expanded="false" aria-controls="vsiSearchPanel">+ Add friend</button></div></div>
+   <div class="community-card" id="vsiSearchPanel">
     <h3>Find people by username</h3>
     <form class="community-search" id="friendSearchForm"><input id="friendSearchInput" type="search" maxlength="20" placeholder="Search username…" autocomplete="off"><button type="submit">Search</button></form>
     <div class="community-list" id="friendSearchResults" style="margin-top:10px"><div class="community-empty">Search for a username to find study partners.</div></div>
     <p class="community-message" id="friendSearchMessage" aria-live="polite"></p>
    </div>
-   <div class="community-grid" style="margin-top:14px">
+   <div class="community-grid" id="vsiRequestsPanel" style="margin-top:14px">
     <div class="community-card"><h3>Incoming requests</h3><div class="community-list" id="incomingRequests"><div class="community-empty">No incoming friend requests.</div></div></div>
     <div class="community-card"><h3>Sent requests</h3><div class="community-list" id="outgoingRequests"><div class="community-empty">No pending requests sent.</div></div></div>
    </div>
    <div class="friends-chat-layout">
-    <div class="community-card friends-list-card"><h3>My friends</h3><div class="community-list" id="friendsList"><div class="community-empty">Your friends will appear here after they accept your request.</div></div><p class="community-message" id="friendsMessage" aria-live="polite"></p></div>
+    <div class="community-card friends-list-card"><h3>My friends</h3><div id="vsiFilters" hidden><input id="vsiFriendSearch" type="search" placeholder="Search friends" aria-label="Search friends" autocomplete="off" maxlength="20"><div class="vsi-filters" aria-label="Friend filters"><button type="button" data-vsi-filter="all" aria-pressed="true">All</button><button type="button" data-vsi-filter="unread" aria-pressed="false">Unread</button><button type="button" data-vsi-filter="online" aria-pressed="false">Online</button></div></div><div class="community-list" id="friendsList"><div class="community-empty">Your friends will appear here after they accept your request.</div></div><div id="vsiNoMatch" hidden>No matching friends.</div><p class="community-message" id="friendsMessage" aria-live="polite"></p></div>
+    <div id="vsiEmptyChat" hidden><div class="vsi-empty-inner"><span class="vsi-empty-symbol" aria-hidden="true">✉</span><strong>Choose a friend</strong><span>Select a conversation to start chatting.</span></div></div>
     <div class="community-card friend-chat-card" id="friendChatPanel" hidden>
-    <div class="topline friend-chat-header"><button class="community-action secondary friend-chat-back" type="button" id="closeFriendChat">← Back</button><h3 id="friendChatTitle">Private chat</h3><button class="community-action secondary friend-chat-close-desktop" type="button" id="closeFriendChatDesktop">Close</button></div>
-    <div id="friendChatMessages" class="friend-chat-messages"><div class="community-empty">Select a friend to start chatting.</div></div>
+    <div class="topline friend-chat-header"><button class="community-action secondary friend-chat-back" type="button" id="closeFriendChat">← Back</button><span id="vsiChatAvatar" hidden aria-hidden="true"></span><div id="vsiChatIdentity"><h3 id="friendChatTitle">Private chat</h3><small id="vsiChatStatus" hidden></small></div><button type="button" id="vsiChatMute" aria-label="Mute conversation" aria-pressed="false" hidden>🔕</button><button type="button" id="vsiChatPin" aria-label="Pin friend" aria-pressed="false" hidden>📌</button><button class="community-action secondary friend-chat-close-desktop" type="button" id="closeFriendChatDesktop">Close</button></div>
+    <div id="friendChatMessages" class="friend-chat-messages"><div class="community-empty">Select a friend to start chatting.</div></div><button id="vsiJumpLatest" type="button" aria-label="Jump to latest message" hidden>↓</button>
     <form id="friendChatForm" class="friend-chat-form"><textarea id="friendChatInput" rows="1" maxlength="2000" placeholder="Write a message…" autocomplete="off" wrap="soft" dir="auto" required></textarea><button class="community-action" type="submit">Send</button></form>
     <p class="community-message" id="friendChatStatus" aria-live="polite"></p>
     </div>
@@ -4339,7 +4413,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  }
 
  const previewAliases={"اختر بطاقتك":"Choose your card","Number cards · بطاقات الأرقام":"Number cards","YOUR CARDS TODAY · بطاقات اليوم":"YOUR CARDS TODAY","Start draw · ابدأ السحب":"Start draw","YOUR RESULT · نتيجتك":"YOUR RESULT","4 ساعات من التركيز":"4 hours of focus","Choose a new session duration · اختر مدة جديدة":"Choose a new session duration","Special cards · البطاقات الإضافية":"Special cards","2 draws every 8 hours · جوج سحبات كل 8 ساعات":"2 draws every 8 hours","اسحب بطاقة سرية، واكتشف واش +2 أو +4":"Draw a secret card and see whether you get +2 or +4","2 draws available · جوج سحبات متاحتين":"2 draws available","Daily goal · الهدف اليومي":"Daily goal","Statistics · الإحصائيات":"Statistics","Subjects · المواد الدراسية":"Subjects","Profile · الملف الشخصي":"Profile","Achievements · الإنجازات":"Achievements","Study Rooms · غرف الدراسة":"Study Rooms","Game rules · قواعد اللعبة":"Game rules","1. Regular draw · السحب العادي":"1. Regular draw","2. Redraw · إعادة السحب":"2. Redraw","3. Secret cards · البطاقات السرية":"3. Secret cards","4. Daily Goal · الهدف اليومي":"4. Daily Goal","5. Weekly & monthly leaders · أبطال الأسبوع والشهر":"5. Weekly & monthly leaders","Redraw · أعد السحب":"Redraw","Recent daily activity · آخر 7 أيام":"Recent daily activity","Start new session · ابدأ جلسة جديدة":"Start new session","Start session · ابدأ الدراسة":"Start session","Shuffling the cards… يتم خلط البطاقات":"Shuffling the cards…","Choose a card · اختر بطاقة":"Choose a card","Pick one card to reveal your hours · اختر بطاقة لاكتشاف ساعاتك":"Pick one card to reveal your hours","Drawing again… إعادة السحب":"Drawing again…","No more redraws · انتهت إعادة السحب":"No more redraws","Shuffling the secret cards… يتم خلط البطاقات السرية":"Shuffling the secret cards…","Choose your focus session · اختر مدة التركيز":"Choose your focus session","Start session · ابدأ جلسة جديدة":"Start new session","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات.":"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements."};
- const previewLabels={"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
+ const previewLabels={"Search friends":["Rechercher des amis","البحث في الأصدقاء"],"Unread":["Non lus","غير المقروءة"],"Online":["En ligne","متصل"],"Offline":["Hors ligne","غير متصل"],"All":["Tous","الكل"],"Friend requests":["Demandes d’amis","طلبات الصداقة"],"+ Add friend":["+ Ajouter un ami","+ إضافة صديق"],"Choose a friend":["Choisir un ami","اختر صديقاً"],"Select a conversation to start chatting.":["Sélectionne une conversation pour discuter.","اختر محادثة لبدء الدردشة."],"No matching friends.":["Aucun ami correspondant.","لا يوجد أصدقاء مطابقون."],"Friend options":["Options de l’ami","خيارات الصديق"],"Pin friend":["Épingler l’ami","تثبيت الصديق"],"Unpin friend":["Désépingler l’ami","إلغاء تثبيت الصديق"],"Mute conversation":["Mettre en sourdine","كتم المحادثة"],"Unmute conversation":["Réactiver les notifications","إلغاء كتم المحادثة"],"Remove friend":["Supprimer l’ami","إزالة الصديق"],"Pinned":["Épinglé","مثبت"],"Muted":["En sourdine","مكتوم"],"Jump to latest message":["Aller au dernier message","انتقل إلى آخر رسالة"],"Today":["Aujourd’hui","اليوم"],"Yesterday":["Hier","أمس"],"Sent":["Envoyé","تم الإرسال"],"Read":["Lu","تمت القراءة"],"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
  function previewDurationUnits(value,lang){
   if(lang==='en')return value;
   return value.replace(/(\d+)\s*H\b/gi,(_,n)=>n+(lang==='ar'?' س':' h')).replace(/(\d+)\s*MIN\b/gi,(_,n)=>n+(lang==='ar'?' د':' min'));
@@ -4394,7 +4468,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -5698,6 +5772,149 @@ function confirmFriendRemoval(username){
   try{dialog.showModal();}catch(e){dialog.removeEventListener('close',onClose);resolve(window.confirm(message));}
  });
 }
+
+/* Owner-only Split Inbox: local pins/mutes/search, no extra requests or presence timers. */
+let vsiUid=null,vsiPins=new Set(),vsiMutes=new Set(),vsiDrafts=new Map(),vsiErrors=new Map(),vsiLast=new Map(),vsiFilter='all';
+const vsiEnabled=()=>!!vsiUid&&vsiUid===currentUser?.id&&window.viroPreviewEnabled?.()===true;
+const vsiTr=(s)=>window.viroTranslate?.(s)||s;
+function vsiStorePrefs(){
+ if(!vsiEnabled())return;
+ try{localStorage.setItem('viro-split-inbox-v1-'+vsiUid,JSON.stringify({pins:[...vsiPins],mutes:[...vsiMutes]}));}catch(e){}
+}
+function vsiInit(uid){
+ const next=uid&&window.viroPreviewEnabled?.()===true?uid:null;
+ if(vsiUid===next)return;
+ const was=!!vsiUid;vsiUid=next;vsiPins=new Set();vsiMutes=new Set();vsiDrafts.clear();vsiErrors.clear();vsiLast.clear();vsiFilter='all';
+ if(next)try{const saved=JSON.parse(localStorage.getItem('viro-split-inbox-v1-'+next)||'{}');vsiPins=new Set(Array.isArray(saved.pins)?saved.pins.filter(x=>typeof x==='string'):[]);vsiMutes=new Set(Array.isArray(saved.mutes)?saved.mutes.filter(x=>typeof x==='string'):[]);}catch(e){}
+ if(was||next){$auth('friendChatInput').value='';$auth('friendChatForm').querySelector('button[type="submit"]').disabled=false;document.querySelector('.friends-chat-layout')?.classList.remove('chat-open');document.body.classList.remove('direct-chat-mobile-open');}
+ for(const id of ['vsiToolbar','vsiFilters','vsiEmptyChat'])$auth(id).hidden=!next;
+ for(const id of ['vsiChatAvatar','vsiChatStatus','vsiChatMute','vsiChatPin','vsiJumpLatest'])$auth(id).hidden=true;
+ for(const id of ['vsiSearchPanel','vsiRequestsPanel'])$auth(id).hidden=!!next;
+ $auth('vsiFriendSearch').value='';$auth('vsiRequestCount').hidden=true;$auth('vsiRequestCount').textContent='0';
+ $auth('vsiAddToggle').setAttribute('aria-expanded','false');$auth('vsiRequestsToggle').setAttribute('aria-expanded','false');
+ $auth('vsiChatAvatar').replaceChildren();$auth('vsiChatAvatar').removeAttribute('data-friend-id');
+ document.querySelectorAll('[data-vsi-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vsiFilter==='all')));
+ if(!next)$auth('vsiNoMatch').hidden=true;
+}
+function vsiRequestCount(count){
+ if(!vsiEnabled())return;
+ const el=$auth('vsiRequestCount');el.textContent=count>99?'99+':String(count);el.hidden=count===0;
+}
+function vsiTogglePanel(kind){
+ if(!vsiEnabled())return;
+ const isAdd=kind==='add',panel=$auth(isAdd?'vsiSearchPanel':'vsiRequestsPanel'),other=$auth(isAdd?'vsiRequestsPanel':'vsiSearchPanel'),button=$auth(isAdd?'vsiAddToggle':'vsiRequestsToggle'),otherButton=$auth(isAdd?'vsiRequestsToggle':'vsiAddToggle');
+ const open=panel.hidden;panel.hidden=!open;other.hidden=true;button.setAttribute('aria-expanded',String(open));otherButton.setAttribute('aria-expanded','false');
+ if(isAdd&&open)$auth('friendSearchInput').focus({preventScroll:true});
+}
+function vsiButton(label,handler){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',handler);return b;
+}
+function vsiCloseMenus(except=null){
+ if(!vsiEnabled())return;
+ $auth('friendsList').querySelectorAll('.vsi-friend-row[data-menu-open="true"]').forEach(row=>{if(row===except)return;row.dataset.menuOpen='false';row.querySelector('.vsi-row-menu').hidden=true;row.querySelector('.vsi-row-menu-button').setAttribute('aria-expanded','false');});
+}
+function vsiToggleSetting(kind,id){
+ if(!vsiEnabled()||!id)return;
+ const list=kind==='pin'?vsiPins:vsiMutes;if(list.has(id))list.delete(id);else list.add(id);vsiStorePrefs();vsiCloseMenus();sortFriendListByUnread();vsiRefreshRows();vsiUpdateHeader();
+}
+function vsiDecorateRow(row,user){
+ if(!vsiEnabled())return;
+ row.classList.add('vsi-friend-row');row.dataset.vsiName=String(user.username||'Student');row.dataset.menuOpen='false';
+ const avatar=row.querySelector('.community-avatar'),copy=row.querySelector('.community-user-copy'),badge=row.querySelector('.friend-unread-badge');
+ const person=document.createElement('button');person.type='button';person.className='vsi-person';person.append(avatar,copy);person.addEventListener('click',()=>openDirectChat(user));
+ const preview=document.createElement('span');preview.className='vsi-preview-text';preview.setAttribute('data-viro-no-translate','');preview.hidden=true;copy.append(preview);
+ const tail=document.createElement('div');tail.className='vsi-row-tail';
+ const time=document.createElement('time');time.hidden=true;const icons=document.createElement('span');icons.className='vsi-row-icons';tail.append(time,icons);if(badge)tail.append(badge);
+ const menu=document.createElement('div');menu.className='vsi-row-menu';menu.hidden=true;
+ const menuButton=vsiButton('⋯',()=>{if(!vsiEnabled())return;const open=menu.hidden;vsiCloseMenus(row);menu.hidden=!open;row.dataset.menuOpen=String(open);menuButton.setAttribute('aria-expanded',String(open));});menuButton.className='vsi-row-menu-button';menuButton.setAttribute('aria-label','Friend options');menuButton.setAttribute('aria-expanded','false');
+ const pin=vsiButton('Pin friend',()=>vsiToggleSetting('pin',user.user_id));pin.dataset.vsiPin='';
+ const mute=vsiButton('Mute conversation',()=>vsiToggleSetting('mute',user.user_id));mute.dataset.vsiMute='';
+ const remove=vsiButton('Remove friend',()=>{vsiCloseMenus();actionHandler('remove',user.user_id,remove,user.username);});remove.dataset.vsiRemove='';
+ menu.append(pin,mute,remove);row.replaceChildren(person,tail,menuButton,menu);
+}
+function vsiDay(date){
+ const now=new Date(),yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+ if(date.toDateString()===now.toDateString())return vsiTr('Today');
+ if(date.toDateString()===yesterday.toDateString())return vsiTr('Yesterday');
+ return date.toLocaleDateString(document.documentElement.lang||'en',{month:'short',day:'numeric',year:'numeric'});
+}
+function vsiClockText(timestamp){
+ const d=new Date(timestamp);return Number.isNaN(d.getTime())?'':d.toLocaleTimeString(document.documentElement.lang||'en',{hour:'2-digit',minute:'2-digit'});
+}
+function vsiCaptureLatest(id,msg){
+ if(!vsiEnabled()||!id||!msg||typeof msg.body!=='string'||!Number.isFinite(Date.parse(msg.created_at)))return;
+ const old=vsiLast.get(id);
+ if(!old||Date.parse(msg.created_at)>Date.parse(old.created_at)||(Date.parse(msg.created_at)===Date.parse(old.created_at)&&String(msg.message_id||'')>=String(old.message_id||''))){vsiLast.set(id,{body:msg.body.slice(0,160),created_at:msg.created_at,message_id:msg.message_id});}
+}
+function vsiRefreshRows(){
+ if(!vsiEnabled())return;
+ const q=$auth('vsiFriendSearch').value.trim().toLocaleLowerCase(),rows=[...$auth('friendsList').querySelectorAll('.vsi-friend-row')];let matches=0;
+ for(const row of rows){
+  const id=row.dataset.friendId,unread=(unreadDirectCounts.get(id)||0)>0,online=row.dataset.friendOnline==='1',pinned=vsiPins.has(id),muted=vsiMutes.has(id);
+  const show=(row.dataset.vsiName||'').toLocaleLowerCase().includes(q)&&(vsiFilter==='all'||(vsiFilter==='unread'?unread:online));
+  row.hidden=!show;if(show)matches++;
+  row.dataset.selected=String(activeDirectFriend?.user_id===id&&!$auth('friendChatPanel').hidden);
+  const latest=vsiLast.get(id),preview=row.querySelector('.vsi-preview-text'),time=row.querySelector('time'),icons=row.querySelector('.vsi-row-icons');
+  preview.hidden=!latest;if(latest&&preview.textContent!==latest.body)preview.textContent=latest.body;
+  time.hidden=!latest;if(latest)time.textContent=vsiClockText(latest.created_at);
+  const marks=(pinned?'📌':'')+(muted?' 🔕':'');if(icons.textContent!==marks)icons.textContent=marks;icons.setAttribute('aria-label',[pinned?vsiTr('Pinned'):'',muted?vsiTr('Muted'):''].filter(Boolean).join(', '));
+  row.querySelector('[data-vsi-pin]').textContent=vsiTr(pinned?'Unpin friend':'Pin friend');
+  row.querySelector('[data-vsi-mute]').textContent=vsiTr(muted?'Unmute conversation':'Mute conversation');
+ }
+ $auth('vsiNoMatch').hidden=!rows.length||matches>0;
+ document.querySelectorAll('[data-vsi-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.vsiFilter===vsiFilter)));
+}
+function vsiCaptureDraft(){
+ if(!vsiEnabled()||!activeDirectFriend)return;
+ const id=activeDirectFriend.user_id,value=$auth('friendChatInput').value;
+ if(value)vsiDrafts.set(id,value);else vsiDrafts.delete(id);
+}
+function vsiRestoreDraft(id){if(!vsiEnabled())return;$auth('friendChatInput').value=vsiDrafts.get(id)||'';if(vsiErrors.has(id))communityMessage('friendChatStatus',vsiErrors.get(id),'error');}
+function vsiUpdateHeader(){
+ if(!vsiEnabled())return;
+ const p=activeDirectFriend,id=p?.user_id,visible=!!id&&!$auth('friendChatPanel').hidden;
+ for(const key of ['vsiChatAvatar','vsiChatStatus','vsiChatMute','vsiChatPin'])$auth(key).hidden=!visible;
+ if(!visible){$auth('vsiJumpLatest').hidden=true;return;}
+ const row=[...$auth('friendsList').querySelectorAll('.vsi-friend-row')].find(el=>el.dataset.friendId===id),av=$auth('vsiChatAvatar');
+ if(av.dataset.friendId!==id){av.replaceChildren();av.dataset.friendId=id;const source=row?.querySelector('.community-avatar');if(source)av.append(source.cloneNode(true));else av.textContent=String(p.username||'F').charAt(0).toUpperCase();}
+ const online=row?row.dataset.friendOnline==='1':!!p.is_online;
+ const status=$auth('vsiChatStatus');status.replaceChildren();const dot=document.createElement('span');dot.className='presence-dot'+(online?' online':'');status.append(dot,document.createTextNode(vsiTr(online?'Online':'Offline')));
+ const pin=$auth('vsiChatPin'),mute=$auth('vsiChatMute');
+ pin.setAttribute('aria-pressed',String(vsiPins.has(id)));pin.setAttribute('aria-label',vsiTr(vsiPins.has(id)?'Unpin friend':'Pin friend'));
+ mute.setAttribute('aria-pressed',String(vsiMutes.has(id)));mute.setAttribute('aria-label',vsiTr(vsiMutes.has(id)?'Unmute conversation':'Mute conversation'));
+}
+function vsiUpdateJump(){
+ const button=$auth('vsiJumpLatest'),box=$auth('friendChatMessages');
+ button.hidden=!vsiEnabled()||$auth('friendChatPanel').hidden||box.scrollHeight-box.scrollTop-box.clientHeight<95;
+}
+async function vsiSendDirectMessage(){
+ if(!vsiEnabled()||!activeDirectFriend)return;
+ const input=$auth('friendChatInput'),raw=input.value,body=raw.trim(),id=activeDirectFriend.user_id,uid=currentUser.id,generation=authGeneration,button=$auth('friendChatForm').querySelector('button[type="submit"]');
+ if(!body||button.disabled)return;
+ vsiCaptureDraft();button.disabled=true;
+ const current=()=>vsiEnabled()&&currentUser?.id===uid&&authGeneration===generation;
+ const same=()=>current()&&activeDirectFriend?.user_id===id&&!$auth('friendChatPanel').hidden;
+ try{
+  const {error}=await supabase.rpc('viro_send_direct_message',{p_friend:id,p_body:body});if(error)throw error;
+  if(!current())return;
+  vsiErrors.delete(id);
+  if(vsiDrafts.get(id)===raw)vsiDrafts.delete(id);
+  if(same()){if(input.value===raw){input.value='';vsiDrafts.delete(id);}else vsiCaptureDraft();resizeFriendChatInput();communityMessage('friendChatStatus','','');await loadDirectMessages(true);}
+ }catch(err){if(current()){const msg=friendsPreviewError('send',err,'Could not send message.');vsiErrors.set(id,msg);if(same()){vsiCaptureDraft();communityMessage('friendChatStatus',msg,'error');}}}
+ finally{if(current()){button.disabled=false;if(same())input.focus();}}
+}
+$auth('vsiAddToggle').addEventListener('click',()=>vsiTogglePanel('add'));
+$auth('vsiRequestsToggle').addEventListener('click',()=>vsiTogglePanel('requests'));
+$auth('vsiFriendSearch').addEventListener('input',vsiRefreshRows);
+document.querySelectorAll('[data-vsi-filter]').forEach(b=>b.addEventListener('click',()=>{if(!vsiEnabled())return;vsiFilter=b.dataset.vsiFilter;vsiCloseMenus();vsiRefreshRows();}));
+$auth('vsiChatPin').addEventListener('click',()=>vsiToggleSetting('pin',activeDirectFriend?.user_id));
+$auth('vsiChatMute').addEventListener('click',()=>vsiToggleSetting('mute',activeDirectFriend?.user_id));
+$auth('friendChatMessages').addEventListener('scroll',vsiUpdateJump,{passive:true});
+$auth('vsiJumpLatest').addEventListener('click',()=>{if(vsiEnabled()){const box=$auth('friendChatMessages');box.scrollTop=box.scrollHeight;vsiUpdateJump();}});
+$auth('friendChatInput').addEventListener('input',vsiCaptureDraft);
+document.addEventListener('click',event=>{if(vsiEnabled()&&!event.target.closest('.vsi-row-menu,.vsi-row-menu-button'))vsiCloseMenus();});
+window.viroSplitInboxLanguageChanged=()=>{if(vsiEnabled()){vsiRefreshRows();vsiUpdateHeader();if(directHistory?.loaded)renderDirectHistory(directHistory,false);}};
+
 async function actionHandler(action,userId,button,username){if(!currentUser||button.disabled)return;
  if(action==='remove'){
   const uid=currentUser.id,generation=authGeneration;
@@ -5707,8 +5924,8 @@ async function actionHandler(action,userId,button,username){if(!currentUser||but
  if(action==='send'){const {error}=await supabase.rpc('viro_send_friend_request',{p_target_user:userId});if(error)throw error;communityMessage('friendSearchMessage','Request sent. It will appear in your friends list after the recipient accepts.','success');}
  if(action==='accept'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:true});if(error)throw error;}
  if(action==='decline'){const {error}=await supabase.rpc('viro_respond_friend_request',{p_requester:userId,p_accept:false});if(error)throw error;}
- if(action==='remove'){const {error}=await supabase.rpc('viro_remove_friend',{p_friend_user:userId});if(error)throw error;}
- invalidateCommunityReads('friends');await loadFriends();if($auth('friendSearchInput').value.trim())await searchUsers();
+ if(action==='remove'){const {error}=await supabase.rpc('viro_remove_friend',{p_friend_user:userId});if(error)throw error;if(vsiEnabled()){if(activeDirectFriend?.user_id===userId)closeDirectChat();vsiPins.delete(userId);vsiMutes.delete(userId);vsiDrafts.delete(userId);vsiErrors.delete(userId);vsiLast.delete(userId);vsiStorePrefs();}}
+ invalidateCommunityReads('friends');await loadFriends();if($auth('friendSearchInput').value.trim()&&(!vsiEnabled()||!$auth('vsiSearchPanel').hidden))await searchUsers();
  }catch(e){communityMessage(action==='send'?'friendSearchMessage':'friendsMessage',friendsPreviewError('action',e,e.message||'Action failed.'),'error');button.disabled=false;}}
 async function searchUsers(){if(!currentUser)return;const q=$auth('friendSearchInput').value.trim();if(q.length<2){$auth('friendSearchResults').innerHTML='<div class="community-empty">Enter at least 2 characters.</div>';return;}
  communityMessage('friendSearchMessage','Searching…');let result;try{result=await supabase.rpc('viro_search_users',{p_query:q});}catch(error){if(!window.viroPreviewEnabled?.())throw error;result={error};}const {data,error}=result;if(error){communityMessage('friendSearchMessage',friendsPreviewError('search',error,error.message),'error');return;}
@@ -5719,11 +5936,12 @@ async function loadFriends(){if(!currentUser)return;
  const result=await getFriendLists();if(!result)return;const f=result.f||{error:result.error},r=result.r||{error:result.error};
  if(f.error||r.error){const details=[f.error&&('Friends list: '+f.error.message),r.error&&('Requests list: '+r.error.message)].filter(Boolean).join(' · ');const legacy='Could not load friends: '+details+' · Verify the Phase 4 SQL is installed in the same Supabase project used by this page.';const message=friendsPreviewError('friends',f.error||r.error,legacy);const preview=window.viroPreviewEnabled?.();['friendsList','incomingRequests','outgoingRequests'].forEach(id=>{const el=$auth(id);if(preview&&el.querySelector('.community-user'))return;el.innerHTML='<div class="community-empty">'+safeText(preview?'Temporarily unavailable.':message)+'</div>';});communityMessage('friendsMessage',message,'error');console.error('Friend loading failed',{friendsError:f.error,requestsError:r.error});return;}
  const friends=$auth('friendsList');friends.innerHTML='';if(!f.data?.length)friends.innerHTML='<div class="community-empty">No friends yet. Search for a username and send a request to get started.</div>';
- (f.data||[]).forEach((u,index)=>{const status=u.is_online?'Online':'Offline';const row=makeUserRow(u,'Remove','remove',status);row.dataset.friendId=u.user_id;row.dataset.friendOnline=u.is_online?'1':'0';row.dataset.friendBaseOrder=String(index);const dot=document.createElement('span');dot.className='presence-dot'+(u.is_online?' online':'');row.querySelector('.community-user-copy small').prepend(dot);friends.appendChild(row);});
+ (f.data||[]).forEach((u,index)=>{const status=u.is_online?'Online':'Offline';const row=makeUserRow(u,'Remove','remove',status);row.dataset.friendId=u.user_id;row.dataset.friendOnline=u.is_online?'1':'0';row.dataset.friendBaseOrder=String(index);const dot=document.createElement('span');dot.className='presence-dot'+(u.is_online?' online':'');row.querySelector('.community-user-copy small').prepend(dot);vsiDecorateRow(row,u);friends.appendChild(row);});
  const incoming=$auth('incomingRequests'),outgoing=$auth('outgoingRequests');incoming.innerHTML='';outgoing.innerHTML='';const ins=(r.data||[]).filter(x=>x.direction==='incoming'),outs=(r.data||[]).filter(x=>x.direction==='outgoing');
  if(!ins.length)incoming.innerHTML='<div class="community-empty">No incoming friend requests.</div>';if(!outs.length)outgoing.innerHTML='<div class="community-empty">No pending requests sent.</div>';
  ins.forEach(u=>{const row=makeUserRow(u,'Accept','accept','Wants to connect');const decline=document.createElement('button');decline.type='button';decline.className='community-action secondary';decline.textContent='Decline';decline.addEventListener('click',()=>actionHandler('decline',u.user_id,decline));row.appendChild(decline);incoming.appendChild(row);});outs.forEach(u=>outgoing.appendChild(makeUserRow(u,'Pending','', 'Waiting for response')));
- updateDirectUnreadBadges();
+ vsiRequestCount(ins.length);
+ updateDirectUnreadBadges();vsiUpdateHeader();
  communityMessage('friendsMessage',`${f.data?.length||0} friend(s) · Online status refreshes about every five minutes.`,'success');
 }
 window.viroLoadFriends=loadFriends;
@@ -5733,15 +5951,30 @@ function sortFriendListByUnread(){
  const rows=Array.from(list.children).filter(row=>row.dataset.friendId);
  const hasUnread=row=>Number((unreadDirectCounts.get(row.dataset.friendId)||0)>0);
  const sorted=rows.slice().sort((a,b)=>hasUnread(b)-hasUnread(a)
+  ||(vsiEnabled()?Number(vsiPins.has(b.dataset.friendId))-Number(vsiPins.has(a.dataset.friendId)):0)
   ||Number(b.dataset.friendOnline)-Number(a.dataset.friendOnline)
   ||Number(a.dataset.friendBaseOrder)-Number(b.dataset.friendBaseOrder));
  // Move existing DOM nodes only if needed; preserve chat buttons and loaded avatars.
  if(sorted.some((row,index)=>row!==rows[index]))list.append(...sorted);
 }
-function updateDirectUnreadBadges(){document.querySelectorAll('.friend-unread-badge').forEach(badge=>{const count=unreadDirectCounts.get(badge.dataset.friendId)||0;badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;});sortFriendListByUnread();renderSectionUnreadBadges();}
+function updateDirectUnreadBadges(){document.querySelectorAll('.friend-unread-badge').forEach(badge=>{const count=unreadDirectCounts.get(badge.dataset.friendId)||0;badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;});sortFriendListByUnread();renderSectionUnreadBadges();vsiRefreshRows();}
 async function refreshUnreadDirectCounts(){const result=await communityRead('directCounts',120000,()=>supabase.rpc('viro_unread_direct_message_counts'));if(!result)return;const {data,error}=result;if(error){console.warn('Could not load unread direct-message counts:',error.message);return;}const next=new Map();(data||[]).forEach(row=>next.set(row.sender_id,Number(row.unread_count)||0));unreadDirectCounts=next;updateDirectUnreadBadges();}
-function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages',filter:`recipient_id=eq.${uid}`},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&communityViewVisible('friendsView')&&!$auth('friendChatPanel').hidden){loadDirectMessages();return;}invalidateCommunityReads('directCounts');refreshUnreadDirectCounts();if(window.viroPilotProfilePref?.('messages')!==false)showSiteNotification(senderName+': '+m.body);}).subscribe();}
-function renderDirectMessages(rows,forceBottom=false){const box=$auth('friendChatMessages');const stickToBottom=forceBottom||!box.children.length||(box.scrollHeight-box.scrollTop-box.clientHeight<80);box.innerHTML='';if(!rows?.length){box.innerHTML='<div class="community-empty">No messages yet. Say hello to start the conversation.</div>';return;}rows.slice().reverse().forEach(m=>{const mine=m.sender_id===currentUser.id;const bubble=document.createElement('div');bubble.className='friend-chat-bubble '+(mine?'mine':'theirs');const sender=document.createElement('strong');sender.className='friend-chat-sender';sender.textContent=m.sender_username||(mine?'You':'Friend');appendOwnerBadge(sender,m.sender_id);const body=document.createElement('div');body.className='friend-chat-text';body.textContent=m.body;const meta=document.createElement('small');meta.textContent=new Date(m.created_at).toLocaleString();bubble.append(sender,body,meta);box.appendChild(bubble);});if(stickToBottom)box.scrollTop=box.scrollHeight;}
+function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages',filter:`recipient_id=eq.${uid}`},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;if(vsiEnabled()){vsiCaptureLatest(m.sender_id,m);vsiRefreshRows();}const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&communityViewVisible('friendsView')&&!$auth('friendChatPanel').hidden){loadDirectMessages();return;}invalidateCommunityReads('directCounts');refreshUnreadDirectCounts();if(window.viroPilotProfilePref?.('messages')!==false&&(!vsiEnabled()||!vsiMutes.has(m.sender_id)))showSiteNotification(senderName+': '+m.body);}).subscribe();}
+function renderDirectMessages(rows,forceBottom=false){
+ const box=$auth('friendChatMessages'),stickToBottom=forceBottom||!box.children.length||(box.scrollHeight-box.scrollTop-box.clientHeight<80),preview=vsiEnabled();box.innerHTML='';
+ if(!rows?.length){box.innerHTML='<div class="community-empty">No messages yet. Say hello to start the conversation.</div>';return;}
+ let previousDay=null;
+ rows.slice().reverse().forEach(m=>{
+  const mine=m.sender_id===currentUser.id,date=new Date(m.created_at);
+  if(preview&&!Number.isNaN(date.getTime())){const key=date.toDateString();if(key!==previousDay){const divider=document.createElement('time');divider.className='vsi-date';divider.textContent=vsiDay(date);box.append(divider);previousDay=key;}}
+  const bubble=document.createElement('div');bubble.className='friend-chat-bubble '+(mine?'mine':'theirs');
+  const sender=document.createElement('strong');sender.className='friend-chat-sender';sender.textContent=m.sender_username||(mine?'You':'Friend');appendOwnerBadge(sender,m.sender_id);
+  const body=document.createElement('div');body.className='friend-chat-text';body.textContent=m.body;if(preview)body.setAttribute('data-viro-no-translate','');
+  const meta=document.createElement('small');meta.textContent=preview?vsiClockText(m.created_at):date.toLocaleString();
+  if(preview&&mine){const receipt=document.createElement('span');receipt.className='vsi-receipt';const read=!!m.read_at||m.is_read===true||m.read_by_recipient===true;receipt.textContent=vsiTr(read?'Read':'Sent');meta.append(receipt);}
+  bubble.append(sender,body,meta);box.appendChild(bubble);
+ });if(stickToBottom)box.scrollTop=box.scrollHeight;
+}
 function directMessageOrder(a,b){
  return Date.parse(b.created_at)-Date.parse(a.created_at)||String(b.created_at).localeCompare(String(a.created_at))||String(b.message_id).localeCompare(String(a.message_id));
 }
@@ -5755,6 +5988,7 @@ function renderDirectHistory(state,forceBottom=false,older=false){
  }
  if(older)box.scrollTop=Math.max(0,previousTop+box.scrollHeight-previousHeight);
  else if(forceBottom)box.scrollTop=box.scrollHeight;
+ vsiUpdateJump();
 }
 async function loadDirectMessages(forceBottom=false,mode='newer'){
  if(!activeDirectFriend||!currentUser)return;
@@ -5777,9 +6011,10 @@ async function loadDirectMessages(forceBottom=false,mode='newer'){
   if(direction==='recent'){state.rows=rows.slice().sort(directMessageOrder);state.more=rows.length===30;}
   else{const map=new Map(state.rows.map(x=>[x.message_id,x]));rows.forEach(x=>map.set(x.message_id,x));state.rows=[...map.values()].sort(directMessageOrder);if(direction==='older')state.more=rows.length===30;else if(rows.length>=300)state.queued=true;}
   state.loaded=true;
+  if(vsiEnabled()&&state.rows[0])vsiCaptureLatest(id,state.rows[0]);
   unreadDirectCounts.delete(id);updateDirectUnreadBadges();
   if(rows.length||direction==='recent'){invalidateCommunityReads('directCounts');refreshUnreadDirectCounts();}
-  communityMessage('friendChatStatus','','');
+  if(vsiEnabled()&&vsiErrors.has(id))communityMessage('friendChatStatus',vsiErrors.get(id),'error');else communityMessage('friendChatStatus','','');
   renderDirectHistory(state,forceBottom,direction==='older');
  })().catch(error=>{if(valid()){communityMessage('friendChatStatus',friendsPreviewError('chat',error,error.message||'Could not load messages.'),'error');if(window.viroPreviewEnabled?.()&&!state.loaded)$auth('friendChatMessages').innerHTML='<div class="community-empty">Temporarily unavailable.</div>';}}).finally(()=>{
   state.pending=null;
@@ -5789,10 +6024,15 @@ async function loadDirectMessages(forceBottom=false,mode='newer'){
  });
  state.pending=task;return task;
 }
-async function openDirectChat(user){directHistory=null;activeDirectFriend=user;document.querySelector('.friends-chat-layout')?.classList.add('chat-open');$auth('friendChatPanel').hidden=false;$auth('friendChatTitle').textContent='Chat with '+(user.username||'friend');appendOwnerBadge($auth('friendChatTitle'),user.user_id);$auth('friendChatMessages').innerHTML='<div class="community-empty">Loading conversation…</div>';communityMessage('friendChatStatus','','');document.body.classList.add('direct-chat-mobile-open');resizeFriendChatInput();await loadDirectMessages(true);}
+async function openDirectChat(user){
+ if(vsiEnabled()){vsiCaptureDraft();vsiCloseMenus();}
+ directHistory=null;activeDirectFriend=user;document.querySelector('.friends-chat-layout')?.classList.add('chat-open');$auth('friendChatPanel').hidden=false;$auth('friendChatTitle').textContent=vsiEnabled()?(user.username||'Friend'):'Chat with '+(user.username||'friend');appendOwnerBadge($auth('friendChatTitle'),user.user_id);$auth('friendChatMessages').innerHTML='<div class="community-empty">Loading conversation…</div>';communityMessage('friendChatStatus','','');document.body.classList.add('direct-chat-mobile-open');
+ if(vsiEnabled()){vsiRestoreDraft(user.user_id);vsiRefreshRows();vsiUpdateHeader();vsiUpdateJump();}
+ resizeFriendChatInput();await loadDirectMessages(true);
+}
 function resizeFriendChatInput(){const input=$auth('friendChatInput'),messages=$auth('friendChatMessages');if(!input||!input.getClientRects().length)return;const atBottom=messages&&messages.scrollHeight-messages.scrollTop-messages.clientHeight<80;input.style.height='auto';const styles=getComputedStyle(input),borders=(parseFloat(styles.borderTopWidth)||0)+(parseFloat(styles.borderBottomWidth)||0),natural=input.scrollHeight+borders,max=parseFloat(styles.maxHeight)||146;input.style.height=Math.min(natural,max)+'px';input.style.overflowY=natural>max?'auto':'hidden';if(atBottom)messages.scrollTop=messages.scrollHeight;}
-async function sendDirectChatMessage(e){e.preventDefault();if(!activeDirectFriend)return;const input=$auth('friendChatInput'),body=input.value.trim();if(!body)return;const submit=$auth('friendChatForm').querySelector('button');if(submit.disabled)return;submit.disabled=true;try{const {error}=await supabase.rpc('viro_send_direct_message',{p_friend:activeDirectFriend.user_id,p_body:body});if(error)throw error;input.value='';resizeFriendChatInput();await loadDirectMessages(true);}catch(err){communityMessage('friendChatStatus',friendsPreviewError('send',err,err.message||'Could not send message.'),'error');}finally{submit.disabled=false;input.focus();}}
-function closeDirectChat(){ $auth('friendChatPanel').hidden=true;activeDirectFriend=null;directHistory=null;document.querySelector('.friends-chat-layout')?.classList.remove('chat-open');document.body.classList.remove('direct-chat-mobile-open'); }
+async function sendDirectChatMessage(e){e.preventDefault();if(vsiEnabled())return vsiSendDirectMessage();if(!activeDirectFriend)return;const input=$auth('friendChatInput'),body=input.value.trim();if(!body)return;const submit=$auth('friendChatForm').querySelector('button');if(submit.disabled)return;submit.disabled=true;try{const {error}=await supabase.rpc('viro_send_direct_message',{p_friend:activeDirectFriend.user_id,p_body:body});if(error)throw error;input.value='';resizeFriendChatInput();await loadDirectMessages(true);}catch(err){communityMessage('friendChatStatus',friendsPreviewError('send',err,err.message||'Could not send message.'),'error');}finally{submit.disabled=false;input.focus();}}
+function closeDirectChat(){ if(vsiEnabled()){vsiCaptureDraft();$auth('friendChatInput').value='';} $auth('friendChatPanel').hidden=true;activeDirectFriend=null;directHistory=null;document.querySelector('.friends-chat-layout')?.classList.remove('chat-open');document.body.classList.remove('direct-chat-mobile-open');if(vsiEnabled()){vsiRefreshRows();vsiUpdateHeader();vsiUpdateJump();} }
 $auth('friendChatForm').addEventListener('submit',sendDirectChatMessage);$auth('friendChatInput').addEventListener('input',resizeFriendChatInput);$auth('friendChatInput').addEventListener('focus',resizeFriendChatInput);window.addEventListener('resize',resizeFriendChatInput,{passive:true});$auth('friendChatInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){event.preventDefault();const form=$auth('friendChatForm'),submit=form.querySelector('button');if(!submit.disabled&&$auth('friendChatInput').value.trim())form.requestSubmit(submit);}});$auth('closeFriendChat').addEventListener('click',closeDirectChat);$auth('closeFriendChatDesktop').addEventListener('click',closeDirectChat);
 function getClientStudyDay(){return localStudyDayKey();}
 function leaderboardDateObject(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);}
@@ -6363,6 +6603,7 @@ async function renderAuth(user){
  const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){usernameReviewAccountChanged(oldId);profileRow=null;profileRetryAt=0;}
  if(oldId!==newId){if(oldId)try{sessionStorage.removeItem('viro-friend-cache-v1-'+oldId);}catch(e){}directHistory=null;announcementReadMap.clear();reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId,!!newId&&(VIRO_PREVIEW_ALL_USERS||newId===VIRO_ADMIN_ID));
+ vsiInit(newId);
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
