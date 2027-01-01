@@ -1175,11 +1175,11 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
 .daily-timeline-short-row .daily-timeline-rail::before{display:none}
 .daily-timeline-short-row .daily-timeline-dot{background:var(--viro-theme-accent,#e8b88f);outline-color:var(--viro-theme-accent,#e8b88f);box-shadow:none}
 
-/* Owner-only monthly star celebration preview; no backend award is created. */
+/* Permanent monthly winner badge and Golden Spotlight celebration. */
 .viro-monthly-star-dialog{position:relative;isolation:isolate;overflow:hidden;width:min(410px,calc(100% - 28px));max-height:calc(100dvh - 28px);box-sizing:border-box;padding:24px 23px 22px;border:1px solid var(--line);border-radius:25px;background:var(--paper);color:var(--ink);text-align:center;box-shadow:0 16px 45px var(--viro-theme-shadow-a33,#34423833);font-family:inherit}
 .viro-monthly-star-dialog:not([open]){display:none}.viro-monthly-star-dialog::backdrop{background:var(--viro-theme-shadow-a88,#26342d88)}
 .viro-monthly-star-dialog h2{position:relative;font-size:clamp(23px,5vw,27px);line-height:1.2;letter-spacing:-.6px;font-weight:800;margin:0;color:var(--ink);overflow-wrap:anywhere}
-.viro-monthly-star-preview{font-size:10px;letter-spacing:.08em;font-weight:750;color:var(--viro-theme-muted,#68766d);text-transform:uppercase;margin-bottom:5px}
+#viroMonthlyStarStatus{font-size:12px;color:var(--viro-theme-dangerText,#a66a5b);margin:10px 0 0} .viro-monthly-star-confirm:disabled{opacity:.65;cursor:wait}
 .viro-monthly-star-hero{height:124px;display:grid;place-items:center;position:relative;margin:6px 0 12px;pointer-events:none}
 .viro-monthly-star-halo{position:absolute;width:108px;height:108px;border-radius:50%;border:1px solid #e5c879;box-shadow:0 0 0 11px #e8bb5350;background:radial-gradient(circle,#f8df8d70,#f9d7ab22 68%,transparent 71%)}
 .viro-monthly-star-hero-icon{position:relative;color:#e9ad35;font-size:76px;line-height:1;font-family:Arial,sans-serif;filter:drop-shadow(0 5px 6px #b2812550)}
@@ -1188,8 +1188,8 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
 .viro-monthly-star-name{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:18px;padding:11px;border-radius:13px;border:1px solid var(--line);background:var(--viro-theme-secondarySoft,#e8efe5);min-width:0}
 .viro-monthly-star-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--viro-theme-secondary,#789b83);color:var(--viro-theme-onFill,#fff);font-size:16px;font-weight:850;flex:none}
 .viro-monthly-star-name strong{color:var(--ink);font-size:16px;font-weight:800;min-width:0;overflow-wrap:anywhere}
-.viro-monthly-star-mini,.viro-monthly-star-test{color:#e9ad35;line-height:1;font-size:19px;text-shadow:0 1px 2px #9d6e2835;flex:none}
-.viro-monthly-star-test{display:inline-block;margin-inline-start:4px;font-size:15px;vertical-align:baseline;white-space:nowrap}
+.viro-monthly-star-mini,.viro-monthly-star-badge{color:#e9ad35;line-height:1;font-size:19px;text-shadow:0 1px 2px #9d6e2835;flex:none}
+.viro-monthly-star-badge{display:inline-block;margin-inline-start:4px;font-size:15px;vertical-align:baseline;white-space:nowrap}
 .viro-monthly-star-confirm{width:100%;min-height:45px;background:var(--viro-theme-secondary,#789b83);color:var(--viro-theme-onFill,#fff);border:1px solid var(--viro-theme-secondary,#789b83);border-radius:13px;margin-top:18px;padding:10px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;position:relative}
 .viro-monthly-star-confirm:focus-visible{outline:2px solid var(--viro-theme-accent,#e8b88f);outline-offset:4px}
 .viro-monthly-star-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
@@ -1638,18 +1638,18 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
  window.viroCloseStreakExport=close;translate();
 })();
 </script>
-<dialog id="viroMonthlyStarTestDialog" class="viro-monthly-star-dialog" data-viro-no-translate aria-labelledby="viroMonthlyStarTitle">
+<dialog id="viroMonthlyStarDialog" class="viro-monthly-star-dialog" data-viro-no-translate aria-labelledby="viroMonthlyStarTitle">
  <div id="viroMonthlyStarConfetti" class="viro-monthly-star-confetti" aria-hidden="true"></div>
- <div class="viro-monthly-star-preview" id="viroMonthlyStarPreview">TEST PREVIEW</div>
  <div class="viro-monthly-star-hero" aria-hidden="true"><div class="viro-monthly-star-halo"></div><span class="viro-monthly-star-hero-icon">★</span></div>
- <h2 id="viroMonthlyStarTitle">Congratulations, viro!</h2>
- <div class="viro-monthly-star-period" id="viroMonthlyStarPeriod">1st place · December 2026</div>
+ <h2 id="viroMonthlyStarTitle">Congratulations!</h2>
+ <div class="viro-monthly-star-period" id="viroMonthlyStarPeriod"></div>
  <p id="viroMonthlyStarDescription">You've earned a star! It will stay beside your username forever.</p>
  <div class="viro-monthly-star-name">
-  <span class="viro-monthly-star-avatar" id="viroMonthlyStarInitial">V</span>
-  <strong id="viroMonthlyStarUsername" dir="ltr">viro</strong>
+  <span class="viro-monthly-star-avatar" id="viroMonthlyStarInitial"></span>
+  <strong id="viroMonthlyStarUsername" dir="ltr"></strong>
   <span class="viro-monthly-star-mini" aria-hidden="true">★</span>
  </div>
+ <p id="viroMonthlyStarStatus" role="status" aria-live="polite" hidden></p>
  <button id="viroMonthlyStarConfirm" type="button" class="viro-monthly-star-confirm">Confirm</button>
 </dialog>
 <dialog id="viroUsernameReview" class="viro-username-review" data-viro-no-translate aria-labelledby="viroUsernameReviewTitle">
@@ -3239,7 +3239,7 @@ const reverse={};
   window.viroStreakExportLanguageChanged?.();
   window.viroDailyTimelineLanguageChanged?.();
   window.viroUsernameReviewLanguageChanged?.();
-  window.viroMonthlyStarTestLanguageChanged?.();
+  window.viroMonthlyStarLanguageChanged?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
@@ -3627,7 +3627,7 @@ function loadProfile(user,generation=authGeneration){
   $auth('profileEmail').textContent=user.email||'';
   $auth('profileJoined').textContent=user.created_at?new Date(user.created_at).toLocaleDateString():new Date(row.created_at).toLocaleDateString();
   $auth('guestImportBox').hidden=!window.viroHasGuestProgress();
-  renderProfileAvatar(row.avatar_url,row.username);renderProfileStats();profileMessage('Profile loaded',true);maybeShowUsernameReview(row);maybeShowMonthlyStarTest();
+  renderProfileAvatar(row.avatar_url,row.username);renderProfileStats();profileMessage('Profile loaded',true);maybeShowUsernameReview(row);maybeShowMonthlyStar();
   return row;
  })().finally(()=>{if(profileLoadInFlight===request)profileLoadInFlight=null;});
  profileLoadInFlight=request;return request.promise;
@@ -4085,60 +4085,92 @@ document.addEventListener('click',e=>{
 
 const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
 
-/* Test-only celebration. Identity is checked using the existing owner UUID.
-   The test acknowledgement is device-local, not a real monthly winner record. */
-const monthlyStarTestDialog=$auth('viroMonthlyStarTestDialog');
-const monthlyStarTestLocales={
- en:{preview:'TEST PREVIEW',title:n=>'Congratulations, '+n+'!',place:'1st place',description:"You've earned a star! It will stay beside your username forever.",confirm:'Confirm',badge:'Monthly winner star (preview)'},
- fr:{preview:'APERÇU DE TEST',title:n=>'Félicitations, '+n+' !',place:'1re place',description:'Tu as gagné une étoile ! Elle restera à côté de ton nom d’utilisateur.',confirm:'Confirmer',badge:'Étoile du mois (aperçu)'},
- ar:{preview:'معاينة تجريبية',title:n=>'مبروك، '+n+'!',place:'المركز الأول',description:'لقد حصلت على نجمة! ستظل بجانب اسم المستخدم الخاص بك دائماً.',confirm:'تأكيد',badge:'نجمة الشهر (معاينة)'}
+
+/* Awards are server-assigned from completed monthly ranking snapshots.
+   The public badge map is shared by existing profile/leaderboard/friends/chat
+   renderers. Only the recipient's unconfirmed months are returned by the server. */
+const monthlyStarDialog=$auth('viroMonthlyStarDialog');
+const monthlyStarLocales={
+ en:{title:n=>'Congratulations, '+n+'!',place:'1st place',description:"You've earned a star! It will stay beside your username forever.",confirm:'Confirm',saving:'Confirming…',error:'Could not save your confirmation. Please try again.',badge:'Monthly winner star'},
+ fr:{title:n=>'Félicitations, '+n+' !',place:'1re place',description:'Tu as gagné une étoile ! Elle restera à côté de ton nom d’utilisateur.',confirm:'Confirmer',saving:'Confirmation…',error:'Impossible de confirmer. Réessaie.',badge:'Étoile du mois'},
+ ar:{title:n=>'مبروك، '+n+'!',place:'المركز الأول',description:'لقد حصلت على نجمة! ستظل بجانب اسم المستخدم الخاص بك دائماً.',confirm:'تأكيد',saving:'جارٍ التأكيد…',error:'تعذر حفظ التأكيد. حاول مجدداً.',badge:'نجمة الشهر'}
 };
-const monthlyStarTestLocale=()=>monthlyStarTestLocales[document.documentElement.lang]||monthlyStarTestLocales.en;
-const monthlyStarTestKey='viro-monthly-star-preview-2026-12-v1:'+VIRO_ADMIN_ID;
-let monthlyStarTestConfirmed=false,monthlyStarTestShown=false;
-function monthlyStarTestEligible(userId=currentUser?.id){return userId===VIRO_ADMIN_ID&&currentUser?.id===VIRO_ADMIN_ID;}
-function monthlyStarTestWasConfirmed(){if(monthlyStarTestConfirmed)return true;try{return localStorage.getItem(monthlyStarTestKey)==='1';}catch(e){return false;}}
-function appendMonthlyStarTest(target,userId){
- if(!target||!monthlyStarTestEligible(userId)||target.querySelector('.viro-monthly-star-test'))return;
- const badge=document.createElement('span');badge.className='viro-monthly-star-test';badge.textContent='★';badge.setAttribute('data-viro-no-translate','');badge.title=monthlyStarTestLocale().badge;badge.setAttribute('aria-label',monthlyStarTestLocale().badge);
- target.append(badge);
+const monthlyStarLocale=()=>monthlyStarLocales[document.documentElement.lang]||monthlyStarLocales.en;
+const monthlyStarWinners=new Set(),monthlyStarConfirmed=new Set(),monthlyStarSeen=new Set();
+let monthlyStarPending=[],monthlyStarActiveMonth=null,monthlyStarLoaded=false,monthlyStarBusy=false,monthlyStarStatusKey='',monthlyStarLoadInFlight=null;
+function appendMonthlyStar(target,userId){
+ if(!target||!userId)return;
+ target.dataset.viroMonthlyStarUser=String(userId);
+ const existing=target.querySelector('.viro-monthly-star-badge');
+ if(!currentUser||!monthlyStarWinners.has(userId)){existing?.remove();return;}
+ if(existing)return;
+ const badge=document.createElement('span');badge.className='viro-monthly-star-badge';badge.textContent='★';badge.setAttribute('data-viro-no-translate','');badge.title=monthlyStarLocale().badge;badge.setAttribute('aria-label',monthlyStarLocale().badge);target.append(badge);
 }
-function translateMonthlyStarTest(){
- const t=monthlyStarTestLocale(),username=profileRow?.user_id===VIRO_ADMIN_ID?profileRow.username||'viro':'viro',lang=document.documentElement.lang||'en';
- $auth('viroMonthlyStarPreview').textContent=t.preview;
+function renderMonthlyStarBadges(){document.querySelectorAll('[data-viro-monthly-star-user]').forEach(el=>appendMonthlyStar(el,el.dataset.viroMonthlyStarUser));}
+function monthlyStarStatus(key=''){monthlyStarStatusKey=key;const el=$auth('viroMonthlyStarStatus');el.hidden=!key;el.textContent=key?monthlyStarLocale()[key]:'';}
+function translateMonthlyStar(){
+ const t=monthlyStarLocale(),username=profileRow?.user_id===currentUser?.id?profileRow.username||'Student':'Student',lang=document.documentElement.lang||'en';
  $auth('viroMonthlyStarTitle').textContent=t.title(username);
- $auth('viroMonthlyStarPeriod').textContent=t.place+' · '+new Date(2026,11,1).toLocaleDateString(lang,{month:'long',year:'numeric'});
- $auth('viroMonthlyStarDescription').textContent=t.description;$auth('viroMonthlyStarConfirm').textContent=t.confirm;
- $auth('viroMonthlyStarUsername').textContent=username;$auth('viroMonthlyStarInitial').textContent=Array.from(username)[0]?.toUpperCase()||'V';
- document.querySelectorAll('.viro-monthly-star-test').forEach(el=>{el.title=t.badge;el.setAttribute('aria-label',t.badge);});
+ const [year,month]=String(monthlyStarActiveMonth||'').split('-').map(Number);
+ $auth('viroMonthlyStarPeriod').textContent=year&&month?t.place+' · '+new Date(year,month-1,1).toLocaleDateString(lang,{month:'long',year:'numeric'}):'';
+ $auth('viroMonthlyStarDescription').textContent=t.description;
+ $auth('viroMonthlyStarConfirm').textContent=monthlyStarBusy?t.saving:t.confirm;
+ $auth('viroMonthlyStarUsername').textContent=username;$auth('viroMonthlyStarInitial').textContent=Array.from(username)[0]?.toUpperCase()||'S';
+ monthlyStarStatus(monthlyStarStatusKey);
+ document.querySelectorAll('.viro-monthly-star-badge').forEach(el=>{el.title=t.badge;el.setAttribute('aria-label',t.badge);});
 }
-window.viroMonthlyStarTestLanguageChanged=translateMonthlyStarTest;
-function launchMonthlyStarTestConfetti(){
+window.viroMonthlyStarLanguageChanged=translateMonthlyStar;
+function launchMonthlyStarConfetti(){
  const box=$auth('viroMonthlyStarConfetti'),points=[[8,9,-35],[18,15,38],[27,6,-15],[8,29,56],[91,13,25],[82,7,-24],[94,34,60],[75,19,-54],[16,38,21],[86,36,-70],[5,54,45],[95,55,-30],[31,26,27],[69,28,-25],[23,2,78],[78,2,-55],[12,21,15],[89,22,-25],[4,19,75],[96,23,-50],[18,48,-15],[84,49,40],[6,68,28],[94,68,-29]];
  box.classList.remove('burst');box.replaceChildren();
  const fragment=document.createDocumentFragment();
  points.forEach(([x,y,r],i)=>{const bit=document.createElement('i');bit.style.left=x+'%';bit.style.top=y+'%';bit.style.setProperty('--rot',r+'deg');bit.style.setProperty('--dx',(50-x)*2+'px');bit.style.setProperty('--dy',(25-y)*3+'px');bit.style.setProperty('--delay',(i%4)*45+'ms');fragment.append(bit);});
  box.append(fragment);void box.offsetWidth;box.classList.add('burst');
 }
-function maybeShowMonthlyStarTest(){
- if(!monthlyStarTestEligible()||profileRow?.user_id!==VIRO_ADMIN_ID||monthlyStarTestShown||monthlyStarTestWasConfirmed()||monthlyStarTestDialog.open)return;
- if($auth('viroUsernameReview')?.open)return;
- monthlyStarTestShown=true;translateMonthlyStarTest();monthlyStarTestDialog.showModal();launchMonthlyStarTestConfetti();
+
+function maybeShowMonthlyStar(){
+ if(!currentUser||profileRow?.user_id!==currentUser.id||!monthlyStarLoaded||monthlyStarDialog.open||$auth('viroUsernameReview')?.open)return;
+ const month=monthlyStarPending.find(m=>!monthlyStarConfirmed.has(m)&&!monthlyStarSeen.has(m));
+ if(!month)return;
+ monthlyStarActiveMonth=month;monthlyStarSeen.add(month);monthlyStarStatus();translateMonthlyStar();monthlyStarDialog.showModal();launchMonthlyStarConfetti();
  $auth('viroMonthlyStarConfirm').focus();
 }
-function resetMonthlyStarTestForAccount(uid){
- monthlyStarTestShown=false;
- if(uid!==VIRO_ADMIN_ID){if(monthlyStarTestDialog.open)monthlyStarTestDialog.close();document.querySelectorAll('.viro-monthly-star-test').forEach(el=>el.remove());}
+function applyMonthlyStarState(state,uid,generation){
+ if(currentUser?.id!==uid||generation!==authGeneration||!Array.isArray(state?.awards)||!Array.isArray(state?.pending))return false;
+ monthlyStarWinners.clear();state.awards.forEach(x=>{if(typeof x?.user_id==='string')monthlyStarWinners.add(x.user_id);});
+ monthlyStarPending=[...new Set(state.pending.filter(m=>typeof m==='string'&&/^\d{4}-\d{2}-01$/.test(m)))].sort();
+ monthlyStarLoaded=true;renderMonthlyStarBadges();
+ if(monthlyStarDialog.open&&!monthlyStarPending.includes(monthlyStarActiveMonth)&&!monthlyStarBusy){monthlyStarDialog.close();monthlyStarActiveMonth=null;}
+ maybeShowMonthlyStar();return true;
 }
-$auth('viroMonthlyStarConfirm').addEventListener('click',()=>{
- if(!monthlyStarTestEligible())return;
- monthlyStarTestConfirmed=true;try{localStorage.setItem(monthlyStarTestKey,'1');}catch(e){}
- monthlyStarTestDialog.close();
+function resetMonthlyStarForAccount(){
+ monthlyStarLoaded=false;monthlyStarPending=[];monthlyStarWinners.clear();monthlyStarConfirmed.clear();monthlyStarSeen.clear();monthlyStarActiveMonth=null;monthlyStarBusy=false;monthlyStarLoadInFlight=null;
+ $auth('viroMonthlyStarConfirm').disabled=false;monthlyStarStatus();if(monthlyStarDialog.open)monthlyStarDialog.close();
+ document.querySelectorAll('.viro-monthly-star-badge').forEach(el=>el.remove());
+}
+async function ensureMonthlyStarState(uid=currentUser?.id,generation=authGeneration){
+ if(!uid||monthlyStarLoaded||currentUser?.id!==uid||generation!==authGeneration)return;
+ if(monthlyStarLoadInFlight)return monthlyStarLoadInFlight;
+ const request=(async()=>{try{const {data,error}=await supabase.rpc('viro_get_monthly_star_state');if(!error)applyMonthlyStarState(data,uid,generation);}catch(e){/* Badge state will retry during the existing presence heartbeat. */}})().finally(()=>{if(monthlyStarLoadInFlight===request)monthlyStarLoadInFlight=null;});
+ monthlyStarLoadInFlight=request;return request;
+}
+$auth('viroMonthlyStarConfirm').addEventListener('click',async()=>{
+ const uid=currentUser?.id,generation=authGeneration,month=monthlyStarActiveMonth;
+ if(!uid||!month||monthlyStarBusy||!monthlyStarPending.includes(month))return;
+ monthlyStarBusy=true;const button=$auth('viroMonthlyStarConfirm');button.disabled=true;monthlyStarStatus();translateMonthlyStar();
+ try{
+  const {error}=await supabase.from('viro_monthly_star_confirmations').upsert({month_start:month,user_id:uid},{onConflict:'month_start,user_id',ignoreDuplicates:true});
+  if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;
+  monthlyStarConfirmed.add(month);monthlyStarPending=monthlyStarPending.filter(m=>m!==month);monthlyStarActiveMonth=null;monthlyStarDialog.close();
+ }catch(e){if(currentUser?.id===uid&&generation===authGeneration)monthlyStarStatus('error');}
+ finally{if(currentUser?.id===uid&&generation===authGeneration){monthlyStarBusy=false;button.disabled=false;translateMonthlyStar();if(!monthlyStarDialog.open)maybeShowMonthlyStar();}}
 });
+monthlyStarDialog.addEventListener('cancel',event=>{if(monthlyStarBusy)event.preventDefault();});
+$auth('viroUsernameReview').addEventListener('close',()=>maybeShowMonthlyStar());
 
 // Reuse the existing official account ID; a username alone never grants the badge.
 function appendOwnerBadge(target,userId){
- appendMonthlyStarTest(target,userId);
+ appendMonthlyStar(target,userId);
  if(!target||userId!==VIRO_ADMIN_ID||target.querySelector('.owner-badge'))return;
  const badge=document.createElement('span');badge.className='owner-badge';badge.title='Site owner';badge.setAttribute('aria-label','Site owner');
  const crown=document.createElement('span');crown.className='owner-badge-crown';crown.setAttribute('aria-hidden','true');crown.textContent='👑';
@@ -4553,9 +4585,10 @@ async function pingCommunityPresence(){
   if(currentUser?.id!==uid||generation!==authGeneration||document.visibilityState==='hidden')return;
   let last=presenceLastAt;
   try{last=Math.max(last,Number(localStorage.getItem(key))||0);}catch(e){}
-  const now=Date.now();if(last<=now&&now-last<285000)return;
-  const {error}=await supabase.rpc('viro_presence_ping');
-  if(error){console.warn('Presence update failed:',error.message);return;}
+  const now=Date.now();if(last<=now&&now-last<285000){await ensureMonthlyStarState(uid,generation);return;}
+  const result=await supabase.rpc('viro_presence_ping_with_monthly_stars');
+  if(result.error){const fallback=await supabase.rpc('viro_presence_ping');if(fallback.error){console.warn('Presence update failed:',fallback.error.message);return;}await ensureMonthlyStarState(uid,generation);}
+  else applyMonthlyStarState(result.data,uid,generation);
   if(currentUser?.id!==uid||generation!==authGeneration)return;
   presenceLastAt=Date.now();try{localStorage.setItem(key,String(presenceLastAt));}catch(e){}
  };
@@ -4572,6 +4605,7 @@ async function startCommunityPresence(){
  const valid=()=>currentUser?.id===uid&&generation===authGeneration;
  if(!uid)return;
  await pingCommunityPresence();if(!valid())return;
+ if(!monthlyStarLoaded)await ensureMonthlyStarState(uid,generation);if(!valid())return;
  subscribeNotificationInbox();subscribeDirectInbox();
  await Promise.all([refreshSectionNotificationCounts(),refreshUnreadDirectCounts()]);
  if(valid()&&[...Object.values(sectionUnreadCounts)].some(n=>n>0))await loadNotifications(false);
@@ -5009,7 +5043,7 @@ function handleAuthRedirect(event,session){
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
  currentUser=nextUser;
- if(oldId!==newId)resetMonthlyStarTestForAccount(newId);
+ if(oldId!==newId)resetMonthlyStarForAccount();
  window.viroTodoSetAccount?.(newId,async(account,changes,pull)=>{if(currentUser?.id!==account)throw new Error('Account changed');const {data,error}=await supabase.rpc('viro_todo_sync',{p_account:account,p_changes:changes,p_pull:pull});if(error)throw error;return data;});
  $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButtonLabel').textContent=currentUser?'Log out':'Log in';$auth('authButton').setAttribute('aria-label',currentUser?'Log out':'Log in');$auth('authButton').title=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;$auth('announcementsButton').classList.remove('has-unread-announcement');$auth('announcementBanner').classList.remove('unread');}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId){if(!newId||authInitializingUid===newId)return;if(cloudReady){await retryProfileIfNeeded(nextUser,authGeneration);return;}}
