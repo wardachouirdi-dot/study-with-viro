@@ -1155,6 +1155,20 @@ body.streak-export-open{overflow:hidden}
 .daily-timeline-note{color:var(--viro-theme-muted,#687789);font-size:11px;line-height:1.5;margin:8px 0 0}
 @media(max-width:400px){.home-statistics .daily-timeline-summary{padding:13px 11px;gap:8px}.daily-timeline-total strong{font-size:29px}.daily-timeline-count{flex-basis:74px}.daily-timeline-row{gap:7px}.daily-timeline-row-info strong,.daily-timeline-duration{font-size:12px}.daily-timeline-time{font-size:11px}}
 
+
+/* Daily Timeline date navigation uses the existing active theme. */
+.daily-timeline-nav{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px;margin:13px 0 10px}
+.daily-timeline-nav button{height:36px;width:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.daily-timeline-nav button span{font-size:26px;line-height:1;display:block;margin-top:-2px}
+.daily-timeline-nav button:disabled{opacity:.38;cursor:not-allowed}
+.daily-timeline-nav button:focus-visible{outline:2px solid var(--viro-theme-secondary,#789b83);outline-offset:2px}
+html[dir="rtl"] .daily-timeline-nav button span{transform:scaleX(-1)}
+.daily-timeline-day-label{display:grid;gap:2px;text-align:center;min-width:0}
+.daily-timeline-day-label strong{font-size:13px;color:var(--ink);font-weight:800;overflow-wrap:anywhere}
+.daily-timeline-day-label span{font-size:11px;color:var(--viro-theme-muted,#687789)}
+.home-statistics .daily-timeline-nav+.daily-timeline-summary{margin-top:0}
+@media(pointer:coarse){.daily-timeline-nav{grid-template-columns:44px minmax(0,1fr) 44px}.daily-timeline-nav button{width:44px;height:44px}}
+
 </style>
 </head>
 <body data-active-page="home">
@@ -1388,8 +1402,13 @@ body.streak-export-open{overflow:hidden}
    <strong id="periodTotal">0h</strong><span id="periodCaption">Focused today</span>
   </div>
   <div id="statsDailyPanel" data-viro-no-translate hidden>
+   <div class="daily-timeline-nav">
+    <button id="statsDailyPrev" type="button" aria-label="Previous day" title="Previous day"><span dir="ltr" aria-hidden="true">‹</span></button>
+    <div class="daily-timeline-day-label" aria-live="polite"><strong id="statsDailyDate"></strong><span id="statsDailyRelative">Today</span></div>
+    <button id="statsDailyNext" type="button" aria-label="Next day" title="Next day" disabled><span dir="ltr" aria-hidden="true">›</span></button>
+   </div>
    <div class="daily-timeline-summary">
-    <div class="daily-timeline-total"><div id="statsDailyDate" class="daily-timeline-date"></div><strong id="statsDailyTotal">0m</strong><span id="statsDailyCaption">Focused today</span></div>
+    <div class="daily-timeline-total"><strong id="statsDailyTotal">0m</strong><span id="statsDailyCaption">Focused today</span></div>
     <div class="daily-timeline-count"><strong id="statsDailyCount">0</strong><span id="statsDailyCountLabel">Sessions &gt;25 min</span></div>
    </div>
    <h3 id="statsDailyHeading" class="daily-timeline-heading">Today's sessions</h3>
@@ -2061,7 +2080,7 @@ function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=
 
 function switchStudyUser(userId){
  stopFocusCloudHeartbeat();
- const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;save();activeStorageKey=key;
+ const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;selectedStatsDay=null;save();activeStorageKey=key;
  const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('durationPicker').hidden=true;$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;$('focusMessage').textContent='';
@@ -2377,7 +2396,7 @@ function restoreFocus(){
  if(s.status==='paused'&&s.cutoffAt&&Date.now()>=s.cutoffAt)$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';
 }
 
-let selectedStatsPeriod='daily',selectedStatsWeekOffset=0,selectedStatsMonthOffset=0;
+let selectedStatsPeriod='daily',selectedStatsWeekOffset=0,selectedStatsMonthOffset=0,selectedStatsDay=null;
 let nextHomeStudyDayCutoff=0;
 function keyOffset(k,n){const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');}
 function keyDate(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);}
@@ -2474,9 +2493,9 @@ function renderLifetimeActivity(actual){
 }
 
 const dailyTimelineLabels={
- en:{caption:'Focused today',count:'Sessions >25 min',heading:"Today's sessions",empty:'No focus sessions recorded today.',morning:'Morning focus',midday:'Midday focus',afternoon:'Afternoon focus',evening:'Evening focus',night:'Night focus',room:'Room focus',session:'Focus session',underMinute:'<1m',overlap:'Individual sessions may overlap. The daily total counts overlapping focus time once.'},
- fr:{caption:"Concentration aujourd’hui",count:'Sessions >25 min',heading:"Sessions du jour",empty:"Aucune session de concentration enregistrée aujourd’hui.",morning:'Focus du matin',midday:'Focus de midi',afternoon:"Focus de l’après-midi",evening:'Focus du soir',night:'Focus de nuit',room:'Session en salle',session:'Session de concentration',underMinute:'<1 min',overlap:'Les sessions peuvent se chevaucher. Le total quotidien ne compte les périodes communes qu’une seule fois.'},
- ar:{caption:'وقت التركيز اليوم',count:'جلسات أكثر من 25 د',heading:'جلسات اليوم',empty:'لم تُسجّل أي جلسة تركيز اليوم.',morning:'تركيز الصباح',midday:'تركيز الظهيرة',afternoon:'تركيز بعد الظهر',evening:'تركيز المساء',night:'تركيز الليل',room:'جلسة جماعية',session:'جلسة تركيز',underMinute:'أقل من دقيقة',overlap:'قد تتداخل الجلسات. يُحسب وقت التركيز المتداخل مرة واحدة في الإجمالي اليومي.'}
+ en:{caption:'Focused today',pastCaption:'Focus time',pastHeading:'Recorded sessions',pastEmpty:'No focus sessions recorded on this day.',today:'Today',yesterday:'Yesterday',previous:'Previous day',next:'Next day',count:'Sessions >25 min',heading:"Today's sessions",empty:'No focus sessions recorded today.',morning:'Morning focus',midday:'Midday focus',afternoon:'Afternoon focus',evening:'Evening focus',night:'Night focus',room:'Room focus',session:'Focus session',underMinute:'<1m',overlap:'Individual sessions may overlap. The daily total counts overlapping focus time once.'},
+ fr:{caption:"Concentration aujourd’hui",pastCaption:'Temps de concentration',pastHeading:'Sessions enregistrées',pastEmpty:'Aucune session enregistrée ce jour-là.',today:"Aujourd’hui",yesterday:'Hier',previous:'Jour précédent',next:'Jour suivant',count:'Sessions >25 min',heading:"Sessions du jour",empty:"Aucune session de concentration enregistrée aujourd’hui.",morning:'Focus du matin',midday:'Focus de midi',afternoon:"Focus de l’après-midi",evening:'Focus du soir',night:'Focus de nuit',room:'Session en salle',session:'Session de concentration',underMinute:'<1 min',overlap:'Les sessions peuvent se chevaucher. Le total quotidien ne compte les périodes communes qu’une seule fois.'},
+ ar:{caption:'وقت التركيز اليوم',pastCaption:'وقت التركيز',pastHeading:'الجلسات المسجلة',pastEmpty:'لم تُسجّل أي جلسة في هذا اليوم.',today:'اليوم',yesterday:'أمس',previous:'اليوم السابق',next:'اليوم التالي',count:'جلسات أكثر من 25 د',heading:'جلسات اليوم',empty:'لم تُسجّل أي جلسة تركيز اليوم.',morning:'تركيز الصباح',midday:'تركيز الظهيرة',afternoon:'تركيز بعد الظهر',evening:'تركيز المساء',night:'تركيز الليل',room:'جلسة جماعية',session:'جلسة تركيز',underMinute:'أقل من دقيقة',overlap:'قد تتداخل الجلسات. يُحسب وقت التركيز المتداخل مرة واحدة في الإجمالي اليومي.'}
 };
 function dailyTimelineTimestamp(value){
  if(value==null||value==='')return NaN;const n=Number(value);return Number.isFinite(n)?(n>0?n:NaN):Date.parse(value);
@@ -2491,14 +2510,16 @@ function dailyTimelineRows(sessions,today){
  });
  return rows.sort((a,b)=>(Number.isFinite(a.start)?a.start:Infinity)-(Number.isFinite(b.start)?b.start:Infinity));
 }
-function renderDailyTimeline(today,totalMs){
+function renderDailyTimeline(day,totalMs,currentDay=localStudyDayKey()){
  const lang=document.documentElement.lang||'en',labels=dailyTimelineLabels[lang]||dailyTimelineLabels.en;
- const rows=dailyTimelineRows(data.sessionHistory,today),list=$('statsDailyList');
- $('statsDailyDate').textContent=keyDate(today).toLocaleDateString(lang,{weekday:'long',month:'short',day:'numeric'});
- $('statsDailyTotal').textContent=monthlyCompactDuration(totalMs);$('statsDailyCaption').textContent=labels.caption;
+ const isToday=day===currentDay,rows=dailyTimelineRows(data.sessionHistory,day),list=$('statsDailyList');
+ $('statsDailyDate').textContent=keyDate(day).toLocaleDateString(lang,{weekday:'long',month:'short',day:'numeric',year:'numeric'});
+ const relative=$('statsDailyRelative');relative.textContent=isToday?labels.today:day===keyOffset(currentDay,-1)?labels.yesterday:'';relative.hidden=!relative.textContent;
+ const prev=$('statsDailyPrev'),next=$('statsDailyNext');prev.setAttribute('aria-label',labels.previous);prev.title=labels.previous;next.setAttribute('aria-label',labels.next);next.title=labels.next;next.disabled=day>=currentDay;
+ $('statsDailyTotal').textContent=monthlyCompactDuration(totalMs);$('statsDailyCaption').textContent=isToday?labels.caption:labels.pastCaption;
  $('statsDailyCount').textContent=String(rows.filter(x=>x.ms>25*60000).length);$('statsDailyCountLabel').textContent=labels.count;
- $('statsDailyHeading').textContent=labels.heading;
- $('statsDailyEmpty').textContent=labels.empty;$('statsDailyEmpty').hidden=rows.length>0;list.hidden=!rows.length;
+ $('statsDailyHeading').textContent=isToday?labels.heading:labels.pastHeading;
+ $('statsDailyEmpty').textContent=isToday?labels.empty:labels.pastEmpty;$('statsDailyEmpty').hidden=rows.length>0;list.hidden=!rows.length;
  const overlap=$('statsDailyOverlap');overlap.hidden=rows.reduce((sum,x)=>sum+x.ms,0)<=totalMs+1000;overlap.textContent=labels.overlap;
  const timeFormat=new Intl.DateTimeFormat(lang,{timeZone:STUDY_TIME_ZONE,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const time=stamp=>Number.isFinite(stamp)?timeFormat.format(new Date(stamp)):'—';
@@ -2519,7 +2540,15 @@ function renderDailyTimeline(today,totalMs){
  });
  list.replaceChildren(fragment);
 }
-window.viroDailyTimelineLanguageChanged=()=>{if(selectedStatsPeriod==='daily'){const today=localStudyDayKey();renderDailyTimeline(today,dailyTotals()[today]||0);}};
+function dailyTimelineSelectedDay(today){return selectedStatsDay&&selectedStatsDay<today?selectedStatsDay:today;}
+function renderSelectedDailyTimeline(today,totals){const day=dailyTimelineSelectedDay(today);renderDailyTimeline(day,totals[day]||0,today);}
+function moveDailyTimelineDay(direction){
+ const today=localStudyDayKey(),day=dailyTimelineSelectedDay(today),next=keyOffset(day,direction);
+ if(next>today)return;
+ selectedStatsDay=next===today?null:next;
+ renderSelectedDailyTimeline(today,dailyTotals());
+}
+window.viroDailyTimelineLanguageChanged=()=>{if(selectedStatsPeriod==='daily'){const today=localStudyDayKey();renderSelectedDailyTimeline(today,dailyTotals());}};
 
 function renderProgress(){
  if(!$('progressPanel'))return;
@@ -2547,7 +2576,7 @@ function renderProgress(){
  $('statsLifetimeIcon').hidden=!lifetime;$('statsLifetimeLabel').hidden=!lifetime;
  $('homeStatsTotal').classList.toggle('is-lifetime',lifetime);
  $('statsWeekPrev').parentElement.hidden=daily||monthly||lifetime;$('activityTitle').hidden=daily||monthly||lifetime;$('activityChart').hidden=daily||monthly||lifetime;
- if(daily){renderDailyTimeline(today,v);return;}
+ if(daily){renderSelectedDailyTimeline(today,t);return;}
  if(lifetime){renderLifetimeActivity(t);return;}
  if(monthly){$('periodTotal').textContent=formatDuration(renderMonthlyActivity(t,today));$('periodCaption').textContent=selectedStatsMonthOffset===0?'Focus time this month · completed days':'Focus time in selected month';return;}
  const todayDate=keyDate(today),weekStart=statsWeekStart(selectedStatsWeekOffset),weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);
@@ -2570,6 +2599,8 @@ window.viroGetProfileStats=()=>{
  return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best};
 };
 document.querySelectorAll('.stats-tab').forEach(b=>b.addEventListener('click',()=>{selectedStatsPeriod=b.dataset.period;window.viroSetSubjectPeriod?.(b.dataset.period);document.querySelectorAll('.stats-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.subject-period').forEach(x=>x.classList.toggle('active',x.dataset.period===b.dataset.period));renderProgress();window.viroRenderSubjectStats?.();}));
+ $('statsDailyPrev').addEventListener('click',()=>moveDailyTimelineDay(-1));
+ $('statsDailyNext').addEventListener('click',()=>moveDailyTimelineDay(1));
  $('statsMonthPrev').addEventListener('click',()=>{selectedStatsMonthOffset--;renderProgress();});
  $('statsMonthNext').addEventListener('click',()=>{if(selectedStatsMonthOffset<0){selectedStatsMonthOffset++;renderProgress();}});
  $('statsWeekPrev').addEventListener('click',()=>{selectedStatsWeekOffset--;renderProgress();});
