@@ -3289,7 +3289,9 @@ Object.assign(dictionaries.fr,{"Total focus time":"Temps de concentration total"
 Object.assign(dictionaries.ar,{"Total focus time":"إجمالي وقت التركيز","Since joining Study with Viro":"منذ التسجيل في Study with Viro","Active days":"أيام الدراسة","Focus sessions":"جلسات التركيز","Daily average":"المعدل اليومي","Best study day":"أفضل يوم دراسة","Monthly overview":"نظرة شهرية عامة","Average is calculated over active study days. Monthly totals include today's saved focus time.":"يُحسب المعدل خلال أيام الدراسة النشطة. تشمل المجاميع الشهرية وقت التركيز المحفوظ لهذا اليوم.","No recorded focus time yet.":"لم يُسجّل أي وقت تركيز بعد."});
 Object.assign(dictionaries.fr,{"Appearance":"Apparence","Choose theme":"Choisir un thème"});
 Object.assign(dictionaries.ar,{"Appearance":"المظهر","Choose theme":"اختيار المظهر"});
-const reverse={};
+Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm new password":"Confirmer le nouveau mot de passe","Invalid login credentials":"Adresse e-mail ou mot de passe incorrect.","Email not confirmed":"Adresse e-mail non confirmée."});
+ Object.assign(dictionaries.ar,{"New password":"كلمة المرور الجديدة","Confirm new password":"تأكيد كلمة المرور الجديدة","Invalid login credentials":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","Email not confirmed":"البريد الإلكتروني غير مؤكد."});
+ const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
  Object.assign(dictionaries.fr,{"Period date":"Date de la période","Previous period":"Période précédente","Next period":"Période suivante"});
@@ -3367,15 +3369,12 @@ const reverse={};
  function applyLanguage(lang){
   current=['en','fr','ar'].includes(lang)?lang:'en';document.documentElement.lang=current;document.documentElement.dir=current==='ar'?'rtl':'ltr';
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
-  window.viroUpdateLanguagePicker?.();
-  window.viroTodoLanguageChanged?.();
-  window.viroStreakExportLanguageChanged?.();
-  window.viroDailyTimelineLanguageChanged?.();
-  window.viroUsernameReviewLanguageChanged?.();
-  window.viroMonthlyStarLanguageChanged?.();
-  window.viroPwaLanguageChanged?.();
-  window.viroAuthGateLanguageChanged?.();
-  translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
+  // Save the selected language even if an optional component cannot render.
+  try{localStorage.setItem('viro_language',current);}catch(e){}
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged']){
+   try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
+  }
+  translateNode(document.body);
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
  const picker=document.getElementById('languageSelect');if(picker)picker.addEventListener('change',()=>{applyLanguage(picker.value);if(typeof renderProgress==='function')renderProgress();});
@@ -4245,7 +4244,7 @@ function appendMonthlyStar(target,userId){
 function renderMonthlyStarBadges(){document.querySelectorAll('[data-viro-monthly-star-user]').forEach(el=>appendMonthlyStar(el,el.dataset.viroMonthlyStarUser));}
 function monthlyStarStatus(key=''){monthlyStarStatusKey=key;const el=$auth('viroMonthlyStarStatus');el.hidden=!key;el.textContent=key?monthlyStarLocale()[key]:'';}
 function translateMonthlyStar(){
- const t=monthlyStarLocale(),username=profileRow?.user_id===currentUser?.id?profileRow.username||'Student':'Student',lang=document.documentElement.lang||'en';
+ const t=monthlyStarLocale(),username=profileRow&&currentUser&&profileRow.user_id===currentUser.id?(profileRow.username||'Student'):'Student',lang=document.documentElement.lang||'en';
  $auth('viroMonthlyStarTitle').textContent=t.title(username);
  const [year,month]=String(monthlyStarActiveMonth||'').split('-').map(Number);
  $auth('viroMonthlyStarPeriod').textContent=year&&month?t.place+' · '+new Date(year,month-1,1).toLocaleDateString(lang,{month:'long',year:'numeric'}):'';
