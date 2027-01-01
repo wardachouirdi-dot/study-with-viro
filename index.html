@@ -3006,26 +3006,26 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   </div>
  </form>
 </dialog>
-<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" data-viro-no-translate>
  <div class="auth-box">
   <div class="viro-auth-brand"><div class="viro-auth-brand-name">Study with <span>Viro</span></div><select id="viroAuthLanguage" class="viro-auth-language" aria-label="Language" data-viro-no-translate><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></div>
   <div class="viro-auth-gate-status" data-viro-no-translate><p id="viroAuthGateStatus" role="status" aria-live="polite">Checking your session…</p><button id="viroAuthRetry" class="auth-submit" type="button" hidden>Try again</button></div>
   <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button>
   <h2 id="authTitle">Log in</h2>
-  <p class="auth-sub" id="authSub">Already have an account? Log in with your email and password.</p>
+  <p class="auth-sub" id="authSub" data-viro-auth-text="sub">Already have an account? Log in with your email and password.</p>
   <form id="authForm">
-   <label class="auth-field"><span>Email address</span><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-   <label class="auth-field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+   <label class="auth-field"><span data-viro-auth-text="email">Email address</span><input id="authEmail" data-viro-auth-placeholder="emailPlaceholder" dir="ltr" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label class="auth-field"><span data-viro-auth-text="password">Password</span><input id="authPassword" data-viro-auth-placeholder="passwordPlaceholder" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
    <button class="auth-submit" id="authSubmit" type="submit">Log in</button>
   </form>
   <form id="authRecoveryForm" class="auth-reset-form" hidden>
-   <label class="auth-field"><span>New password</span><input id="authNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
-   <label class="auth-field"><span>Confirm new password</span><input id="authConfirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Repeat your new password"></label>
+   <label class="auth-field"><span data-viro-auth-text="newPassword">New password</span><input id="authNewPassword" data-viro-auth-placeholder="passwordPlaceholder" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+   <label class="auth-field"><span data-viro-auth-text="confirmPassword">Confirm new password</span><input id="authConfirmPassword" data-viro-auth-placeholder="repeatPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Repeat your new password"></label>
    <button class="auth-submit" id="authRecoverySubmit" type="submit">Save new password</button>
   </form>
-  <div class="auth-divider" id="authDivider">OR</div>
-  <p class="auth-note" id="authGoogleNote">New to Study with Viro? Continue with Google to create your account.</p>
-  <button class="auth-google" id="googleAuthButton" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span>Continue with Google</span></button>
+  <div class="auth-divider" id="authDivider" data-viro-auth-text="or">OR</div>
+  <p class="auth-note" id="authGoogleNote" data-viro-auth-text="googleNote">New to Study with Viro? Continue with Google to create your account.</p>
+  <button class="auth-google" id="googleAuthButton" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg><span data-viro-auth-text="google">Continue with Google</span></button>
   <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
  </div>
 </div>
@@ -3033,13 +3033,56 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
 </body>
 <script>
 (function(){
- const root=document.documentElement, modal=document.getElementById("authModal"), picker=document.getElementById("viroAuthLanguage"), msg=document.getElementById("viroAuthGateStatus"), retry=document.getElementById("viroAuthRetry");
- const phrases={en:["Checking your session…","Could not initialize sign-in. Check your connection and try again.","Try again","Language"],fr:["Vérification de ta session…","Impossible de démarrer la connexion. Vérifie ta connexion Internet et réessaie.","Réessayer","Langue"],ar:["جارٍ التحقق من جلستك…","تعذر بدء تسجيل الدخول. تحقق من اتصالك بالإنترنت وحاول مجددًا.","إعادة المحاولة","اللغة"]};
- let timeout=null;
+ const root=document.documentElement, byId=id=>document.getElementById(id), modal=byId("authModal"), picker=byId("viroAuthLanguage"), msg=byId("viroAuthGateStatus"), retry=byId("viroAuthRetry");
+ // Canonical strings, independent of the dashboard's DOM translation observer.
+ const locales={
+ en:{lang:"Language",checking:"Checking your session…",unavailable:"Could not initialize sign-in. Check your connection and try again.",retry:"Try again",close:"Close",title:"Log in",recoveryTitle:"Choose a new password",sub:"Already have an account? Log in with your email and password.",email:"Email address",emailPlaceholder:"you@example.com",password:"Password",passwordPlaceholder:"At least 8 characters",newPassword:"New password",confirmPassword:"Confirm new password",repeatPassword:"Repeat your new password",or:"OR",googleNote:"New to Study with Viro? Continue with Google to create your account.",google:"Continue with Google",signingIn:"Logging in…",save:"Save new password",saving:"Saving…"},
+ fr:{lang:"Langue",checking:"Vérification de ta session…",unavailable:"Impossible de démarrer la connexion. Vérifie ta connexion Internet et réessaie.",retry:"Réessayer",close:"Fermer",title:"Connexion",recoveryTitle:"Choisir un nouveau mot de passe",sub:"Tu as déjà un compte ? Connecte-toi avec ton adresse e-mail et ton mot de passe.",email:"Adresse e-mail",emailPlaceholder:"exemple@email.com",password:"Mot de passe",passwordPlaceholder:"Au moins 8 caractères",newPassword:"Nouveau mot de passe",confirmPassword:"Confirmer le nouveau mot de passe",repeatPassword:"Confirme ton nouveau mot de passe",or:"OU",googleNote:"Tu découvres Study with Viro ? Continue avec Google pour créer ton compte.",google:"Continuer avec Google",signingIn:"Connexion…",save:"Enregistrer le nouveau mot de passe",saving:"Enregistrement…"},
+ ar:{lang:"اللغة",checking:"جارٍ التحقق من جلستك…",unavailable:"تعذر بدء تسجيل الدخول. تحقق من اتصالك بالإنترنت وحاول مجددًا.",retry:"إعادة المحاولة",close:"إغلاق",title:"تسجيل الدخول",recoveryTitle:"اختر كلمة مرور جديدة",sub:"هل لديك حساب بالفعل؟ سجّل الدخول باستخدام بريدك الإلكتروني وكلمة المرور.",email:"البريد الإلكتروني",emailPlaceholder:"you@example.com",password:"كلمة المرور",passwordPlaceholder:"8 أحرف على الأقل",newPassword:"كلمة المرور الجديدة",confirmPassword:"تأكيد كلمة المرور الجديدة",repeatPassword:"أعد كتابة كلمة المرور الجديدة",or:"أو",googleNote:"مستخدم جديد في Study with Viro؟ تابع باستخدام Google لإنشاء حسابك.",google:"المتابعة باستخدام Google",signingIn:"جارٍ تسجيل الدخول…",save:"حفظ كلمة المرور الجديدة",saving:"جارٍ الحفظ…"}
+ };
+ const messages={
+ "Redirecting to Google…":["Redirection vers Google…","جارٍ الانتقال إلى Google…"],
+ "Login successful.":["Connexion réussie.","تم تسجيل الدخول بنجاح."],
+ "Password must contain at least 8 characters.":["Le mot de passe doit contenir au moins 8 caractères.","يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."],
+ "The passwords do not match.":["Les mots de passe ne correspondent pas.","كلمتا المرور غير متطابقتين."],
+ "Invalid login credentials":["Adresse e-mail ou mot de passe incorrect.","البريد الإلكتروني أو كلمة المرور غير صحيحة."],
+ "Email not confirmed":["Adresse e-mail non confirmée.","البريد الإلكتروني غير مؤكد."],
+ "Google sign-in could not start.":["Impossible de démarrer la connexion avec Google.","تعذر بدء تسجيل الدخول باستخدام Google."],
+ "Something went wrong. Please try again.":["Une erreur est survenue. Réessaie.","حدث خطأ. حاول مرة أخرى."],
+ "Enter and confirm your new password.":["Saisis et confirme ton nouveau mot de passe.","أدخل كلمة المرور الجديدة وأكدها."],
+ "Password updated successfully. You can now use your new password.":["Mot de passe mis à jour. Tu peux utiliser ton nouveau mot de passe.","تم تحديث كلمة المرور بنجاح. يمكنك الآن استخدامها."],
+ "Email confirmed successfully. Please log in to Study with Viro.":["Adresse e-mail confirmée. Connecte-toi à Study with Viro.","تم تأكيد البريد الإلكتروني. سجّل الدخول إلى Study with Viro."],
+ "This email link is invalid or has expired. Contact Study with Viro Support for help.":["Ce lien est invalide ou a expiré. Contacte le support de Study with Viro.","هذا الرابط غير صالح أو انتهت صلاحيته. تواصل مع دعم Study with Viro."],
+ "The password reset link could not be verified. Contact Study with Viro Support for help.":["Impossible de vérifier le lien de réinitialisation. Contacte le support de Study with Viro.","تعذر التحقق من رابط استعادة كلمة المرور. تواصل مع دعم Study with Viro."],
+ "Could not update the password. Contact Study with Viro Support for help.":["Impossible de mettre à jour le mot de passe. Contacte le support de Study with Viro.","تعذر تحديث كلمة المرور. تواصل مع دعم Study with Viro."]
+ };
+ let timeout=null,messageSource="";
+ function normalize(lang){return Object.prototype.hasOwnProperty.call(locales,lang)?lang:"en";}
+ function messageText(lang){
+  if(!messageSource||lang==="en")return messageSource;
+  const pair=messages[messageSource];if(Array.isArray(pair))return pair[lang==="fr"?0:1];
+  try{return window.viroTranslate?.(messageSource)||messageSource;}catch(_){return messageSource;}
+ }
  function refreshLanguage(){
-  const lang=phrases[root.lang]?root.lang:"en",t=phrases[lang];
-  picker.value=lang;picker.setAttribute("aria-label",t[3]);
-  msg.textContent=root.dataset.viroAuthGate==="unavailable"?t[1]:t[0];retry.textContent=t[2];
+  const lang=normalize(root.lang),t=locales[lang];
+  picker.value=lang;picker.setAttribute("aria-label",t.lang);
+  msg.textContent=root.dataset.viroAuthGate==="unavailable"?t.unavailable:t.checking;retry.textContent=t.retry;
+  byId("authClose").setAttribute("aria-label",t.close);
+  for(const el of modal.querySelectorAll("[data-viro-auth-text]"))el.textContent=t[el.dataset.viroAuthText];
+  for(const el of modal.querySelectorAll("[data-viro-auth-placeholder]"))el.placeholder=t[el.dataset.viroAuthPlaceholder];
+  byId("authTitle").textContent=byId("authRecoveryForm").hidden?t.title:t.recoveryTitle;
+  byId("authSubmit").textContent=byId("authSubmit").disabled?t.signingIn:t.title;
+  byId("authRecoverySubmit").textContent=byId("authRecoverySubmit").disabled?t.saving:t.save;
+  byId("authMessage").textContent=messageText(lang);
+ }
+ function changeLanguage(){
+  // Read the chosen option first; the login screen must work even without a user.
+  const lang=normalize(picker.value),changed=root.lang!==lang;
+  root.lang=lang;root.dir=lang==="ar"?"rtl":"ltr";
+  try{localStorage.setItem("viro_language",lang);}catch(_){}
+  refreshLanguage();
+  if(changed)try{window.viroSetLanguage?.(lang);}catch(error){console.warn("Dashboard language refresh failed:",error);}
+  refreshLanguage();
  }
  function setGate(state){
   if(!["checking","guest","member","recovery","unavailable"].includes(state))return;
@@ -3055,8 +3098,10 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   if(state==="checking")timeout=setTimeout(()=>{if(root.dataset.viroAuthGate==="checking")setGate("unavailable");},18000);
  }
  window.viroSetAuthGate=setGate;window.viroAuthGateLanguageChanged=refreshLanguage;
- picker.addEventListener("change",()=>window.viroSetLanguage?.(picker.value));
+ window.viroAuthSetMessage=message=>{messageSource=String(message||"");refreshLanguage();};
+ picker.addEventListener("input",changeLanguage);picker.addEventListener("change",changeLanguage);
  retry.addEventListener("click",()=>location.reload());
+ try{root.lang=normalize(localStorage.getItem("viro_language")||root.lang);root.dir=root.lang==="ar"?"rtl":"ltr";}catch(_){}
  setGate("checking");
 })();
 </script>
@@ -3069,6 +3114,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   fr:{install:"Installer l’application",update:"Mise à jour disponible",title:"Installer Study with Viro",close:"Fermer",offline:"Hors ligne · les fonctions cloud nécessitent une connexion.",busy:"Mise à jour…",finish:"Termine ta session de concentration avant la mise à jour.",failed:"La mise à jour a échoué. Réessaie.",ios:["Ouvre le site dans Safari.","Appuie sur Partager, puis Sur l’écran d’accueil.","Active Ouvrir comme app web si proposé, puis Ajouter."],android:["Ouvre le site dans Chrome.","Ouvre le menu du navigateur (⋮).","Choisis Installer l’application ou Ajouter à l’écran d’accueil, puis confirme."],desktop:["Ouvre le site dans Chrome ou Edge.","Ouvre le menu ou utilise l’icône d’installation dans la barre d’adresse.","Choisis Installer la page en tant qu’application (Chrome) ou Applications → Installer ce site (Edge)."],other:["Ouvre le site dans un navigateur compatible.","Sur iPhone, utilise Safari ; sur Android ou ordinateur, Chrome ou Edge."]},
   ar:{install:"تثبيت التطبيق",update:"تحديث متاح",title:"تثبيت Study with Viro",close:"إغلاق",offline:"غير متصل · وظائف المزامنة تحتاج الإنترنت.",busy:"جارٍ التحديث…",finish:"أنهِ جلسة التركيز قبل تحديث التطبيق.",failed:"تعذر إكمال التحديث. حاول مجددًا.",ios:["افتح الموقع في Safari.","اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.","فعّل الفتح كتطبيق ويب إن ظهر، ثم اضغط إضافة."],android:["افتح الموقع في Chrome.","افتح قائمة المتصفح (⋮).","اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية ثم أكّد."],desktop:["افتح الموقع في Chrome أو Edge.","افتح قائمة المتصفح أو اضغط أيقونة التثبيت في شريط العنوان.","اختر تثبيت الصفحة كتطبيق (Chrome) أو التطبيقات ← تثبيت هذا الموقع (Edge)."],other:["افتح الموقع في متصفح يدعم تثبيت تطبيقات الويب.","على iPhone استخدم Safari، وعلى Android أو الحاسوب Chrome أو Edge."]}
  };
+ const VIRO_PWA_INSTALL_ENABLED=false; // Keep the in-site install launch hidden until explicitly enabled.
  let promptEvent=null,installedHere=false,registration=null,reloadAvailable=false,updating=false,requestedUpdate=false,updateTimeout=null,statusKey="";
  const lang=()=>phrases[document.documentElement.lang]||phrases.en;
  const modes=["standalone","fullscreen","minimal-ui"].map(mode=>matchMedia("(display-mode: "+mode+")"));
@@ -3077,7 +3123,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
  function drawSteps(){const steps=byId("viroPwaSteps");steps.replaceChildren();for(const line of lang()[platform()]){const li=document.createElement("li");li.textContent=line;steps.append(li);}}
  function draw(){
   const t=lang(),offline=navigator.onLine===false,available=!!registration?.waiting||reloadAvailable;
-  install.hidden=standalone()||installedHere;
+  install.hidden=!VIRO_PWA_INSTALL_ENABLED||standalone()||installedHere;
   update.hidden=!available;update.disabled=updating;
   byId("viroPwaInstallLabel").textContent=t.install;
   byId("viroPwaUpdateLabel").textContent=updating?t.busy:t.update;
@@ -3092,6 +3138,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
  window.addEventListener("appinstalled",()=>{installedHere=true;promptEvent=null;if(dialog.open)dialog.close();draw();});
  for(const mode of modes){if(mode.addEventListener)mode.addEventListener("change",draw);else if(mode.addListener)mode.addListener(draw);}
  install.addEventListener("click",async()=>{
+  if(!VIRO_PWA_INSTALL_ENABLED)return;
   if(promptEvent){const p=promptEvent;promptEvent=null;try{await p.prompt();const result=await p.userChoice;if(result?.outcome==="accepted")installedHere=true;draw();return;}catch(_){/* Fall back to browser-specific steps. */}}
   drawSteps();
   if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}
@@ -5137,17 +5184,17 @@ $auth('roomMessageForm').addEventListener('submit',async e=>{
 async function roomHeartbeat(){if(!currentUser||!activeRoomId)return;const {error}=await supabase.rpc('viro_room_ping',{p_room_id:activeRoomId});if(error)console.warn('Room heartbeat failed:',error.message);else await refreshRoomLiveFocus();}
 
 
-function authMessage(message, success=false) {$auth('authMessage').textContent=message;$auth('authMessage').classList.toggle('success',success);}
+function authMessage(message, success=false) {window.viroAuthSetMessage?.(message);$auth('authMessage').classList.toggle('success',success);}
 function setAuthMode() {
  authMode='login';
  $auth('authForm').hidden=false;$auth('authRecoveryForm').hidden=true;$auth('authDivider').hidden=false;$auth('googleAuthButton').hidden=false;$auth('authGoogleNote').hidden=false;
- $auth('authTitle').textContent='Log in';$auth('authSub').textContent='Already have an account? Log in with your email and password.';$auth('authSub').hidden=false;
- $auth('authSubmit').textContent='Log in';$auth('authPassword').autocomplete='current-password';authMessage('');
+ $auth('authSub').hidden=false;
+ $auth('authPassword').autocomplete='current-password';authMessage('');
 }
 function openAuth() {$auth('authModal').classList.add('open');if(document.documentElement.dataset.viroAuthGate==='member')setTimeout(()=>$auth('authEmail').focus(),30);}
 function showPasswordRecovery(){
  const alreadyOpen=authMode==='recovery'&&!$auth('authRecoveryForm').hidden;
- authMode='recovery';window.viroSetAuthGate?.('recovery');$auth('authModal').classList.add('open');$auth('authTitle').textContent='Choose a new password';$auth('authForm').hidden=true;$auth('authSub').hidden=true;$auth('authDivider').hidden=true;$auth('googleAuthButton').hidden=true;$auth('authGoogleNote').hidden=true;$auth('authRecoveryForm').hidden=false;
+ authMode='recovery';window.viroSetAuthGate?.('recovery');$auth('authModal').classList.add('open');$auth('authForm').hidden=true;$auth('authSub').hidden=true;$auth('authDivider').hidden=true;$auth('googleAuthButton').hidden=true;$auth('authGoogleNote').hidden=true;$auth('authRecoveryForm').hidden=false;
  if(!alreadyOpen){$auth('authNewPassword').value='';$auth('authConfirmPassword').value='';}
  authMessage('Enter and confirm your new password.');if(!alreadyOpen)setTimeout(()=>$auth('authNewPassword').focus(),30);
 }
@@ -5225,10 +5272,10 @@ $auth('authModal').addEventListener('click',e=>{if(e.target===$auth('authModal')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAuthIfMember();});
 $auth('authRecoveryForm').addEventListener('submit',async e=>{
  e.preventDefault();const password=$auth('authNewPassword').value,confirmPassword=$auth('authConfirmPassword').value;if(password.length<8){authMessage('Password must contain at least 8 characters.');return;}if(password!==confirmPassword){authMessage('The passwords do not match.');return;}
- const button=$auth('authRecoverySubmit');button.disabled=true;button.textContent='Saving…';authMessage('');
+ const button=$auth('authRecoverySubmit');button.disabled=true;authMessage('');
  try{const {error}=await supabase.auth.updateUser({password});if(error)throw error;$auth('authNewPassword').value='';$auth('authConfirmPassword').value='';setAuthMode('login');window.viroSetAuthGate?.(currentUser?'member':'guest');if(!currentUser)authMessage('Password updated successfully. You can now use your new password.',true);}
  catch(err){authMessage(err.message||'Could not update the password. Contact Study with Viro Support for help.');}
- finally{button.disabled=false;button.textContent='Save new password';}
+ finally{button.disabled=false;window.viroAuthGateLanguageChanged?.();}
 });
 $auth('googleAuthButton').addEventListener('click',async()=>{
  const button=$auth('googleAuthButton');button.disabled=true;authMessage('Redirecting to Google…');
@@ -5239,10 +5286,10 @@ $auth('authForm').addEventListener('submit',async e=>{
  e.preventDefault();if(authMode!=='login')return;
  const email=$auth('authEmail').value.trim(),password=$auth('authPassword').value;
  if(password.length<8){authMessage('Password must contain at least 8 characters.');return;}
- const submit=$auth('authSubmit');submit.disabled=true;submit.textContent='Logging in…';authMessage('');
+ const submit=$auth('authSubmit');submit.disabled=true;authMessage('');
  try{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;$auth('authPassword').value='';authMessage('Login successful.',true);/* renderAuth unlocks after the account switch. */}
  catch(err){authMessage(err.message||'Something went wrong. Please try again.');}
- finally{submit.disabled=false;submit.textContent='Log in';}
+ finally{submit.disabled=false;window.viroAuthGateLanguageChanged?.();}
 });
 
 supabase.auth.onAuthStateChange((event,session)=>{
