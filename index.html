@@ -1484,6 +1484,62 @@ html[data-viro-preview="true"] #viroGuidedFlow #viroGuidedAlarmTone{display:none
 @media(max-width:420px){#viroGuidedFlow .viro-duration-options,#viroGuidedFlow .viro-tone-options{gap:5px}#viroGuidedFlow #focusPanel>#durationPicker,#viroGuidedFlow #viroGuidedSound{padding:10px!important}#viroGuidedFlow .viro-duration-options button{min-height:62px}#viroGuidedFlow .viro-duration-options button strong{font-size:20px}#viroGuidedFlow .viro-tone-options button span{font-size:10px}#viroGuidedFlow .viro-custom-time{gap:4px}#viroGuidedFlow .viro-custom-stepper{grid-template-columns:minmax(23px,.7fr) minmax(22px,1.2fr) minmax(23px,.7fr)}#viroGuidedFlow .viro-custom-stepper input{font-size:20px}}
 @media(prefers-reduced-motion:reduce){#viroGuidedFlow .viro-duration-options button,#viroGuidedFlow .viro-tone-options button{transition:none}}
 </style>
+
+<style>
+/* Split Duo — compact, paired duration and completion-sound panels. */
+#viroGuidedDuo{display:none}
+html[data-viro-preview="true"] #viroGuidedFlow[data-step="setup"] #focusPanel[data-viro-focus-state="ready"] #viroGuidedDuo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:9px;align-items:start;text-align:start;margin:10px 0;min-width:0}
+html[data-viro-preview="true"] #viroGuidedFlow #focusPanel{container-name:viroDuo;container-type:inline-size}
+#viroGuidedFlow #focusHeading{font-size:17px}
+#viroGuidedFlow #viroGuidedDuo>#durationPicker{min-width:0;width:100%;max-width:none;padding:10px!important;margin:0!important;border:1px solid var(--viro-theme-accentLine,var(--line));background:var(--viro-theme-accentSoft,var(--paper));border-radius:12px;box-shadow:none;text-align:start}
+#viroGuidedFlow #viroGuidedDuo>#viroGuidedSound{min-width:0;width:100%;max-width:none;padding:10px!important;margin:0!important;border:1px solid var(--viro-theme-secondaryLine,var(--line));background:var(--viro-theme-secondarySoft,var(--paper));border-radius:12px;box-shadow:none;text-align:start}
+#viroGuidedFlow #viroGuidedDuo .viro-choice-header{gap:5px;flex-wrap:wrap;margin-bottom:8px;min-height:15px}
+#viroGuidedFlow #viroGuidedDuo .viro-choice-heading{font-size:12px;font-weight:750;gap:5px;line-height:1.25;min-width:0}
+#viroGuidedFlow #viroGuidedDuo .viro-choice-heading svg{width:15px;height:15px;flex:none}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedDurationTotal{padding:1px 0;font-size:11px;line-height:1.2;color:var(--viro-theme-accentText,var(--ink));background:transparent;border:0;border-radius:0}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button{min-height:35px;padding:4px 3px;border-radius:8px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2px;background:var(--viro-theme-paper,var(--paper));border:1px solid var(--viro-theme-accentLine,var(--line));color:var(--viro-theme-accentText,var(--ink));box-shadow:none}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button strong{font-size:13px;line-height:1.2;font-weight:800;letter-spacing:0;white-space:nowrap}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button small{font-size:11px;line-height:1.25;color:inherit;font-weight:700;white-space:normal}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button svg{width:14px;height:14px;flex:none}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button[aria-pressed="true"]{background:var(--viro-theme-accent);border-color:var(--viro-theme-accent);color:var(--viro-theme-onFill,var(--ink));box-shadow:none}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button[aria-pressed="true"] small{color:inherit}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button:not([aria-pressed="true"]):hover{background:var(--viro-theme-accentTint,var(--paper))}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedSound label{font-size:12px;font-weight:750;line-height:1.25;gap:5px;margin:0 0 8px;color:var(--ink)}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedSound label svg{width:15px;height:15px;flex:none;color:var(--viro-theme-secondaryText,var(--ink))}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options{grid-template-columns:minmax(0,1fr);gap:6px}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button{min-height:35px;padding:5px 8px;border-radius:8px;flex-direction:row;justify-content:flex-start;gap:6px;background:var(--viro-theme-paper,var(--paper));border:1px solid var(--viro-theme-secondaryLine,var(--line));color:var(--viro-theme-secondaryText,var(--ink));box-shadow:none;text-align:start}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button svg{width:15px;height:15px;flex:none;color:inherit}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button span{font-size:11px;font-weight:700;line-height:1.25;color:inherit;white-space:normal}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button[aria-pressed="true"]{background:var(--viro-theme-secondary);border-color:var(--viro-theme-secondary);color:var(--viro-theme-onFill,var(--ink));box-shadow:none}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button[aria-pressed="true"]:after{content:none}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button:not([aria-pressed="true"]):hover{background:var(--viro-theme-secondaryTint,var(--paper))}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedAlarmHint{color:var(--viro-theme-secondaryText,var(--ink));font-size:10px;line-height:1.4;margin:7px 0 0}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedCustomDuration{padding-top:8px;margin-top:9px;border-color:var(--viro-theme-accentLine,var(--line))}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-heading{font-size:11px;margin-bottom:6px}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-time{gap:4px}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-unit label{font-size:10px;margin-bottom:4px}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper{grid-template-columns:minmax(20px,.7fr) minmax(22px,1fr) minmax(20px,.7fr);min-height:35px;background:var(--viro-theme-paper,var(--paper));border:1px solid var(--viro-theme-accentLine,var(--line));border-radius:8px}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper button{min-height:35px;font-size:16px;padding:0}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper input{font-size:16px;line-height:1.35;min-width:0}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-colon{font-size:16px;line-height:35px}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedDurationError{font-size:10px;margin-top:7px}
+@container viroDuo (max-width:390px){
+ html[data-viro-preview="true"] #viroGuidedFlow[data-step="setup"] #focusPanel[data-viro-focus-state="ready"] #viroGuidedDuo{grid-template-columns:minmax(0,1fr);gap:8px}
+ #viroGuidedFlow #viroGuidedDuo .viro-duration-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #viroGuidedFlow #viroGuidedDuo .viro-tone-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #viroGuidedFlow #viroGuidedDuo .viro-tone-options button{justify-content:center;padding:5px 3px;gap:4px}
+ #viroGuidedFlow #viroGuidedDuo .viro-custom-stepper{grid-template-columns:minmax(30px,.8fr) minmax(25px,1.2fr) minmax(30px,.8fr)}
+}
+@media(max-width:450px){
+ html[data-viro-preview="true"] #viroGuidedFlow[data-step="setup"] #focusPanel[data-viro-focus-state="ready"] #viroGuidedDuo{grid-template-columns:minmax(0,1fr);gap:8px}
+ #viroGuidedFlow #viroGuidedDuo .viro-duration-options,#viroGuidedFlow #viroGuidedDuo .viro-tone-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #viroGuidedFlow #viroGuidedDuo .viro-tone-options button{justify-content:center;padding:5px 3px;gap:4px}
+ #viroGuidedFlow #viroGuidedDuo .viro-custom-stepper{grid-template-columns:minmax(28px,.8fr) minmax(25px,1.2fr) minmax(28px,.8fr)}
+}
+@media(pointer:coarse){#viroGuidedFlow #viroGuidedDuo .viro-duration-options button,#viroGuidedFlow #viroGuidedDuo .viro-tone-options button,#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper,#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper button{min-height:44px}}
+@media(max-width:345px){#viroGuidedFlow #viroGuidedDuo .viro-tone-options button{flex-direction:column;gap:3px}#viroGuidedFlow #viroGuidedDuo .viro-tone-options button span{font-size:10px}}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -1737,11 +1793,13 @@ html[data-viro-preview="true"] #viroGuidedFlow #viroGuidedAlarmTone{display:none
    <div class="focus-stat"><strong id="todayTotal">00:00:00</strong><span>TODAY TOTAL</span></div>
    <div class="focus-stat"><strong id="plannedTime">1h</strong><span>PLANNED TIME</span></div>
   </div>
+  <div id="viroGuidedDuo">
   <div id="viroGuidedSound" hidden><label for="viroGuidedAlarmTone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c-0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>Completion sound</span></label><select id="viroGuidedAlarmTone"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option><option value="off">Off</option></select><div class="viro-tone-options" role="group" aria-label="Completion sound">
  <button type="button" data-guided-tone="bell" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Soft Bell</span></button>
  <button type="button" data-guided-tone="piano" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M6 5v8M12 5v8M18 5v8"/></svg><span>Gentle Piano</span></button>
  <button type="button" data-guided-tone="off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M18 13V8a6 6 0 0 0-9.3-5M6 8c0 7-3 7-3 9h14M10 21h4"/></svg><span>Off</span></button>
  </div><p id="viroGuidedAlarmHint">Rings until you stop it.</p></div>
+  </div>
   <div class="focus-actions">
    <button class="primary" id="pauseFocus" type="button">Pause</button>
    <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
@@ -2833,7 +2891,7 @@ function viroClockReady(){
  $('timerCaption').textContent='READY FOR NEXT SESSION';$('focusHeading').textContent='Focus session';$('focusSub').textContent='Choose your focus duration';
  $('todayTotal').textContent=timerFormat(getTodayTotalMs());
  $('pauseFocus').hidden=true;$('resumeFocus').hidden=true;$('endFocus').hidden=true;$('pauseFocus').disabled=true;
- const picker=$('durationPicker');$('focusPanel').insertBefore(picker,$('viroGuidedSound'));picker.hidden=false;
+ const picker=$('durationPicker');$('viroGuidedDuo').insertBefore(picker,$('viroGuidedSound'));picker.hidden=false;
  if($('viroGuidedFlow').dataset.step==='setup')viroGuidedRenderTone();
  $('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';
  $('startNextSession').textContent=data.focusSession?.status==='completed'?'Start new session · ابدأ جلسة جديدة':'Start session · ابدأ الدراسة';
@@ -3029,7 +3087,8 @@ function finishFocus(reason='manual'){
  else if(finalReason==='planned-complete')$('focusMessage').textContent='Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  else $('focusMessage').textContent='Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
  const nextPicker=$('durationPicker');
- $('focusPanel').insertBefore(nextPicker,viroPreviewAccount?$('viroGuidedSound'):$('pauseFocus').parentElement);
+ if(viroPreviewAccount)$('viroGuidedDuo').insertBefore(nextPicker,$('viroGuidedSound'));
+ else $('focusPanel').insertBefore(nextPicker,$('pauseFocus').parentElement);
  nextPicker.hidden=false;
  $('startNextSession').textContent='Start session · ابدأ جلسة جديدة';
  $('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';
@@ -3159,7 +3218,8 @@ function renderFocus(){
  const completed=s.status==='completed';
  const durationPicker=$('durationPicker');
  if(completed){
-  $('focusPanel').insertBefore(durationPicker,$('pauseFocus').parentElement);
+  if(viroPreviewAccount)$('viroGuidedDuo').insertBefore(durationPicker,$('viroGuidedSound'));
+  else $('focusPanel').insertBefore(durationPicker,$('pauseFocus').parentElement);
   durationPicker.hidden=false;
   $('startNextSession').textContent='Start session · ابدأ جلسة جديدة';
  }else{
