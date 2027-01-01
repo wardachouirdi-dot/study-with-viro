@@ -1675,6 +1675,79 @@ html[data-viro-preview="true"][data-viro-theme] body[data-active-page="home"] .s
 html[data-viro-preview="true"][data-viro-theme] .special-symbol{color:var(--viro-preview-action-ink)!important;background-color:var(--viro-preview-accent-action)!important}
 
 </style>
+<style id="viro-pilot-profile-css">
+#viroPilotProfile[hidden],#viroPilotProfile [hidden]{display:none!important}
+#viroPilotProfile{--pp-paper:var(--viro-theme-paper,#fffefa);--pp-bg:var(--viro-theme-bg,#fff8f1);--pp-ink:var(--viro-theme-ink,#3d3029);--pp-muted:var(--viro-theme-muted,#806c5e);--pp-line:var(--viro-theme-border,#eaded3);--pp-accent:var(--viro-theme-accentText,#b85120);--pp-soft:var(--viro-theme-accentSoft,#ffe9d9);--pp-secondary:var(--viro-theme-secondaryText,#4e7259);--pp-secondary-soft:var(--viro-theme-secondarySoft,#e5eee4);color:var(--pp-ink);display:grid;gap:13px;margin-top:12px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-card{background:var(--pp-paper);border:1px solid var(--pp-line);border-radius:16px;min-width:0;box-shadow:0 5px 18px var(--viro-theme-shadow-a08,#3d302908)}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-identity{display:flex;align-items:center;gap:13px;padding:18px;flex-wrap:wrap}
+html[data-viro-preview="true"] #viroPilotProfile #vppIdentitySlot{flex:1;min-width:130px}
+html[data-viro-preview="true"] #viroPilotProfile .profile-top{margin:0;gap:12px;align-items:center;padding:0;background:none;border:0}
+html[data-viro-preview="true"] #viroPilotProfile .profile-avatar{width:72px;height:72px;flex:none;border-radius:50%;background:var(--pp-soft);color:var(--pp-accent);box-shadow:0 0 0 3px var(--pp-paper),0 0 0 4px var(--pp-line)}
+html[data-viro-preview="true"] #viroPilotProfile .profile-heading h2{font-size:22px;margin:0;overflow-wrap:anywhere;color:var(--pp-ink)}
+html[data-viro-preview="true"] #viroPilotProfile #vppJoinedSlot .profile-metric{padding:0;background:none;border:none;display:flex;flex-direction:column-reverse;gap:4px;min-width:0}
+html[data-viro-preview="true"] #viroPilotProfile #vppJoinedSlot strong{font-size:13px}
+html[data-viro-preview="true"] #viroPilotProfile #vppJoinedSlot span{font-size:10px;margin:0;color:var(--pp-muted)}
+html[data-viro-preview="true"] #viroPilotProfile button.vpp-outline{padding:9px 12px;border:1px solid var(--pp-line);background:var(--pp-paper);color:var(--pp-accent);border-radius:10px;font-weight:750;font-size:12px;cursor:pointer}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-tabs{display:flex;gap:5px;background:var(--pp-paper);border:1px solid var(--pp-line);border-radius:13px;padding:5px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-tabs button{flex:1;min-width:0;padding:11px 5px;border:0;border-radius:9px;background:transparent;color:var(--pp-muted);font:inherit;font-size:12px;font-weight:750;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:6px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-tabs button[aria-pressed="true"]{background:var(--pp-soft);color:var(--pp-accent)}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-nav-icon{font-size:15px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-columns{display:grid;grid-template-columns:1.15fr .95fr;gap:12px;align-items:start}
+html[data-viro-preview="true"] #viroPilotProfile [data-vpp-panel="settings"] .vpp-columns{grid-template-columns:1fr 1fr}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-panel{display:flex;flex-direction:column;gap:13px;padding:15px}
+html[data-viro-preview="true"] #viroPilotProfile h3{font-size:16px;margin:0;color:var(--pp-ink);font-weight:800}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-title small{color:var(--pp-muted);white-space:nowrap;font-size:11px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-link{border:0;background:transparent;color:var(--pp-accent);font-weight:750;font-size:11px;padding:4px 0;cursor:pointer;white-space:nowrap}
+html[data-viro-preview="true"] #viroPilotProfile #vppTotalSlot .profile-metric{display:flex;flex-direction:column-reverse;gap:6px;border:none;border-radius:13px;background:var(--pp-soft);padding:15px}
+html[data-viro-preview="true"] #viroPilotProfile #vppTotalSlot .profile-metric strong{font-size:clamp(22px,4vw,32px);font-variant-numeric:tabular-nums;color:var(--pp-accent);font-weight:850;line-height:1.15}
+html[data-viro-preview="true"] #viroPilotProfile #vppTotalSlot .profile-metric span{font-size:11px;margin:0;color:var(--pp-muted);letter-spacing:0}
+html[data-viro-preview="true"] #viroPilotProfile .profile-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+html[data-viro-preview="true"] #viroPilotProfile .profile-metrics .profile-metric{background:var(--pp-bg);border:0;padding:12px;border-radius:11px}
+html[data-viro-preview="true"] #viroPilotProfile .profile-metric strong{font-variant-numeric:tabular-nums;color:var(--pp-ink);font-size:21px}
+html[data-viro-preview="true"] #viroPilotProfile .profile-metric span{color:var(--pp-muted);font-size:10px;letter-spacing:0;line-height:1.35}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-quick{margin-top:12px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-shortcuts button{background:var(--pp-bg);border:0;border-radius:10px;color:var(--pp-ink);min-height:44px;padding:10px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;font-weight:750;text-align:start}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-shortcuts button>span:first-child{color:var(--pp-secondary);font-size:17px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-chevron{margin-inline-start:auto;color:var(--pp-muted)}
+html[data-viro-preview="true"] #viroPilotProfile #vppAchievementPreview{display:grid;gap:12px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-ach-mini{display:flex;gap:9px;align-items:center;min-width:0}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-ach-mini .achievement-icon{width:38px;height:38px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-ach-mini .vpp-ach-text{flex:1;min-width:0}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-ach-mini strong{display:block;font-size:12px;line-height:1.3;color:var(--pp-ink)}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-ach-mini small{display:block;color:var(--pp-muted);font-size:10px;line-height:1.35;margin-top:4px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-progress{height:5px;margin-top:6px;border-radius:6px;background:var(--pp-line);overflow:hidden}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-progress span{display:block;height:100%;border-radius:6px;background:var(--viro-preview-secondary-action,#4d7058)}
+html[data-viro-preview="true"] #viroPilotProfile .achievement-heading{margin:0 0 13px}
+html[data-viro-preview="true"] #viroPilotProfile .achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-viro-preview="true"] #viroPilotProfile .achievement-card{border-radius:12px}
+html[data-viro-preview="true"] #viroPilotProfile .achievement-copy strong{color:var(--pp-ink)}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-setting-list{display:grid}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-setting{padding:11px 0;border-top:1px solid var(--pp-line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-setting:first-child{border-top:0;padding-top:0}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-setting:last-child{padding-bottom:0}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-setting>span{min-width:0}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-setting strong,html[data-viro-preview="true"] #viroPilotProfile .vpp-account-email strong{display:block;font-size:12px;color:var(--pp-ink);line-height:1.3}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-setting small,html[data-viro-preview="true"] #viroPilotProfile .vpp-account-email small{display:block;font-size:10.5px;color:var(--pp-muted);line-height:1.4;margin-top:3px}
+html[data-viro-preview="true"] #viroPilotProfile select{font:inherit;color:var(--pp-ink);background:var(--pp-bg);border:1px solid var(--pp-line);border-radius:9px;padding:9px;max-width:49%;font-size:12px}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-switch{appearance:none;position:relative;flex:none;width:38px;height:22px;border-radius:20px;background:var(--pp-line);border:0;cursor:pointer;margin:0}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-switch::before{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;width:16px;height:16px;background:var(--pp-paper);border-radius:50%;transition:transform .15s}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-switch:checked{background:var(--viro-preview-secondary-action,#4d7058)}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-switch:checked::before{inset-inline-start:19px}
+html[data-viro-preview="true"] #viroPilotProfile .privacy-controls{display:grid;gap:12px;border:0;padding:0;margin:0}
+html[data-viro-preview="true"] #viroPilotProfile .privacy-controls label{font-size:12px;color:var(--pp-ink)}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-account-email{border-top:1px solid var(--pp-line);padding-top:10px}
+html[data-viro-preview="true"] #viroPilotProfile #profileEmail{font-size:12px;margin:5px 0;color:var(--pp-muted);overflow-wrap:anywhere}
+html[data-viro-preview="true"] #viroPilotProfile .vpp-device-note{font-size:11px;color:var(--pp-muted);text-align:center;margin:10px 0 0}
+html[data-viro-preview="true"] #viroPilotProfile .profile-form{margin:0}
+html[data-viro-preview="true"] #viroPilotProfile .profile-actions{margin:0}
+html[data-viro-preview="true"] #viroPilotProfile .profile-hint{font-size:11px;margin:0;color:var(--pp-muted)}
+html[data-viro-preview="true"][data-vpp-reduced="true"] #focusPanel .timer-inner,html[data-viro-preview="true"][data-vpp-reduced="true"] #focusPanel .viro-clock-logo{transition:none!important}
+html[data-viro-preview="true"][data-vpp-reduced="true"] #focusPanel .viro-clock-ticks,html[data-viro-preview="true"][data-vpp-reduced="true"] #focusPanel .viro-clock-sweep,html[data-viro-preview="true"][data-vpp-reduced="true"] #viroGuidedFlow .viro-guided-arrive{animation:none!important}
+html[data-viro-preview="true"] #vppBreakNotice{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--viro-theme-secondarySoft,#e5eee4);color:var(--viro-theme-secondaryText,#4e7259);font-size:12px}
+@media(max-width:660px){html[data-viro-preview="true"] #viroPilotProfile .vpp-columns,html[data-viro-preview="true"] #viroPilotProfile [data-vpp-panel="settings"] .vpp-columns{grid-template-columns:1fr}html[data-viro-preview="true"] #viroPilotProfile .vpp-identity{padding:14px;gap:9px}html[data-viro-preview="true"] #viroPilotProfile .profile-avatar{width:58px;height:58px}html[data-viro-preview="true"] #viroPilotProfile .profile-heading h2{font-size:18px}html[data-viro-preview="true"] #viroPilotProfile #vppJoinedSlot{order:3;flex-basis:100%;padding-inline-start:70px}html[data-viro-preview="true"] #viroPilotProfile #vppJoinedSlot .profile-metric{flex-direction:row;align-items:center;gap:6px}html[data-viro-preview="true"] #viroPilotProfile .vpp-tabs button{font-size:11px;padding:10px 3px;gap:4px}html[data-viro-preview="true"] #viroPilotProfile select,html[data-viro-preview="true"] #viroPilotProfile input[type="text"]{font-size:16px}html[data-viro-preview="true"] #viroPilotProfile .achievement-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -1942,7 +2015,7 @@ html[data-viro-preview="true"][data-viro-theme] .special-symbol{color:var(--viro
    <button class="primary focus-start-btn" id="startNextSession" type="button" hidden>Start new session</button>
   </div>
 
-  <div class="focus-message" id="focusMessage" aria-live="polite"></div>
+  <div class="focus-message" id="focusMessage" aria-live="polite"></div><div id="vppBreakNotice" role="status" aria-live="polite" data-viro-no-translate hidden></div>
   <button type="button" id="viroGuidedBack" hidden>← Back to cards</button>
   <div class="focus-device-note">Active timer state is kept on this device; completed focus sessions sync to your account when signed in.</div>
  </section>
@@ -2269,6 +2342,42 @@ html[data-viro-preview="true"][data-viro-theme] .special-symbol{color:var(--viro
  <div class="topline"><h2 id="profileTitle">Profile · الملف الشخصي</h2><span class="small" id="profileStatus">Your study identity</span></div>
  <div id="profileSignedOut" class="profile-signed-out">Log in to view your profile, sync your achievements, and keep your progress connected to your account.</div>
  <div id="profileContent" hidden>
+
+<div id="viroPilotProfile" hidden>
+ <section class="vpp-card vpp-identity"><div id="vppIdentitySlot"></div><div id="vppJoinedSlot"></div><button type="button" class="vpp-outline" id="vppEditToggle" aria-expanded="false"><span data-viro-no-translate data-vpp-en="Edit profile" data-vpp-fr="Modifier le profil" data-vpp-ar="تعديل الملف الشخصي">Edit profile</span></button></section>
+ <section class="vpp-card vpp-panel" id="vppEdit" hidden><h3 data-viro-no-translate data-vpp-en="Edit profile" data-vpp-fr="Modifier le profil" data-vpp-ar="تعديل الملف الشخصي">Edit profile</h3><div id="vppEditSlot"></div></section>
+ <nav class="vpp-tabs" aria-label="Profile sections"><button type="button" data-vpp-tab="overview" aria-pressed="true"><span class="vpp-nav-icon" aria-hidden="true">▦</span><span data-viro-no-translate data-vpp-en="Overview" data-vpp-fr="Aperçu" data-vpp-ar="نظرة عامة">Overview</span></button><button type="button" data-vpp-tab="achievements" aria-pressed="false"><span class="vpp-nav-icon" aria-hidden="true">♜</span><span data-viro-no-translate data-vpp-en="Achievements" data-vpp-fr="Succès" data-vpp-ar="الإنجازات">Achievements</span></button><button type="button" data-vpp-tab="settings" aria-pressed="false"><span class="vpp-nav-icon" aria-hidden="true">⚙</span><span data-viro-no-translate data-vpp-en="Preferences" data-vpp-fr="Préférences" data-vpp-ar="التفضيلات">Preferences</span></button></nav>
+ <div data-vpp-panel="overview">
+  <div class="vpp-columns">
+   <section class="vpp-card vpp-panel"><div class="vpp-title"><h3 data-viro-no-translate data-vpp-en="Study journey" data-vpp-fr="Parcours d’étude" data-vpp-ar="مسيرة الدراسة">Study journey</h3><small data-viro-no-translate data-vpp-en="All time" data-vpp-fr="Depuis le début" data-vpp-ar="منذ البداية">All time</small></div><div id="vppTotalSlot"></div><div id="vppMetricsSlot"></div></section>
+   <section class="vpp-card vpp-panel"><div class="vpp-title"><h3 data-viro-no-translate data-vpp-en="Achievements" data-vpp-fr="Succès" data-vpp-ar="الإنجازات">Achievements</h3><button type="button" class="vpp-link" data-vpp-go="achievements"><span data-viro-no-translate data-vpp-en="View all" data-vpp-fr="Tout voir" data-vpp-ar="عرض الكل">View all</span> ›</button></div><div id="vppAchievementPreview" aria-live="polite"></div></section>
+  </div>
+  <section class="vpp-card vpp-panel vpp-quick"><div class="vpp-title"><h3 data-viro-no-translate data-vpp-en="Preferences" data-vpp-fr="Préférences" data-vpp-ar="التفضيلات">Preferences</h3><button type="button" class="vpp-link" data-vpp-go="settings"><span data-viro-no-translate data-vpp-en="Manage" data-vpp-fr="Gérer" data-vpp-ar="إدارة">Manage</span> ›</button></div><div class="vpp-shortcuts"><button type="button" data-vpp-go="settings" data-vpp-target="vppTheme"><span aria-hidden="true">◉</span><span data-viro-no-translate data-vpp-en="Appearance" data-vpp-fr="Apparence" data-vpp-ar="المظهر">Appearance</span><span class="vpp-chevron" aria-hidden="true">›</span></button><button type="button" data-vpp-go="settings" data-vpp-target="vppDuration"><span aria-hidden="true">◷</span><span data-viro-no-translate data-vpp-en="Focus settings" data-vpp-fr="Concentration" data-vpp-ar="إعدادات التركيز">Focus settings</span><span class="vpp-chevron" aria-hidden="true">›</span></button><button type="button" data-vpp-go="settings" data-vpp-target="vppMessages"><span aria-hidden="true">♧</span><span data-viro-no-translate data-vpp-en="Notifications" data-vpp-fr="Notifications" data-vpp-ar="الإشعارات">Notifications</span><span class="vpp-chevron" aria-hidden="true">›</span></button><button type="button" data-vpp-go="settings" data-vpp-target="privacyLeaderboard"><span aria-hidden="true">◇</span><span data-viro-no-translate data-vpp-en="Privacy" data-vpp-fr="Confidentialité" data-vpp-ar="الخصوصية">Privacy</span><span class="vpp-chevron" aria-hidden="true">›</span></button></div></section>
+ </div>
+ <section class="vpp-card vpp-panel" data-vpp-panel="achievements" hidden><div id="vppAchievementSlot"></div></section>
+ <div data-vpp-panel="settings" hidden>
+  <div class="vpp-columns">
+   <section class="vpp-card vpp-panel"><h3 data-viro-no-translate data-vpp-en="Appearance &amp; language" data-vpp-fr="Apparence et langue" data-vpp-ar="المظهر واللغة">Appearance &amp; language</h3><div class="vpp-setting-list">
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Theme" data-vpp-fr="Thème" data-vpp-ar="المظهر">Theme</strong><small data-viro-no-translate data-vpp-en="Choose your palette" data-vpp-fr="Choisir la palette" data-vpp-ar="اختيار الألوان">Choose your palette</small></span><select id="vppTheme" aria-label="Theme" data-viro-no-translate><option value="original">Original</option><option value="lavender-calm">Lavender Calm</option><option value="blue-hour">Blue Hour</option><option value="cozy-library">Cozy Library</option><option value="midnight-blue">Midnight Blue</option><option value="plum-dusk">Plum Dusk</option><option value="rose-milk">Rose Milk</option><option value="berry-night">Berry Night</option></select></label>
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Language" data-vpp-fr="Langue" data-vpp-ar="اللغة">Language</strong><small data-viro-no-translate data-vpp-en="Site language" data-vpp-fr="Langue du site" data-vpp-ar="لغة الموقع">Site language</small></span><select id="vppLanguage" aria-label="Language" data-viro-no-translate><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية</option></select></label>
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Reduced motion" data-vpp-fr="Animations réduites" data-vpp-ar="تقليل الحركة">Reduced motion</strong><small data-viro-no-translate data-vpp-en="Simpler animations on this device" data-vpp-fr="Animations simplifiées sur cet appareil" data-vpp-ar="حركات أبسط على هذا الجهاز">Simpler animations on this device</small></span><input type="checkbox" class="vpp-switch" id="vppMotion"></label>
+   </div></section>
+   <section class="vpp-card vpp-panel"><h3 data-viro-no-translate data-vpp-en="Focus settings" data-vpp-fr="Concentration" data-vpp-ar="إعدادات التركيز">Focus settings</h3><div class="vpp-setting-list">
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Default duration" data-vpp-fr="Durée par défaut" data-vpp-ar="المدة الافتراضية">Default duration</strong><small data-viro-no-translate data-vpp-en="Preselect a duration" data-vpp-fr="Présélectionner une durée" data-vpp-ar="تحديد مدة مسبقة">Preselect a duration</small></span><select id="vppDuration" aria-label="Default duration" data-viro-no-translate><option value="" data-viro-no-translate data-vpp-en="No default" data-vpp-fr="Aucune" data-vpp-ar="بدون مدة">No default</option><option value="25" data-viro-no-translate data-vpp-en="25 min" data-vpp-fr="25 min" data-vpp-ar="25 دقيقة">25 min</option><option value="50" data-viro-no-translate data-vpp-en="50 min" data-vpp-fr="50 min" data-vpp-ar="50 دقيقة">50 min</option><option value="60" data-viro-no-translate data-vpp-en="1 h" data-vpp-fr="1 h" data-vpp-ar="ساعة">1 h</option><option value="90" data-viro-no-translate data-vpp-en="1 h 30 min" data-vpp-fr="1 h 30 min" data-vpp-ar="ساعة ونصف">1 h 30 min</option><option value="120" data-viro-no-translate data-vpp-en="2 h" data-vpp-fr="2 h" data-vpp-ar="ساعتان">2 h</option></select></label>
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Completion sound" data-vpp-fr="Son de fin" data-vpp-ar="صوت نهاية الجلسة">Completion sound</strong><small data-viro-no-translate data-vpp-en="For the next session" data-vpp-fr="Pour la prochaine séance" data-vpp-ar="للجلسة المقبلة">For the next session</small></span><select id="vppTone" aria-label="Completion sound" data-viro-no-translate><option value="bell" data-viro-no-translate data-vpp-en="Soft Bell" data-vpp-fr="Cloche douce" data-vpp-ar="جرس هادئ">Soft Bell</option><option value="piano" data-viro-no-translate data-vpp-en="Gentle Piano" data-vpp-fr="Piano doux" data-vpp-ar="بيانو هادئ">Gentle Piano</option><option value="off" data-viro-no-translate data-vpp-en="Off" data-vpp-fr="Désactivé" data-vpp-ar="إيقاف">Off</option></select></label>
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Break reminder" data-vpp-fr="Rappel de pause" data-vpp-ar="تذكير بالراحة">Break reminder</strong><small data-viro-no-translate data-vpp-en="After 50 minutes of focus" data-vpp-fr="Après 50 minutes de concentration" data-vpp-ar="بعد 50 دقيقة من التركيز">After 50 minutes of focus</small></span><input type="checkbox" class="vpp-switch" id="vppBreak"></label>
+   </div></section>
+   <section class="vpp-card vpp-panel"><h3 data-viro-no-translate data-vpp-en="Notifications" data-vpp-fr="Notifications" data-vpp-ar="الإشعارات">Notifications</h3><div class="vpp-setting-list">
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Friend messages" data-vpp-fr="Messages des amis" data-vpp-ar="رسائل الأصدقاء">Friend messages</strong><small data-viro-no-translate data-vpp-en="Show message pop-ups" data-vpp-fr="Afficher les alertes de messages" data-vpp-ar="عرض التنبيهات المنبثقة">Show message pop-ups</small></span><input type="checkbox" class="vpp-switch" id="vppMessages"></label>
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Friend requests" data-vpp-fr="Demandes d’amis" data-vpp-ar="طلبات الصداقة">Friend requests</strong><small data-viro-no-translate data-vpp-en="Show request pop-ups" data-vpp-fr="Afficher les alertes de demandes" data-vpp-ar="عرض تنبيهات الطلبات">Show request pop-ups</small></span><input type="checkbox" class="vpp-switch" id="vppRequests"></label>
+    <label class="vpp-setting"><span><strong data-viro-no-translate data-vpp-en="Achievements" data-vpp-fr="Succès" data-vpp-ar="الإنجازات">Achievements</strong><small data-viro-no-translate data-vpp-en="Show unlock celebrations" data-vpp-fr="Afficher les célébrations" data-vpp-ar="عرض احتفالات الإنجازات">Show unlock celebrations</small></span><input type="checkbox" class="vpp-switch" id="vppAchievements"></label>
+   </div></section>
+   <section class="vpp-card vpp-panel"><h3 data-viro-no-translate data-vpp-en="Privacy &amp; account" data-vpp-fr="Confidentialité et compte" data-vpp-ar="الخصوصية والحساب">Privacy &amp; account</h3><div id="vppPrivacySlot"></div><div class="vpp-account-email"><strong data-viro-no-translate data-vpp-en="Email address" data-vpp-fr="Adresse e-mail" data-vpp-ar="البريد الإلكتروني">Email address</strong><div id="vppEmailSlot"></div><small data-viro-no-translate data-vpp-en="Visible only to you" data-vpp-fr="Visible uniquement par vous" data-vpp-ar="مرئي لك فقط">Visible only to you</small></div><button type="button" class="vpp-outline" id="vppSavePrivacy"><span data-viro-no-translate data-vpp-en="Save privacy settings" data-vpp-fr="Enregistrer la confidentialité" data-vpp-ar="حفظ إعدادات الخصوصية">Save privacy settings</span></button></section>
+  </div>
+  <p class="vpp-device-note"><span data-viro-no-translate data-vpp-en="Focus and alert preferences are saved on this device." data-vpp-fr="Les préférences de concentration et d’alertes sont enregistrées sur cet appareil." data-vpp-ar="تُحفظ تفضيلات التركيز والتنبيهات على هذا الجهاز.">Focus and alert preferences are saved on this device.</span></p>
+ </div>
+ <div id="vppGuestSlot"></div>
+</div>
   <div class="profile-top">
    <div class="profile-avatar" id="profileAvatar" aria-label="Profile picture">V</div>
    <div class="profile-heading"><h2 id="profileDisplayName">Student</h2><p id="profileEmail"></p></div>
@@ -2913,6 +3022,7 @@ $('viroGuidedSound').querySelectorAll('[data-guided-tone]').forEach(button=>butt
 }));
 
 function viroGuidedTone(){const tone=data.pilotAlarmTone;return ['bell','piano','off'].includes(tone)?tone:'bell';}
+window.viroPilotProfileTone=()=>viroPreviewAccount?viroGuidedTone():null;
 function viroGuidedRenderTone(){
  const select=$('viroGuidedAlarmTone');select.value=viroGuidedTone();select.disabled=viroGuidedActive()||pilotAlarmPending();
  $('viroGuidedSound').querySelectorAll('[data-guided-tone]').forEach(b=>{b.disabled=select.disabled;b.setAttribute('aria-pressed',String(b.dataset.guidedTone===select.value));});
@@ -3030,6 +3140,7 @@ function viroClockReady(){
  if($('viroGuidedFlow').dataset.step==='setup')viroGuidedRenderTone();
  $('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';
  $('startNextSession').textContent=data.focusSession?.status==='completed'?'Start new session · ابدأ جلسة جديدة':'Start session · ابدأ الدراسة';
+ window.viroPilotProfileApplyDefault?.(data.focusSession?.sessionId||data.focusSession?.startedAt||'initial');
  viroClockRefreshDuration();
 }
 
@@ -3047,6 +3158,7 @@ function switchStudyUser(userId,previewEnabled=false){
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('durationPicker').hidden=true;$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;$('focusMessage').textContent='';
  viroGuidedMount(nextPreview);
+ window.viroPilotProfileMount?.(nextPreview,key);
  if(nextPreview){$('deck').classList.remove('spread','shuffling');$('start').textContent='Start draw · ابدأ السحب';}
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();window.viroRefreshPreviewTranslations?.();
 }
@@ -3324,6 +3436,7 @@ function renderFocus(){
  $('focusPanel').classList.add('visible');
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  const elapsed=sessionElapsed(s);
+ if(viroPreviewAccount)window.viroPilotProfileFocusReminder?.(s,elapsed);
  if(s.status==='running'&&s.cutoffAt&&Date.now()>=s.cutoffAt){pauseFocus();$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  if(s.status==='running'&&elapsed>=plannedMs){finishFocus('planned-complete');return;}
  const remaining=Math.max(0,plannedMs-elapsed);
@@ -3609,7 +3722,7 @@ window.viroGetProfileStats=()=>{
  const totals=dailyTotals(),goals=dailyCardGoals(),st=streakStats(totals);
  const goalDays=completedGoalCount(totals,goals);
  const totalMs=Object.values(totals).reduce((a,b)=>a+b,0);
- return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best};
+ return {totalMs,goalDays,currentStreak:st.cur,longestStreak:st.best,...(viroPreviewAccount?{qualifiedSessions:lifetimeActivityData(totals,data.sessionHistory||[]).sessions}:{})};
 };
 document.querySelectorAll('.stats-tab').forEach(b=>b.addEventListener('click',()=>{selectedStatsPeriod=b.dataset.period;window.viroSetSubjectPeriod?.(b.dataset.period);document.querySelectorAll('.stats-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.subject-period').forEach(x=>x.classList.toggle('active',x.dataset.period===b.dataset.period));renderProgress();window.viroRenderSubjectStats?.();}));
  $('statsDailyPrev').addEventListener('click',()=>moveDailyTimelineDay(-1));
@@ -4281,7 +4394,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -4295,6 +4408,143 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
 })();
 </script>
 
+<script id="viro-pilot-profile-js">
+(()=>{
+ const $=id=>document.getElementById(id), root=$('viroPilotProfile'),doc=document.documentElement;
+ if(!root)return;
+ const defaults={duration:'',motion:false,breakReminder:true,messages:true,requests:true,achievements:true};
+ let active=false,key='',prefs={...defaults},moves=[],stats=null,definitions=[],records=[],remindedSession=null,lastReady=null;
+ const enabled=()=>active&&doc.dataset.viroPreview==='true';
+ const tr=(en,fr,ar)=>doc.lang==='ar'?ar:doc.lang==='fr'?fr:en;
+ function text(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value);}
+ function translate(){
+  if(!active)return;
+  root.querySelectorAll('[data-vpp-en]').forEach(el=>text(el,el.dataset['vpp'+(doc.lang==='ar'?'Ar':doc.lang==='fr'?'Fr':'En')]));
+  syncSelectors();
+  renderAchievements();
+  if($('vppBreakNotice')&&!$('vppBreakNotice').hidden)text($('vppBreakNotice'),tr('Time for a short break whenever you are ready.','Une petite pause, quand vous êtes prêt.','حان وقت استراحة قصيرة عندما تكون مستعداً.'));
+ }
+ function save(){if(!enabled()||!key)return;try{localStorage.setItem(key,JSON.stringify(prefs));}catch(e){}}
+ function move(node,dest,before=null){
+  if(!node||!dest||!node.parentNode)return;
+  const marker=document.createComment('profile preview original position');
+  node.parentNode.insertBefore(marker,node);moves.push({node,marker});dest.insertBefore(node,before);
+ }
+ function showTab(name,target){
+  if(!enabled())return;
+  root.querySelectorAll('[data-vpp-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vppTab===name)));
+  root.querySelectorAll('[data-vpp-panel]').forEach(p=>p.hidden=p.dataset.vppPanel!==name);
+  if(name==='settings')syncSelectors();
+  if(target)$(target)?.focus({preventScroll:true});
+ }
+ function syncSelectors(){
+  if(!enabled())return;
+  $('vppTheme').value=doc.dataset.viroTheme||'original';
+  $('vppLanguage').value=['en','fr','ar'].includes(doc.lang)?doc.lang:'en';
+  $('vppDuration').value=prefs.duration;
+  $('vppTone').value=window.viroPilotProfileTone?.()||'bell';
+  $('vppTone').disabled=!!window.viroHasActiveLocalFocus?.()||!!$('viroGuidedAlarmTone').disabled;
+  for(const [id,name] of [['vppMotion','motion'],['vppBreak','breakReminder'],['vppMessages','messages'],['vppRequests','requests'],['vppAchievements','achievements']])$(id).checked=!!prefs[name];
+ }
+ function setMotion(){if(enabled())doc.dataset.vppReduced=String(!!prefs.motion);else delete doc.dataset.vppReduced;}
+ function setDuration(force=false){
+  if(!enabled()||(!force&&!prefs.duration))return;
+  if(window.viroHasActiveLocalFocus?.())return;
+  const node=$('focusDuration');if(!node)return;
+  if([...node.options].some(o=>o.value===prefs.duration)){node.value=prefs.duration;node.dispatchEvent(new Event('change',{bubbles:true}));}
+ }
+ window.viroPilotProfileApplyDefault=id=>{
+  if(!enabled()||lastReady===id)return;
+  lastReady=id;setDuration();
+ };
+ window.viroPilotProfilePref=name=>enabled()?prefs[name]:undefined;
+ function mount(on,accountKey){
+  if(on&&active)return;
+  if(!on){
+   if(!active)return;
+   root.hidden=true;active=false;key='';setMotion();
+   if($('vppBreakNotice'))$('vppBreakNotice').hidden=true;
+   for(const {node,marker} of moves.reverse())if(marker.parentNode){marker.parentNode.insertBefore(node,marker);marker.remove();}
+   moves=[];$('vppQualifiedMetric')?.remove();$('achievementGrid').querySelectorAll('.vpp-progress').forEach(x=>x.remove());$('vppAchievementPreview').replaceChildren();stats=null;definitions=[];records=[];return;
+  }
+  if(doc.dataset.viroPreview!=='true')return;
+  active=true;key=accountKey+'_profile_preferences_v1';prefs={...defaults};lastReady=null;remindedSession=null;stats=null;definitions=[];records=[];
+  try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw&&typeof raw==='object'){for(const k of Object.keys(defaults))if(typeof raw[k]===typeof defaults[k])prefs[k]=raw[k];}}catch(e){}
+  if(!['','25','50','60','90','120'].includes(prefs.duration))prefs.duration='';
+  const content=$('profileContent'),metrics=content.querySelector('.profile-metrics');
+  move(content.querySelector('.profile-top'),$('vppIdentitySlot'));
+  move($('profileEmail'),$('vppEmailSlot'));
+  move($('profileJoined').closest('.profile-metric'),$('vppJoinedSlot'));
+  move($('profileHours').closest('.profile-metric'),$('vppTotalSlot'));
+  move(metrics,$('vppMetricsSlot'));
+  const sessionMetric=document.createElement('div');sessionMetric.className='profile-metric';sessionMetric.id='vppQualifiedMetric';
+  const sessionValue=document.createElement('strong');sessionValue.id='vppQualifiedSessions';sessionValue.textContent='—';
+  const sessionLabel=document.createElement('span');sessionLabel.setAttribute('data-viro-no-translate','');sessionLabel.dataset.vppEn='Sessions ≥ 25 min';sessionLabel.dataset.vppFr='Séances ≥ 25 min';sessionLabel.dataset.vppAr='جلسات ≥ 25 دقيقة';sessionMetric.append(sessionValue,sessionLabel);metrics.prepend(sessionMetric);
+  const edit=$('vppEditSlot');move(content.querySelector('.profile-form'),edit);move(content.querySelector('.profile-actions'),edit);
+  [...content.querySelectorAll('p.profile-hint')].forEach(p=>move(p,edit));
+  move(content.querySelector('.privacy-controls'),$('vppPrivacySlot'));
+  move($('guestImportBox'),$('vppGuestSlot'));
+  move($('profilePanel').querySelector('.achievement-heading'),$('vppAchievementSlot'));
+  move($('achievementGrid'),$('vppAchievementSlot'));
+  root.hidden=false;$('vppEdit').hidden=true;$('vppEditToggle').setAttribute('aria-expanded','false');showTab('overview');setMotion();translate();setDuration();
+ }
+ window.viroPilotProfileMount=mount;
+ function progressFor(a){
+  if(!stats)return null;
+  const h=Math.floor((Number(stats.totalMs)||0)/3600000);
+  const values={focus_10h:[h,10],focus_50h:[h,50],focus_100h:[h,100],focus_500h:[h,500],focus_warrior:[stats.qualifiedSessions||0,250],consistency_30:[stats.goalDays||0,30],streak_7:[stats.longestStreak||0,7],streak_30:[stats.longestStreak||0,30],streak_60:[stats.longestStreak||0,60]};
+  return values[a.key]||null;
+ }
+ function appendProgress(parent,pair){
+  if(!pair)return;
+  const bar=document.createElement('div');bar.className='vpp-progress';bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(pair[1]));bar.setAttribute('aria-valuenow',String(Math.min(pair[0],pair[1])));
+  const fill=document.createElement('span');fill.style.width=Math.min(100,Math.max(0,100*pair[0]/pair[1]))+'%';bar.append(fill);parent.append(bar);
+ }
+ function localName(a){return window.viroTranslate?.(a.name)||a.name;}
+ function renderAchievements(){
+  if(!enabled()||!definitions.length)return;
+  const list=$('vppAchievementPreview'),byKey=new Map(records.map(x=>[x.achievement_key,x]));
+  const unlocked=definitions.filter(a=>byKey.has(a.key)).sort((a,b)=>String(byKey.get(b.key).unlocked_at).localeCompare(String(byKey.get(a.key).unlocked_at)));
+  const focusKeys=['focus_warrior','focus_500h','consistency_30','streak_30','streak_60','focus_100h'];
+  const locked=focusKeys.map(k=>definitions.find(a=>a.key===k)).filter(a=>a&&!byKey.has(a.key));
+  const chosen=[...unlocked.slice(0,2),...locked.slice(0,2)];
+  for(const a of definitions)if(chosen.length<4&&!chosen.includes(a))chosen.push(a);
+  list.replaceChildren();
+  chosen.forEach(a=>{
+   const row=document.createElement('div');row.className='vpp-ach-mini';
+   const was=byKey.get(a.key),icon=document.createElement('div');icon.className='achievement-icon';icon.textContent=a.icon;icon.style.filter=was?'none':'';icon.style.opacity=was?'1':'';
+   if(was){icon.style.background='var(--pp-soft)';icon.style.color='var(--pp-accent)';}
+   const copy=document.createElement('div');copy.className='vpp-ach-text';const title=document.createElement('strong');title.textContent=localName(a);const meta=document.createElement('small');const pair=progressFor(a);
+   meta.textContent=was?tr('Unlocked','Débloqué','تم الفتح'):pair?Math.min(pair[0],pair[1])+' / '+pair[1]:(window.viroTranslate?.(a.condition)||a.condition);
+   copy.append(title,meta);if(!was)appendProgress(copy,pair);row.append(icon,copy);list.append(row);
+  });
+  const full=$('achievementGrid');
+  [...full.querySelectorAll('.vpp-progress')].forEach(x=>x.remove());
+  [...full.querySelectorAll('.achievement-card')].forEach((card,i)=>{if(card.classList.contains('unlocked')||!definitions[i])return;const copy=card.querySelector('.achievement-copy');if(copy)appendProgress(copy,progressFor(definitions[i]));});
+ }
+ window.viroPilotProfileStats=value=>{if(!enabled())return;stats=value;text($('vppQualifiedSessions'),String(value.qualifiedSessions??0));renderAchievements();};
+ window.viroPilotProfileAchievements=(defs,rows)=>{if(!enabled())return;definitions=defs;records=rows;renderAchievements();};
+ window.viroPilotProfileTranslate=translate;
+ window.viroPilotProfileFocusReminder=(session,elapsed)=>{
+  if(!enabled())return;const el=$('vppBreakNotice');if(!el)return;
+  if(!prefs.breakReminder||session?.status!=='running'){el.hidden=true;return;}
+  if(elapsed<50*60000)return;
+  const id=session.sessionId||session.startedAt;
+  if(remindedSession===id)return;
+  remindedSession=id;el.hidden=false;text(el,tr('Time for a short break whenever you are ready.','Une petite pause, quand vous êtes prêt.','حان وقت استراحة قصيرة عندما تكون مستعداً.'));
+ };
+ root.querySelectorAll('[data-vpp-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.vppTab)));
+ root.querySelectorAll('[data-vpp-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.vppGo,b.dataset.vppTarget)));
+ $('vppEditToggle').addEventListener('click',()=>{if(!enabled())return;const edit=$('vppEdit');edit.hidden=!edit.hidden;$('vppEditToggle').setAttribute('aria-expanded',String(!edit.hidden));if(!edit.hidden)$('profileUsername').focus({preventScroll:true});});
+ $('vppSavePrivacy').addEventListener('click',()=>{if(enabled())$('saveProfile').click();});
+ $('vppTheme').addEventListener('change',()=>{if(enabled())document.querySelector('[data-viro-theme-choice="'+$('vppTheme').value+'"]')?.click();});
+ $('vppLanguage').addEventListener('change',()=>{if(!enabled())return;const input=$('languageSelect');input.value=$('vppLanguage').value;input.dispatchEvent(new Event('change',{bubbles:true}));});
+ $('vppDuration').addEventListener('change',()=>{if(!enabled())return;prefs.duration=$('vppDuration').value;save();setDuration(true);});
+ $('vppTone').addEventListener('change',()=>{if(!enabled())return;const select=$('viroGuidedAlarmTone');if(select.disabled||window.viroHasActiveLocalFocus?.()){syncSelectors();return;}select.value=$('vppTone').value;select.dispatchEvent(new Event('change',{bubbles:true}));});
+ for(const [id,name] of [['vppMotion','motion'],['vppBreak','breakReminder'],['vppMessages','messages'],['vppRequests','requests'],['vppAchievements','achievements']])$(id).addEventListener('change',()=>{if(!enabled())return;prefs[name]=$(id).checked;save();if(name==='motion')setMotion();if(name==='breakReminder'&&!prefs.breakReminder&&$('vppBreakNotice'))$('vppBreakNotice').hidden=true;});
+ new MutationObserver(()=>{if(enabled())syncSelectors();}).observe(doc,{attributes:true,attributeFilter:['data-viro-theme']});
+})();
+</script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -4457,6 +4707,7 @@ function renderProfileStats(){
  $auth('profileGoalDays').textContent=String(x.goalDays||0);
  $auth('profileCurrentStreak').textContent=(x.currentStreak||0)+' days';
  $auth('profileLongestStreak').textContent=(x.longestStreak||0)+' days';
+ window.viroPilotProfileStats?.(x);
 }
 function renderAchievements(){
  const grid=$auth('achievementGrid');if(!grid)return;grid.innerHTML='';
@@ -4472,8 +4723,10 @@ function renderAchievements(){
   const meta=document.createElement('small');meta.textContent=record?'Unlocked · '+new Date(record.unlocked_at).toLocaleDateString():'Locked · '+a.condition;
   copy.append(title,desc,meta);card.append(icon,copy);grid.appendChild(card);
  });
+ window.viroPilotProfileAchievements?.(ACHIEVEMENTS,achievementRows);
 }
 async function showNewAchievement(a){
+ if(window.viroPilotProfilePref?.('achievements')===false)return;
  $auth('achievementToastIcon').textContent=a.icon;$auth('achievementToastTitle').textContent='Achievement unlocked · '+a.name;$auth('achievementToastText').textContent=a.description;
  const toast=$auth('achievementToast');toast.classList.add('show');await new Promise(r=>setTimeout(r,3600));toast.classList.remove('show');
 }
@@ -5102,10 +5355,10 @@ async function loadNotifications(showNew=false){
  if(error){console.warn('Could not load notifications:',error.message);return;}
  const rows=data||[];
  if(!notificationFirstLoad){
-  const unread=rows.filter(x=>!x.read_at);
+  const unread=rows.filter(x=>!x.read_at&&(x.event_type!=='friend_request'||window.viroPilotProfilePref?.('requests')!==false));
   if(unread.length)showSiteNotification('While you were away: '+unread[0].message);
  }else if(showNew){
-  const fresh=rows.filter(x=>!knownNotificationIds.has(x.notification_id));
+  const fresh=rows.filter(x=>!knownNotificationIds.has(x.notification_id)&&(x.event_type!=='friend_request'||window.viroPilotProfilePref?.('requests')!==false));
   if(fresh.length)showSiteNotification(fresh[0].message);
  }
  rows.forEach(x=>knownNotificationIds.add(x.notification_id));
@@ -5481,7 +5734,7 @@ function sortFriendListByUnread(){
 }
 function updateDirectUnreadBadges(){document.querySelectorAll('.friend-unread-badge').forEach(badge=>{const count=unreadDirectCounts.get(badge.dataset.friendId)||0;badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;});sortFriendListByUnread();renderSectionUnreadBadges();}
 async function refreshUnreadDirectCounts(){const result=await communityRead('directCounts',120000,()=>supabase.rpc('viro_unread_direct_message_counts'));if(!result)return;const {data,error}=result;if(error){console.warn('Could not load unread direct-message counts:',error.message);return;}const next=new Map();(data||[]).forEach(row=>next.set(row.sender_id,Number(row.unread_count)||0));unreadDirectCounts=next;updateDirectUnreadBadges();}
-function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages',filter:`recipient_id=eq.${uid}`},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&communityViewVisible('friendsView')&&!$auth('friendChatPanel').hidden){loadDirectMessages();return;}invalidateCommunityReads('directCounts');refreshUnreadDirectCounts();showSiteNotification(senderName+': '+m.body);}).subscribe();}
+function subscribeDirectInbox(){if(directInboxChannel)supabase.removeChannel(directInboxChannel);if(!currentUser)return;const uid=currentUser.id;directInboxChannel=supabase.channel('viro-direct-inbox-'+uid).on('postgres_changes',{event:'INSERT',schema:'public',table:'viro_direct_messages',filter:`recipient_id=eq.${uid}`},payload=>{const m=payload.new;if(currentUser?.id!==uid||m.recipient_id!==uid)return;const senderName=activeDirectFriend?.user_id===m.sender_id?(activeDirectFriend.username||'Friend'):'New message';if(activeDirectFriend?.user_id===m.sender_id&&communityViewVisible('friendsView')&&!$auth('friendChatPanel').hidden){loadDirectMessages();return;}invalidateCommunityReads('directCounts');refreshUnreadDirectCounts();if(window.viroPilotProfilePref?.('messages')!==false)showSiteNotification(senderName+': '+m.body);}).subscribe();}
 function renderDirectMessages(rows,forceBottom=false){const box=$auth('friendChatMessages');const stickToBottom=forceBottom||!box.children.length||(box.scrollHeight-box.scrollTop-box.clientHeight<80);box.innerHTML='';if(!rows?.length){box.innerHTML='<div class="community-empty">No messages yet. Say hello to start the conversation.</div>';return;}rows.slice().reverse().forEach(m=>{const mine=m.sender_id===currentUser.id;const bubble=document.createElement('div');bubble.className='friend-chat-bubble '+(mine?'mine':'theirs');const sender=document.createElement('strong');sender.className='friend-chat-sender';sender.textContent=m.sender_username||(mine?'You':'Friend');appendOwnerBadge(sender,m.sender_id);const body=document.createElement('div');body.className='friend-chat-text';body.textContent=m.body;const meta=document.createElement('small');meta.textContent=new Date(m.created_at).toLocaleString();bubble.append(sender,body,meta);box.appendChild(bubble);});if(stickToBottom)box.scrollTop=box.scrollHeight;}
 function directMessageOrder(a,b){
  return Date.parse(b.created_at)-Date.parse(a.created_at)||String(b.created_at).localeCompare(String(a.created_at))||String(b.message_id).localeCompare(String(a.message_id));
