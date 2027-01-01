@@ -1824,7 +1824,9 @@ html[data-viro-preview="true"] #friendChatStatus{font-size:11px;margin:0}
 </style>
 <style id="vrlRankingPilotStyles">
 /* Foxus pilot ranking: clean live table, podium only for completed periods. */
-#vrlHeading,#vrlPodium{display:none}
+#vrlHeading,#vrlPodium,#vrlClosedDayNotice{display:none}
+#vrlClosedDayNotice[hidden]{display:none!important}
+html[data-viro-preview="true"] #vrlClosedDayNotice{display:block;margin:2px 0 12px;padding:9px 12px;border-radius:9px;background:var(--rl-bg);color:var(--rl-muted);font-size:12px;line-height:1.5;border:1px solid var(--rl-line)}
 #vrlHeading[hidden],#vrlPodium[hidden],#leaderboardCurrent[hidden]{display:none!important}
 html[data-viro-preview="true"] body[data-active-page="leaderboard"] #communityPanel > .topline,
 html[data-viro-preview="true"] body[data-active-page="leaderboard"] #communityContent > .community-tabs,
@@ -2587,6 +2589,7 @@ html[data-viro-preview="true"] #leaderboardMessage:empty{display:none}
      <button id="leaderboardNext" type="button" aria-label="Next period">→</button>
      <span class="leaderboard-range" id="leaderboardRange"></span>
     </div>
+    <p id="vrlClosedDayNotice" hidden>Today\'s focus time will be included after the study day ends.</p>
     <div id="vrlPodium" hidden></div>
     <div id="leaderboardCurrent" class="leaderboard-current">Your position will appear here.</div>
     <div class="leaderboard-list" id="leaderboardList"><div class="community-empty">Loading leaderboard…</div></div>
@@ -4480,7 +4483,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  }
 
  const previewAliases={"اختر بطاقتك":"Choose your card","Number cards · بطاقات الأرقام":"Number cards","YOUR CARDS TODAY · بطاقات اليوم":"YOUR CARDS TODAY","Start draw · ابدأ السحب":"Start draw","YOUR RESULT · نتيجتك":"YOUR RESULT","4 ساعات من التركيز":"4 hours of focus","Choose a new session duration · اختر مدة جديدة":"Choose a new session duration","Special cards · البطاقات الإضافية":"Special cards","2 draws every 8 hours · جوج سحبات كل 8 ساعات":"2 draws every 8 hours","اسحب بطاقة سرية، واكتشف واش +2 أو +4":"Draw a secret card and see whether you get +2 or +4","2 draws available · جوج سحبات متاحتين":"2 draws available","Daily goal · الهدف اليومي":"Daily goal","Statistics · الإحصائيات":"Statistics","Subjects · المواد الدراسية":"Subjects","Profile · الملف الشخصي":"Profile","Achievements · الإنجازات":"Achievements","Study Rooms · غرف الدراسة":"Study Rooms","Game rules · قواعد اللعبة":"Game rules","1. Regular draw · السحب العادي":"1. Regular draw","2. Redraw · إعادة السحب":"2. Redraw","3. Secret cards · البطاقات السرية":"3. Secret cards","4. Daily Goal · الهدف اليومي":"4. Daily Goal","5. Weekly & monthly leaders · أبطال الأسبوع والشهر":"5. Weekly & monthly leaders","Redraw · أعد السحب":"Redraw","Recent daily activity · آخر 7 أيام":"Recent daily activity","Start new session · ابدأ جلسة جديدة":"Start new session","Start session · ابدأ الدراسة":"Start session","Shuffling the cards… يتم خلط البطاقات":"Shuffling the cards…","Choose a card · اختر بطاقة":"Choose a card","Pick one card to reveal your hours · اختر بطاقة لاكتشاف ساعاتك":"Pick one card to reveal your hours","Drawing again… إعادة السحب":"Drawing again…","No more redraws · انتهت إعادة السحب":"No more redraws","Shuffling the secret cards… يتم خلط البطاقات السرية":"Shuffling the secret cards…","Choose your focus session · اختر مدة التركيز":"Choose your focus session","Start session · ابدأ جلسة جديدة":"Start new session","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات.":"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements."};
- const previewLabels={"Participants":["Participants","مشارك"],"Your position":["Ta position","ترتيبك"],"Focus time":["Temps de concentration","وقت التركيز"],"Student":["Étudiant","طالب"],"Rank":["Rang","المركز"],"Could not load the leaderboard. Please try again later.":["Impossible de charger le classement. Réessaie plus tard.","تعذر تحميل الترتيب. حاول مجدداً لاحقاً."],"Could not load more rankings. Please try again later.":["Impossible de charger plus de résultats. Réessaie plus tard.","تعذر تحميل المزيد من النتائج. حاول مجدداً لاحقاً."],"Search friends":["Rechercher des amis","البحث في الأصدقاء"],"Unread":["Non lus","غير المقروءة"],"Online":["En ligne","متصل"],"Offline":["Hors ligne","غير متصل"],"All":["Tous","الكل"],"Friend requests":["Demandes d’amis","طلبات الصداقة"],"+ Add friend":["+ Ajouter un ami","+ إضافة صديق"],"Choose a friend":["Choisir un ami","اختر صديقاً"],"Select a conversation to start chatting.":["Sélectionne une conversation pour discuter.","اختر محادثة لبدء الدردشة."],"No matching friends.":["Aucun ami correspondant.","لا يوجد أصدقاء مطابقون."],"Friend options":["Options de l’ami","خيارات الصديق"],"Pin friend":["Épingler l’ami","تثبيت الصديق"],"Unpin friend":["Désépingler l’ami","إلغاء تثبيت الصديق"],"Mute conversation":["Mettre en sourdine","كتم المحادثة"],"Unmute conversation":["Réactiver les notifications","إلغاء كتم المحادثة"],"Remove friend":["Supprimer l’ami","إزالة الصديق"],"Pinned":["Épinglé","مثبت"],"Muted":["En sourdine","مكتوم"],"Jump to latest message":["Aller au dernier message","انتقل إلى آخر رسالة"],"Today":["Aujourd’hui","اليوم"],"Yesterday":["Hier","أمس"],"Sent":["Envoyé","تم الإرسال"],"Read":["Lu","تمت القراءة"],"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
+ const previewLabels={"Today's focus time will be included after the study day ends.":["Le temps de concentration d’aujourd’hui sera ajouté après la fin de la journée d’étude.","سيُضاف وقت التركيز لليوم بعد انتهاء اليوم الدراسي."],"Ranking begins after the first study day ends.":["Le classement commence après la fin de la première journée d’étude.","يبدأ الترتيب بعد انتهاء اليوم الدراسي الأول."],"Participants":["Participants","مشارك"],"Your position":["Ta position","ترتيبك"],"Focus time":["Temps de concentration","وقت التركيز"],"Student":["Étudiant","طالب"],"Rank":["Rang","المركز"],"Could not load the leaderboard. Please try again later.":["Impossible de charger le classement. Réessaie plus tard.","تعذر تحميل الترتيب. حاول مجدداً لاحقاً."],"Could not load more rankings. Please try again later.":["Impossible de charger plus de résultats. Réessaie plus tard.","تعذر تحميل المزيد من النتائج. حاول مجدداً لاحقاً."],"Search friends":["Rechercher des amis","البحث في الأصدقاء"],"Unread":["Non lus","غير المقروءة"],"Online":["En ligne","متصل"],"Offline":["Hors ligne","غير متصل"],"All":["Tous","الكل"],"Friend requests":["Demandes d’amis","طلبات الصداقة"],"+ Add friend":["+ Ajouter un ami","+ إضافة صديق"],"Choose a friend":["Choisir un ami","اختر صديقاً"],"Select a conversation to start chatting.":["Sélectionne une conversation pour discuter.","اختر محادثة لبدء الدردشة."],"No matching friends.":["Aucun ami correspondant.","لا يوجد أصدقاء مطابقون."],"Friend options":["Options de l’ami","خيارات الصديق"],"Pin friend":["Épingler l’ami","تثبيت الصديق"],"Unpin friend":["Désépingler l’ami","إلغاء تثبيت الصديق"],"Mute conversation":["Mettre en sourdine","كتم المحادثة"],"Unmute conversation":["Réactiver les notifications","إلغاء كتم المحادثة"],"Remove friend":["Supprimer l’ami","إزالة الصديق"],"Pinned":["Épinglé","مثبت"],"Muted":["En sourdine","مكتوم"],"Jump to latest message":["Aller au dernier message","انتقل إلى آخر رسالة"],"Today":["Aujourd’hui","اليوم"],"Yesterday":["Hier","أمس"],"Sent":["Envoyé","تم الإرسال"],"Read":["Lu","تمت القراءة"],"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
  function previewDurationUnits(value,lang){
   if(lang==='en')return value;
   return value.replace(/(\d+)\s*H\b/gi,(_,n)=>n+(lang==='ar'?' س':' h')).replace(/(\d+)\s*MIN\b/gi,(_,n)=>n+(lang==='ar'?' د':' min'));
@@ -6107,11 +6110,30 @@ function leaderboardDateKey(date){return [date.getFullYear(),String(date.getMont
 function leaderboardPeriodRange(period,todayKey=getClientStudyDay()){
  const today=leaderboardDateObject(todayKey);let start=new Date(today),end=new Date(today);
  if(period==='weekly'){
-  const mondayOffset=(today.getDay()+6)%7;start.setDate(today.getDate()-mondayOffset-7);end=new Date(start);end.setDate(start.getDate()+6);
+  const mondayOffset=(today.getDay()+6)%7;start.setDate(today.getDate()-mondayOffset-(window.viroPreviewEnabled?.()?0:7));end=new Date(start);end.setDate(start.getDate()+6);
  }else if(period==='monthly'){
-  start=new Date(today.getFullYear(),today.getMonth()-1,1);end=new Date(today.getFullYear(),today.getMonth(),0);
+  const monthOffset=window.viroPreviewEnabled?.()?0:-1;
+  start=new Date(today.getFullYear(),today.getMonth()+monthOffset,1);end=new Date(today.getFullYear(),today.getMonth()+monthOffset+1,0);
  }
  return {start,end,startKey:leaderboardDateKey(start),endKey:leaderboardDateKey(end),key:leaderboardDateKey(start)+'_'+leaderboardDateKey(end)};
+}
+// Each open weekly/monthly period gets a new key only at the 02:00 study-day rollover.
+function vrlPeriodRequest(period,date,today=getClientStudyDay()){
+ const range=leaderboardPeriodRange(period,date);
+ const preview=!!window.viroPreviewEnabled?.(),long=period==='weekly'||period==='monthly';
+ const open=preview&&long&&range.endKey>=today;
+ let rpcPeriod=period,rpcDate=date,key=period+':'+range.key,empty=false;
+ if(preview&&long){
+  if(open){
+   rpcPeriod=period+'_current';rpcDate=today;key+=':through:'+today;
+   empty=today===range.startKey;
+  }else{
+   // Legacy endpoint expects the following period as its anchor.
+   const anchor=new Date(range.end);anchor.setDate(anchor.getDate()+1);rpcDate=leaderboardDateKey(anchor);
+   key+=':final';
+  }
+ }
+ return {range,key,rpcPeriod,rpcDate,open,empty};
 }
 function updateLeaderboardDateControls(){
  const input=$auth('leaderboardDate'),prev=$auth('leaderboardPrev'),next=$auth('leaderboardNext'),label=$auth('leaderboardDateLabel'),range=$auth('leaderboardRange');if(!input||!range)return;
@@ -6125,10 +6147,12 @@ function updateLeaderboardDateControls(){
  else if(activeLeaderboardPeriod==='weekly')range.textContent=labels.weekly+' · '+fmt(periodRange.start,{day:'numeric',month:'short'})+' – '+fmt(periodRange.end);
  else range.textContent=labels.monthly+' · '+fmt(periodRange.start,{month:'long',year:'numeric'});
  if(prev){prev.hidden=false;prev.disabled=false;prev.title=labels.previous;prev.setAttribute('aria-label',labels.previous);}
- if(next){next.hidden=false;next.disabled=activeLeaderboardDate>=today;next.title=labels.next;next.setAttribute('aria-label',labels.next);}
+ if(next){next.hidden=false;next.disabled=window.viroPreviewEnabled?.()?periodRange.endKey>=today:activeLeaderboardDate>=today;next.title=labels.next;next.setAttribute('aria-label',labels.next);}
+ const notice=$auth('vrlClosedDayNotice');if(notice)notice.hidden=!(window.viroPreviewEnabled?.()&&activeLeaderboardPeriod!=='daily'&&periodRange.endKey>=today);
 }
 function shiftLeaderboardPeriod(direction){
- const current=leaderboardDateObject(activeLeaderboardDate||getClientStudyDay());
+ let current=leaderboardDateObject(activeLeaderboardDate||getClientStudyDay());
+ if(window.viroPreviewEnabled?.()&&activeLeaderboardPeriod!=='daily')current=new Date(leaderboardPeriodRange(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay()).start);
  if(activeLeaderboardPeriod==='daily')current.setDate(current.getDate()+direction);
  else if(activeLeaderboardPeriod==='weekly')current.setDate(current.getDate()+(7*direction));
  else {const shifted=new Date(current.getFullYear(),current.getMonth()+direction,1);current.setTime(shifted.getTime());}
@@ -6183,7 +6207,7 @@ function vrlRender(entry){
    const copy=vrlLabel('div','community-user-copy','');copy.append(vrlName(u));
    row.append(rank,avatar,copy,vrlLabel('div','leaderboard-hours',formatDuration(u.total_ms)));list.append(row);
   }
- }else if(!leaders.length)list.append(vrlLabel('div','community-empty','No focus sessions have been recorded for this period yet.'));
+ }else if(!leaders.length)list.append(vrlLabel('div','community-empty',vrlPeriodRequest(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay()).empty?'Ranking begins after the first study day ends.':'No focus sessions have been recorded for this period yet.'));
 }
 function vrlError(more,legacy){
  if(!vrlEnabled())return legacy;
@@ -6198,7 +6222,7 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$au
 let leaderboardRowsCache=[],leaderboardClientCache=new Map(),leaderboardInFlight=new Map();
 const leaderboardPageSize=20;
 function displayLeaderboardEntry(entry,key){
- leaderboardRowsCache=entry.rows;if(vrlEnabled()){vrlRender(entry);}else{$auth('vrlHeading').hidden=true;$auth('vrlPodium').hidden=true;delete $auth('leaderboardView').dataset.vrlMode;renderLeaderboard(entry.rows);}
+ leaderboardRowsCache=entry.rows;if(vrlEnabled()){vrlRender(entry);$auth('leaderboardView').dataset.vrlKey=key;}else{$auth('vrlHeading').hidden=true;$auth('vrlPodium').hidden=true;delete $auth('leaderboardView').dataset.vrlMode;delete $auth('leaderboardView').dataset.vrlKey;$auth('vrlClosedDayNotice').hidden=true;renderLeaderboard(entry.rows);}
  if(entry.offset<vrlPageLimit(entry)){
   const button=document.createElement('button');button.type='button';button.className='community-action secondary';button.style.cssText='display:block;margin:14px auto 0;';
   const lang=document.documentElement.lang;button.textContent=lang==='ar'?'عرض المزيد':lang==='fr'?'Afficher plus':'Show more';
@@ -6208,11 +6232,12 @@ function displayLeaderboardEntry(entry,key){
 async function loadMoreLeaderboard(entry,key,button){
  if(!currentUser||entry.busy||entry.offset>=vrlPageLimit(entry))return;
  if(activeLeaderboardPeriod==='daily'&&activeLeaderboardDate===getClientStudyDay()&&Date.now()-entry.at>=300000){await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);return;}
- const uid=currentUser.id,generation=authGeneration,period=activeLeaderboardPeriod,date=activeLeaderboardDate;
- const valid=()=>currentUser?.id===uid&&authGeneration===generation&&leaderboardClientCache.get(key)===entry&&activeLeaderboardPeriod===period&&activeLeaderboardDate===date;
+ const uid=currentUser.id,generation=authGeneration,period=activeLeaderboardPeriod,date=activeLeaderboardDate,request=vrlPeriodRequest(period,date);
+ if(vrlEnabled()&&request.key!==key){await loadLeaderboard(period,date);return;}
+ const valid=()=>currentUser?.id===uid&&authGeneration===generation&&leaderboardClientCache.get(key)===entry&&activeLeaderboardPeriod===period&&activeLeaderboardDate===date&&(!vrlEnabled()||vrlPeriodRequest(period,date).key===key);
  entry.busy=true;button.disabled=true;
  try{
-  const {data,error}=await supabase.rpc('viro_get_leaderboard_page',{p_period:period,p_today:date,p_offset:entry.offset});
+  const {data,error}=await supabase.rpc('viro_get_leaderboard_page',{p_period:request.rpcPeriod,p_today:request.rpcDate,p_offset:entry.offset});
   if(!valid())return;if(error)throw error;
   const rows=data||[];
   if(!rows.length){entry.total=entry.offset;}
@@ -6224,7 +6249,7 @@ async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLead
  if(!currentUser)return;
  activeLeaderboardPeriod=period;activeLeaderboardDate=dateKey||getClientStudyDay();updateLeaderboardDateControls();
  const requestedDate=activeLeaderboardDate,uid=currentUser.id,generation=authGeneration;
- const periodRange=leaderboardPeriodRange(period,requestedDate),cacheKey=period+':'+periodRange.key,requestKey=uid+':'+generation+':'+cacheKey;
+ const request=vrlPeriodRequest(period,requestedDate),periodRange=request.range,cacheKey=request.key,requestKey=uid+':'+generation+':'+cacheKey;
  const cached=leaderboardClientCache.get(cacheKey),closedAtRequest=periodRange.endKey<getClientStudyDay();
  const needsFinal=vrlEnabled()&&closedAtRequest&&cached?.closedAtFetch===false;
  if(vrlEnabled()){
@@ -6234,11 +6259,17 @@ async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLead
  if(cached&&!needsFinal&&(period!=='daily'||periodRange.startKey!==getClientStudyDay()||Date.now()-cached.at<300000)){
   displayLeaderboardEntry(cached,cacheKey);communityMessage('leaderboardMessage',vrlEnabled()?'':'Rankings use the completed saved focus time.','success');return;
  }
+ if(request.empty){
+  const entry={rows:[],at:Date.now(),offset:leaderboardPageSize,total:0,busy:false,closedAtFetch:false};
+  leaderboardClientCache.set(cacheKey,entry);while(leaderboardClientCache.size>8)leaderboardClientCache.delete(leaderboardClientCache.keys().next().value);
+  displayLeaderboardEntry(entry,cacheKey);communityMessage('leaderboardMessage','');return;
+ }
  communityMessage('leaderboardMessage','Updating rankings…');
  let pending=leaderboardInFlight.get(requestKey);
- if(!pending){pending=Promise.resolve(supabase.rpc('viro_get_leaderboard_page',{p_period:period,p_today:requestedDate,p_offset:0})).catch(error=>({error})).finally(()=>leaderboardInFlight.delete(requestKey));leaderboardInFlight.set(requestKey,pending);}
+ if(!pending){pending=Promise.resolve(supabase.rpc('viro_get_leaderboard_page',{p_period:request.rpcPeriod,p_today:request.rpcDate,p_offset:0})).catch(error=>({error})).finally(()=>leaderboardInFlight.delete(requestKey));leaderboardInFlight.set(requestKey,pending);}
  const {data,error}=await pending;
  if(currentUser?.id!==uid||authGeneration!==generation||period!==activeLeaderboardPeriod||requestedDate!==activeLeaderboardDate)return;
+ if(vrlEnabled()&&vrlPeriodRequest(period,requestedDate).key!==cacheKey)return;
  if(error){communityMessage('leaderboardMessage',vrlError(false,error.message),'error');if(cached)displayLeaderboardEntry(cached,cacheKey);else $auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Please try again later.</div>';return;}
  const rows=data||[],entry={rows,at:Date.now(),offset:leaderboardPageSize,total:Number(rows[0]?.total_count)||0,busy:false,closedAtFetch:closedAtRequest};leaderboardClientCache.set(cacheKey,entry);
  while(leaderboardClientCache.size>8)leaderboardClientCache.delete(leaderboardClientCache.keys().next().value);
@@ -6287,10 +6318,20 @@ async function startCommunityPresence(){
  presenceTimer=setInterval(pingCommunityPresence,300000);
  communityRefreshTimer=setInterval(()=>{if(currentUser&&communityViewVisible('friendsView'))loadFriends();},300000);
  // Local checks are cheap; fetch only after five minutes, only for an open live ranking.
- let lastAutoLeaderboardAttempt=0;
+ let lastAutoLeaderboardAttempt=0,lastAutoLongKey='';
  leaderboardRefreshTimer=setInterval(()=>{
-  if(!currentUser||activeLeaderboardPeriod!=='daily'||!communityViewVisible('leaderboardView'))return;
+  if(!currentUser||!communityViewVisible('leaderboardView'))return;
   const today=getClientStudyDay();
+  if(activeLeaderboardPeriod!=='daily'){
+   if(vrlEnabled()&&document.visibilityState!=='hidden'&&activeLeaderboardDate){
+    const request=vrlPeriodRequest(activeLeaderboardPeriod,activeLeaderboardDate,today);
+    // Local check only. The key changes once per study day, or once at period close.
+    if($auth('leaderboardView').dataset.vrlKey!==request.key&&lastAutoLongKey!==request.key&&Date.now()-lastAutoLeaderboardAttempt>=300000){
+     lastAutoLongKey=request.key;lastAutoLeaderboardAttempt=Date.now();loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
+    }
+   }
+   return;
+  }
   // At rollover, request the completed day's final snapshot once; no new interval.
   if(vrlEnabled()&&activeLeaderboardDate<today&&$auth('leaderboardView').dataset.vrlMode==='table'){
    const closedKey='daily:'+leaderboardPeriodRange('daily',activeLeaderboardDate).key;
