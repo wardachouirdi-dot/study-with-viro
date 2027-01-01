@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff8f2">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Study Viro">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Study with Viro</title>
 <script>(function(){try{const key=localStorage.getItem('viro_theme');if(["original","lavender-calm","blue-hour","cozy-library","midnight-blue","plum-dusk","rose-milk","berry-night"].includes(key)&&key!=='original')document.documentElement.dataset.viroTheme=key;else document.documentElement.dataset.viroTheme='original';}catch(e){document.documentElement.dataset.viroTheme='original';}})();</script>
 <style>
@@ -1202,6 +1204,24 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
 @media(prefers-reduced-motion:reduce){.viro-monthly-star-confetti.burst i{animation:none}}
 @media(max-width:400px){.viro-monthly-star-dialog{padding:21px 16px 18px}.viro-monthly-star-hero{height:116px}}
 
+/* Install and update controls, aligned with the current theme. */
+.viro-pwa-strip{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.viro-pwa-strip[hidden],.viro-pwa-strip [hidden],.viro-pwa-dialog:not([open]){display:none!important}
+.viro-pwa-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px var(--viro-theme-shadow-a12,#34423812)}
+.viro-pwa-action svg{flex:none;color:var(--viro-theme-accentText,#b87545)}
+.viro-pwa-action:disabled{opacity:.65;cursor:wait}
+.viro-pwa-offline{font-size:12px;color:var(--viro-theme-muted,#777f78);margin-inline-end:auto;max-width:100%;line-height:1.4}
+.viro-pwa-dialog{width:min(390px,calc(100% - 28px));max-height:calc(100dvh - 30px);overflow:auto;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);padding:22px;box-shadow:0 16px 45px var(--viro-theme-shadow-a33,#34423833);font:inherit}
+.viro-pwa-dialog::backdrop{background:var(--viro-theme-shadow-a88,#26342d88)}
+.viro-pwa-dialog h2{margin:10px 0;font-size:21px;line-height:1.2}
+.viro-pwa-dialog img{width:54px;height:54px;border-radius:14px;box-shadow:0 4px 12px var(--viro-theme-shadow-a12,#34423812)}
+.viro-pwa-dialog ol{padding-inline-start:22px;margin:12px 0 18px;line-height:1.6;font-size:14px}
+.viro-pwa-dialog li+li{margin-top:8px}
+.viro-pwa-dialog .viro-pwa-action{width:100%;min-height:44px;background:var(--viro-theme-accentSoft,#f5e8dc)}
+.viro-pwa-action:focus-visible{outline:2px solid var(--viro-theme-accent,#e8b88f);outline-offset:3px}
+@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
+@media(max-width:500px){.viro-pwa-strip{margin-top:0;gap:6px}.viro-pwa-action{min-height:40px;font-size:12px}}
+
 </style>
 </head>
 <body data-active-page="home">
@@ -1241,6 +1261,18 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
   </section>
  </div>
 </header>
+
+<div id="viroPwaStrip" class="viro-pwa-strip" data-viro-no-translate hidden>
+ <span id="viroPwaOffline" class="viro-pwa-offline" role="status" hidden></span>
+ <span id="viroPwaStatus" class="viro-pwa-offline" role="status" hidden></span>
+ <button id="viroPwaInstall" class="viro-pwa-action" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span id="viroPwaInstallLabel">Install app</span></button>
+ <button id="viroPwaUpdate" class="viro-pwa-action" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.5 6M20 4v7h-7"/></svg><span id="viroPwaUpdateLabel">Update app</span></button>
+</div>
+<dialog id="viroPwaDialog" class="viro-pwa-dialog" data-viro-no-translate aria-labelledby="viroPwaTitle">
+ <img src="./apple-touch-icon.png" alt="" width="54" height="54"><h2 id="viroPwaTitle">Install Study with Viro</h2>
+ <ol id="viroPwaSteps"></ol>
+ <button id="viroPwaClose" type="button" class="viro-pwa-action">Close</button>
+</dialog>
 <script>
 (function(){
  const palettes={"original":{"bg":"#fff8f1","accent":"#F47735","secondary":"#789B83"},"lavender-calm":{"bg":"#F1EDF5","accent":"#D6A18D","secondary":"#A095BB"},"blue-hour":{"bg":"#E7EDF3","accent":"#E2A46F","secondary":"#7795B5"},"cozy-library":{"bg":"#F1E9DE","accent":"#A97755","secondary":"#8F9672"},"midnight-blue":{"bg":"#202B3C","accent":"#E0A36F","secondary":"#82A2CB"},"plum-dusk":{"bg":"#302833","accent":"#E0A28F","secondary":"#AA97C5"},"rose-milk":{"bg":"#F8EDF0","accent":"#CD839C","secondary":"#BE9DA9"},"berry-night":{"bg":"#36263B","accent":"#DB91B8","secondary":"#AD91CA"}};
@@ -2512,6 +2544,8 @@ function renderFocus(){
  else if(s.status==='paused')$('focusMessage').textContent='The timer is paused. No time is being counted.';
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
 }
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&window.viroHasActiveLocalFocus?.())renderFocus();});
+window.addEventListener("pageshow",()=>{if(window.viroHasActiveLocalFocus?.())renderFocus();});
 function restoreFocus(){
  const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
@@ -2978,23 +3012,73 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
 
 </body>
 <script>
-if ("serviceWorker" in navigator) {
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || sessionStorage.getItem("viro-sw-refresh-pending")) return;
-    sessionStorage.setItem("viro-sw-refresh-pending", "1");
-    window.location.reload();
+(function(){
+ const byId=id=>document.getElementById(id);
+ const strip=byId("viroPwaStrip"),install=byId("viroPwaInstall"),update=byId("viroPwaUpdate"),dialog=byId("viroPwaDialog");
+ const phrases={
+  en:{install:"Install app",update:"Update available",title:"Install Study with Viro",close:"Close",offline:"Offline · cloud features need a connection.",busy:"Updating…",finish:"Finish your focus session before updating.",failed:"Update could not finish. Try again.",ios:["Open this site in Safari.","Tap Share, then Add to Home Screen.","Enable Open as Web App if shown, then tap Add."],android:["Open this site in Chrome.","Open the browser menu (⋮).","Choose Install app or Add to Home screen, then confirm."],desktop:["Open this site in Chrome or Edge.","Open the browser menu or use the install icon in the address bar.","Choose Install page as app (Chrome) or Apps → Install this site as an app (Edge)."],other:["Open this site in a browser that supports web app installation.","On iPhone use Safari; on Android or desktop use Chrome or Edge."]},
+  fr:{install:"Installer l’application",update:"Mise à jour disponible",title:"Installer Study with Viro",close:"Fermer",offline:"Hors ligne · les fonctions cloud nécessitent une connexion.",busy:"Mise à jour…",finish:"Termine ta session de concentration avant la mise à jour.",failed:"La mise à jour a échoué. Réessaie.",ios:["Ouvre le site dans Safari.","Appuie sur Partager, puis Sur l’écran d’accueil.","Active Ouvrir comme app web si proposé, puis Ajouter."],android:["Ouvre le site dans Chrome.","Ouvre le menu du navigateur (⋮).","Choisis Installer l’application ou Ajouter à l’écran d’accueil, puis confirme."],desktop:["Ouvre le site dans Chrome ou Edge.","Ouvre le menu ou utilise l’icône d’installation dans la barre d’adresse.","Choisis Installer la page en tant qu’application (Chrome) ou Applications → Installer ce site (Edge)."],other:["Ouvre le site dans un navigateur compatible.","Sur iPhone, utilise Safari ; sur Android ou ordinateur, Chrome ou Edge."]},
+  ar:{install:"تثبيت التطبيق",update:"تحديث متاح",title:"تثبيت Study with Viro",close:"إغلاق",offline:"غير متصل · وظائف المزامنة تحتاج الإنترنت.",busy:"جارٍ التحديث…",finish:"أنهِ جلسة التركيز قبل تحديث التطبيق.",failed:"تعذر إكمال التحديث. حاول مجددًا.",ios:["افتح الموقع في Safari.","اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.","فعّل الفتح كتطبيق ويب إن ظهر، ثم اضغط إضافة."],android:["افتح الموقع في Chrome.","افتح قائمة المتصفح (⋮).","اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية ثم أكّد."],desktop:["افتح الموقع في Chrome أو Edge.","افتح قائمة المتصفح أو اضغط أيقونة التثبيت في شريط العنوان.","اختر تثبيت الصفحة كتطبيق (Chrome) أو التطبيقات ← تثبيت هذا الموقع (Edge)."],other:["افتح الموقع في متصفح يدعم تثبيت تطبيقات الويب.","على iPhone استخدم Safari، وعلى Android أو الحاسوب Chrome أو Edge."]}
+ };
+ let promptEvent=null,installedHere=false,registration=null,reloadAvailable=false,updating=false,requestedUpdate=false,updateTimeout=null,statusKey="";
+ const lang=()=>phrases[document.documentElement.lang]||phrases.en;
+ const modes=["standalone","fullscreen","minimal-ui"].map(mode=>matchMedia("(display-mode: "+mode+")"));
+ const standalone=()=>navigator.standalone===true||modes.some(m=>m.matches);
+ const platform=()=>/iPad|iPhone|iPod/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||"")&&navigator.maxTouchPoints>1)?"ios":/Android/i.test(navigator.userAgent)?"android":/Chrome|Chromium|Edg|CriOS/i.test(navigator.userAgent)?"desktop":"other";
+ function drawSteps(){const steps=byId("viroPwaSteps");steps.replaceChildren();for(const line of lang()[platform()]){const li=document.createElement("li");li.textContent=line;steps.append(li);}}
+ function draw(){
+  const t=lang(),offline=navigator.onLine===false,available=!!registration?.waiting||reloadAvailable;
+  install.hidden=standalone()||installedHere;
+  update.hidden=!available;update.disabled=updating;
+  byId("viroPwaInstallLabel").textContent=t.install;
+  byId("viroPwaUpdateLabel").textContent=updating?t.busy:t.update;
+  byId("viroPwaOffline").textContent=t.offline;byId("viroPwaOffline").hidden=!offline;
+  const status=byId("viroPwaStatus");status.textContent=t[statusKey]||"";status.hidden=!statusKey;
+  byId("viroPwaTitle").textContent=t.title;byId("viroPwaClose").textContent=t.close;
+  strip.hidden=install.hidden&&update.hidden&&!offline&&!statusKey;
+  if(dialog.open)drawSteps();
+ }
+ window.viroPwaLanguageChanged=draw;
+ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();promptEvent=event;draw();});
+ window.addEventListener("appinstalled",()=>{installedHere=true;promptEvent=null;if(dialog.open)dialog.close();draw();});
+ for(const mode of modes){if(mode.addEventListener)mode.addEventListener("change",draw);else if(mode.addListener)mode.addListener(draw);}
+ install.addEventListener("click",async()=>{
+  if(promptEvent){const p=promptEvent;promptEvent=null;try{await p.prompt();const result=await p.userChoice;if(result?.outcome==="accepted")installedHere=true;draw();return;}catch(_){/* Fall back to browser-specific steps. */}}
+  drawSteps();
+  if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}
+  else window.alert(lang()[platform()].join("\n"));
+ });
+ byId("viroPwaClose").addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+ for(const name of ["online","offline"])window.addEventListener(name,draw);
+ if("serviceWorker" in navigator){
+  let hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+   if(requestedUpdate){clearTimeout(updateTimeout);location.reload();return;}
+   if(hadController)reloadAvailable=true;
+   hadController=!!navigator.serviceWorker.controller;draw();
   });
-  window.addEventListener("load", () => {
-    if (sessionStorage.getItem("viro-sw-refresh-pending")) sessionStorage.removeItem("viro-sw-refresh-pending");
-    navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
-      .then(registration => {
-        registration.update().catch(error => console.warn("PWA update check failed:", error));
-        console.log("PWA ready");
-      })
-      .catch(error => console.error("PWA error:", error));
+  const watch=worker=>{if(!worker)return;worker.addEventListener("statechange",()=>{if(worker.state==="installed"||worker.state==="activated"||worker.state==="redundant")draw();});};
+  window.addEventListener("load",()=>{
+   navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>{
+    registration=reg;watch(reg.installing);reg.addEventListener("updatefound",()=>watch(reg.installing));draw();
+    // Registration itself checks the worker. No interval or forced reload.
+   }).catch(error=>console.warn("PWA registration unavailable:",error));
   });
-}
+  update.addEventListener("click",()=>{
+   if(updating)return;
+   if(window.viroHasActiveLocalFocus?.()||window.viroRoomFocusActive){statusKey="finish";draw();return;}
+   statusKey="";
+   if(registration?.waiting){
+    updating=true;requestedUpdate=true;draw();
+    registration.waiting.postMessage({type:"VIRO_ACTIVATE_UPDATE"});
+    updateTimeout=setTimeout(()=>{requestedUpdate=false;updating=false;statusKey="failed";draw();},12000);
+   }else if(reloadAvailable){location.reload();}
+   else draw();
+  });
+ }
+ draw();
+})();
 </script>
 
 
@@ -3240,6 +3324,7 @@ const reverse={};
   window.viroDailyTimelineLanguageChanged?.();
   window.viroUsernameReviewLanguageChanged?.();
   window.viroMonthlyStarLanguageChanged?.();
+  window.viroPwaLanguageChanged?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
