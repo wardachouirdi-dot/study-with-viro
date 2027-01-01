@@ -2739,9 +2739,9 @@ function lifetimeActivityData(actual,sessions){
   total+=ms;days++;best=Math.max(best,ms);
   const month=key.slice(0,7);months.set(month,(months.get(month)||0)+ms);
  }
- // Count unique saved sessions with more than 25 minutes of actual focus.
+ // Count unique saved sessions with at least 25 minutes of actual focus.
  const uniqueSessions=new Set();
- (sessions||[]).forEach((x,i)=>{if(x?.studyDay&&Number(x.actualMs)>25*60000&&!x.archivedAt&&!x.archived_at)uniqueSessions.add(x.sessionId||'legacy-'+i);});
+ (sessions||[]).forEach((x,i)=>{if(x?.studyDay&&Number(x.actualMs)>=25*60000&&!x.archivedAt&&!x.archived_at)uniqueSessions.add(x.sessionId||'legacy-'+i);});
  return {total,days,sessions:uniqueSessions.size,average:days?total/days:0,best,months:[...months.entries()].sort((a,b)=>b[0].localeCompare(a[0]))};
 }
 
