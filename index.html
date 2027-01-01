@@ -1441,6 +1441,10 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
      <div class="home-lifetime-month-list" id="statsLifetimeMonths"></div>
      <p class="stats-footnote">Average is calculated over active study days. Monthly totals include today's saved focus time.</p>
     </div>
+    <div class="streak-export-actions total-export-actions" data-viro-no-translate>
+      <button type="button" id="totalExportSave" class="streak-export-btn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-streak-export-text="save">Save</span></button>
+      <button type="button" id="totalExportShare" class="streak-export-btn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg><span data-streak-export-text="share">Share</span></button>
+    </div>
    </div>
    <div class="stats-footnote">Only recorded focus time is counted. Paused time is excluded.</div>
   </section>
@@ -1473,7 +1477,7 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
  const $=id=>document.getElementById(id),modal=$('streakExportModal'),image=$('streakExportImage'),save=$('streakExportDownload'),share=$('streakExportNativeShare'),status=$('streakExportStatus');
  if(!modal||!image||!save||!share)return;
  const strings={
-  save:['Save','Enregistrer','حفظ'],share:['Share','Partager','مشاركة'],preview:['Monthly streak image','Image du streak mensuel','صورة سلسلة الاستمرارية الشهرية'],close:['Close','Fermer','إغلاق'],saveImage:['Save image','Enregistrer l’image','حفظ الصورة'],shareImage:['Share image','Partager l’image','مشاركة الصورة'],loading:['Preparing your image…','Préparation de votre image…','جاري إعداد الصورة…'],notReady:['The calendar is not ready yet. Try again.','Le calendrier n’est pas encore prêt. Réessayez.','التقويم غير جاهز بعد. حاول مرة أخرى.'],error:['Could not create the image. Please try again.','Impossible de créer l’image. Réessayez.','تعذر إنشاء الصورة. حاول مرة أخرى.'],download:['Image ready to download.','Image prête à télécharger.','الصورة جاهزة للتحميل.'],fallback:['Sharing files is not supported here. Download the image and share it from your device.','Le partage de fichiers est indisponible. Téléchargez l’image puis partagez-la.','مشاركة الملفات غير مدعومة هنا. حمّل الصورة وشاركها من جهازك.'],shareError:['Could not open the share menu. You can save the image instead.','Impossible d’ouvrir le menu de partage. Vous pouvez enregistrer l’image.','تعذر فتح قائمة المشاركة. يمكنك حفظ الصورة بدلاً من ذلك.']
+  save:['Save','Enregistrer','حفظ'],share:['Share','Partager','مشاركة'],preview:['Monthly streak image','Image du streak mensuel','صورة سلسلة الاستمرارية الشهرية'],previewTotal:['Total statistics image','Image des statistiques totales','صورة الإحصائيات الإجمالية'],notReadyTotal:['Statistics are not ready yet. Try again.','Les statistiques ne sont pas encore prêtes. Réessayez.','الإحصائيات غير جاهزة بعد. حاول مرة أخرى.'],close:['Close','Fermer','إغلاق'],saveImage:['Save image','Enregistrer l’image','حفظ الصورة'],shareImage:['Share image','Partager l’image','مشاركة الصورة'],loading:['Preparing your image…','Préparation de votre image…','جاري إعداد الصورة…'],notReady:['The calendar is not ready yet. Try again.','Le calendrier n’est pas encore prêt. Réessayez.','التقويم غير جاهز بعد. حاول مرة أخرى.'],error:['Could not create the image. Please try again.','Impossible de créer l’image. Réessayez.','تعذر إنشاء الصورة. حاول مرة أخرى.'],download:['Image ready to download.','Image prête à télécharger.','الصورة جاهزة للتحميل.'],fallback:['Sharing files is not supported here. Download the image and share it from your device.','Le partage de fichiers est indisponible. Téléchargez l’image puis partagez-la.','مشاركة الملفات غير مدعومة هنا. حمّل الصورة وشاركها من جهازك.'],shareError:['Could not open the share menu. You can save the image instead.','Impossible d’ouvrir le menu de partage. Vous pouvez enregistrer l’image.','تعذر فتح قائمة المشاركة. يمكنك حفظ الصورة بدلاً من ذلك.']
  };
  const t=k=>(strings[k]||[k,k,k])[document.documentElement.lang==='fr'?1:document.documentElement.lang==='ar'?2:0];
  let blob=null,url=null,filename='study-with-viro-monthly-streak.png',generation=0,previousFocus=null,mode='save';
@@ -1493,8 +1497,8 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
  }
  const fontFamily='-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';
  function rounded(ctx,x,y,w,h,r,fill,stroke=null,lineWidth=2){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}}
- function fit(ctx,str,x,y,maxWidth,size,color,weight=600,min=18){str=String(str||'');let n=size;ctx.font=weight+' '+n+'px '+fontFamily;while(n>min&&ctx.measureText(str).width>maxWidth){n-=1;ctx.font=weight+' '+n+'px '+fontFamily;}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y,maxWidth);}
- function wrapped(ctx,str,x,y,limit,size,color,weight=600){const words=String(str||'').split(/\s+/).filter(Boolean);ctx.font=weight+' '+size+'px '+fontFamily;const lines=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>limit){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);if(lines.length>2){fit(ctx,str,x,y,limit,size,color,weight,16);return;}const gap=size*1.18;lines.forEach((line,i)=>fit(ctx,line,x,y+(i-(lines.length-1)/2)*gap,limit,size,color,weight,18));}
+ function fit(ctx,str,x,y,maxWidth,size,color,weight=600,min=18){str=String(str||'');weight=Math.round(weight/100)*100;let n=size;ctx.font=weight+' '+n+'px '+fontFamily;while(n>min&&ctx.measureText(str).width>maxWidth){n-=1;ctx.font=weight+' '+n+'px '+fontFamily;}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y,maxWidth);}
+ function wrapped(ctx,str,x,y,limit,size,color,weight=600){weight=Math.round(weight/100)*100;const words=String(str||'').split(/\s+/).filter(Boolean);ctx.font=weight+' '+size+'px '+fontFamily;const lines=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>limit){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);if(lines.length>2){fit(ctx,str,x,y,limit,size,color,weight,16);return;}const gap=size*1.18;lines.forEach((line,i)=>fit(ctx,line,x,y+(i-(lines.length-1)/2)*gap,limit,size,color,weight,18));}
  function fire(ctx,x,y,size){ctx.save();ctx.translate(x-size/2,y-size/2);ctx.scale(size/40,size/40);ctx.beginPath();ctx.moveTo(20,1);ctx.bezierCurveTo(25,9,22,14,30,12);ctx.bezierCurveTo(29,19,38,22,36,30);ctx.bezierCurveTo(34,37,27,40,20,40);ctx.bezierCurveTo(10,40,3,34,3,25);ctx.bezierCurveTo(3,18,8,13,13,8);ctx.bezierCurveTo(12,15,16,16,17,11);ctx.bezierCurveTo(18,7,19,4,20,1);ctx.closePath();ctx.fillStyle='#F47735';ctx.fill();ctx.beginPath();ctx.moveTo(21,19);ctx.bezierCurveTo(23,24,28,28,27,34);ctx.bezierCurveTo(24,39,16,39,14,33);ctx.bezierCurveTo(12,28,18,24,21,19);ctx.closePath();ctx.fillStyle='#FFD17A';ctx.fill();ctx.restore();}
  function mark(ctx,state,x,y,size,p){if(state==='completed')fire(ctx,x,y,size);else if(state==='missed')fit(ctx,'×',x,y,size*1.5,size+4,p.danger,800,18);else if(state==='today'||state==='future')fit(ctx,'•',x,y,size,size,p.muted,700,18);}
  function renderCanvas(snapshot){
@@ -1513,16 +1517,95 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
   states.forEach((state,i)=>{const j=rtl?2-i:i,cx=left+(j+.5)*legendWidth;mark(ctx,state,cx,1611,32,p);wrapped(ctx,labels[i]||fallback[i],cx,1664,legendWidth-16,30,p.ink,650);});
   return canvas;
  }
+
+ function snapTotal(){
+  const stats=window.viroGetTotalExportData?.();if(!stats)return null;
+  const styles=getComputedStyle(document.documentElement),v=(k,f)=>styles.getPropertyValue('--viro-theme-'+k).trim()||f;
+  const p={paper:v('paper','#FFFEFA'),ink:v('ink','#343A36'),muted:v('muted','#68766D'),secondary:v('secondary','#789B83'),secondaryText:v('secondaryText','#47674F'),secondarySoft:v('secondarySoft','#E4ECE1'),accent:v('accent','#E8B88F'),accentSoft:v('accentSoft','#F2E5D7'),accentLine:v('accentLine','#F1E4D9'),subtle:v('subtle','#EEF0E9'),line:v('border','#DFE3DC')};
+  const lang=document.documentElement.lang||'en',rtl=lang==='ar';
+  const labels=({
+   en:{total:'Total focus time',since:'Since joining Study with Viro',metrics:['Active days','Focus sessions','Daily average','Best study day'],yearly:'Yearly overview',empty:'No recorded focus time yet.'},
+   fr:{total:'Temps de concentration total',since:'Depuis l’inscription à Study with Viro',metrics:['Jours actifs','Sessions de concentration','Moyenne quotidienne','Meilleure journée'],yearly:'Bilan annuel',empty:'Aucun temps de concentration enregistré.'},
+   ar:{total:'إجمالي وقت التركيز',since:'منذ التسجيل في Study with Viro',metrics:['أيام الدراسة','جلسات التركيز','المعدل اليومي','أفضل يوم دراسة'],yearly:'نظرة سنوية عامة',empty:'لم يُسجل أي وقت تركيز بعد.'}
+  })[lang]||{total:'Total focus time',since:'Since joining Study with Viro',metrics:['Active days','Focus sessions','Daily average','Best study day'],yearly:'Yearly overview',empty:'No recorded focus time yet.'};
+  const date=new Date().toLocaleDateString(lang,{timeZone:'Africa/Casablanca',day:'numeric',month:'short',year:'numeric'});
+  return {stats,p,labels,date,rtl,filename:'study-with-viro-total-statistics.png'};
+ }
+ function fitEdge(ctx,str,x,y,maxWidth,size,color,weight,align,min=18){
+  str=String(str??'');weight=Math.round(weight/100)*100;let n=size;ctx.font=weight+' '+n+'px '+fontFamily;
+  while(n>min&&ctx.measureText(str).width>maxWidth){n--;ctx.font=weight+' '+n+'px '+fontFamily;}
+  ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y,maxWidth);
+ }
+ function totalGradient(ctx,x,y,w,h,a,b){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g;}
+
+ function totalIcon(ctx,kind,x,y,size,color){
+  ctx.save();ctx.translate(x,y);ctx.scale(size/24,size/24);ctx.strokeStyle=color;ctx.lineWidth=1.65;ctx.lineCap='round';ctx.lineJoin='round';
+  const path=points=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();};
+  if(kind==='book'){
+   path([[12,5],[8,3],[3,3],[3,19],[8,19],[12,21],[16,19],[21,19],[21,3],[16,3],[12,5],[12,21]]);
+  }else if(kind==='calendar'){
+   ctx.strokeRect(4,5,16,15);path([[4,10],[20,10]]);path([[8,3],[8,7]]);path([[16,3],[16,7]]);path([[8,14],[10,14]]);path([[14,14],[16,14]]);
+  }else if(kind==='timer'){
+   ctx.beginPath();ctx.arc(12,14,8,0,Math.PI*2);ctx.stroke();path([[9,2],[15,2]]);path([[12,6],[12,2]]);path([[12,9],[12,14],[15,16]]);
+  }else if(kind==='chart'){
+   path([[3,3],[3,21],[21,21]]);path([[6,16],[11,11],[15,14],[21,7]]);
+  }else if(kind==='trophy'){
+   path([[7,3],[17,3],[17,9],[15,13],[12,14],[9,13],[7,9],[7,3]]);path([[7,5],[3,5],[3,8],[5,11],[8,11]]);path([[17,5],[21,5],[21,8],[19,11],[16,11]]);path([[12,14],[12,20]]);path([[7,20],[17,20]]);
+  }
+  ctx.restore();
+ }
+ function renderTotalCanvas(snapshot){
+  const {stats,p,labels,date,rtl}=snapshot,years=stats.years||[],canvas=document.createElement('canvas');
+  canvas.width=1080;canvas.height=1920+Math.max(0,years.length-4)*112;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');
+  const height=canvas.height;ctx.direction=rtl?'rtl':'ltr';
+  ctx.fillStyle=totalGradient(ctx,0,0,1080,height,p.secondarySoft,p.accentSoft);ctx.fillRect(0,0,1080,height);
+  rounded(ctx,42,54,996,height-108,48,p.paper,p.line,2);
+  const left=100,width=880,edge=left+width;
+  ctx.font='800 49px '+fontFamily;const brandWidth=ctx.measureText('Study with Viro').width,brandLeft=540-(brandWidth+68)/2;
+  rounded(ctx,brandLeft,145,54,54,15,p.secondarySoft);totalIcon(ctx,'book',brandLeft+10,155,34,p.secondaryText);
+  fitEdge(ctx,'Study with Viro',brandLeft+68,174,760,49,p.secondaryText,750,'left');
+  rounded(ctx,left,262,width,335,35,totalGradient(ctx,left,262,width,335,p.subtle,p.secondarySoft));
+  fit(ctx,labels.total,540,326,820,39,p.secondaryText,700);
+  fit(ctx,stats.total,540,435,800,118,p.secondaryText,850,35);
+  fit(ctx,labels.since,540,545,820,32,p.muted,550,22);
+  const gap=20,cardW=(width-gap)/2,cardH=207;
+  stats.metrics.forEach((value,i)=>{
+   const col=rtl?1-i%2:i%2,x=left+col*(cardW+gap),y=644+Math.floor(i/2)*(cardH+gap);
+   const accented=i%2===1;rounded(ctx,x,y,cardW,cardH,30,accented?p.accentSoft:p.paper,accented?p.accentLine:p.line,2);
+   const textX=rtl?x+cardW-30:x+30,align=rtl?'right':'left';
+   totalIcon(ctx,['calendar','timer','chart','trophy'][i],rtl?x+cardW-62:x+30,y+44,32,p.secondaryText);
+   fitEdge(ctx,labels.metrics[i],textX+(rtl?-44:44),y+60,cardW-104,34,p.muted,650,align,22);
+   fitEdge(ctx,value,textX,y+139,cardW-60,72,p.ink,800,align,30);
+  });
+  fitEdge(ctx,labels.yearly,rtl?edge:left,1180,width,40,p.ink,800,rtl?'right':'left');
+  const max=Math.max(1,...years.map(x=>x.ms));
+  if(!years.length){rounded(ctx,left,1233,width,142,26,p.subtle);fit(ctx,labels.empty,540,1304,width-48,32,p.muted,550);}
+  years.forEach((item,i)=>{
+   const y=1250+i*112;
+   fitEdge(ctx,item.year,rtl?edge:left,y,Math.floor(width*.4),35,p.muted,650,rtl?'right':'left');
+   fitEdge(ctx,item.value,rtl?left:edge,y,Math.floor(width*.52),37,p.ink,800,rtl?'left':'right');
+   rounded(ctx,left,y+39,width,23,11,p.subtle);
+   const barWidth=Math.max(0,Math.min(width,Math.round(width*item.ms/max)));
+   if(barWidth>0){const bx=rtl?edge-barWidth:left;rounded(ctx,bx,y+39,barWidth,23,11,totalGradient(ctx,bx,y+39,barWidth,0,p.secondary,p.accent));}
+  });
+  const footerY=height-162;ctx.strokeStyle=p.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,footerY-35);ctx.lineTo(edge,footerY-35);ctx.stroke();
+  fitEdge(ctx,'Study with Viro',rtl?edge:left,footerY,450,32,p.secondaryText,750,rtl?'right':'left');
+  fitEdge(ctx,date,rtl?left:edge,footerY,400,30,p.muted,550,rtl?'left':'right');
+  return canvas;
+ }
  function clearImage(){if(url){URL.revokeObjectURL(url);url=null;}blob=null;image.removeAttribute('src');image.hidden=true;save.disabled=true;share.disabled=true;}
  function close(){if(modal.hidden)return;generation++;modal.hidden=true;document.body.classList.remove('streak-export-open');clearImage();previousFocus?.focus?.();}
- async function open(kind){
-  previousFocus=document.activeElement;mode=kind;const token=++generation;clearImage();modal.hidden=false;document.body.classList.add('streak-export-open');status.textContent=t('loading');$('streakExportClose').focus();
-  try{const snapshot=snap();if(!snapshot){status.textContent=t('notReady');return;}const canvas=renderCanvas(snapshot);const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(token!==generation||modal.hidden)return;if(!png)throw Error('no image');filename=snapshot.filename;blob=png;url=URL.createObjectURL(png);image.src=url;image.hidden=false;save.disabled=false;share.disabled=false;status.textContent='';(mode==='share'?share:save).focus();}
+ async function open(kind,type='streak'){
+  previousFocus=document.activeElement;mode=kind;const isTotal=type==='total',token=++generation;clearImage();
+  $('streakExportHeading').dataset.streakExportText=isTotal?'previewTotal':'preview';image.dataset.streakExportAria=isTotal?'previewTotal':'preview';translate();
+  modal.hidden=false;document.body.classList.add('streak-export-open');status.textContent=t('loading');$('streakExportClose').focus();
+  try{const snapshot=isTotal?snapTotal():snap();if(!snapshot){status.textContent=t(isTotal?'notReadyTotal':'notReady');return;}const canvas=isTotal?renderTotalCanvas(snapshot):renderCanvas(snapshot);const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(token!==generation||modal.hidden)return;if(!png)throw Error('no image');filename=snapshot.filename;blob=png;url=URL.createObjectURL(png);image.src=url;image.hidden=false;save.disabled=false;share.disabled=false;status.textContent='';(mode==='share'?share:save).focus();}
   catch(e){if(token===generation)status.textContent=t('error');}
  }
  function download(message){if(!blob||!url)return;const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();status.textContent=message||t('download');}
  async function nativeShare(){if(!blob)return;try{if(typeof File==='undefined'){download(t('fallback'));return;}const file=new File([blob],filename,{type:'image/png'});const data={files:[file],title:'Study with Viro'};if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]})){await navigator.share(data);return;}download(t('fallback'));}catch(error){if(error?.name!=='AbortError')status.textContent=t('shareError');}}
- $('streakExportSave').addEventListener('click',()=>open('save'));$('streakExportShare').addEventListener('click',()=>open('share'));$('streakExportClose').addEventListener('click',close);save.addEventListener('click',()=>download());share.addEventListener('click',nativeShare);modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ $('streakExportSave').addEventListener('click',()=>open('save'));$('streakExportShare').addEventListener('click',()=>open('share'));$('totalExportSave').addEventListener('click',()=>open('save','total'));$('totalExportShare').addEventListener('click',()=>open('share','total'));$('streakExportClose').addEventListener('click',close);save.addEventListener('click',()=>download());share.addEventListener('click',nativeShare);modal.addEventListener('click',event=>{if(event.target===modal)close();});
  document.addEventListener('keydown',event=>{if(modal.hidden)return;if(event.key==='Escape'){event.preventDefault();close();}else if(event.key==='Tab'){const focusable=[...modal.querySelectorAll('button:not(:disabled)')];if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
  window.viroCloseStreakExport=close;translate();
 })();
@@ -2474,6 +2557,13 @@ function lifetimeActivityData(actual,sessions){
  (sessions||[]).forEach((x,i)=>{if(x?.studyDay&&Number(x.actualMs)>25*60000&&!x.archivedAt&&!x.archived_at)uniqueSessions.add(x.sessionId||'legacy-'+i);});
  return {total,days,sessions:uniqueSessions.size,average:days?total/days:0,best,months:[...months.entries()].sort((a,b)=>b[0].localeCompare(a[0]))};
 }
+
+window.viroGetTotalExportData=()=>{
+ const v=lifetimeActivityData(dailyTotals(),data.sessionHistory||[]),years=new Map();
+ for(const [month,ms] of v.months){const year=month.slice(0,4);years.set(year,(years.get(year)||0)+ms);}
+ return {total:monthlyCompactDuration(v.total),metrics:[String(v.days),String(v.sessions),monthlyCompactDuration(v.average),monthlyCompactDuration(v.best)],years:[...years.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([year,ms])=>({year,ms,value:monthlyCompactDuration(ms)}))};
+};
+
 function renderLifetimeActivity(actual){
  const v=lifetimeActivityData(actual,data.sessionHistory||[]),monthList=$('statsLifetimeMonths');
  $('periodTotal').textContent=monthlyCompactDuration(v.total);
