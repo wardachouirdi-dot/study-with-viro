@@ -5942,7 +5942,7 @@ async function loadFriends(){if(!currentUser)return;
  ins.forEach(u=>{const row=makeUserRow(u,'Accept','accept','Wants to connect');const decline=document.createElement('button');decline.type='button';decline.className='community-action secondary';decline.textContent='Decline';decline.addEventListener('click',()=>actionHandler('decline',u.user_id,decline));row.appendChild(decline);incoming.appendChild(row);});outs.forEach(u=>outgoing.appendChild(makeUserRow(u,'Pending','', 'Waiting for response')));
  vsiRequestCount(ins.length);
  updateDirectUnreadBadges();vsiUpdateHeader();
- communityMessage('friendsMessage',`${f.data?.length||0} friend(s) · Online status refreshes about every five minutes.`,'success');
+ if(vsiEnabled())communityMessage('friendsMessage','');else communityMessage('friendsMessage',`${f.data?.length||0} friend(s) · Online status refreshes about every five minutes.`,'success');
 }
 window.viroLoadFriends=loadFriends;
 let activeDirectFriend=null, directChatChannel=null, directInboxChannel=null, unreadDirectCounts=new Map(), directHistory=null;
