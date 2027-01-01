@@ -1888,6 +1888,51 @@ html[data-viro-preview="true"] #leaderboardMessage:empty{display:none}
  html[data-viro-preview="true"] .vrl-podium-item strong,html[data-viro-preview="true"] .vrl-podium-item .leaderboard-hours{font-size:11px}
 }
 </style>
+
+<style id="vhsHomeSidebarStyles">
+/* Pilot Home navigation: current theme tokens only; originals retain their own styles. */
+#vhsHomeNav[hidden],#vhsBackdrop[hidden],#vhsSidebar[hidden],#vhsTaskSlot[hidden],#vhsRulesSlot[hidden],#vhsFocusTabs[hidden],#vhsReturnFocus[hidden],html[data-viro-preview="true"] [data-vhs-inactive]{display:none!important}
+html[data-viro-preview="true"] #viroTodoTrigger{display:none!important}
+html[data-viro-preview="true"] .home-dashboard{gap:16px}
+#vhsHomeNav{display:flex;justify-content:center;align-items:center;min-height:0}
+#vhsHomeNav:not(:has(#vhsFocusTabs:not([hidden]),#vhsReturnFocus:not([hidden]))){min-height:0;height:0;margin-bottom:-16px}
+#vhsLauncher{position:fixed;inset-inline-start:max(0px,calc((100vw - 1040px)/2 - 42px));top:42%;z-index:810;display:grid;place-items:center;width:40px;height:65px;padding:0;border:1px solid var(--line);border-inline-start:0;border-radius:0 16px 16px 0;background:var(--viro-theme-accentSoft);color:var(--viro-theme-accentText);box-shadow:0 6px 22px var(--viro-theme-shadow-a12);cursor:pointer}
+html[dir="rtl"] #vhsLauncher{border-radius:16px 0 0 16px}
+#vhsLauncher svg{width:22px;height:22px}
+#vhsFocusTabs{display:flex;gap:5px;align-items:center;padding:5px;border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:0 5px 16px var(--viro-theme-shadow-a12)}
+#vhsFocusTabs button,#vhsReturnFocus{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:800;padding:8px 18px;border-radius:11px;cursor:pointer}
+#vhsFocusTabs button[aria-pressed="true"],#vhsReturnFocus{background:var(--viro-theme-accentSoft);color:var(--viro-theme-accentText);border-color:var(--viro-theme-accentLine)}
+#vhsFocusTabs svg,#vhsReturnFocus svg{width:17px;height:17px}
+#vhsBackdrop{position:fixed;inset:0;z-index:10500;background:var(--viro-theme-shadow-a88)}
+#vhsSidebar{position:fixed;inset-block:0;inset-inline-start:0;z-index:10501;width:min(295px,86vw);padding:max(22px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:24px;background:var(--paper);color:var(--ink);border-inline-end:1px solid var(--line);box-shadow:0 0 36px var(--viro-theme-shadow-a33)}
+#vhsSidebar header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 3px;background:transparent;position:static;box-shadow:none;border:0;margin:0}
+#vhsSidebar h2{font-size:20px;margin:0;color:var(--ink)}
+#vhsClose{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;padding:0;background:var(--viro-theme-subtle);color:var(--ink);cursor:pointer}
+#vhsClose svg{width:18px;height:18px}
+#vhsSidebar nav{display:grid;gap:8px}
+#vhsSidebar nav button{display:grid;grid-template-columns:24px minmax(0,1fr) 16px;align-items:center;gap:11px;text-align:start;min-height:54px;padding:12px;border-radius:13px;border:1px solid transparent;color:var(--ink);background:transparent;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+#vhsSidebar nav button[aria-current="true"]{color:var(--viro-theme-accentText);background:var(--viro-theme-accentSoft);border-color:var(--viro-theme-accentLine)}
+#vhsSidebar nav button:not([aria-current="true"]):hover{background:var(--viro-theme-subtle)}
+#vhsSidebar nav svg{width:21px;height:21px}
+#vhsSidebar nav svg:last-child{width:15px;height:15px;color:var(--muted)}
+html[dir="rtl"] #vhsSidebar nav svg:last-child{transform:scaleX(-1)}
+#vhsLauncher:focus-visible,#vhsSidebar button:focus-visible,#vhsHomeNav button:focus-visible{outline:2px solid var(--viro-theme-accent);outline-offset:3px}
+body.vhs-menu-open{overflow:hidden}
+#vhsTaskSlot .viro-todo-backdrop[data-vhs-inline="true"]{position:static;inset:auto;z-index:auto;display:block;background:transparent}
+#vhsTaskSlot .viro-todo-backdrop[hidden]{display:none!important}
+#vhsTaskSlot .viro-todo-drawer{width:100%;height:auto;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 24px var(--viro-theme-shadow-a12);padding:20px}
+#vhsTaskSlot #viroTodoClose{display:none!important}
+#vhsRulesSlot .home-rules{width:100%;max-width:none;margin:0}
+@media(max-width:650px){
+ html[data-viro-preview="true"] body[data-active-page="home"] .home-dashboard{padding-inline-start:22px}
+ #vhsLauncher{width:27px;height:57px;top:43%;border-radius:0 13px 13px 0}
+ html[dir="rtl"] #vhsLauncher{border-radius:13px 0 0 13px}
+ #vhsLauncher svg{width:17px;height:17px}
+ #vhsTaskSlot .viro-todo-drawer{padding:14px 12px}
+ #vhsFocusTabs button{padding:8px 14px}
+}
+@media(prefers-reduced-motion:reduce){#vhsSidebar,#vhsLauncher,#vhsFocusTabs button{transition:none!important}}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -2110,6 +2155,26 @@ html[data-viro-preview="true"] #leaderboardMessage:empty{display:none}
  <div class="viro-pilot-alarm-actions"><button type="button" id="viroPilotAlarmRetry" hidden>Play alert</button><button type="button" id="viroPilotAlarmStop">Stop alarm</button></div>
 </aside>
 <main class="home-dashboard nav-page" data-nav-page="home">
+ <div id="vhsHomeNav" data-viro-no-translate hidden>
+  <button type="button" id="vhsLauncher" aria-expanded="false" aria-controls="vhsSidebar" aria-label="Home sections" data-vhs-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M5.8 8h.4M5.8 11h.4"/></svg></button>
+  <div id="vhsFocusTabs" role="group" aria-label="Focus Space" data-vhs-label="focus">
+    <button type="button" data-vhs-sub="focus" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span data-vhs-en="Focus" data-vhs-fr="Focus" data-vhs-ar="التركيز">Focus</span></button>
+    <button type="button" data-vhs-sub="tasks" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 9 1.5 1.5 2-2M13 10h4M8 15h3M13 15h4"/></svg><span data-vhs-en="My Tasks" data-vhs-fr="Mes tâches" data-vhs-ar="مهامي">My Tasks</span></button>
+  </div>
+  <button id="vhsReturnFocus" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span data-vhs-en="Back to focus" data-vhs-fr="Retour au focus" data-vhs-ar="العودة للتركيز">Back to focus</span></button>
+ </div>
+ <div id="vhsBackdrop" hidden aria-hidden="true"></div>
+ <aside id="vhsSidebar" role="dialog" aria-modal="true" aria-labelledby="vhsMenuTitle" data-viro-no-translate hidden>
+  <header><h2 id="vhsMenuTitle" data-vhs-en="Home" data-vhs-fr="Accueil" data-vhs-ar="الرئيسية">Home</h2><button type="button" id="vhsClose" aria-label="Close menu" data-vhs-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+  <nav aria-label="Home sections" data-vhs-label="menu"><button type="button" data-vhs-section="focus" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2M9 2h6"/></svg><span data-vhs-en="Focus Space" data-vhs-fr="Espace focus" data-vhs-ar="مساحة التركيز">Focus Space</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<button type="button" data-vhs-section="goal" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span data-vhs-en="Daily Goal" data-vhs-fr="Objectif quotidien" data-vhs-ar="الهدف اليومي">Daily Goal</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<button type="button" data-vhs-section="stats" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17M8 15v-4M13 15V6M18 15V9"/></svg><span data-vhs-en="Statistics" data-vhs-fr="Statistiques" data-vhs-ar="الإحصائيات">Statistics</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<button type="button" data-vhs-section="streak" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 5 6 6 6 12a6 6 0 1 1-12 0c0-3 2-5 3-7 0 3 2 4 3 1 1-2 0-4 0-6Z"/></svg><span data-vhs-en="Study Streak" data-vhs-fr="Série d’étude" data-vhs-ar="سلسلة الاستمرارية">Study Streak</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<button type="button" data-vhs-section="rules" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2Zm0 15h14M9 7h6M9 11h6"/></svg><span data-vhs-en="Game Rules" data-vhs-fr="Règles du jeu" data-vhs-ar="قواعد اللعبة">Game Rules</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></nav>
+ </aside>
+ <div id="vhsTaskSlot" hidden></div>
+ <div id="vhsRulesSlot" hidden></div>
+
  <section id="viroGuidedFlow" hidden aria-label="Guided focus">
   <div class="viro-guided-header"><h2>Guided Focus</h2><div class="viro-guided-goal-chip"><span>Daily Goal</span><strong id="viroGuidedTarget">0h</strong></div></div>
   <ol class="viro-guided-steps" aria-label="Focus steps">
@@ -2831,14 +2896,14 @@ html[data-viro-preview="true"] #leaderboardMessage:empty{display:none}
   finally{if(token===generation){syncing=false;render();if(ok&&dirtyRows().length)schedule();}}
  }
  function resolveConflicts(keep){if(!keep&&!confirm(t('remoteConfirm')))return;mutate(()=>conflictRows().forEach(r=>{const remote=r.conflict.remote;if(keep){r.version=remote?.version||0;r.last_op=remote?.last_op||null;r.op_id=id();r.conflict=null;r.dirty=true;}else if(remote)state.rows[r.task_id]=remote;else delete state.rows[r.task_id];}));}
- function openDrawer(){if(!overlay.hidden)return;previousFocus=document.activeElement;overlay.hidden=false;document.body.classList.add('viro-todo-open');trigger.setAttribute('aria-expanded','true');drawer.focus();openOnce=true;render();if(SYNC_ENABLED&&uid&&send&&(!lastPull||Date.now()-lastPull>PULL_TTL||lastError)&&(!lastError||Date.now()-lastAttempt>PULL_TTL)&&Date.now()-lastAttempt>=10000)runSync(true,false);else schedule();}
- function closeDrawer(restore=true){if(overlay.hidden)return;overlay.hidden=true;document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','false');if(restore)previousFocus?.focus?.();schedule();}
+ function openDrawer(){if(!overlay.hidden)return;previousFocus=document.activeElement;overlay.hidden=false;const inline=overlay.dataset.vhsInline==='true';if(!inline){document.body.classList.add('viro-todo-open');drawer.focus();}else document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','true');openOnce=true;render();if(SYNC_ENABLED&&uid&&send&&(!lastPull||Date.now()-lastPull>PULL_TTL||lastError)&&(!lastError||Date.now()-lastAttempt>PULL_TTL)&&Date.now()-lastAttempt>=10000)runSync(true,false);else schedule();}
+ function closeDrawer(restore=true){if(overlay.hidden)return;overlay.hidden=true;document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','false');if(restore){if(overlay.dataset.vhsInline==='true')window.viroHomeSelectFocus?.();else previousFocus?.focus?.();}schedule();}
  function languageChanged(){document.querySelectorAll('[data-todo-text]').forEach(el=>{if(el.id==='viroTodoFormTitle'&&editing)el.textContent=t('editTask');else el.textContent=t(el.dataset.todoText);});document.querySelectorAll('[data-todo-placeholder]').forEach(el=>el.placeholder=t(el.dataset.todoPlaceholder));document.querySelectorAll('[data-todo-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.todoAria)));$('viroTodoTabs').setAttribute('aria-label',t('filter'));$('viroTodoProgress').setAttribute('aria-label',t('progress'));render();}
  window.viroTodoSetAccount=(newId,sender)=>{const next=newId||null;send=sender;if(next===uid)return;generation++;clearTimer();uid=next;storageKey=keyFor(uid);state=read(storageKey);lastPull=0;lastAttempt=0;lastError='';syncing=false;storageError=false;filter='today';completedExpanded=false;$('viroTodoPriorityFilter').value='';closeForm();openOnce=!overlay.hidden;render();if(openOnce&&uid&&SYNC_ENABLED)runSync(true,false);};
- window.viroTodoLanguageChanged=languageChanged;window.viroTodoPageChanged=page=>{if(page!=='home')closeDrawer(false);};
+ window.viroTodoLanguageChanged=languageChanged;window.viroTodoPageChanged=page=>{if(page!=='home')closeDrawer(false);};window.viroTodoHomeInline=open=>{if(open)openDrawer();else closeDrawer(false);};
  trigger.addEventListener('click',openDrawer);$('viroTodoClose').addEventListener('click',()=>closeDrawer());
- overlay.addEventListener('click',ev=>{if(ev.target===overlay)closeDrawer();});
- document.addEventListener('keydown',ev=>{if(overlay.hidden)return;if(ev.key==='Escape'){ev.preventDefault();if(!form.hidden)closeForm();else closeDrawer();}else if(ev.key==='Tab'){const focusable=[...drawer.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(x=>x.getClientRects().length&&!x.closest('[hidden]'));if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(ev.shiftKey&&(document.activeElement===first||document.activeElement===drawer)){ev.preventDefault();last.focus();}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}}});
+ overlay.addEventListener('click',ev=>{if(ev.target===overlay&&overlay.dataset.vhsInline!=='true')closeDrawer();});
+ document.addEventListener('keydown',ev=>{if(overlay.hidden)return;if(overlay.dataset.vhsInline==='true'){if(ev.key==='Escape'&&!form.hidden&&drawer.contains(document.activeElement)){ev.preventDefault();closeForm();}return;}if(ev.key==='Escape'){ev.preventDefault();if(!form.hidden)closeForm();else closeDrawer();}else if(ev.key==='Tab'){const focusable=[...drawer.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(x=>x.getClientRects().length&&!x.closest('[hidden]'));if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(ev.shiftKey&&(document.activeElement===first||document.activeElement===drawer)){ev.preventDefault();last.focus();}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}}});
  $('viroTodoTabs').querySelectorAll('[data-todo-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.todoFilter;render();}));$('viroTodoPriorityFilter').addEventListener('change',render);
  $('viroTodoAdd').addEventListener('click',()=>openForm());$('viroTodoCancel').addEventListener('click',closeForm);form.addEventListener('submit',formSave);
  syncButton.addEventListener('click',()=>runSync(true,true));$('viroTodoKeepMine').addEventListener('click',()=>resolveConflicts(true));$('viroTodoUseRemote').addEventListener('click',()=>resolveConflicts(false));
@@ -2872,12 +2937,66 @@ html[data-viro-preview="true"] #leaderboardMessage:empty{display:none}
   if(friends&&board){friends.hidden=page==='leaderboard';board.hidden=page!=='leaderboard';}
   if(ft&&lt){ft.classList.toggle('active',page!=='leaderboard');lt.classList.toggle('active',page==='leaderboard');}
   if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}
+  window.viroHomePageChanged?.(page);
   window.scrollTo({top:0,behavior:'instant'});
   
   if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
  };
  document.querySelectorAll('#bottomNav button').forEach(btn=>btn.addEventListener('click',()=>window.viroSwitchTab(btn.dataset.page)));
  window.viroSwitchTab('home');
+})();
+</script>
+<script>
+
+(function(){
+ const el=id=>document.getElementById(id),toolbar=el('vhsHomeNav'),menu=el('vhsSidebar'),backdrop=el('vhsBackdrop'),launcher=el('vhsLauncher'),tasks=el('vhsTaskSlot'),rulesSlot=el('vhsRulesSlot'),rules=document.querySelector('.home-rules'),overlay=el('viroTodoOverlay'),drawer=el('viroTodoDrawer');
+ const focusNodes=['viroGuidedFlow','focusPanel','viroGuidedDrawPanel','roomFocusBlockNotice','viroTodoFocusTask','personalFocusSounds'].map(el).filter(Boolean);
+ const blocks={goal:document.querySelector('.home-goal'),stats:document.querySelector('.home-statistics'),streak:document.querySelector('.home-streak')};
+ const sections=[...menu.querySelectorAll('[data-vhs-section]')],subtabs=[...toolbar.querySelectorAll('[data-vhs-sub]')],progress=el('progressPanel'),focusTabs=el('vhsFocusTabs'),returnFocus=el('vhsReturnFocus');
+ const active=(node,show)=>node?.toggleAttribute('data-vhs-inactive',!show);
+ let enabled=false,section='focus',sub='focus',moves=[],oldRulesOpen=false,oldPage=document.body.dataset.activePage||'home';
+ function move(node,dest){const marker=document.createComment('pilot Home original location');node.parentNode.insertBefore(marker,node);moves.push({node,marker});dest.appendChild(node);}
+ function closeMenu(restore=false){const wasOpen=!menu.hidden;menu.hidden=true;backdrop.hidden=true;launcher.setAttribute('aria-expanded','false');document.body.classList.remove('vhs-menu-open');if(restore&&wasOpen&&!toolbar.hidden)launcher.focus();}
+ function openMenu(){if(!enabled||document.body.dataset.activePage!=='home')return;menu.hidden=false;backdrop.hidden=false;launcher.setAttribute('aria-expanded','true');document.body.classList.add('vhs-menu-open');(sections.find(b=>b.dataset.vhsSection===section)||el('vhsClose')).focus();}
+ function syncView(openTasks=false){
+  if(!enabled)return;
+  const inFocus=section==='focus',showTasks=inFocus&&sub==='tasks',showFocus=inFocus&&!showTasks;
+  focusNodes.forEach(n=>active(n,showFocus));active(progress,!!blocks[section]);
+  Object.entries(blocks).forEach(([k,node])=>active(node,section===k));
+  focusTabs.hidden=!inFocus;returnFocus.hidden=inFocus;tasks.hidden=!showTasks;rulesSlot.hidden=section!=='rules';
+  if(section==='rules')rules.open=true;
+  sections.forEach(b=>b.setAttribute('aria-current',String(b.dataset.vhsSection===section)));
+  subtabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vhsSub===sub)));
+  if(showTasks&&openTasks)window.viroTodoHomeInline?.(true);else if(!showTasks)window.viroTodoHomeInline?.(false);
+ }
+ function choose(next,nextSub='focus',scroll=true){if(!enabled)return;section=next;sub=nextSub;closeMenu();syncView(next==='focus'&&nextSub==='tasks');if(scroll)window.scrollTo({top:0,behavior:'instant'});}
+ window.viroHomeSelectFocus=()=>choose('focus','focus',false);
+ window.viroHomeSidebarMount=(next,key)=>{
+  if(enabled===!!next)return;
+  closeMenu();window.viroTodoHomeInline?.(false);enabled=!!next;section='focus';sub='focus';
+  toolbar.hidden=!enabled;tasks.hidden=true;rulesSlot.hidden=true;
+  if(enabled){
+   oldRulesOpen=rules.open;move(overlay,tasks);move(rules,rulesSlot);overlay.dataset.vhsInline='true';drawer.setAttribute('role','region');drawer.removeAttribute('aria-modal');syncView();window.viroHomeSidebarLanguageChanged();
+  }else{
+   [...focusNodes,progress,...Object.values(blocks)].forEach(n=>active(n,true));delete overlay.dataset.vhsInline;drawer.setAttribute('role','dialog');drawer.setAttribute('aria-modal','true');rules.open=oldRulesOpen;
+   for(const {node,marker} of moves.reverse()){if(marker.parentNode){marker.parentNode.insertBefore(node,marker);marker.remove();}}moves=[];
+  }
+ };
+ window.viroHomePageChanged=page=>{if(!enabled){oldPage=page;return;}if(page!=='home'){closeMenu();if(sub==='tasks'){section='focus';sub='focus';syncView();}}else if(oldPage!=='home'){section='focus';sub='focus';syncView();}oldPage=page;};
+ const labels={menu:['Home sections','Sections de l’accueil','أقسام الرئيسية'],close:['Close menu','Fermer le menu','إغلاق القائمة'],focus:['Focus Space','Espace focus','مساحة التركيز']};
+ window.viroHomeSidebarLanguageChanged=()=>{
+  const lang=['en','fr','ar'].includes(document.documentElement.lang)?document.documentElement.lang:'en',i=['en','fr','ar'].indexOf(lang);
+  [toolbar,menu].forEach(root=>{root.querySelectorAll('[data-vhs-en]').forEach(n=>n.textContent=n.getAttribute('data-vhs-'+lang));root.querySelectorAll('[data-vhs-label]').forEach(n=>n.setAttribute('aria-label',labels[n.dataset.vhsLabel][i]));});
+ };
+ launcher.addEventListener('click',openMenu);el('vhsClose').addEventListener('click',()=>closeMenu(true));backdrop.addEventListener('click',()=>closeMenu(true));
+ sections.forEach(b=>b.addEventListener('click',()=>{choose(b.dataset.vhsSection);launcher.focus({preventScroll:true});}));
+ subtabs.forEach(b=>b.addEventListener('click',()=>choose('focus',b.dataset.vhsSub,false)));
+ returnFocus.addEventListener('click',()=>{choose('focus');subtabs[0].focus({preventScroll:true});});
+ document.addEventListener('keydown',ev=>{
+  if(menu.hidden)return;
+  if(ev.key==='Escape'){ev.preventDefault();closeMenu(true);}
+  else if(ev.key==='Tab'){const buttons=[el('vhsClose'),...sections];if(ev.shiftKey&&document.activeElement===buttons[0]){ev.preventDefault();buttons.at(-1).focus();}else if(!ev.shiftKey&&document.activeElement===buttons.at(-1)){ev.preventDefault();buttons[0].focus();}}
+ });
 })();
 </script>
 <script>
@@ -3304,6 +3423,7 @@ function switchStudyUser(userId,previewEnabled=false){
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;$('focusMessage').textContent='';
  viroGuidedMount(nextPreview);
  window.viroPilotProfileMount?.(nextPreview,key);
+ window.viroHomeSidebarMount?.(nextPreview,key);
  if(nextPreview){$('deck').classList.remove('spread','shuffling');$('start').textContent='Start draw · ابدأ السحب';}
  renderTakenCards();buildDeck();update();restoreFocus();renderProgress();window.viroRefreshPreviewTranslations?.();
 }
@@ -4539,7 +4659,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
