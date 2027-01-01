@@ -1835,6 +1835,7 @@ html[data-viro-preview="true"] #leaderboardView{--rl-paper:var(--viro-theme-pape
 html[data-viro-preview="true"] #leaderboardView > .community-card{background:var(--rl-paper);border-color:var(--rl-line);padding:clamp(12px,3vw,24px)}
 html[data-viro-preview="true"] #vrlHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
 html[data-viro-preview="true"] #vrlHeading h2{margin:0;font-size:22px;letter-spacing:-.5px;color:var(--rl-ink)}
+#vrlParticipantCount[hidden]{display:none!important}
 html[data-viro-preview="true"] #vrlParticipantCount{display:flex;align-items:center;gap:5px;color:var(--rl-muted);font-size:12px;font-weight:700}
 html[data-viro-preview="true"] #leaderboardView .leaderboard-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--rl-bg);padding:4px;border-radius:12px;border:1px solid var(--rl-line);margin-bottom:12px}
 html[data-viro-preview="true"] #leaderboardView .leaderboard-tab{color:var(--rl-muted);background:transparent;border-color:transparent;box-shadow:none;font-size:12px;text-align:center;padding:10px 4px;border-radius:9px}
@@ -2580,7 +2581,7 @@ html[data-viro-preview="true"] #leaderboardMessage:empty{display:none}
    <div id="leaderboardView" hidden>
    <div class="community-card">
     <div class="topline"><h3>Focus hours ranking</h3><span class="small">Actual focus time only</span></div>
-    <div id="vrlHeading" hidden><h2>Ranking</h2><span id="vrlParticipantCount"></span></div>
+    <div id="vrlHeading" hidden><h2>Ranking</h2><span id="vrlParticipantCount" hidden></span></div>
     <div class="leaderboard-tabs"><button class="leaderboard-tab active" data-period="daily" type="button">Daily</button><button class="leaderboard-tab" data-period="weekly" type="button">Weekly</button><button class="leaderboard-tab" data-period="monthly" type="button">Monthly</button></div>
     <div class="leaderboard-period-controls">
      <button id="leaderboardPrev" type="button" aria-label="Previous period">←</button>
@@ -6176,7 +6177,11 @@ function vrlName(u){
 function vrlRender(entry){
  const list=$auth('leaderboardList'),current=$auth('leaderboardCurrent'),podium=$auth('vrlPodium'),heading=$auth('vrlHeading'),count=$auth('vrlParticipantCount');
  const rows=entry.rows||[],closed=vrlClosed();
- heading.hidden=false;count.replaceChildren(vrlLabel('span','',String(entry.total||0)),vrlLabel('span','','Participants'));
+ heading.hidden=false;
+ // Participant totals are an owner-only UI metric, independent of the rollout flag.
+ // The API's total_count is retained internally for pagination.
+ count.replaceChildren();count.hidden=currentUser?.id!==VIRO_ADMIN_ID;
+ if(!count.hidden)count.append(vrlLabel('span','',String(entry.total||0)),vrlLabel('span','','Participants'));
  $auth('leaderboardView').dataset.vrlMode=closed?'podium':'table';
  list.replaceChildren();podium.replaceChildren();podium.hidden=true;current.replaceChildren();current.hidden=true;
  const me=rows.find(vrlOwn);
@@ -6254,7 +6259,7 @@ async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLead
  const needsFinal=vrlEnabled()&&closedAtRequest&&cached?.closedAtFetch===false;
  if(vrlEnabled()){
   $auth('vrlHeading').hidden=false;
-  if(!cached||needsFinal){$auth('vrlParticipantCount').replaceChildren();$auth('vrlPodium').hidden=true;$auth('leaderboardCurrent').hidden=true;$auth('leaderboardList').replaceChildren(vrlLabel('div','community-empty','Loading leaderboard…'));}
+  if(!cached||needsFinal){$auth('vrlParticipantCount').replaceChildren();$auth('vrlParticipantCount').hidden=true;$auth('vrlPodium').hidden=true;$auth('leaderboardCurrent').hidden=true;$auth('leaderboardList').replaceChildren(vrlLabel('div','community-empty','Loading leaderboard…'));}
  }
  if(cached&&!needsFinal&&(period!=='daily'||periodRange.startKey!==getClientStudyDay()||Date.now()-cached.at<300000)){
   displayLeaderboardEntry(cached,cacheKey);communityMessage('leaderboardMessage',vrlEnabled()?'':'Rankings use the completed saved focus time.','success');return;
@@ -6772,7 +6777,7 @@ async function renderAuth(user){
   window.viroSetAuthGate?.(newId?(authMode==='recovery'?'recovery':'checking'):'guest');
  }
  currentUser=nextUser;
- if(oldId!==newId)resetMonthlyStarForAccount();
+ if(oldId!==newId){const count=$auth('vrlParticipantCount');if(count){count.replaceChildren();count.hidden=true;}resetMonthlyStarForAccount();}
  window.viroTodoSetAccount?.(newId,async(account,changes,pull)=>{if(currentUser?.id!==account)throw new Error('Account changed');const {data,error}=await supabase.rpc('viro_todo_sync',{p_account:account,p_changes:changes,p_pull:pull});if(error)throw error;return data;});
  $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButtonLabel').textContent=currentUser?'Log out':'Log in';$auth('authButton').setAttribute('aria-label',currentUser?'Log out':'Log in');$auth('authButton').title=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;$auth('announcementsButton').classList.remove('has-unread-announcement');$auth('announcementBanner').classList.remove('unread');}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
  if(initializedAuth&&oldId===newId){if(!newId||authInitializingUid===newId)return;if(cloudReady){await retryProfileIfNeeded(nextUser,authGeneration);return;}}
