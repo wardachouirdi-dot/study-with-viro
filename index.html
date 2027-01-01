@@ -1441,6 +1441,49 @@ html[data-viro-preview="true"] #focusPanel #startNextSession:disabled{opacity:.5
 }
 @media(prefers-reduced-motion:reduce){#viroGuidedFlow .taken-card.viro-guided-arrive,#viroGuidedFlow #deck .card{animation:none!important;transition:none!important}}
 </style>
+
+<style>
+/* Viro preview: tactile duration choices and alarm tiles. */
+#viroGuidedDurationChoices[hidden],#viroGuidedCustomDuration[hidden],#viroGuidedDurationError[hidden]{display:none!important}
+html[data-viro-preview="true"] #viroGuidedFlow #durationPicker>label[for="focusDuration"],
+html[data-viro-preview="true"] #viroGuidedFlow #focusDuration,
+html[data-viro-preview="true"] #viroGuidedFlow #customDuration,
+html[data-viro-preview="true"] #viroGuidedFlow #viroGuidedAlarmTone{display:none!important}
+#viroGuidedFlow #focusPanel>#durationPicker{padding:13px!important;border-radius:15px!important;background:var(--viro-theme-subtle,var(--paper));box-shadow:none;border:1px solid var(--viro-theme-border,var(--line))}
+#viroGuidedFlow .viro-choice-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}
+#viroGuidedFlow .viro-choice-heading{display:flex;align-items:center;gap:7px;font-weight:850;font-size:14px;color:var(--ink)}
+#viroGuidedFlow .viro-choice-heading svg{width:17px;height:17px;flex:none;color:var(--viro-theme-accentText,var(--ink))}
+#viroGuidedFlow #viroGuidedDurationTotal{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--viro-theme-accentText,var(--ink));background:var(--viro-theme-accentSoft,var(--paper));padding:5px 8px;border-radius:8px}
+#viroGuidedFlow .viro-duration-options,#viroGuidedFlow .viro-tone-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#viroGuidedFlow .viro-duration-options button,#viroGuidedFlow .viro-tone-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;min-width:0;min-height:66px;padding:8px 4px;border:1px solid var(--viro-theme-border,var(--line));border-radius:11px;background:var(--viro-theme-paper,var(--paper));color:var(--ink);font:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;box-shadow:0 2px 3px var(--viro-theme-shadow-a0c,#3442380c)}
+#viroGuidedFlow .viro-duration-options button strong{font-size:22px;line-height:1.1;font-weight:850;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+#viroGuidedFlow .viro-duration-options button small{color:var(--muted);font-size:10px;font-weight:700;line-height:1.25}
+#viroGuidedFlow .viro-duration-options button svg{width:21px;height:21px}
+#viroGuidedFlow .viro-duration-options button[aria-pressed="true"],#viroGuidedFlow .viro-tone-options button[aria-pressed="true"]{background:var(--viro-theme-accentSoft,var(--paper));border-color:var(--viro-theme-accent,var(--line));color:var(--viro-theme-accentText,var(--ink));box-shadow:inset 0 0 0 1px var(--viro-theme-accent,var(--line))}
+#viroGuidedFlow .viro-duration-options button[aria-pressed="true"] small,#viroGuidedFlow .viro-tone-options button[aria-pressed="true"] span{color:var(--viro-theme-accentText,var(--ink))}
+#viroGuidedFlow .viro-duration-options button:focus-visible,#viroGuidedFlow .viro-tone-options button:focus-visible,#viroGuidedFlow .viro-custom-stepper button:focus-visible{outline:2px solid var(--viro-theme-accent,var(--ink));outline-offset:2px}
+#viroGuidedFlow #viroGuidedCustomDuration{border-top:1px solid var(--viro-theme-border,var(--line));margin-top:13px;padding-top:12px}
+#viroGuidedFlow .viro-custom-heading{font-size:12px;color:var(--ink);font-weight:800;margin-bottom:8px}
+#viroGuidedFlow .viro-custom-time{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:7px;direction:ltr}
+#viroGuidedFlow .viro-custom-unit{min-width:0}
+#viroGuidedFlow .viro-custom-unit label{display:block;font-size:11px;font-weight:750;color:var(--muted);margin:0 0 6px;text-align:center}
+#viroGuidedFlow .viro-custom-stepper{display:grid;grid-template-columns:minmax(28px,.8fr) minmax(25px,1.2fr) minmax(28px,.8fr);align-items:center;border:1px solid var(--viro-theme-border,var(--line));border-radius:11px;background:var(--viro-theme-paper,var(--paper));min-height:48px}
+#viroGuidedFlow .viro-custom-stepper button{min-width:0;min-height:44px;background:transparent;border:0;border-radius:8px;color:var(--viro-theme-accentText,var(--ink));font-size:20px;font-weight:800;padding:0;cursor:pointer}
+#viroGuidedFlow .viro-custom-stepper input{min-width:0;width:100%;padding:2px 0;margin:0;border:0;outline-offset:1px;background:transparent;text-align:center;appearance:textfield;-moz-appearance:textfield;color:var(--ink);font-size:23px;font-weight:850;line-height:1.4;font-variant-numeric:tabular-nums}
+#viroGuidedFlow .viro-custom-stepper input::-webkit-inner-spin-button,#viroGuidedFlow .viro-custom-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#viroGuidedFlow .viro-custom-colon{font-size:24px;font-weight:800;color:var(--muted);align-self:end;line-height:49px}
+#viroGuidedFlow #viroGuidedDurationError{font-size:11px;color:var(--viro-theme-accentText,var(--ink));margin:9px 0 0;line-height:1.45;font-weight:700}
+#viroGuidedFlow #viroGuidedSound{padding:13px;border-radius:15px}
+#viroGuidedFlow #viroGuidedSound label{font-size:14px;margin:0 0 11px}
+#viroGuidedFlow .viro-tone-options button{min-height:70px;padding:8px 4px;gap:7px}
+#viroGuidedFlow .viro-tone-options button svg{width:21px;height:21px;flex:none}
+#viroGuidedFlow .viro-tone-options button span{font-size:11px;line-height:1.25;font-weight:750;overflow-wrap:anywhere}
+#viroGuidedFlow .viro-tone-options button:disabled{opacity:.55;cursor:not-allowed}
+#viroGuidedFlow .viro-tone-options button[aria-pressed="true"]:after{content:"✓";position:absolute;top:4px;inset-inline-end:5px;font-size:10px;line-height:1;color:var(--viro-theme-accentText,var(--ink));font-weight:800}
+#viroGuidedFlow #viroGuidedAlarmHint{margin-top:9px;font-size:11px;line-height:1.45}
+@media(max-width:420px){#viroGuidedFlow .viro-duration-options,#viroGuidedFlow .viro-tone-options{gap:5px}#viroGuidedFlow #focusPanel>#durationPicker,#viroGuidedFlow #viroGuidedSound{padding:10px!important}#viroGuidedFlow .viro-duration-options button{min-height:62px}#viroGuidedFlow .viro-duration-options button strong{font-size:20px}#viroGuidedFlow .viro-tone-options button span{font-size:10px}#viroGuidedFlow .viro-custom-time{gap:4px}#viroGuidedFlow .viro-custom-stepper{grid-template-columns:minmax(23px,.7fr) minmax(22px,1.2fr) minmax(23px,.7fr)}#viroGuidedFlow .viro-custom-stepper input{font-size:20px}}
+@media(prefers-reduced-motion:reduce){#viroGuidedFlow .viro-duration-options button,#viroGuidedFlow .viro-tone-options button{transition:none}}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -1694,7 +1737,11 @@ html[data-viro-preview="true"] #focusPanel #startNextSession:disabled{opacity:.5
    <div class="focus-stat"><strong id="todayTotal">00:00:00</strong><span>TODAY TOTAL</span></div>
    <div class="focus-stat"><strong id="plannedTime">1h</strong><span>PLANNED TIME</span></div>
   </div>
-  <div id="viroGuidedSound" hidden><label for="viroGuidedAlarmTone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c-0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>Completion sound</span></label><select id="viroGuidedAlarmTone"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option><option value="off">Off</option></select><p id="viroGuidedAlarmHint">Rings until you stop it.</p></div>
+  <div id="viroGuidedSound" hidden><label for="viroGuidedAlarmTone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c-0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span>Completion sound</span></label><select id="viroGuidedAlarmTone"><option value="bell">Soft Bell</option><option value="piano">Gentle Piano</option><option value="off">Off</option></select><div class="viro-tone-options" role="group" aria-label="Completion sound">
+ <button type="button" data-guided-tone="bell" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Soft Bell</span></button>
+ <button type="button" data-guided-tone="piano" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M6 5v8M12 5v8M18 5v8"/></svg><span>Gentle Piano</span></button>
+ <button type="button" data-guided-tone="off" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M18 13V8a6 6 0 0 0-9.3-5M6 8c0 7-3 7-3 9h14M10 21h4"/></svg><span>Off</span></button>
+ </div><p id="viroGuidedAlarmHint">Rings until you stop it.</p></div>
   <div class="focus-actions">
    <button class="primary" id="pauseFocus" type="button">Pause</button>
    <button class="secondary" id="resumeFocus" type="button" hidden>Resume</button>
@@ -1730,6 +1777,26 @@ html[data-viro-preview="true"] #focusPanel #startNextSession:disabled{opacity:.5
     <option value="custom">Custom duration</option>
    </select>
    <input id="customDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
+   <div id="viroGuidedDurationChoices" hidden>
+    <div class="viro-choice-header"><div class="viro-choice-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Focus duration</span></div><strong id="viroGuidedDurationTotal">—</strong></div>
+    <div class="viro-duration-options" role="group" aria-label="Focus duration">
+     <button type="button" data-guided-duration="25" aria-pressed="false"><strong>25</strong><small>min</small></button>
+     <button type="button" data-guided-duration="50" aria-pressed="false"><strong>50</strong><small>min</small></button>
+     <button type="button" data-guided-duration="60" aria-pressed="false"><strong>1</strong><small>hour</small></button>
+     <button type="button" data-guided-duration="90" aria-pressed="false"><strong>1:30</strong><small>h:min</small></button>
+     <button type="button" data-guided-duration="120" aria-pressed="false"><strong>2</strong><small>hours</small></button>
+     <button type="button" data-guided-duration="custom" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>Custom</small></button>
+    </div>
+    <div id="viroGuidedCustomDuration" hidden>
+     <div class="viro-custom-heading">Custom duration</div>
+     <div class="viro-custom-time">
+      <div class="viro-custom-unit"><label for="viroGuidedHours">Hours</label><div class="viro-custom-stepper"><button type="button" data-guided-stepper="hours" data-delta="-1" aria-label="Decrease hours">−</button><input type="number" id="viroGuidedHours" min="0" max="12" step="1" inputmode="numeric" value="1"><button type="button" data-guided-stepper="hours" data-delta="1" aria-label="Increase hours">+</button></div></div>
+      <span class="viro-custom-colon" aria-hidden="true">:</span>
+      <div class="viro-custom-unit"><label for="viroGuidedMinutes">Minutes</label><div class="viro-custom-stepper"><button type="button" data-guided-stepper="minutes" data-delta="-1" aria-label="Decrease minutes">−</button><input type="number" id="viroGuidedMinutes" min="0" max="59" step="1" inputmode="numeric" value="0"><button type="button" data-guided-stepper="minutes" data-delta="1" aria-label="Increase minutes">+</button></div></div>
+     </div>
+     <p id="viroGuidedDurationError" role="status" hidden>Choose a duration from 1 minute to 12 hours.</p>
+    </div>
+   </div>
   </div>
   <div class="actions" id="resultActions" style="margin-bottom:0"></div>
  </div>
@@ -2612,9 +2679,50 @@ document.addEventListener('keydown',()=>{if(viroPreviewAccount&&data.focusSessio
    Restore each original location on account changes. No new cloud calls. */
 let viroGuidedMoves=[];
 function viroGuidedActive(){return !!(data.focusSession&&['running','paused'].includes(data.focusSession.status));}
+
+function viroGuidedDurationMinutes(){
+ const value=$('focusDuration').value;
+ if(value!=='custom')return Number(value);
+ const hs=$('viroGuidedHours').value.trim(),ms=$('viroGuidedMinutes').value.trim();
+ if(!hs||!ms)return NaN;
+ const hours=Number(hs),minutes=Number(ms),sum=hours*60+minutes;
+ if(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||hours>12||minutes<0||minutes>59||sum<1||sum>720)return NaN;
+ return sum;
+}
+function viroGuidedRenderDuration(){
+ const select=$('focusDuration'),custom=select.value==='custom',minutes=viroGuidedDurationMinutes();
+ const valid=Number.isInteger(minutes)&&minutes>=1&&minutes<=720;
+ $('viroGuidedCustomDuration').hidden=!custom;
+ $('viroGuidedDurationError').hidden=!custom||valid;
+ $('customDuration').style.display='none';
+ if(custom)$('customDuration').value=valid?String(minutes):'';
+ $('viroGuidedDurationChoices').querySelectorAll('[data-guided-duration]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.guidedDuration===select.value)));
+ $('viroGuidedDurationTotal').textContent=valid?formatDuration(minutes*60000):'—';
+ return valid?minutes:NaN;
+}
+$('viroGuidedDurationChoices').querySelectorAll('[data-guided-duration]').forEach(button=>button.addEventListener('click',()=>{
+ if(!viroPreviewAccount||viroGuidedActive())return;
+ $('focusDuration').value=button.dataset.guidedDuration;
+ viroClockRefreshDuration();
+}));
+$('viroGuidedDurationChoices').querySelectorAll('[data-guided-stepper]').forEach(button=>button.addEventListener('click',()=>{
+ if(!viroPreviewAccount||viroGuidedActive())return;
+ const isHours=button.dataset.guidedStepper==='hours',input=$(isHours?'viroGuidedHours':'viroGuidedMinutes');
+ const n=Number(input.value),max=isHours?12:59;
+ input.value=String(Math.min(max,Math.max(0,(Number.isFinite(n)?Math.trunc(n):0)+Number(button.dataset.delta))));
+ viroClockRefreshDuration();
+}));
+for(const id of ['viroGuidedHours','viroGuidedMinutes'])$(id).addEventListener('input',()=>{if(viroPreviewAccount&&!viroGuidedActive())viroClockRefreshDuration();});
+$('viroGuidedSound').querySelectorAll('[data-guided-tone]').forEach(button=>button.addEventListener('click',()=>{
+ if(!viroPreviewAccount||viroGuidedActive()||pilotAlarmPending())return;
+ $('viroGuidedAlarmTone').value=button.dataset.guidedTone;
+ $('viroGuidedAlarmTone').dispatchEvent(new Event('change'));
+}));
+
 function viroGuidedTone(){const tone=data.pilotAlarmTone;return ['bell','piano','off'].includes(tone)?tone:'bell';}
 function viroGuidedRenderTone(){
  const select=$('viroGuidedAlarmTone');select.value=viroGuidedTone();select.disabled=viroGuidedActive()||pilotAlarmPending();
+ $('viroGuidedSound').querySelectorAll('[data-guided-tone]').forEach(b=>{b.disabled=select.disabled;b.setAttribute('aria-pressed',String(b.dataset.guidedTone===select.value));});
  $('viroGuidedAlarmHint').textContent=select.value==='off'?'Completion sound is disabled.':'Rings until you stop it.';
 }
 function viroGuidedSetStep(step){
@@ -2702,7 +2810,9 @@ function viroClockConfigure(enabled){
   if(!viroPreviewAccount)viroClockOldSelection={value:select.value,custom:custom.value};
   if(!$('viroClockDurationPlaceholder')){const option=document.createElement('option');option.id='viroClockDurationPlaceholder';option.value='';option.textContent='Select duration';select.insertBefore(option,select.firstChild);}
   select.value='';custom.value='';custom.style.display='none';
+  $('viroGuidedDurationChoices').hidden=false;$('viroGuidedHours').value='1';$('viroGuidedMinutes').value='0';$('viroGuidedCustomDuration').hidden=true;
  }else{
+  $('viroGuidedDurationChoices').hidden=true;
   $('viroClockDurationPlaceholder')?.remove();
   select.value=viroClockOldSelection?.value||'60';if(!select.value)select.value='60';
   custom.value=viroClockOldSelection?.custom||'';custom.style.display=select.value==='custom'?'block':'none';viroClockOldSelection=null;
@@ -2712,8 +2822,8 @@ function viroClockConfigure(enabled){
 }
 function viroClockRefreshDuration(){
  if(!viroPreviewAccount||$('focusPanel').dataset.viroFocusState!=='ready')return;
- const select=$('focusDuration'),minutes=Number(select.value==='custom'?$('customDuration').value:select.value);
- const valid=Number.isFinite(minutes)&&minutes>=1&&minutes<=720;
+ const minutes=viroGuidedRenderDuration();
+ const valid=Number.isInteger(minutes)&&minutes>=1&&minutes<=720;
  $('startNextSession').disabled=!valid;$('plannedTime').textContent=valid?formatDuration(minutes*60000):'—';
 }
 function viroClockReady(){
@@ -2745,7 +2855,7 @@ function switchStudyUser(userId,previewEnabled=false){
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;$('focusMessage').textContent='';
  viroGuidedMount(nextPreview);
  if(nextPreview){$('deck').classList.remove('spread','shuffling');$('start').textContent='Start draw · ابدأ السحب';}
- renderTakenCards();buildDeck();update();restoreFocus();renderProgress();
+ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();window.viroRefreshPreviewTranslations?.();
 }
 window.viroSwitchStudyUser=switchStudyUser;
 const REVOKED_FOCUS_SESSION_IDS=new Set(['d7a5a4c0-ec9d-4b79-aac4-5f1e8a9c2026','a7f9a0c2-5d51-4a70-9c7a-4f9d5d2e6441']);
@@ -2965,8 +3075,8 @@ function startFocusSession(fromNextPicker=false){
  let durationMinutes=fromNextPicker
   ?Math.round(Number(previousSession?.plannedMs||((Number(previousSession?.plannedHours)||1)*3600000))/60000)
   :(durationSelect?Number(durationSelect.value):60);
- if(!fromNextPicker&&durationSelect&&durationSelect.value==='custom')durationMinutes=Number(customInput.value);
- if(!Number.isFinite(durationMinutes)||durationMinutes<1||durationMinutes>720){
+ if(!fromNextPicker&&durationSelect&&durationSelect.value==='custom')durationMinutes=viroPreviewAccount?viroGuidedDurationMinutes():Number(customInput.value);
+ if(!Number.isFinite(durationMinutes)||durationMinutes<1||durationMinutes>720||(viroPreviewAccount&&!Number.isInteger(durationMinutes))){
   $('focusMessage').textContent='Choose a duration between 1 and 720 minutes.';
   return;
  }
@@ -3490,7 +3600,7 @@ $('startNextSession').onclick=()=>{
   button.disabled=false;
  }
 };
-$('focusDuration').addEventListener('change',()=>{$('customDuration').style.display=$('focusDuration').value==='custom'?'block':'none';if(viroPreviewAccount)viroClockRefreshDuration();});
+$('focusDuration').addEventListener('change',()=>{if(viroPreviewAccount)viroClockRefreshDuration();else $('customDuration').style.display=$('focusDuration').value==='custom'?'block':'none';});
 $('customDuration').addEventListener('input',()=>{if(viroPreviewAccount)viroClockRefreshDuration();});
 $('soundToggle').onclick=()=>{data.sound=!data.sound;save();$('soundToggle').textContent=data.sound?'♫':'♪';if(data.sound)play('tap');};
 $('soundToggle').textContent=data.sound?'♫':'♪';
@@ -3919,12 +4029,51 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   if(key.startsWith('Shared timer unavailable: '))return (lang==='fr'?'Minuteur partagé indisponible : ':'المؤقت المشترك غير متاح: ')+key.slice('Shared timer unavailable: '.length);
   return dictionaries[lang][key]||key;
  }
- function translateValue(value){return fromEnglish(toEnglish(value),current);}
+
+ const previewAliases={"اختر بطاقتك":"Choose your card","Number cards · بطاقات الأرقام":"Number cards","YOUR CARDS TODAY · بطاقات اليوم":"YOUR CARDS TODAY","Start draw · ابدأ السحب":"Start draw","YOUR RESULT · نتيجتك":"YOUR RESULT","4 ساعات من التركيز":"4 hours of focus","Choose a new session duration · اختر مدة جديدة":"Choose a new session duration","Special cards · البطاقات الإضافية":"Special cards","2 draws every 8 hours · جوج سحبات كل 8 ساعات":"2 draws every 8 hours","اسحب بطاقة سرية، واكتشف واش +2 أو +4":"Draw a secret card and see whether you get +2 or +4","2 draws available · جوج سحبات متاحتين":"2 draws available","Daily goal · الهدف اليومي":"Daily goal","Statistics · الإحصائيات":"Statistics","Subjects · المواد الدراسية":"Subjects","Profile · الملف الشخصي":"Profile","Achievements · الإنجازات":"Achievements","Study Rooms · غرف الدراسة":"Study Rooms","Game rules · قواعد اللعبة":"Game rules","1. Regular draw · السحب العادي":"1. Regular draw","2. Redraw · إعادة السحب":"2. Redraw","3. Secret cards · البطاقات السرية":"3. Secret cards","4. Daily Goal · الهدف اليومي":"4. Daily Goal","5. Weekly & monthly leaders · أبطال الأسبوع والشهر":"5. Weekly & monthly leaders","Redraw · أعد السحب":"Redraw","Recent daily activity · آخر 7 أيام":"Recent daily activity","Start new session · ابدأ جلسة جديدة":"Start new session","Start session · ابدأ الدراسة":"Start session","Shuffling the cards… يتم خلط البطاقات":"Shuffling the cards…","Choose a card · اختر بطاقة":"Choose a card","Pick one card to reveal your hours · اختر بطاقة لاكتشاف ساعاتك":"Pick one card to reveal your hours","Drawing again… إعادة السحب":"Drawing again…","No more redraws · انتهت إعادة السحب":"No more redraws","Shuffling the secret cards… يتم خلط البطاقات السرية":"Shuffling the secret cards…","Choose your focus session · اختر مدة التركيز":"Choose your focus session","Start session · ابدأ جلسة جديدة":"Start new session","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات.":"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements."};
+ const previewLabels={"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
+ function previewDurationUnits(value,lang){
+  if(lang==='en')return value;
+  return value.replace(/(\d+)\s*H\b/gi,(_,n)=>n+(lang==='ar'?' س':' h')).replace(/(\d+)\s*MIN\b/gi,(_,n)=>n+(lang==='ar'?' د':' min'));
+ }
+ function previewTranslate(value,lang,withinGuided=false){
+  const source=String(value??''),key=Object.prototype.hasOwnProperty.call(previewAliases,source)?previewAliases[source]:source;
+  if(Object.prototype.hasOwnProperty.call(previewLabels,key))return lang==='en'?key:previewLabels[key][lang==='fr'?0:1];
+  if(key!==source)return lang==='en'?key:(dictionaries[lang][key]||fromEnglish(key,lang));
+  let m=key.match(/^(\d+) draws? available(?:\s*·\s*[\u0600-\u06ff\s]+)?$/);
+  if(m){const n=Number(m[1]);return lang==='en'?n+(n===1?' draw available':' draws available'):lang==='fr'?n+(n===1?' tirage disponible':' tirages disponibles'):n===1?'سحبة متبقية':n===2?'سحبتان متبقيتان':n+' سحبات متبقية';}
+  m=key.match(/^Next 2 draws in (\d+:\d+:\d+)(?:\s*·\s*السحبتان القادمتان بعد)?$/);
+  if(m)return (lang==='en'?'Next 2 draws in ':lang==='fr'?'2 prochains tirages dans ':'السحبتان القادمتان بعد ')+m[1];
+  m=key.match(/^Next regular draw: (\d+:\d+:\d+)$/);
+  if(m)return (lang==='en'?'Next regular draw: ':lang==='fr'?'Prochain tirage : ':'السحب العادي القادم: ')+m[1];
+  m=key.match(/^TOTAL:\s*(\d+)H$/i);if(m)return lang==='en'?'TOTAL: '+m[1]+'H':lang==='fr'?'TOTAL : '+m[1]+' h':'المجموع: '+m[1]+' س';
+  m=key.match(/^(\d+) hours? of focus$/);
+  if(m)return lang==='en'?m[1]+(m[1]==='1'?' hour':' hours')+' of focus':lang==='fr'?m[1]+(m[1]==='1'?' heure':' heures')+' de concentration':m[1]+' ساعة من التركيز';
+  m=key.match(/^You got \+(\d+) hours!$/);
+  if(m)return lang==='en'?key:lang==='fr'?'Tu as obtenu +'+m[1]+' heures !':'ربحت +'+m[1]+' ساعات!';
+  if(withinGuided){
+   if(/^(?:\d+\s*H(?:\s*\d+\s*MIN)?|\d+\s*MIN)$/i.test(key))return previewDurationUnits(key,lang);
+   m=key.match(/^Session (Completed|saved) · Actual focus: (.+)\.$/);
+   if(m)return lang==='en'?key:lang==='fr'?(m[1]==='Completed'?'Session terminée':'Session enregistrée')+' · Temps réel : '+previewDurationUnits(m[2],lang)+'.':(m[1]==='Completed'?'اكتملت الجلسة':'تم حفظ الجلسة')+' · وقت التركيز الفعلي: '+previewDurationUnits(m[2],lang)+'.';
+   m=key.match(/^Session closed at the daily cutoff\. Actual focus: (.+)\.$/);
+   if(m)return lang==='en'?key:lang==='fr'?'Session clôturée à la limite quotidienne. Temps réel : '+previewDurationUnits(m[1],lang)+'.':'أُغلقت الجلسة عند الحد اليومي. وقت التركيز الفعلي: '+previewDurationUnits(m[1],lang)+'.';
+   m=key.match(/^Other · (.+)$/);if(m)return fromEnglish('Other',lang)+' · '+fromEnglish(m[1],lang);
+  }
+  return null;
+ }
+ function translateValue(value,withinGuided=false){
+  if(document.documentElement.dataset.viroPreview==='true'){
+   const translated=previewTranslate(value,current,withinGuided);
+   if(translated!==null)return translated;
+  }
+  return fromEnglish(toEnglish(value),current);
+ }
+
  function translateNode(node){
   if(node.nodeType===3&&node.parentElement?.closest('[data-viro-no-translate]')||node.nodeType===1&&node.closest('[data-viro-no-translate]'))return;
   if(node.nodeType===3){
    const shown=node.nodeValue||'';let state=originalTextNodes.get(node);if(!state||shown!==state.rendered){state={source:shown,rendered:shown};originalTextNodes.set(node,state);}
-   const source=state.source;if(!source.trim()){state.rendered=shown;return;}const leading=(source.match(/^\s*/)||[''])[0],trailing=(source.match(/\s*$/)||[''])[0],core=source.slice(leading.length,source.length-trailing.length),next=leading+translateValue(core)+trailing;
+   const source=state.source;if(!source.trim()){state.rendered=shown;return;}const leading=(source.match(/^\s*/)||[''])[0],trailing=(source.match(/\s*$/)||[''])[0],core=source.slice(leading.length,source.length-trailing.length),next=leading+translateValue(core,!!node.parentElement?.closest('#viroGuidedFlow'))+trailing;
    if(shown!==next){state.rendered=next;node.nodeValue=next;}else state.rendered=shown;return;
   }
   if(node.nodeType!==1||['SCRIPT','STYLE','NOSCRIPT'].includes(node.tagName))return;
@@ -3942,7 +4091,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   }
   translateNode(document.body);
  }
- window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
+ window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;window.viroRefreshPreviewTranslations=()=>translateNode(document.body);
  const picker=document.getElementById('languageSelect');if(picker)picker.addEventListener('change',()=>{applyLanguage(picker.value);if(typeof renderProgress==='function')renderProgress();});
  const saved=(()=>{try{return localStorage.getItem('viro_language')||'en';}catch(e){return 'en';}})();applyLanguage(saved);
  const observer=new MutationObserver(records=>records.forEach(record=>{if(record.type==='characterData'||record.type==='attributes')translateNode(record.target);record.addedNodes?.forEach(translateNode);}));
