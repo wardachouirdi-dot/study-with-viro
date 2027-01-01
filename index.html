@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-viro-auth-gate="checking">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1222,6 +1222,24 @@ html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
 @media(display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
 @media(max-width:500px){.viro-pwa-strip{margin-top:0;gap:6px}.viro-pwa-action{min-height:40px;font-size:12px}}
 
+/* Sign-in landing screen, never show the dashboard before auth resolves. */
+html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) body > :not(#authModal):not(script):not(style){display:none!important}
+html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) body{padding:0!important;margin:0;min-height:100dvh;background:var(--bg)}
+html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) #authModal{display:flex!important;position:relative;inset:auto;min-height:100vh;min-height:100dvh;box-sizing:border-box;align-items:center;justify-content:center;background:var(--bg);padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:visible}
+html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) #authModal .auth-box{width:min(100%,420px);padding:26px;border-radius:24px;box-shadow:0 14px 40px var(--viro-theme-shadow-a12,#34423812)}
+html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) #authClose{display:none!important}
+.viro-auth-brand{display:none;align-items:center;justify-content:space-between;gap:10px;margin-bottom:23px}
+html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) .viro-auth-brand{display:flex}
+.viro-auth-brand-name{font-weight:850;letter-spacing:-.5px;font-size:18px;color:var(--ink);line-height:1.15}
+.viro-auth-brand-name span{color:var(--viro-theme-accentText,#b87545)}
+.viro-auth-language{max-width:102px;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:5px 7px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+.viro-auth-gate-status{display:none;color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0 0}
+.viro-auth-gate-status p{margin:0 0 10px}
+html[data-viro-auth-gate="checking"] .viro-auth-gate-status,html[data-viro-auth-gate="unavailable"] .viro-auth-gate-status{display:block}
+html[data-viro-auth-gate="checking"] #authModal .auth-box > :not(.viro-auth-brand):not(.viro-auth-gate-status),html[data-viro-auth-gate="unavailable"] #authModal .auth-box > :not(.viro-auth-brand):not(.viro-auth-gate-status){display:none!important}
+html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) #authModal input{font-size:16px;min-height:48px}
+@media(max-width:480px){html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) #authModal .auth-box{padding:20px}}
+@media(max-height:550px){html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) #authModal{align-items:flex-start}}
 </style>
 </head>
 <body data-active-page="home">
@@ -2990,6 +3008,8 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
 </dialog>
 <div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="auth-box">
+  <div class="viro-auth-brand"><div class="viro-auth-brand-name">Study with <span>Viro</span></div><select id="viroAuthLanguage" class="viro-auth-language" aria-label="Language" data-viro-no-translate><option value="en">EN</option><option value="fr">FR</option><option value="ar">AR</option></select></div>
+  <div class="viro-auth-gate-status" data-viro-no-translate><p id="viroAuthGateStatus" role="status" aria-live="polite">Checking your session…</p><button id="viroAuthRetry" class="auth-submit" type="button" hidden>Try again</button></div>
   <button class="auth-close" id="authClose" type="button" aria-label="Close">×</button>
   <h2 id="authTitle">Log in</h2>
   <p class="auth-sub" id="authSub">Already have an account? Log in with your email and password.</p>
@@ -3011,6 +3031,35 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
 </div>
 
 </body>
+<script>
+(function(){
+ const root=document.documentElement, modal=document.getElementById("authModal"), picker=document.getElementById("viroAuthLanguage"), msg=document.getElementById("viroAuthGateStatus"), retry=document.getElementById("viroAuthRetry");
+ const phrases={en:["Checking your session…","Could not initialize sign-in. Check your connection and try again.","Try again","Language"],fr:["Vérification de ta session…","Impossible de démarrer la connexion. Vérifie ta connexion Internet et réessaie.","Réessayer","Langue"],ar:["جارٍ التحقق من جلستك…","تعذر بدء تسجيل الدخول. تحقق من اتصالك بالإنترنت وحاول مجددًا.","إعادة المحاولة","اللغة"]};
+ let timeout=null;
+ function refreshLanguage(){
+  const lang=phrases[root.lang]?root.lang:"en",t=phrases[lang];
+  picker.value=lang;picker.setAttribute("aria-label",t[3]);
+  msg.textContent=root.dataset.viroAuthGate==="unavailable"?t[1]:t[0];retry.textContent=t[2];
+ }
+ function setGate(state){
+  if(!["checking","guest","member","recovery","unavailable"].includes(state))return;
+  clearTimeout(timeout);timeout=null;
+  root.dataset.viroAuthGate=state;
+  const locked=state!=="member";
+  if(locked)for(const openDialog of document.querySelectorAll("dialog[open]")){try{openDialog.close("cancel");}catch(_){}}
+  modal.setAttribute("role",locked?"main":"dialog");
+  if(locked)modal.removeAttribute("aria-modal");else modal.setAttribute("aria-modal","true");
+  if(state==="member")modal.classList.remove("open");
+  retry.hidden=state!=="unavailable";
+  refreshLanguage();
+  if(state==="checking")timeout=setTimeout(()=>{if(root.dataset.viroAuthGate==="checking")setGate("unavailable");},18000);
+ }
+ window.viroSetAuthGate=setGate;window.viroAuthGateLanguageChanged=refreshLanguage;
+ picker.addEventListener("change",()=>window.viroSetLanguage?.(picker.value));
+ retry.addEventListener("click",()=>location.reload());
+ setGate("checking");
+})();
+</script>
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
@@ -3325,6 +3374,7 @@ const reverse={};
   window.viroUsernameReviewLanguageChanged?.();
   window.viroMonthlyStarLanguageChanged?.();
   window.viroPwaLanguageChanged?.();
+  window.viroAuthGateLanguageChanged?.();
   translateNode(document.body);try{localStorage.setItem('viro_language',current);}catch(e){}
  }
  window.viroTranslate=translateValue;window.viroSetLanguage=applyLanguage;
@@ -3644,6 +3694,7 @@ function usernameReviewTranslate(){usernameReviewDialog.querySelectorAll('[data-
 window.viroUsernameReviewLanguageChanged=usernameReviewTranslate;
 function closeUsernameReview(){if(usernameReviewDialog.open)usernameReviewDialog.close();usernameReviewStatus();}
 function maybeShowUsernameReview(row){
+ if(document.documentElement.dataset.viroAuthGate!=='member')return;
  if(!row?.username_review_pending||row.user_id!==currentUser?.id||usernameReviewSeen.has(row.user_id))return;
  usernameReviewSeen.add(row.user_id);
  $auth('viroUsernameReviewAssigned').textContent=row.username;$auth('viroUsernameReviewInput').value='';
@@ -4214,6 +4265,7 @@ function launchMonthlyStarConfetti(){
 }
 
 function maybeShowMonthlyStar(){
+ if(document.documentElement.dataset.viroAuthGate!=='member')return;
  if(!currentUser||profileRow?.user_id!==currentUser.id||!monthlyStarLoaded||monthlyStarDialog.open||$auth('viroUsernameReview')?.open)return;
  const month=monthlyStarPending.find(m=>!monthlyStarConfirmed.has(m)&&!monthlyStarSeen.has(m));
  if(!month)return;
@@ -5093,10 +5145,10 @@ function setAuthMode() {
  $auth('authTitle').textContent='Log in';$auth('authSub').textContent='Already have an account? Log in with your email and password.';$auth('authSub').hidden=false;
  $auth('authSubmit').textContent='Log in';$auth('authPassword').autocomplete='current-password';authMessage('');
 }
-function openAuth() {$auth('authModal').classList.add('open');setTimeout(()=>$auth('authEmail').focus(),30);}
+function openAuth() {$auth('authModal').classList.add('open');if(document.documentElement.dataset.viroAuthGate==='member')setTimeout(()=>$auth('authEmail').focus(),30);}
 function showPasswordRecovery(){
  const alreadyOpen=authMode==='recovery'&&!$auth('authRecoveryForm').hidden;
- authMode='recovery';$auth('authModal').classList.add('open');$auth('authTitle').textContent='Choose a new password';$auth('authForm').hidden=true;$auth('authSub').hidden=true;$auth('authDivider').hidden=true;$auth('googleAuthButton').hidden=true;$auth('authGoogleNote').hidden=true;$auth('authRecoveryForm').hidden=false;
+ authMode='recovery';window.viroSetAuthGate?.('recovery');$auth('authModal').classList.add('open');$auth('authTitle').textContent='Choose a new password';$auth('authForm').hidden=true;$auth('authSub').hidden=true;$auth('authDivider').hidden=true;$auth('googleAuthButton').hidden=true;$auth('authGoogleNote').hidden=true;$auth('authRecoveryForm').hidden=false;
  if(!alreadyOpen){$auth('authNewPassword').value='';$auth('authConfirmPassword').value='';}
  authMessage('Enter and confirm your new password.');if(!alreadyOpen)setTimeout(()=>$auth('authNewPassword').focus(),30);
 }
@@ -5121,12 +5173,17 @@ function handleAuthRedirect(event,session){
   cleanAuthRedirectUrl();return;
  }
  if(type==='signup'||type==='email'||flow==='confirm'){
-  setAuthMode('login');openAuth();authMessage(session?.user?'Email confirmed successfully. You can now use Study with Viro.':'Email confirmed successfully. Please log in to Study with Viro.',true);
+  if(!session?.user){setAuthMode('login');openAuth();authMessage('Email confirmed successfully. Please log in to Study with Viro.',true);}
   cleanAuthRedirectUrl();
  }
 }
 async function renderAuth(user){
  const nextUser=user||null,oldId=currentUser?.id||null,newId=nextUser?.id||null;
+ // Lock before switching local accounts so previous-user content never flashes.
+ if(oldId!==newId||!initializedAuth){
+  if(!newId&&oldId){setAuthMode('login');$auth('authEmail').value='';$auth('authPassword').value='';$auth('googleAuthButton').disabled=false;}
+  window.viroSetAuthGate?.(newId?(authMode==='recovery'?'recovery':'checking'):'guest');
+ }
  currentUser=nextUser;
  if(oldId!==newId)resetMonthlyStarForAccount();
  window.viroTodoSetAccount?.(newId,async(account,changes,pull)=>{if(currentUser?.id!==account)throw new Error('Account changed');const {data,error}=await supabase.rpc('viro_todo_sync',{p_account:account,p_changes:changes,p_pull:pull});if(error)throw error;return data;});
@@ -5139,7 +5196,9 @@ async function renderAuth(user){
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
- if(!currentUser){window.viroSetSoundUser?.(null);stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();loadAnnouncements();return;}
+ // Only reveal content after selecting this account's local data.
+ window.viroSetAuthGate?.(currentUser?(authMode==='recovery'?'recovery':'member'):'guest');
+ if(!currentUser){window.viroSetSoundUser?.(null);stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();profileSubjects=[];$auth('profileDisplayName').textContent='Student';renderProfileAvatar(null,'V');renderAchievements();window.viroSetCloudStatus('Local data · sign in to sync across devices');profileMessage('Sign in to view your profile');renderEmptyCommunity();return;}
  profileMessage('Connecting your profile…');renderAchievements();
  const tasks=[
   ['profile',async()=>{if(generation===authGeneration&&profileRow?.user_id!==newId){try{await loadProfile(nextUser,generation);}catch(e){if(generation===authGeneration){profileRetryAt=Date.now()+60000;profileMessage('Could not load profile: '+e.message);}throw e;}}}],
@@ -5161,13 +5220,14 @@ $auth('authButton').addEventListener('click',async()=>{
  $auth('authButton').disabled=true;const {error}=await supabase.auth.signOut();$auth('authButton').disabled=false;
  if(error){openAuth();authMessage('Could not log out: '+error.message);}
 });
-$auth('authClose').addEventListener('click',()=>$auth('authModal').classList.remove('open'));
-$auth('authModal').addEventListener('click',e=>{if(e.target===$auth('authModal'))$auth('authModal').classList.remove('open');});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$auth('authModal').classList.remove('open');});
+function closeAuthIfMember(){if(document.documentElement.dataset.viroAuthGate==='member')$auth('authModal').classList.remove('open');}
+$auth('authClose').addEventListener('click',closeAuthIfMember);
+$auth('authModal').addEventListener('click',e=>{if(e.target===$auth('authModal'))closeAuthIfMember();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAuthIfMember();});
 $auth('authRecoveryForm').addEventListener('submit',async e=>{
  e.preventDefault();const password=$auth('authNewPassword').value,confirmPassword=$auth('authConfirmPassword').value;if(password.length<8){authMessage('Password must contain at least 8 characters.');return;}if(password!==confirmPassword){authMessage('The passwords do not match.');return;}
  const button=$auth('authRecoverySubmit');button.disabled=true;button.textContent='Saving…';authMessage('');
- try{const {error}=await supabase.auth.updateUser({password});if(error)throw error;authMessage('Password updated successfully. You can now use your new password.',true);$auth('authRecoveryForm').hidden=true;setTimeout(()=>$auth('authModal').classList.remove('open'),1800);}
+ try{const {error}=await supabase.auth.updateUser({password});if(error)throw error;$auth('authNewPassword').value='';$auth('authConfirmPassword').value='';setAuthMode('login');window.viroSetAuthGate?.(currentUser?'member':'guest');if(!currentUser)authMessage('Password updated successfully. You can now use your new password.',true);}
  catch(err){authMessage(err.message||'Could not update the password. Contact Study with Viro Support for help.');}
  finally{button.disabled=false;button.textContent='Save new password';}
 });
@@ -5181,7 +5241,7 @@ $auth('authForm').addEventListener('submit',async e=>{
  const email=$auth('authEmail').value.trim(),password=$auth('authPassword').value;
  if(password.length<8){authMessage('Password must contain at least 8 characters.');return;}
  const submit=$auth('authSubmit');submit.disabled=true;submit.textContent='Logging in…';authMessage('');
- try{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;authMessage('Login successful.',true);setTimeout(()=>$auth('authModal').classList.remove('open'),700);}
+ try{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;$auth('authPassword').value='';authMessage('Login successful.',true);/* renderAuth unlocks after the account switch. */}
  catch(err){authMessage(err.message||'Something went wrong. Please try again.');}
  finally{submit.disabled=false;submit.textContent='Log in';}
 });
