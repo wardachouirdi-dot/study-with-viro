@@ -1612,6 +1612,71 @@ html[data-viro-preview="true"] #viroGuidedDuo{
 #viroGuidedFlow #viroGuidedDuo .viro-custom-colon,
 #viroGuidedFlow #viroGuidedDuo #viroGuidedAlarmHint{color:var(--duo-ink)}
 </style>
+<style id="viro-preview-palette-contrast">
+/* VIRO-only: high-contrast light action labels, using existing theme action shades.
+   Keep normal text, card tints, status indicators and functional logic intact. */
+html[data-viro-preview="true"][data-viro-theme="original"]{--viro-preview-action-ink:#FFFEFA;--viro-preview-accent-action:#B14F22;--viro-preview-secondary-action:#4D7058}
+html[data-viro-preview="true"][data-viro-theme="lavender-calm"]{--viro-preview-action-ink:#FFFCFF;--viro-preview-accent-action:#88675e;--viro-preview-secondary-action:#746b88}
+html[data-viro-preview="true"][data-viro-theme="blue-hour"]{--viro-preview-action-ink:#FDFEFF;--viro-preview-accent-action:#8b694d;--viro-preview-secondary-action:#5a728b}
+html[data-viro-preview="true"][data-viro-theme="cozy-library"]{--viro-preview-action-ink:#FCF8F1;--viro-preview-accent-action:#896146;--viro-preview-secondary-action:#696c52}
+html[data-viro-preview="true"][data-viro-theme="midnight-blue"]{--viro-preview-action-ink:#E8EDF8;--viro-preview-accent-action:#7f5f45;--viro-preview-secondary-action:#536882}
+html[data-viro-preview="true"][data-viro-theme="plum-dusk"]{--viro-preview-action-ink:#F2EAF3;--viro-preview-accent-action:#815e55;--viro-preview-secondary-action:#6d607e}
+html[data-viro-preview="true"][data-viro-theme="rose-milk"]{--viro-preview-action-ink:#FFFAFC;--viro-preview-accent-action:#925e70;--viro-preview-secondary-action:#7d666f}
+html[data-viro-preview="true"][data-viro-theme="berry-night"]{--viro-preview-action-ink:#F4E9F5;--viro-preview-accent-action:#835770;--viro-preview-secondary-action:#715e84}
+html[data-viro-preview="true"][data-viro-theme]{
+ --viro-theme-buttonFill:var(--viro-preview-accent-action);
+ --viro-theme-buttonText:var(--viro-preview-action-ink);
+ --viro-theme-secondaryButtonFill:var(--viro-preview-secondary-action);
+ --viro-theme-secondaryButtonText:var(--viro-preview-action-ink);
+}
+:where(html[data-viro-preview="true"]) :where(button,input,textarea,select){color:inherit}
+html[data-viro-preview="true"][data-viro-theme] .primary:not(.focus-stop-btn),
+html[data-viro-preview="true"][data-viro-theme] .focus-start-btn,
+html[data-viro-preview="true"][data-viro-theme] #start,
+html[data-viro-preview="true"][data-viro-theme] #startNextSession,
+html[data-viro-preview="true"][data-viro-theme] #resultActions .focus-start-btn,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow #viroGuidedNext,
+html[data-viro-preview="true"][data-viro-theme] .auth-submit,
+html[data-viro-preview="true"][data-viro-theme] .auth-tab.active,
+html[data-viro-preview="true"][data-viro-theme] .community-search button,
+html[data-viro-preview="true"][data-viro-theme] .community-action:not(.secondary):not(.danger),
+html[data-viro-preview="true"][data-viro-theme] .room-message-form button,
+html[data-viro-preview="true"][data-viro-theme] .community-tab.active,
+html[data-viro-preview="true"][data-viro-theme] .leaderboard-tab.active,
+html[data-viro-preview="true"][data-viro-theme] .friend-remove-actions button[value="remove"],
+html[data-viro-preview="true"][data-viro-theme] .friend-chat-bubble.mine,
+html[data-viro-preview="true"][data-viro-theme] .rule-new-badge,
+html[data-viro-preview="true"][data-viro-theme] .achievement-card.unlocked .achievement-icon,
+html[data-viro-preview="true"][data-viro-theme] #viroPilotAlarmStop,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow .viro-guided-step[aria-current="step"] b,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow #viroGuidedDuo .viro-duration-options button[aria-pressed="true"]{background:var(--viro-preview-accent-action)!important;color:var(--viro-preview-action-ink)!important;border-color:var(--viro-preview-accent-action)!important}
+
+html[data-viro-preview="true"][data-viro-theme] body .stats-tabs .stats-tab.active,
+html[data-viro-preview="true"][data-viro-theme] body[data-active-page="home"] .home-statistics .stats-tabs .stats-tab.active,
+html[data-viro-preview="true"][data-viro-theme] .subject-period.active,
+html[data-viro-preview="true"][data-viro-theme] .announcement-connect-button,
+html[data-viro-preview="true"][data-viro-theme] .announcement-admin-actions button:not(.secondary),
+html[data-viro-preview="true"][data-viro-theme] .announcement-popup-actions button:not(.secondary),
+html[data-viro-preview="true"][data-viro-theme] .viro-monthly-star-avatar,
+html[data-viro-preview="true"][data-viro-theme] .viro-monthly-star-confirm,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow .viro-guided-step.is-done b,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow #viroGuidedDuo .viro-tone-options button[aria-pressed="true"]{background:var(--viro-preview-secondary-action)!important;color:var(--viro-preview-action-ink)!important;border-color:var(--viro-preview-secondary-action)!important}
+
+html[data-viro-preview="true"][data-viro-theme] .friend-chat-bubble.mine .friend-chat-sender,
+html[data-viro-preview="true"][data-viro-theme] .friend-chat-bubble.mine small,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow #viroGuidedDuo .viro-duration-options button[aria-pressed="true"] small,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow #viroGuidedDuo .viro-tone-options button[aria-pressed="true"] span,
+html[data-viro-preview="true"][data-viro-theme] #viroGuidedFlow #viroGuidedDuo .viro-tone-options button[aria-pressed="true"]:after{color:var(--viro-preview-action-ink)!important}
+
+html[data-viro-preview="true"][data-viro-theme] .secret-back,
+html[data-viro-preview="true"][data-viro-theme] body[data-active-page="home"] .secret-back{background:linear-gradient(145deg,var(--viro-preview-accent-action),color-mix(in srgb,var(--viro-preview-accent-action) 88%,var(--viro-theme-ink,var(--ink))))!important}
+
+html[data-viro-preview="true"][data-viro-theme] .secret-fox,
+html[data-viro-preview="true"][data-viro-theme] body[data-active-page="home"] .secret-fox{color:var(--viro-preview-action-ink)!important;text-shadow:none}
+
+html[data-viro-preview="true"][data-viro-theme] .special-symbol{color:var(--viro-preview-action-ink)!important;background-color:var(--viro-preview-accent-action)!important}
+
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
