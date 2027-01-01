@@ -1540,6 +1540,78 @@ html[data-viro-preview="true"] #viroGuidedFlow #focusPanel{container-name:viroDu
 @media(pointer:coarse){#viroGuidedFlow #viroGuidedDuo .viro-duration-options button,#viroGuidedFlow #viroGuidedDuo .viro-tone-options button,#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper,#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper button{min-height:44px}}
 @media(max-width:345px){#viroGuidedFlow #viroGuidedDuo .viro-tone-options button{flex-direction:column;gap:3px}#viroGuidedFlow #viroGuidedDuo .viro-tone-options button span{font-size:10px}}
 </style>
+
+<style>
+/* The Original palette uses legacy fallbacks instead of root accent tokens.
+   Supply its exact Foxus colors locally, so pilot controls never fall back to transparent. */
+html[data-viro-preview="true"][data-viro-theme="original"] #viroGuidedFlow{
+ --viro-theme-paper:#FFFEFA;
+ --viro-theme-ink:#3D3029;
+ --viro-theme-border:#E9D9C8;
+ --viro-theme-accent:#F47735;
+ --viro-theme-secondary:#789B83;
+ --viro-theme-accentSoft:#FFF1E4;
+ --viro-theme-accentTint:#FCE1CB;
+ --viro-theme-accentLine:#EFC7A7;
+ --viro-theme-accentText:#A8461C;
+ --viro-theme-secondarySoft:#E8F1E8;
+ --viro-theme-secondaryTint:#DCE9DD;
+ --viro-theme-secondaryLine:#BED4C0;
+ --viro-theme-secondaryText:#40644B;
+ --viro-theme-muted:#806F62;
+ --viro-theme-subtle:#FFF8F1;
+ --viro-theme-onFill:#3D3029;
+ --viro-duo-secondary-on:#1B2E22;
+}
+/* These component colors inherit the currently selected theme; no JS or network lookup. */
+html[data-viro-preview="true"] #viroGuidedDuo{
+ --duo-paper:var(--viro-theme-paper,#FFFEFA);
+ --duo-ink:var(--viro-theme-ink,#3D3029);
+ --duo-accent:var(--viro-theme-accent,#F47735);
+ --duo-secondary:var(--viro-theme-secondary,#789B83);
+ --duo-accent-text:var(--viro-theme-accentText,#A8461C);
+ --duo-secondary-text:var(--viro-theme-secondaryText,#40644B);
+ --duo-accent-on:var(--viro-theme-onFill,#3D3029);
+ --duo-secondary-on:var(--viro-duo-secondary-on,var(--viro-theme-onFill,#1B2E22));
+ --duo-duration-panel:var(--viro-theme-accentTint,#FCE1CB);
+ --duo-sound-panel:var(--viro-theme-secondaryTint,#DCE9DD);
+ --duo-duration-choice:var(--viro-theme-accentSoft,#FFF1E4);
+ --duo-sound-choice:var(--viro-theme-secondarySoft,#E8F1E8);
+ --duo-duration-line:var(--viro-theme-accentLine,#EFC7A7);
+ --duo-sound-line:var(--viro-theme-secondaryLine,#BED4C0);
+}
+@supports (color:color-mix(in srgb, red, blue)){
+ html[data-viro-preview="true"] #viroGuidedDuo{
+  --duo-duration-panel:color-mix(in srgb,var(--duo-paper) 72%,var(--duo-accent) 28%);
+  --duo-sound-panel:color-mix(in srgb,var(--duo-paper) 72%,var(--duo-secondary) 28%);
+  --duo-duration-choice:color-mix(in srgb,var(--duo-paper) 90%,var(--duo-accent) 10%);
+  --duo-sound-choice:color-mix(in srgb,var(--duo-paper) 90%,var(--duo-secondary) 10%);
+  --duo-duration-line:color-mix(in srgb,var(--duo-paper) 47%,var(--duo-accent) 53%);
+  --duo-sound-line:color-mix(in srgb,var(--duo-paper) 47%,var(--duo-secondary) 53%);
+ }
+}
+#viroGuidedFlow #viroGuidedDuo>#durationPicker{background:var(--duo-duration-panel);border-color:var(--duo-duration-line);color:var(--duo-ink)}
+#viroGuidedFlow #viroGuidedDuo>#viroGuidedSound{background:var(--duo-sound-panel);border-color:var(--duo-sound-line);color:var(--duo-ink)}
+#viroGuidedFlow #viroGuidedDuo .viro-choice-heading,
+#viroGuidedFlow #viroGuidedDuo #viroGuidedSound label{color:var(--duo-ink)}
+#viroGuidedFlow #viroGuidedDuo .viro-choice-heading svg{color:var(--duo-accent-text)}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedSound label svg{color:var(--duo-secondary-text)}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedDurationTotal{color:var(--duo-ink)}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button{background:var(--duo-duration-choice);border-color:var(--duo-duration-line);color:var(--duo-accent-text)}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button[aria-pressed="true"]{background:var(--duo-accent);border-color:var(--duo-accent);color:var(--duo-accent-on)}
+#viroGuidedFlow #viroGuidedDuo .viro-duration-options button:not([aria-pressed="true"]):hover{background:var(--duo-paper);border-color:var(--duo-accent)}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button{background:var(--duo-sound-choice);border-color:var(--duo-sound-line);color:var(--duo-secondary-text)}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button[aria-pressed="true"]{background:var(--duo-secondary);border-color:var(--duo-secondary);color:var(--duo-secondary-on)}
+#viroGuidedFlow #viroGuidedDuo .viro-tone-options button:not([aria-pressed="true"]):hover{background:var(--duo-paper);border-color:var(--duo-secondary)}
+#viroGuidedFlow #viroGuidedDuo #viroGuidedCustomDuration{border-color:var(--duo-duration-line)}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper{background:var(--duo-duration-choice);border-color:var(--duo-duration-line)}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper button{color:var(--duo-accent-text)}
+#viroGuidedFlow #viroGuidedDuo .viro-custom-stepper input,
+#viroGuidedFlow #viroGuidedDuo .viro-custom-heading,
+#viroGuidedFlow #viroGuidedDuo .viro-custom-unit label,
+#viroGuidedFlow #viroGuidedDuo .viro-custom-colon,
+#viroGuidedFlow #viroGuidedDuo #viroGuidedAlarmHint{color:var(--duo-ink)}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
