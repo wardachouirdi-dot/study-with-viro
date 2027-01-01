@@ -1317,9 +1317,7 @@ html[data-viro-preview="true"] #focusPanel .timer-inner{z-index:2;transition:opa
 html[data-viro-preview="true"] #focusPanel .viro-clock-logo{position:absolute;inset:17px;border-radius:50%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;z-index:3;opacity:0;transform:translateY(-26px) scale(.9);transition:opacity .26s ease,transform .35s ease;pointer-events:none}
 html[data-viro-preview="true"] #focusPanel .viro-clock-logo canvas{display:block;background:transparent}
 html[data-viro-preview="true"] #focusPanel .viro-clock-mark{width:min(108px,33vw);height:auto;aspect-ratio:1;filter:drop-shadow(0 2px 3px var(--viro-theme-shadow-a18,#34423818))}
-html[data-viro-preview="true"] #focusPanel .viro-clock-word{width:75px;height:21px}
-html[data-viro-preview="true"] #focusPanel .viro-clock-logo:not(.foxus-ready) canvas,html[data-viro-preview="true"] #focusPanel .viro-clock-logo.foxus-ready .viro-clock-fallback{display:none}
-html[data-viro-preview="true"] #focusPanel .viro-clock-fallback{font-size:22px;letter-spacing:.5px;font-weight:800;color:var(--viro-theme-accentText,#ad5f32)}
+html[data-viro-preview="true"] #focusPanel .viro-clock-logo:not(.foxus-ready) canvas{display:none}
 html[data-viro-preview="true"] #focusPanel[data-viro-focus-state="ready"] .timer-inner{opacity:0;transform:translateY(24px)}
 html[data-viro-preview="true"] #focusPanel[data-viro-focus-state="ready"] .viro-clock-logo{opacity:1;transform:none}
 html[data-viro-preview="true"] #focusPanel.viro-clock-launch .viro-clock-ticks{animation:viroClockTicks .8s cubic-bezier(.3,.7,.2,1) both}
@@ -1399,7 +1397,7 @@ html[data-viro-preview="true"] #focusPanel #startNextSession:disabled{opacity:.5
 #viroGuidedFlow #timerRing{width:min(100%,202px);margin:10px auto 12px}
 #viroGuidedFlow[data-step="setup"] #timerRing{width:min(100%,164px)}
 #viroGuidedFlow[data-step="setup"] .viro-clock-mark{width:79px}
-#viroGuidedFlow[data-step="setup"] .viro-clock-word{width:61px;height:17px}
+
 #viroGuidedFlow #focusHeading{font-size:19px;margin:0 0 4px}
 #viroGuidedFlow #focusSub{font-size:12px;margin:0 0 10px}
 #viroGuidedFlow .focus-stats{gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
@@ -1749,10 +1747,10 @@ html[data-viro-preview="true"][data-viro-theme] .special-symbol{color:var(--viro
  const foxusClamp=x=>Math.max(0,Math.min(1,x));
  function copyFoxusClockBrand(){
   if(root.dataset.viroPreview!=='true'||!foxusBrand?.classList.contains('foxus-ready'))return;
-  const clockBrand=document.getElementById('viroClockLogo'),mark=document.getElementById('viroClockMark'),word=document.getElementById('viroClockWord');
-  if(!clockBrand||!mark||!word)return;
+  const clockBrand=document.getElementById('viroClockLogo'),mark=document.getElementById('viroClockMark');
+  if(!clockBrand||!mark)return;
   try{
-   for(const [dest,src] of [[mark,foxusMark],[word,foxusWord]]){const ctx=dest.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,dest.width,dest.height);ctx.drawImage(src,0,0,dest.width,dest.height);}
+   const ctx=mark.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,mark.width,mark.height);ctx.drawImage(foxusMark,0,0,mark.width,mark.height);
    clockBrand.classList.add('foxus-ready');
   }catch(e){}
  }
@@ -1918,7 +1916,7 @@ html[data-viro-preview="true"][data-viro-theme] .special-symbol{color:var(--viro
   <p class="focus-sub" id="focusSub">Stay focused. One moment at a time.</p>
   <div class="timer-ring" id="timerRing" style="--progress:0deg">
    <div class="viro-clock-ticks" aria-hidden="true"></div><div class="viro-clock-sweep" aria-hidden="true"></div>
-   <div id="viroClockLogo" class="viro-clock-logo" role="img" aria-label="Foxus" aria-hidden="true" data-viro-no-translate><canvas id="viroClockMark" class="viro-clock-mark" width="180" height="180" aria-hidden="true"></canvas><canvas id="viroClockWord" class="viro-clock-word" width="180" height="50" aria-hidden="true"></canvas><span class="viro-clock-fallback" aria-hidden="true">foxus</span></div>
+   <div id="viroClockLogo" class="viro-clock-logo" role="img" aria-label="Foxus" aria-hidden="true" data-viro-no-translate><canvas id="viroClockMark" class="viro-clock-mark" width="180" height="180" aria-hidden="true"></canvas></div>
    <div class="timer-inner">
     <div class="timer-time" id="timerTime">00:00:00</div>
     <div class="timer-caption" id="timerCaption">TIME REMAINING</div>
