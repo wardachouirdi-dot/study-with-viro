@@ -1169,6 +1169,11 @@ html[dir="rtl"] .daily-timeline-nav button span{transform:scaleX(-1)}
 .home-statistics .daily-timeline-nav+.daily-timeline-summary{margin-top:0}
 @media(pointer:coarse){.daily-timeline-nav{grid-template-columns:44px minmax(0,1fr) 44px}.daily-timeline-nav button{width:44px;height:44px}}
 
+
+.daily-timeline-short-row{margin-top:5px;padding:0 7px 0 0;background:var(--viro-theme-subtle,#f3f4f0);border-radius:11px}
+html[dir="rtl"] .daily-timeline-short-row{padding:0 0 0 7px}
+.daily-timeline-short-row .daily-timeline-rail::before{display:none}
+.daily-timeline-short-row .daily-timeline-dot{background:var(--viro-theme-accent,#e8b88f);outline-color:var(--viro-theme-accent,#e8b88f);box-shadow:none}
 </style>
 </head>
 <body data-active-page="home">
@@ -2493,9 +2498,9 @@ function renderLifetimeActivity(actual){
 }
 
 const dailyTimelineLabels={
- en:{caption:'Focused today',pastCaption:'Focus time',pastHeading:'Recorded sessions',pastEmpty:'No focus sessions recorded on this day.',today:'Today',yesterday:'Yesterday',previous:'Previous day',next:'Next day',count:'Sessions >25 min',heading:"Today's sessions",empty:'No focus sessions recorded today.',morning:'Morning focus',midday:'Midday focus',afternoon:'Afternoon focus',evening:'Evening focus',night:'Night focus',room:'Room focus',session:'Focus session',underMinute:'<1m',overlap:'Individual sessions may overlap. The daily total counts overlapping focus time once.'},
- fr:{caption:"Concentration aujourd’hui",pastCaption:'Temps de concentration',pastHeading:'Sessions enregistrées',pastEmpty:'Aucune session enregistrée ce jour-là.',today:"Aujourd’hui",yesterday:'Hier',previous:'Jour précédent',next:'Jour suivant',count:'Sessions >25 min',heading:"Sessions du jour",empty:"Aucune session de concentration enregistrée aujourd’hui.",morning:'Focus du matin',midday:'Focus de midi',afternoon:"Focus de l’après-midi",evening:'Focus du soir',night:'Focus de nuit',room:'Session en salle',session:'Session de concentration',underMinute:'<1 min',overlap:'Les sessions peuvent se chevaucher. Le total quotidien ne compte les périodes communes qu’une seule fois.'},
- ar:{caption:'وقت التركيز اليوم',pastCaption:'وقت التركيز',pastHeading:'الجلسات المسجلة',pastEmpty:'لم تُسجّل أي جلسة في هذا اليوم.',today:'اليوم',yesterday:'أمس',previous:'اليوم السابق',next:'اليوم التالي',count:'جلسات أكثر من 25 د',heading:'جلسات اليوم',empty:'لم تُسجّل أي جلسة تركيز اليوم.',morning:'تركيز الصباح',midday:'تركيز الظهيرة',afternoon:'تركيز بعد الظهر',evening:'تركيز المساء',night:'تركيز الليل',room:'جلسة جماعية',session:'جلسة تركيز',underMinute:'أقل من دقيقة',overlap:'قد تتداخل الجلسات. يُحسب وقت التركيز المتداخل مرة واحدة في الإجمالي اليومي.'}
+ en:{caption:'Focused today',pastCaption:'Focus time',pastHeading:'Recorded sessions',pastEmpty:'No focus sessions recorded on this day.',today:'Today',yesterday:'Yesterday',previous:'Previous day',next:'Next day',count:'Sessions >25 min',heading:"Today's sessions",empty:'No focus sessions recorded today.',morning:'Morning focus',midday:'Midday focus',afternoon:'Afternoon focus',evening:'Evening focus',night:'Night focus',room:'Room focus',session:'Focus session',underMinute:'<1m',shortTitle:'Short sessions',shortMeta:n=>n+(n===1?' session':' sessions')+' · 25 min or less',overlap:'Individual sessions may overlap. The daily total counts overlapping focus time once.'},
+ fr:{caption:"Concentration aujourd’hui",pastCaption:'Temps de concentration',pastHeading:'Sessions enregistrées',pastEmpty:'Aucune session enregistrée ce jour-là.',today:"Aujourd’hui",yesterday:'Hier',previous:'Jour précédent',next:'Jour suivant',count:'Sessions >25 min',heading:"Sessions du jour",empty:"Aucune session de concentration enregistrée aujourd’hui.",morning:'Focus du matin',midday:'Focus de midi',afternoon:"Focus de l’après-midi",evening:'Focus du soir',night:'Focus de nuit',room:'Session en salle',session:'Session de concentration',underMinute:'<1 min',shortTitle:'Sessions courtes',shortMeta:n=>n+(n===1?' session':' sessions')+' · 25 min ou moins',overlap:'Les sessions peuvent se chevaucher. Le total quotidien ne compte les périodes communes qu’une seule fois.'},
+ ar:{caption:'وقت التركيز اليوم',pastCaption:'وقت التركيز',pastHeading:'الجلسات المسجلة',pastEmpty:'لم تُسجّل أي جلسة في هذا اليوم.',today:'اليوم',yesterday:'أمس',previous:'اليوم السابق',next:'اليوم التالي',count:'جلسات أكثر من 25 د',heading:'جلسات اليوم',empty:'لم تُسجّل أي جلسة تركيز اليوم.',morning:'تركيز الصباح',midday:'تركيز الظهيرة',afternoon:'تركيز بعد الظهر',evening:'تركيز المساء',night:'تركيز الليل',room:'جلسة جماعية',session:'جلسة تركيز',underMinute:'أقل من دقيقة',shortTitle:'الجلسات القصيرة',shortMeta:n=>'عدد الجلسات: '+new Intl.NumberFormat('ar').format(n)+' · 25 دقيقة أو أقل',overlap:'قد تتداخل الجلسات. يُحسب وقت التركيز المتداخل مرة واحدة في الإجمالي اليومي.'}
 };
 function dailyTimelineTimestamp(value){
  if(value==null||value==='')return NaN;const n=Number(value);return Number.isFinite(n)?(n>0?n:NaN):Date.parse(value);
@@ -2513,18 +2518,19 @@ function dailyTimelineRows(sessions,today){
 function renderDailyTimeline(day,totalMs,currentDay=localStudyDayKey()){
  const lang=document.documentElement.lang||'en',labels=dailyTimelineLabels[lang]||dailyTimelineLabels.en;
  const isToday=day===currentDay,rows=dailyTimelineRows(data.sessionHistory,day),list=$('statsDailyList');
+ const longRows=rows.filter(x=>x.ms>25*60000),shortRows=rows.filter(x=>x.ms<=25*60000);
  $('statsDailyDate').textContent=keyDate(day).toLocaleDateString(lang,{weekday:'long',month:'short',day:'numeric',year:'numeric'});
  const relative=$('statsDailyRelative');relative.textContent=isToday?labels.today:day===keyOffset(currentDay,-1)?labels.yesterday:'';relative.hidden=!relative.textContent;
  const prev=$('statsDailyPrev'),next=$('statsDailyNext');prev.setAttribute('aria-label',labels.previous);prev.title=labels.previous;next.setAttribute('aria-label',labels.next);next.title=labels.next;next.disabled=day>=currentDay;
  $('statsDailyTotal').textContent=monthlyCompactDuration(totalMs);$('statsDailyCaption').textContent=isToday?labels.caption:labels.pastCaption;
- $('statsDailyCount').textContent=String(rows.filter(x=>x.ms>25*60000).length);$('statsDailyCountLabel').textContent=labels.count;
+ $('statsDailyCount').textContent=String(longRows.length);$('statsDailyCountLabel').textContent=labels.count;
  $('statsDailyHeading').textContent=isToday?labels.heading:labels.pastHeading;
  $('statsDailyEmpty').textContent=isToday?labels.empty:labels.pastEmpty;$('statsDailyEmpty').hidden=rows.length>0;list.hidden=!rows.length;
  const overlap=$('statsDailyOverlap');overlap.hidden=rows.reduce((sum,x)=>sum+x.ms,0)<=totalMs+1000;overlap.textContent=labels.overlap;
  const timeFormat=new Intl.DateTimeFormat(lang,{timeZone:STUDY_TIME_ZONE,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const time=stamp=>Number.isFinite(stamp)?timeFormat.format(new Date(stamp)):'—';
  const fragment=document.createDocumentFragment();
- rows.forEach(x=>{
+ longRows.forEach(x=>{
   const row=document.createElement('li');row.className='daily-timeline-row';
   const rail=document.createElement('span');rail.className='daily-timeline-rail';rail.setAttribute('aria-hidden','true');
   const dot=document.createElement('span');dot.className='daily-timeline-dot';rail.append(dot);
@@ -2538,6 +2544,18 @@ function renderDailyTimeline(day,totalMs,currentDay=localStudyDayKey()){
   const duration=document.createElement('strong');duration.className='daily-timeline-duration';duration.textContent=x.ms<60000?labels.underMinute:monthlyCompactDuration(x.ms);
   row.append(rail,info,duration);fragment.append(row);
  });
+ if(shortRows.length){
+  const shortTotal=shortRows.reduce((sum,x)=>sum+x.ms,0);
+  const row=document.createElement('li');row.className='daily-timeline-row daily-timeline-short-row';
+  const rail=document.createElement('span');rail.className='daily-timeline-rail';rail.setAttribute('aria-hidden','true');
+  const dot=document.createElement('span');dot.className='daily-timeline-dot';rail.append(dot);
+  const info=document.createElement('div');info.className='daily-timeline-row-info';
+  const title=document.createElement('strong');title.textContent=labels.shortTitle;
+  const meta=document.createElement('span');meta.className='daily-timeline-time';meta.textContent=labels.shortMeta(shortRows.length);
+  info.append(title,meta);
+  const duration=document.createElement('strong');duration.className='daily-timeline-duration';duration.textContent=shortTotal<60000?labels.underMinute:monthlyCompactDuration(shortTotal);
+  row.append(rail,info,duration);fragment.append(row);
+ }
  list.replaceChildren(fragment);
 }
 function dailyTimelineSelectedDay(today){return selectedStatsDay&&selectedStatsDay<today?selectedStatsDay:today;}
