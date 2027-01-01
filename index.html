@@ -1822,6 +1822,69 @@ html[data-viro-preview="true"] #friendChatForm textarea{background:var(--si-bg);
 html[data-viro-preview="true"] #friendChatStatus{font-size:11px;margin:0}
 @media(max-width:680px){html[data-viro-preview="true"] #friendsView .friends-chat-layout,html[data-viro-preview="true"] #friendsView .friends-chat-layout.chat-open{grid-template-columns:minmax(0,1fr)}html[data-viro-preview="true"] #vsiEmptyChat{display:none!important}html[data-viro-preview="true"] #friendsView #friendsList{max-height:none;overflow:visible}html[data-viro-preview="true"] #friendsView .friend-chat-card:not([hidden]){height:100dvh;min-height:0;max-height:100dvh;border:0;border-radius:0;position:fixed;inset:0;z-index:10050;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));width:100%;box-shadow:none}html[data-viro-preview="true"] #vsiToolbar h2{font-size:18px}html[data-viro-preview="true"] #vsiToolbar button{font-size:11px;padding:8px}html[data-viro-preview="true"] #vsiFriendSearch,html[data-viro-preview="true"] #friendSearchInput{font-size:16px}html[data-viro-preview="true"] #vsiChatAvatar{width:30px;height:30px}html[data-viro-preview="true"] #vsiChatAvatar .community-avatar{width:30px;height:30px}html[data-viro-preview="true"] #friendsView .friend-chat-header{gap:5px}html[data-viro-preview="true"] #friendsView .friend-chat-back{font-size:11px;padding:7px}html[data-viro-preview="true"] #vsiChatPin,html[data-viro-preview="true"] #vsiChatMute{min-height:32px;min-width:29px;padding:5px}html[data-viro-preview="true"] #friendChatMessages .friend-chat-bubble{max-width:88%}}
 </style>
+<style id="vrlRankingPilotStyles">
+/* Foxus pilot ranking: clean live table, podium only for completed periods. */
+#vrlHeading,#vrlPodium{display:none}
+#vrlHeading[hidden],#vrlPodium[hidden],#leaderboardCurrent[hidden]{display:none!important}
+html[data-viro-preview="true"] body[data-active-page="leaderboard"] #communityPanel > .topline,
+html[data-viro-preview="true"] body[data-active-page="leaderboard"] #communityContent > .community-tabs,
+html[data-viro-preview="true"] #leaderboardView > .community-card > .topline{display:none!important}
+html[data-viro-preview="true"] #leaderboardView{--rl-paper:var(--viro-theme-paper,#fffefa);--rl-bg:var(--viro-theme-bg,#fff8f1);--rl-ink:var(--viro-theme-ink,#3d3029);--rl-muted:var(--viro-theme-muted,#806c5e);--rl-line:var(--viro-theme-border,#eaded3);--rl-soft:var(--viro-theme-accentSoft,#ffe9d9);--rl-accent:var(--viro-theme-accentText,#b14f22);--rl-sage:var(--viro-theme-secondarySoft,#e5eee4);--rl-secondary:var(--viro-theme-secondaryText,#4d7058)}
+html[data-viro-preview="true"] #leaderboardView > .community-card{background:var(--rl-paper);border-color:var(--rl-line);padding:clamp(12px,3vw,24px)}
+html[data-viro-preview="true"] #vrlHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+html[data-viro-preview="true"] #vrlHeading h2{margin:0;font-size:22px;letter-spacing:-.5px;color:var(--rl-ink)}
+html[data-viro-preview="true"] #vrlParticipantCount{display:flex;align-items:center;gap:5px;color:var(--rl-muted);font-size:12px;font-weight:700}
+html[data-viro-preview="true"] #leaderboardView .leaderboard-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--rl-bg);padding:4px;border-radius:12px;border:1px solid var(--rl-line);margin-bottom:12px}
+html[data-viro-preview="true"] #leaderboardView .leaderboard-tab{color:var(--rl-muted);background:transparent;border-color:transparent;box-shadow:none;font-size:12px;text-align:center;padding:10px 4px;border-radius:9px}
+html[data-viro-preview="true"] #leaderboardView .leaderboard-tab.active{color:var(--rl-accent);background:var(--rl-paper);border-color:var(--rl-line);font-weight:850;box-shadow:0 2px 5px var(--viro-theme-shadow-a18,#d69b6b18)}
+html[data-viro-preview="true"] #leaderboardView .leaderboard-period-controls{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:8px;background:transparent;border:0;padding:3px 0;margin-bottom:14px}
+html[data-viro-preview="true"] #leaderboardPrev{grid-column:1;grid-row:1}
+html[data-viro-preview="true"] #leaderboardNext{grid-column:3;grid-row:1}
+html[data-viro-preview="true"] #leaderboardRange{grid-column:2;grid-row:1;text-align:center;white-space:normal;color:var(--rl-ink);font-size:12px;font-weight:750}
+html[data-viro-preview="true"] #leaderboardView .leaderboard-period-controls button{padding:7px;background:var(--rl-paper);color:var(--rl-accent);border-color:var(--rl-line);border-radius:10px}
+html[data-viro-preview="true"] #leaderboardCurrent{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:12px 0 18px;padding:13px 16px;background:var(--rl-sage);border:1px solid var(--rl-line);border-radius:13px;color:var(--rl-secondary)}
+html[data-viro-preview="true"] .vrl-own-copy{display:grid;gap:4px;min-width:0}
+html[data-viro-preview="true"] .vrl-own-copy span{font-size:11px;font-weight:750;color:var(--rl-secondary)}
+html[data-viro-preview="true"] .vrl-own-copy strong{font-size:22px;line-height:1.1;color:var(--rl-ink);font-weight:850;overflow-wrap:anywhere}
+html[data-viro-preview="true"] .vrl-own-hours{text-align:end;display:grid;gap:4px}
+html[data-viro-preview="true"] .vrl-own-hours strong{font-size:16px;font-weight:850;color:var(--rl-ink);white-space:nowrap}
+html[data-viro-preview="true"] #leaderboardList{display:grid;gap:0}
+html[data-viro-preview="true"] #leaderboardList .vrl-table-head,
+html[data-viro-preview="true"] #leaderboardList .leaderboard-row{display:grid;align-items:center;grid-template-columns:48px 38px minmax(0,1fr) auto;gap:10px;min-width:0;padding:11px 10px}
+html[data-viro-preview="true"] .vrl-table-head{color:var(--rl-muted);font-size:11px;font-weight:800;border-bottom:1px solid var(--rl-line)}
+html[data-viro-preview="true"] .vrl-table-head span:nth-child(2){grid-column:2 / 4}
+html[data-viro-preview="true"] .vrl-table-head span:last-child{text-align:end}
+html[data-viro-preview="true"] #leaderboardList .leaderboard-row{background:transparent;border:0;border-bottom:1px solid var(--rl-line);border-radius:0;box-shadow:none;color:var(--rl-ink)}
+html[data-viro-preview="true"] #leaderboardList .leaderboard-row.me{background:var(--rl-sage);border-radius:9px}
+html[data-viro-preview="true"] #leaderboardList .leaderboard-rank{font-size:12px;color:var(--rl-muted);width:auto;font-variant-numeric:tabular-nums;text-align:start}
+html[data-viro-preview="true"] #leaderboardList .community-user-copy strong{font-size:13px;color:var(--rl-ink);white-space:normal;overflow-wrap:anywhere}
+html[data-viro-preview="true"] #leaderboardList .leaderboard-hours{font-size:12px;color:var(--rl-ink);font-variant-numeric:tabular-nums;text-align:end}
+html[data-viro-preview="true"] #leaderboardList .community-avatar{width:34px;height:34px;font-size:13px;background:var(--rl-soft);color:var(--rl-accent)}
+html[data-viro-preview="true"] #vrlPodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:9px;margin:18px 0 16px}
+html[data-viro-preview="true"] #vrlPodium[data-count="1"]{grid-template-columns:minmax(0,220px);justify-content:center}
+html[data-viro-preview="true"] #vrlPodium[data-count="2"]{grid-template-columns:repeat(2,minmax(0,220px));justify-content:center}
+html[data-viro-preview="true"] .vrl-podium-item{min-width:0;min-height:150px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--rl-bg);border:1px solid var(--rl-line);border-radius:15px;color:var(--rl-ink);text-align:center}
+html[data-viro-preview="true"] .vrl-podium-item[data-rank="1"]{min-height:180px;background:var(--rl-soft);border-color:var(--rl-accent);box-shadow:0 4px 15px var(--viro-theme-shadow-a18,#d69b6b18)}
+html[data-viro-preview="true"] .vrl-podium-item .community-avatar{width:44px;height:44px;background:var(--rl-paper);color:var(--rl-accent)}
+html[data-viro-preview="true"] .vrl-podium-item[data-rank="1"] .community-avatar{width:52px;height:52px}
+html[data-viro-preview="true"] .vrl-podium-rank{font-size:13px;font-weight:850;color:var(--rl-accent)}
+html[data-viro-preview="true"] .vrl-podium-item strong{font-size:13px;color:var(--rl-ink);max-width:100%;overflow-wrap:anywhere;line-height:1.3}
+html[data-viro-preview="true"] .vrl-podium-item .owner-badge{display:flex;width:max-content;max-width:100%;margin:4px auto 0}
+html[data-viro-preview="true"] .vrl-podium-item .leaderboard-hours{font-size:13px;color:var(--rl-accent);font-weight:850}
+html[data-viro-preview="true"] #leaderboardMessage:empty{display:none}
+@media(max-width:490px){
+ html[data-viro-preview="true"] #leaderboardList .leaderboard-row,html[data-viro-preview="true"] #leaderboardList .vrl-table-head{grid-template-columns:33px 30px minmax(0,1fr) auto;gap:5px;padding:10px 4px}
+ html[data-viro-preview="true"] #leaderboardList .community-avatar{width:28px;height:28px}
+ html[data-viro-preview="true"] #leaderboardList .leaderboard-hours{font-size:11px}
+ html[data-viro-preview="true"] #leaderboardList .community-user-copy strong{font-size:12px}
+ html[data-viro-preview="true"] #vrlPodium{gap:5px}
+ html[data-viro-preview="true"] .vrl-podium-item{padding:10px 4px;min-height:133px;gap:6px}
+ html[data-viro-preview="true"] .vrl-podium-item[data-rank="1"]{min-height:155px}
+ html[data-viro-preview="true"] .vrl-podium-item .community-avatar{width:35px;height:35px}
+ html[data-viro-preview="true"] .vrl-podium-item[data-rank="1"] .community-avatar{width:43px;height:43px}
+ html[data-viro-preview="true"] .vrl-podium-item strong,html[data-viro-preview="true"] .vrl-podium-item .leaderboard-hours{font-size:11px}
+}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -2515,6 +2578,7 @@ html[data-viro-preview="true"] #friendChatStatus{font-size:11px;margin:0}
    <div id="leaderboardView" hidden>
    <div class="community-card">
     <div class="topline"><h3>Focus hours ranking</h3><span class="small">Actual focus time only</span></div>
+    <div id="vrlHeading" hidden><h2>Ranking</h2><span id="vrlParticipantCount"></span></div>
     <div class="leaderboard-tabs"><button class="leaderboard-tab active" data-period="daily" type="button">Daily</button><button class="leaderboard-tab" data-period="weekly" type="button">Weekly</button><button class="leaderboard-tab" data-period="monthly" type="button">Monthly</button></div>
     <div class="leaderboard-period-controls">
      <button id="leaderboardPrev" type="button" aria-label="Previous period">←</button>
@@ -2523,6 +2587,7 @@ html[data-viro-preview="true"] #friendChatStatus{font-size:11px;margin:0}
      <button id="leaderboardNext" type="button" aria-label="Next period">→</button>
      <span class="leaderboard-range" id="leaderboardRange"></span>
     </div>
+    <div id="vrlPodium" hidden></div>
     <div id="leaderboardCurrent" class="leaderboard-current">Your position will appear here.</div>
     <div class="leaderboard-list" id="leaderboardList"><div class="community-empty">Loading leaderboard…</div></div>
     <p class="community-message" id="leaderboardMessage" aria-live="polite">Rankings use completed actual focus time. The weekly leader gets a medal 🏅 and the monthly leader gets a star ⭐, shown beside their username to everyone. You can rank first even if you are the only active participant.</p>
@@ -4415,7 +4480,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  }
 
  const previewAliases={"اختر بطاقتك":"Choose your card","Number cards · بطاقات الأرقام":"Number cards","YOUR CARDS TODAY · بطاقات اليوم":"YOUR CARDS TODAY","Start draw · ابدأ السحب":"Start draw","YOUR RESULT · نتيجتك":"YOUR RESULT","4 ساعات من التركيز":"4 hours of focus","Choose a new session duration · اختر مدة جديدة":"Choose a new session duration","Special cards · البطاقات الإضافية":"Special cards","2 draws every 8 hours · جوج سحبات كل 8 ساعات":"2 draws every 8 hours","اسحب بطاقة سرية، واكتشف واش +2 أو +4":"Draw a secret card and see whether you get +2 or +4","2 draws available · جوج سحبات متاحتين":"2 draws available","Daily goal · الهدف اليومي":"Daily goal","Statistics · الإحصائيات":"Statistics","Subjects · المواد الدراسية":"Subjects","Profile · الملف الشخصي":"Profile","Achievements · الإنجازات":"Achievements","Study Rooms · غرف الدراسة":"Study Rooms","Game rules · قواعد اللعبة":"Game rules","1. Regular draw · السحب العادي":"1. Regular draw","2. Redraw · إعادة السحب":"2. Redraw","3. Secret cards · البطاقات السرية":"3. Secret cards","4. Daily Goal · الهدف اليومي":"4. Daily Goal","5. Weekly & monthly leaders · أبطال الأسبوع والشهر":"5. Weekly & monthly leaders","Redraw · أعد السحب":"Redraw","Recent daily activity · آخر 7 أيام":"Recent daily activity","Start new session · ابدأ جلسة جديدة":"Start new session","Start session · ابدأ الدراسة":"Start session","Shuffling the cards… يتم خلط البطاقات":"Shuffling the cards…","Choose a card · اختر بطاقة":"Choose a card","Pick one card to reveal your hours · اختر بطاقة لاكتشاف ساعاتك":"Pick one card to reveal your hours","Drawing again… إعادة السحب":"Drawing again…","No more redraws · انتهت إعادة السحب":"No more redraws","Shuffling the secret cards… يتم خلط البطاقات السرية":"Shuffling the secret cards…","Choose your focus session · اختر مدة التركيز":"Choose your focus session","Start session · ابدأ جلسة جديدة":"Start new session","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات.":"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements."};
- const previewLabels={"Search friends":["Rechercher des amis","البحث في الأصدقاء"],"Unread":["Non lus","غير المقروءة"],"Online":["En ligne","متصل"],"Offline":["Hors ligne","غير متصل"],"All":["Tous","الكل"],"Friend requests":["Demandes d’amis","طلبات الصداقة"],"+ Add friend":["+ Ajouter un ami","+ إضافة صديق"],"Choose a friend":["Choisir un ami","اختر صديقاً"],"Select a conversation to start chatting.":["Sélectionne une conversation pour discuter.","اختر محادثة لبدء الدردشة."],"No matching friends.":["Aucun ami correspondant.","لا يوجد أصدقاء مطابقون."],"Friend options":["Options de l’ami","خيارات الصديق"],"Pin friend":["Épingler l’ami","تثبيت الصديق"],"Unpin friend":["Désépingler l’ami","إلغاء تثبيت الصديق"],"Mute conversation":["Mettre en sourdine","كتم المحادثة"],"Unmute conversation":["Réactiver les notifications","إلغاء كتم المحادثة"],"Remove friend":["Supprimer l’ami","إزالة الصديق"],"Pinned":["Épinglé","مثبت"],"Muted":["En sourdine","مكتوم"],"Jump to latest message":["Aller au dernier message","انتقل إلى آخر رسالة"],"Today":["Aujourd’hui","اليوم"],"Yesterday":["Hier","أمس"],"Sent":["Envoyé","تم الإرسال"],"Read":["Lu","تمت القراءة"],"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
+ const previewLabels={"Participants":["Participants","مشارك"],"Your position":["Ta position","ترتيبك"],"Focus time":["Temps de concentration","وقت التركيز"],"Student":["Étudiant","طالب"],"Rank":["Rang","المركز"],"Could not load the leaderboard. Please try again later.":["Impossible de charger le classement. Réessaie plus tard.","تعذر تحميل الترتيب. حاول مجدداً لاحقاً."],"Could not load more rankings. Please try again later.":["Impossible de charger plus de résultats. Réessaie plus tard.","تعذر تحميل المزيد من النتائج. حاول مجدداً لاحقاً."],"Search friends":["Rechercher des amis","البحث في الأصدقاء"],"Unread":["Non lus","غير المقروءة"],"Online":["En ligne","متصل"],"Offline":["Hors ligne","غير متصل"],"All":["Tous","الكل"],"Friend requests":["Demandes d’amis","طلبات الصداقة"],"+ Add friend":["+ Ajouter un ami","+ إضافة صديق"],"Choose a friend":["Choisir un ami","اختر صديقاً"],"Select a conversation to start chatting.":["Sélectionne une conversation pour discuter.","اختر محادثة لبدء الدردشة."],"No matching friends.":["Aucun ami correspondant.","لا يوجد أصدقاء مطابقون."],"Friend options":["Options de l’ami","خيارات الصديق"],"Pin friend":["Épingler l’ami","تثبيت الصديق"],"Unpin friend":["Désépingler l’ami","إلغاء تثبيت الصديق"],"Mute conversation":["Mettre en sourdine","كتم المحادثة"],"Unmute conversation":["Réactiver les notifications","إلغاء كتم المحادثة"],"Remove friend":["Supprimer l’ami","إزالة الصديق"],"Pinned":["Épinglé","مثبت"],"Muted":["En sourdine","مكتوم"],"Jump to latest message":["Aller au dernier message","انتقل إلى آخر رسالة"],"Today":["Aujourd’hui","اليوم"],"Yesterday":["Hier","أمس"],"Sent":["Envoyé","تم الإرسال"],"Read":["Lu","تمت القراءة"],"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
  function previewDurationUnits(value,lang){
   if(lang==='en')return value;
   return value.replace(/(\d+)\s*H\b/gi,(_,n)=>n+(lang==='ar'?' س':' h')).replace(/(\d+)\s*MIN\b/gi,(_,n)=>n+(lang==='ar'?' د':' min'));
@@ -6071,6 +6136,59 @@ function shiftLeaderboardPeriod(direction){
  if(nextKey>today)return;
  activeLeaderboardDate=nextKey;loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
 }
+const VRL_LIMIT=100,VRL_POSITION_MIN_MS=25*60000;
+const vrlEnabled=()=>!!window.viroPreviewEnabled?.();
+const vrlClosed=(period=activeLeaderboardPeriod,date=activeLeaderboardDate||getClientStudyDay())=>leaderboardPeriodRange(period,date).endKey<getClientStudyDay();
+const vrlOwn=u=>u.is_me===true||String(u.user_id)===String(currentUser?.id);
+const vrlEligible=u=>Number(u?.total_ms)>=VRL_POSITION_MIN_MS&&Number(u?.rank)>0;
+const vrlPageLimit=entry=>vrlEnabled()?Math.min(entry.total,VRL_LIMIT):entry.total;
+const vrlLabel=(tag,cls,content)=>{const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=content;return el;};
+function vrlName(u){
+ const name=vrlLabel('strong',u.user_id===VIRO_ADMIN_ID?'leaderboard-owner-name':'',u.username||'Student');
+ // Keep usernames literal; the account marker is translated separately.
+ if(vrlOwn(u)){const label=vrlLabel('span','vrl-you',' · You');name.append(label);}
+ appendOwnerBadge(name,u.user_id);return name;
+}
+function vrlRender(entry){
+ const list=$auth('leaderboardList'),current=$auth('leaderboardCurrent'),podium=$auth('vrlPodium'),heading=$auth('vrlHeading'),count=$auth('vrlParticipantCount');
+ const rows=entry.rows||[],closed=vrlClosed();
+ heading.hidden=false;count.replaceChildren(vrlLabel('span','',String(entry.total||0)),vrlLabel('span','','Participants'));
+ $auth('leaderboardView').dataset.vrlMode=closed?'podium':'table';
+ list.replaceChildren();podium.replaceChildren();podium.hidden=true;current.replaceChildren();current.hidden=true;
+ const me=rows.find(vrlOwn);
+ if(vrlEligible(me)&&profileRow?.show_on_leaderboard!==false){
+  const left=vrlLabel('div','vrl-own-copy','');left.append(vrlLabel('span','','Your position'),vrlLabel('strong','','#'+me.rank));
+  const right=vrlLabel('div','vrl-own-hours','');right.append(vrlLabel('strong','',formatDuration(me.total_ms)));
+  current.append(left,right);current.hidden=false;
+ }
+ // The RPC may include the viewer outside the requested page. Keep that row for
+ // the private position card, not as an additional public table result.
+ const visible=rows.filter(u=>Number(u.rank)>0&&Number(u.rank)<=Math.min(VRL_LIMIT,entry.offset)&&(!vrlOwn(u)||vrlEligible(u))).sort((a,b)=>Number(a.rank)-Number(b.rank)).slice(0,VRL_LIMIT);
+ const leaders=closed?visible.filter(u=>Number(u.rank)<=3):[];
+ if(leaders.length){
+  podium.hidden=false;podium.dataset.count=String(leaders.length);
+  for(const place of [2,1,3]){
+   const u=leaders.find(x=>Number(x.rank)===place);if(!u)continue;
+   const card=vrlLabel('div','vrl-podium-item','');card.dataset.rank=String(place);
+   const avatar=vrlLabel('div','community-avatar','');mountAvatar(avatar,u.avatar_url,u.username);
+   card.append(vrlLabel('span','vrl-podium-rank',({1:'🥇',2:'🥈',3:'🥉'})[place]+' #'+place),avatar,vrlName(u),vrlLabel('div','leaderboard-hours',formatDuration(u.total_ms)));podium.append(card);
+  }
+ }
+ const rest=closed?visible.filter(u=>Number(u.rank)>3):visible;
+ if(rest.length){
+  const header=vrlLabel('div','vrl-table-head','');header.append(vrlLabel('span','','Rank'),vrlLabel('span','','Student'),vrlLabel('span','','Focus time'));list.append(header);
+  for(const u of rest){
+   const row=vrlLabel('div','leaderboard-row'+(vrlOwn(u)?' me':''),'');
+   const rank=vrlLabel('div','leaderboard-rank','#'+u.rank),avatar=vrlLabel('div','community-avatar','');mountAvatar(avatar,u.avatar_url,u.username);
+   const copy=vrlLabel('div','community-user-copy','');copy.append(vrlName(u));
+   row.append(rank,avatar,copy,vrlLabel('div','leaderboard-hours',formatDuration(u.total_ms)));list.append(row);
+  }
+ }else if(!leaders.length)list.append(vrlLabel('div','community-empty','No focus sessions have been recorded for this period yet.'));
+}
+function vrlError(more,legacy){
+ if(!vrlEnabled())return legacy;
+ return navigator.onLine===false?'Connection unavailable. Check your internet connection and try again later.':more?'Could not load more rankings. Please try again later.':'Could not load the leaderboard. Please try again later.';
+}
 function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$auth('leaderboardCurrent');list.innerHTML='';current.hidden=!rows?.length;const me=rows?.find(x=>x.is_me);if(me)current.textContent=`Your rank: #${me.rank} · ${formatDuration(me.total_ms)}`;
  else if(profileRow?.show_on_leaderboard===false)current.textContent='You are hidden from the public leaderboard. Change this in Profile privacy settings.';
  else current.textContent='Your position is not ranked yet. Complete and sync a focus session to appear.';
@@ -6080,15 +6198,15 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$au
 let leaderboardRowsCache=[],leaderboardClientCache=new Map(),leaderboardInFlight=new Map();
 const leaderboardPageSize=20;
 function displayLeaderboardEntry(entry,key){
- leaderboardRowsCache=entry.rows;renderLeaderboard(entry.rows);
- if(entry.offset<entry.total){
+ leaderboardRowsCache=entry.rows;if(vrlEnabled()){vrlRender(entry);}else{$auth('vrlHeading').hidden=true;$auth('vrlPodium').hidden=true;delete $auth('leaderboardView').dataset.vrlMode;renderLeaderboard(entry.rows);}
+ if(entry.offset<vrlPageLimit(entry)){
   const button=document.createElement('button');button.type='button';button.className='community-action secondary';button.style.cssText='display:block;margin:14px auto 0;';
   const lang=document.documentElement.lang;button.textContent=lang==='ar'?'عرض المزيد':lang==='fr'?'Afficher plus':'Show more';
   button.disabled=!!entry.busy;button.addEventListener('click',()=>loadMoreLeaderboard(entry,key,button));$auth('leaderboardList').appendChild(button);
  }
 }
 async function loadMoreLeaderboard(entry,key,button){
- if(!currentUser||entry.busy||entry.offset>=entry.total)return;
+ if(!currentUser||entry.busy||entry.offset>=vrlPageLimit(entry))return;
  if(activeLeaderboardPeriod==='daily'&&activeLeaderboardDate===getClientStudyDay()&&Date.now()-entry.at>=300000){await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);return;}
  const uid=currentUser.id,generation=authGeneration,period=activeLeaderboardPeriod,date=activeLeaderboardDate;
  const valid=()=>currentUser?.id===uid&&authGeneration===generation&&leaderboardClientCache.get(key)===entry&&activeLeaderboardPeriod===period&&activeLeaderboardDate===date;
@@ -6099,7 +6217,7 @@ async function loadMoreLeaderboard(entry,key,button){
   const rows=data||[];
   if(!rows.length){entry.total=entry.offset;}
   else{const combined=new Map(entry.rows.map(x=>[x.user_id,x]));rows.forEach(x=>combined.set(x.user_id,x));entry.rows=[...combined.values()].sort((a,b)=>a.rank-b.rank);entry.offset+=leaderboardPageSize;entry.total=Number(rows[0].total_count)||entry.total;}
- }catch(e){if(valid())communityMessage('leaderboardMessage',e.message||'Could not load more rankings.','error');}
+ }catch(e){if(valid())communityMessage('leaderboardMessage',vrlError(true,e.message||'Could not load more rankings.'),'error');}
  finally{entry.busy=false;if(valid())displayLeaderboardEntry(entry,key);}
 }
 async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLeaderboardDate||getClientStudyDay()){
@@ -6107,19 +6225,24 @@ async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLead
  activeLeaderboardPeriod=period;activeLeaderboardDate=dateKey||getClientStudyDay();updateLeaderboardDateControls();
  const requestedDate=activeLeaderboardDate,uid=currentUser.id,generation=authGeneration;
  const periodRange=leaderboardPeriodRange(period,requestedDate),cacheKey=period+':'+periodRange.key,requestKey=uid+':'+generation+':'+cacheKey;
- const cached=leaderboardClientCache.get(cacheKey);
- if(cached&&(period!=='daily'||periodRange.startKey!==getClientStudyDay()||Date.now()-cached.at<300000)){
-  displayLeaderboardEntry(cached,cacheKey);communityMessage('leaderboardMessage','Rankings use the completed saved focus time.','success');return;
+ const cached=leaderboardClientCache.get(cacheKey),closedAtRequest=periodRange.endKey<getClientStudyDay();
+ const needsFinal=vrlEnabled()&&closedAtRequest&&cached?.closedAtFetch===false;
+ if(vrlEnabled()){
+  $auth('vrlHeading').hidden=false;
+  if(!cached||needsFinal){$auth('vrlParticipantCount').replaceChildren();$auth('vrlPodium').hidden=true;$auth('leaderboardCurrent').hidden=true;$auth('leaderboardList').replaceChildren(vrlLabel('div','community-empty','Loading leaderboard…'));}
+ }
+ if(cached&&!needsFinal&&(period!=='daily'||periodRange.startKey!==getClientStudyDay()||Date.now()-cached.at<300000)){
+  displayLeaderboardEntry(cached,cacheKey);communityMessage('leaderboardMessage',vrlEnabled()?'':'Rankings use the completed saved focus time.','success');return;
  }
  communityMessage('leaderboardMessage','Updating rankings…');
  let pending=leaderboardInFlight.get(requestKey);
  if(!pending){pending=Promise.resolve(supabase.rpc('viro_get_leaderboard_page',{p_period:period,p_today:requestedDate,p_offset:0})).catch(error=>({error})).finally(()=>leaderboardInFlight.delete(requestKey));leaderboardInFlight.set(requestKey,pending);}
  const {data,error}=await pending;
  if(currentUser?.id!==uid||authGeneration!==generation||period!==activeLeaderboardPeriod||requestedDate!==activeLeaderboardDate)return;
- if(error){communityMessage('leaderboardMessage',error.message,'error');if(cached)displayLeaderboardEntry(cached,cacheKey);else $auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Please try again later.</div>';return;}
- const rows=data||[],entry={rows,at:Date.now(),offset:leaderboardPageSize,total:Number(rows[0]?.total_count)||0,busy:false};leaderboardClientCache.set(cacheKey,entry);
+ if(error){communityMessage('leaderboardMessage',vrlError(false,error.message),'error');if(cached)displayLeaderboardEntry(cached,cacheKey);else $auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Please try again later.</div>';return;}
+ const rows=data||[],entry={rows,at:Date.now(),offset:leaderboardPageSize,total:Number(rows[0]?.total_count)||0,busy:false,closedAtFetch:closedAtRequest};leaderboardClientCache.set(cacheKey,entry);
  while(leaderboardClientCache.size>8)leaderboardClientCache.delete(leaderboardClientCache.keys().next().value);
- displayLeaderboardEntry(entry,cacheKey);communityMessage('leaderboardMessage','Rankings use the completed saved focus time.','success');
+ displayLeaderboardEntry(entry,cacheKey);communityMessage('leaderboardMessage',vrlEnabled()?'':'Rankings use the completed saved focus time.','success');
 }
 window.viroLoadLeaderboard=()=>loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
 // One presence heartbeat per five minutes across tabs on the same browser/account.
@@ -6166,8 +6289,19 @@ async function startCommunityPresence(){
  // Local checks are cheap; fetch only after five minutes, only for an open live ranking.
  let lastAutoLeaderboardAttempt=0;
  leaderboardRefreshTimer=setInterval(()=>{
-  if(!currentUser||activeLeaderboardPeriod!=='daily'||activeLeaderboardDate!==getClientStudyDay()||!communityViewVisible('leaderboardView'))return;
-  const date=getClientStudyDay(),key='daily:'+leaderboardPeriodRange('daily',date).key,now=Date.now(),cached=leaderboardClientCache.get(key);
+  if(!currentUser||activeLeaderboardPeriod!=='daily'||!communityViewVisible('leaderboardView'))return;
+  const today=getClientStudyDay();
+  // At rollover, request the completed day's final snapshot once; no new interval.
+  if(vrlEnabled()&&activeLeaderboardDate<today&&$auth('leaderboardView').dataset.vrlMode==='table'){
+   const closedKey='daily:'+leaderboardPeriodRange('daily',activeLeaderboardDate).key;
+   const cached=leaderboardClientCache.get(closedKey);
+   if(cached&&!cached.closedAtFetch&&Date.now()-lastAutoLeaderboardAttempt>=300000){
+    lastAutoLeaderboardAttempt=Date.now();loadLeaderboard('daily',activeLeaderboardDate);
+   }
+   return;
+  }
+  if(activeLeaderboardDate!==today)return;
+  const date=today,key='daily:'+leaderboardPeriodRange('daily',date).key,now=Date.now(),cached=leaderboardClientCache.get(key);
   if(now-lastAutoLeaderboardAttempt<300000||(cached&&now-cached.at<300000))return;
   lastAutoLeaderboardAttempt=now;
   loadLeaderboard('daily',date);
