@@ -1292,6 +1292,20 @@ html[dir="rtl"] .viro-header .viro-theme-panel,html[dir="rtl"] .viro-header .vir
 }
 @media(prefers-reduced-motion:reduce){.viro-header .viro-theme-panel:not([hidden]),.viro-header .viro-language-panel:not([hidden]){animation:none}}
 </style>
+<style>
+/* Account-only focus preview. All other accounts retain the original appearance. */
+#viroPilotAlarm[hidden],#viroPilotAlarmRetry[hidden],html:not([data-viro-preview="true"]) #viroPilotAlarm,html[data-viro-auth-gate]:not([data-viro-auth-gate="member"]) #viroPilotAlarm{display:none!important}
+#viroPilotAlarm{position:fixed;z-index:12000;bottom:max(94px,calc(76px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);width:min(530px,calc(100vw - 24px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;border:1px solid var(--viro-theme-accentLine,#ecc4a8);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 12px 36px var(--viro-theme-shadow-a33,#352b2433);text-align:start}
+#viroPilotAlarm .viro-pilot-alarm-copy{flex:1 1 175px;min-width:0}
+#viroPilotAlarm strong{font-size:15px;display:block;margin-bottom:3px}
+#viroPilotAlarmStatus{font-size:12px;color:var(--muted);display:block}
+#viroPilotAlarm .viro-pilot-alarm-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#viroPilotAlarm button{border-radius:10px;padding:9px 12px;min-height:40px;font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer}
+#viroPilotAlarmStop{background:var(--viro-theme-accent,#f47735);color:var(--viro-theme-onFill,#3e302a);border:0}
+#viroPilotAlarmRetry{background:var(--viro-theme-secondarySoft,#edf3eb);color:var(--viro-theme-secondaryText,#52745a);border:1px solid var(--viro-theme-secondaryLine,#d5e0d6)}
+html[data-viro-preview="true"] #focusPanel .focus-actions button[hidden]{display:none!important}
+html[data-viro-preview="true"] #focusPanel[data-viro-focus-state="ready"] #timerRing{box-shadow:none}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -1499,6 +1513,10 @@ html[dir="rtl"] .viro-header .viro-theme-panel,html[dir="rtl"] .viro-header .vir
 </div>
 
 
+<aside id="viroPilotAlarm" aria-labelledby="viroPilotAlarmTitle" hidden>
+ <div class="viro-pilot-alarm-copy"><strong id="viroPilotAlarmTitle" role="status">Session Completed</strong><span id="viroPilotAlarmStatus">Your focus session is complete.</span></div>
+ <div class="viro-pilot-alarm-actions"><button type="button" id="viroPilotAlarmRetry" hidden>Play alert</button><button type="button" id="viroPilotAlarmStop">Stop alarm</button></div>
+</aside>
 <main class="home-dashboard nav-page" data-nav-page="home">
  <section class="focus-panel" id="focusPanel" aria-live="polite">
   <h2 class="focus-heading" id="focusHeading">Focus session</h2>
@@ -2188,6 +2206,8 @@ html[dir="rtl"] .viro-header .viro-theme-panel,html[dir="rtl"] .viro-header .vir
 const KEY='studyWithViro_v2';
 const defaults={nextDraw:0,specialWindowStart:0,specialDrawsLeft:2,sound:true,focusSession:null,sessionHistory:[],cardHistory:[],focusSyncOutbox:[]};
 let activeStorageKey=KEY+'_guest';
+let viroPreviewAccount=false;
+window.viroPreviewEnabled=()=>viroPreviewAccount;
 function readStoredState(key){try{return JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){return {};}}
 let data={...defaults,...readStoredState(activeStorageKey)};
 if(typeof data.specialWindowStart!=='number')data.specialWindowStart=0;
@@ -2351,9 +2371,85 @@ function syncAmbientAudioPauseState(){
 }
 function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=data.focusSession,personal=!!p&&['running','paused'].includes(p.status),room=!!window.viroRoomFocusActive;if(!personal&&!room&&(playingSounds.size||pendingSounds.size))stopAllAmbientSounds(true);}
 
-function switchStudyUser(userId){
+
+/* Repeat the existing simple two-tone notification as a single local audio buffer.
+   Unlock audio during the Start/Resume gesture; no sound before completion. */
+let pilotAlarmContext=null,pilotAlarmSource=null,pilotAlarmBuffer=null,pilotAlarmResume=null;
+function pilotAlarmPending(){return !!(viroPreviewAccount&&data.focusSession?.status==='completed'&&data.focusSession?.pilotAlarmPending);}
+function pilotAlarmShow(){
+ if(!pilotAlarmPending())return;
+ const audible=!!(pilotAlarmSource&&pilotAlarmContext?.state==='running');
+ $('viroPilotAlarm').hidden=false;
+ $('viroPilotAlarmRetry').hidden=audible;
+ $('viroPilotAlarmStatus').textContent=audible?'Your focus session is complete.':'Tap Play alert if the browser has blocked sound.';
+}
+function pilotAlarmDispose(){
+ const source=pilotAlarmSource,ctx=pilotAlarmContext;
+ pilotAlarmSource=null;pilotAlarmContext=null;pilotAlarmResume=null;pilotAlarmBuffer=null;
+ if(source){try{source.stop();}catch(e){}try{source.disconnect();}catch(e){}}
+ if(ctx){try{ctx.onstatechange=null;Promise.resolve(ctx.close()).catch(()=>{});}catch(e){}}
+ $('viroPilotAlarm').hidden=true;$('viroPilotAlarmRetry').hidden=true;
+}
+function pilotAlarmStop(){
+ if(!viroPreviewAccount)return;
+ if(pilotAlarmPending()){data.focusSession.pilotAlarmPending=false;save();}
+ pilotAlarmDispose();
+}
+function pilotAlarmPlay(){
+ if(!pilotAlarmPending())return;
+ const ctx=pilotAlarmContext;
+ if(!ctx||ctx.state!=='running'){pilotAlarmShow();return;}
+ if(pilotAlarmSource){pilotAlarmShow();return;}
+ try{
+  if(!pilotAlarmBuffer){
+   const sr=ctx.sampleRate,buffer=ctx.createBuffer(1,Math.round(sr*2.6),sr),samples=buffer.getChannelData(0);
+   // Same pitches as the original notification, a soft envelope and a quiet gap.
+   for(const [offset,freq] of [[0,620],[.34,820]]){
+    const count=Math.floor(sr*.28),start=Math.floor(sr*offset);
+    for(let i=0;i<count;i++){const t=i/sr,env=Math.min(1,t/.035)*Math.pow(Math.max(0,1-t/.28),1.7);samples[start+i]=.16*env*Math.sin(2*Math.PI*freq*t);}
+   }
+   pilotAlarmBuffer=buffer;
+  }
+  const source=ctx.createBufferSource();source.buffer=pilotAlarmBuffer;source.loop=true;source.connect(ctx.destination);
+  pilotAlarmSource=source;source.start(0);
+ }catch(e){if(pilotAlarmSource){try{pilotAlarmSource.disconnect();}catch(_){}pilotAlarmSource=null;}}
+ pilotAlarmShow();
+}
+function pilotAlarmPrime(){
+ if(!viroPreviewAccount)return;
+ try{
+  if(!pilotAlarmContext||pilotAlarmContext.state==='closed'){
+   const AudioEngine=window.AudioContext||window.webkitAudioContext;if(!AudioEngine){pilotAlarmShow();return;}
+   const ctx=new AudioEngine();pilotAlarmContext=ctx;
+   ctx.onstatechange=()=>{if(pilotAlarmContext!==ctx)return;if(pilotAlarmPending()){if(ctx.state==='running')pilotAlarmPlay();else pilotAlarmShow();}};
+  }
+  const ctx=pilotAlarmContext;
+  if(ctx.state==='running'){if(pilotAlarmPending())pilotAlarmPlay();return;}
+  if(!pilotAlarmResume){
+   const attempt=Promise.resolve(ctx.resume());pilotAlarmResume=attempt;
+   attempt.then(()=>{if(pilotAlarmContext===ctx&&pilotAlarmPending())pilotAlarmPlay();}).catch(()=>{if(pilotAlarmContext===ctx)pilotAlarmShow();}).finally(()=>{if(pilotAlarmResume===attempt)pilotAlarmResume=null;});
+  }
+ }catch(e){pilotAlarmShow();}
+}
+function pilotAlarmPresent(){if(!pilotAlarmPending())return;pilotAlarmShow();pilotAlarmPrime();}
+$('viroPilotAlarmStop').addEventListener('click',pilotAlarmStop);
+$('viroPilotAlarmRetry').addEventListener('click',()=>{if(!pilotAlarmPending())return;
+ // A fresh user gesture can unlock an interrupted or blocked audio context.
+ if(pilotAlarmContext&&pilotAlarmContext.state!=='running')pilotAlarmResume=null;
+ pilotAlarmPrime();
+});
+document.addEventListener('pointerdown',()=>{if(viroPreviewAccount&&data.focusSession&&['running','paused'].includes(data.focusSession.status)&&pilotAlarmContext?.state!=='running')pilotAlarmPrime();},{passive:true});
+document.addEventListener('keydown',()=>{if(viroPreviewAccount&&data.focusSession&&['running','paused'].includes(data.focusSession.status)&&pilotAlarmContext?.state!=='running')pilotAlarmPrime();});
+
+function switchStudyUser(userId,previewEnabled=false){
  stopFocusCloudHeartbeat();
- const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);if(key===activeStorageKey)return;streakCalendarMonth=null;selectedStatsDay=null;save();activeStorageKey=key;
+ const key=userId?KEY+'_user_'+userId:KEY+'_guest';window.viroSetSoundUser?.(userId);
+ const nextPreview=!!userId&&previewEnabled===true;
+ if(key===activeStorageKey&&viroPreviewAccount===nextPreview)return;
+ pilotAlarmDispose();viroPreviewAccount=nextPreview;
+ document.documentElement.dataset.viroPreview=String(nextPreview);
+ $('focusPanel').removeAttribute('data-viro-focus-state');
+ streakCalendarMonth=null;selectedStatsDay=null;save();activeStorageKey=key;
  const stored=readStoredState(key);data={...defaults,...stored};if(!Array.isArray(data.sessionHistory))data.sessionHistory=[];if(!Array.isArray(data.cardHistory))data.cardHistory=[];if(!Array.isArray(data.focusSyncOutbox))data.focusSyncOutbox=[];
  currentPlanHours=null;currentResult=null;canRedraw=false;deckStarted=false;$('result').classList.remove('show');$('durationPicker').hidden=true;$('resultActions').innerHTML='';
  if(focusTick){clearInterval(focusTick);focusTick=null;}$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;$('focusMessage').textContent='';
@@ -2521,6 +2617,7 @@ function finishFocus(reason='manual'){
  if(finalReason==='planned-complete')s.accumulatedMs=Math.min(s.accumulatedMs,plannedMs);
  if(wasRunning&&Array.isArray(s.focusSegments)){const open=[...s.focusSegments].reverse().find(x=>!x.endedAt);if(open)open.endedAt=end;}
  s.status='completed';s.endedAt=end;s.endReason=finalReason;
+ if(viroPreviewAccount)s.pilotAlarmPending=finalReason==='planned-complete';
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
  const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason:finalReason,studyDay:s.studyDay,subjectName:s.subjectName||'Other',focusSegments:(s.focusSegments||[]).map(x=>x.unsegmentedMs?({unsegmentedMs:x.unsegmentedMs}):({startedAt:x.startedAt,endedAt:x.endedAt||end}))};
  s.sessionId=completed.sessionId;data.sessionHistory.push(completed);queueFocusSessionForSync(completed);data.focusSession=s;save();stopFocusCloudHeartbeat();notifyCloudChange('session',completed);renderProgress();window.viroRenderSubjectStats?.();
@@ -2536,6 +2633,8 @@ function finishFocus(reason='manual'){
  $('startNextSession').hidden=false;$('startNextSession').style.display='inline-flex';
  
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
+ if(viroPreviewAccount&&pilotAlarmPending())pilotAlarmPresent();
+ else if(viroPreviewAccount)pilotAlarmDispose();
 }
 function showRoomFocusBlockedToast(){
  let toast=document.getElementById('roomFocusBlockedToast');
@@ -2551,6 +2650,10 @@ function showRoomFocusBlockedToast(){
  const inline=document.getElementById('roomFocusBlockNotice');if(inline)inline.hidden=false;
 }
 function startFocusSession(fromNextPicker=false){
+ if(viroPreviewAccount){
+  if(pilotAlarmPending()){pilotAlarmPresent();$('viroPilotAlarmStop').focus();return;}
+  if(data.focusSession&&['running','paused'].includes(data.focusSession.status))return;
+ }
  // Only block personal focus when a room is actually open on screen,
  // or a shared room-focus interval is still active. A stale room ID alone
  // must not prevent starting a personal session after leaving a room.
@@ -2574,6 +2677,7 @@ function startFocusSession(fromNextPicker=false){
   $('focusMessage').textContent='Choose a duration between 1 and 720 minutes.';
   return;
  }
+ if(viroPreviewAccount)pilotAlarmPrime();
  const now=Date.now();
  const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:'Other'};
  data.focusSession=s;save();startFocusCloudHeartbeat();
@@ -2601,6 +2705,7 @@ function resumeFocus(){
  if(Number.isFinite(cutoffAt)&&cutoffAt>0&&Date.now()>=cutoffAt){$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';return;}
  const plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
  if(sessionElapsed(s)>=plannedMs){finishFocus('planned-complete');return;}
+ if(viroPreviewAccount)pilotAlarmPrime();
  s.status='running';s.lastResumedAt=Date.now();if(!Array.isArray(s.focusSegments)){s.focusSegments=[];if(s.accumulatedMs>0)s.focusSegments.push({unsegmentedMs:s.accumulatedMs});}s.focusSegments.push({startedAt:s.lastResumedAt,endedAt:null});delete s.pausedAt;save();startFocusCloudHeartbeat();
  if(focusTick)clearInterval(focusTick);
  focusTick=setInterval(renderFocus,1000);renderFocus();syncAmbientAudioPauseState();
@@ -2630,6 +2735,16 @@ function renderFocus(){
  $('actualTime').textContent=timerFormat(elapsed);
  if($('todayTotal'))$('todayTotal').textContent=timerFormat(getTodayTotalMs());
  $('plannedTime').textContent=formatDuration(plannedMs);
+ if(viroPreviewAccount){
+  $('focusPanel').dataset.viroFocusState=s.status==='completed'?'ready':s.status;
+  if(s.status==='completed'){
+   // Reset only the presentation; preserve the completed record and actual focus.
+   $('timerRing').style.setProperty('--progress','0deg');
+   $('timerTime').textContent='00:00:00';$('actualTime').textContent='00:00:00';
+   $('timerCaption').textContent='READY FOR NEXT SESSION';$('plannedTime').textContent='—';
+   $('focusMessage').textContent=s.endReason==='planned-complete'?'Session Completed · Actual focus: '+formatDuration(s.accumulatedMs)+'.':'Session saved · Actual focus: '+formatDuration(s.accumulatedMs)+'.';
+  }
+ }
  $('focusHeading').textContent=s.status==='completed'?(s.endReason==='planned-complete'?'Session Completed':'Session finished'):s.status==='paused'?'Session paused':'Focus session';
  $('focusSub').textContent=(s.subjectName?s.subjectName+' · ':'')+(s.status==='completed'?'Actual focus: '+formatDuration(s.accumulatedMs):s.status==='paused'?'Take your break. Resume when ready.':'Stay focused. One moment at a time.');
  $('pauseFocus').hidden=s.status!=='running';
@@ -2656,7 +2771,7 @@ function renderFocus(){
  if(s.status==='completed'&&focusTick){clearInterval(focusTick);focusTick=null;}
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&window.viroHasActiveLocalFocus?.())renderFocus();});
-window.addEventListener("pageshow",()=>{if(window.viroHasActiveLocalFocus?.())renderFocus();});
+window.addEventListener("pageshow",()=>{if(window.viroHasActiveLocalFocus?.())renderFocus();if(viroPreviewAccount&&pilotAlarmPending())pilotAlarmPresent();});
 function restoreFocus(){
  const s=data.focusSession;if(!s){$('focusPanel').classList.remove('visible');$('startNextSession').hidden=true;if(focusTick){clearInterval(focusTick);focusTick=null;}return;}
  $('focusPanel').classList.add('visible');
@@ -2669,6 +2784,7 @@ function restoreFocus(){
  }else stopFocusCloudHeartbeat();
  renderFocus();
  if(s.status==='paused'&&s.cutoffAt&&Date.now()>=s.cutoffAt)$('focusMessage').textContent='Study day cutoff reached. Press End Session to save the completed session.';
+ if(viroPreviewAccount&&pilotAlarmPending())pilotAlarmPresent();
 }
 
 let selectedStatsPeriod='daily',selectedStatsWeekOffset=0,selectedStatsMonthOffset=0,selectedStatsDay=null;
@@ -2932,7 +3048,7 @@ function update(){
  if(nextHomeStudyDayCutoff&&Date.now()>=nextHomeStudyDayCutoff)renderProgress();
  let remaining=data.nextDraw-Date.now();
  if(remaining<=0 && data.nextDraw>0 && currentResult!==null){
-  currentResult=null;$('result').classList.remove('show');$('durationPicker').hidden=true;$('resultActions').innerHTML='';
+  currentResult=null;$('result').classList.remove('show');if(!viroPreviewAccount||$('durationPicker').parentElement!==$('focusPanel')||data.focusSession?.status!=='completed')$('durationPicker').hidden=true;$('resultActions').innerHTML='';
   document.querySelectorAll('.card').forEach(c=>c.classList.remove('revealed'));
   selected=null;deckStarted=false;$('deck').classList.remove('spread');$('start').textContent='Start draw · ابدأ السحب';buildDeck();
  }
@@ -3431,6 +3547,8 @@ Object.assign(dictionaries.fr,{"Appearance":"Apparence","Choose theme":"Choisir 
 Object.assign(dictionaries.ar,{"Appearance":"المظهر","Choose theme":"اختيار المظهر"});
 Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm new password":"Confirmer le nouveau mot de passe","Invalid login credentials":"Adresse e-mail ou mot de passe incorrect.","Email not confirmed":"Adresse e-mail non confirmée."});
  Object.assign(dictionaries.ar,{"New password":"كلمة المرور الجديدة","Confirm new password":"تأكيد كلمة المرور الجديدة","Invalid login credentials":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","Email not confirmed":"البريد الإلكتروني غير مؤكد."});
+ Object.assign(dictionaries.fr,{"READY FOR NEXT SESSION":"PRÊT POUR LA PROCHAINE SESSION","Your focus session is complete.":"Ta session de concentration est terminée.","Tap Play alert if the browser has blocked sound.":"Appuie sur Écouter si le navigateur a bloqué le son.","Play alert":"Écouter","Stop alarm":"Arrêter l’alarme"});
+ Object.assign(dictionaries.ar,{"READY FOR NEXT SESSION":"جاهز للجلسة التالية","Your focus session is complete.":"اكتملت جلسة التركيز.","Tap Play alert if the browser has blocked sound.":"اضغط على تشغيل التنبيه إذا منع المتصفح الصوت.","Play alert":"تشغيل التنبيه","Stop alarm":"إيقاف التنبيه"});
  const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
@@ -4359,6 +4477,8 @@ document.addEventListener('click',e=>{
 
 
 const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
+// New experimental UI is restricted to the authenticated owner until explicitly released.
+const VIRO_PREVIEW_ALL_USERS=false;
 
 
 /* Awards are server-assigned from completed monthly ranking snapshots.
@@ -5331,7 +5451,7 @@ async function renderAuth(user){
  initializedAuth=true;
  const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){usernameReviewAccountChanged(oldId);profileRow=null;profileRetryAt=0;}
  if(oldId!==newId){if(oldId)try{sessionStorage.removeItem('viro-friend-cache-v1-'+oldId);}catch(e){}directHistory=null;announcementReadMap.clear();reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
- window.viroSwitchStudyUser(newId);
+ window.viroSwitchStudyUser(newId,!!newId&&(VIRO_PREVIEW_ALL_USERS||newId===VIRO_ADMIN_ID));
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
  $auth('communityContent').hidden=!currentUser;$auth('communitySignedOut').hidden=!!currentUser;$auth('roomsContent').hidden=!currentUser;$auth('roomsSignedOut').hidden=!!currentUser;
