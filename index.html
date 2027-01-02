@@ -2088,6 +2088,7 @@ html[data-foxus-offline="true"] [data-nav-page]:not([data-nav-page="home"]):not(
 html[data-foxus-offline="true"] #viroPwaStrip:not([hidden]){border-color:var(--viro-theme-secondaryLine,var(--line));background:var(--viro-theme-secondarySoft,var(--paper));color:var(--viro-theme-secondaryText,var(--ink))}
 html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondaryText,var(--ink));font-weight:700}
 </style>
+<link rel="stylesheet" href="./foxus-palette-refinement-v1.css">
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -2887,7 +2888,7 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
    <button class="community-tab" id="leaderboardTab" type="button">Leaderboard</button>
   </div>
   <div id="friendsView">
-   <div id="vsiToolbar" hidden><h2>Friends</h2><div class="vsi-toolbar-actions"><button type="button" id="vsiRequestsToggle" aria-expanded="false" aria-controls="vsiRequestsPanel"><span>Friend requests</span><span id="vsiRequestCount" hidden>0</span></button><button type="button" class="vsi-add" id="vsiAddToggle" aria-expanded="false" aria-controls="vsiSearchPanel">+ Add friend</button></div></div>
+   <div id="vsiToolbar" hidden><div class="vsi-toolbar-heading"><button type="button" id="vsiBackToFriends" aria-label="Back to friends" title="Back to friends" data-viro-no-translate hidden><span class="vsi-back-arrow" aria-hidden="true">←</span><span id="vsiBackLabel">Back</span></button><h2>Friends</h2></div><div class="vsi-toolbar-actions"><button type="button" id="vsiRequestsToggle" aria-expanded="false" aria-controls="vsiRequestsPanel"><span>Friend requests</span><span id="vsiRequestCount" hidden>0</span></button><button type="button" class="vsi-add" id="vsiAddToggle" aria-expanded="false" aria-controls="vsiSearchPanel">+ Add friend</button></div></div>
    <div class="community-card" id="vsiSearchPanel">
     <h3>Find people by username</h3>
     <form class="community-search" id="friendSearchForm"><input id="friendSearchInput" type="search" maxlength="20" placeholder="Search username…" autocomplete="off"><button type="submit">Search</button></form>
@@ -3335,6 +3336,7 @@ const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem(activeStorageKey,JSON.stringify(data));}catch(e){console.error('Local save failed',e);}}
 
 const FOCUS_SOUNDS=[['rain','Rain','🌧️','Soft steady rainfall'],['ocean','Ocean Waves','🌊','Slow rolling waves'],['birds','Forest Birds','🐦','Birdsong in a quiet forest'],['coffee','Coffee Shop','☕','Gentle café ambience'],['fire','Fireplace','🔥','Warm crackling fire'],['white','White Noise','▫️','Even broadband noise'],['brown','Brown Noise','🟤','Deep, soft noise'],['wind','Wind','🍃','A calm breeze through trees'],['thunder','Thunderstorm','⛈️','Rain with distant low thunder']].map(([id,name,icon,desc])=>({id,name,icon,desc}));
+const availableFocusSounds=()=>viroPreviewAccount?FOCUS_SOUNDS.filter(s=>s.id!=='white'):FOCUS_SOUNDS;
 let soundPrefs={favorites:[],volume:.55,pauseBehavior:'pause',stopOnEnd:true},soundPrefsKey='viroFocusSounds_guest',whiteNoise=null;const soundBuffers=new Map(),playingSounds=new Map(),pendingSounds=new Map(),ambientMediaUrls=new Map();let pausedByFocus=false,soundGeneration=0,soundUserInitialized=false,ambientPreviewWhilePaused=false;
 function safeSoundVolume(value){const n=Number(value??.55);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):.55;}
 function applyAmbientVolume(){const volume=safeSoundVolume(soundPrefs.volume)*(playingSounds.size>1?.72:1);for(const record of playingSounds.values()){try{record.audio.volume=volume;record.audio.muted=false;}catch(e){}}}
@@ -3353,8 +3355,8 @@ const dockWords={
 const dockT=k=>(dockWords[document.documentElement.lang]||dockWords.en)[k]||k;
 const dockSvg=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const dockIcons={head:dockSvg('<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>'),gear:dockSvg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'),play:dockSvg('<path fill="currentColor" stroke="none" d="M8 5l12 7-12 7z"/>'),pause:dockSvg('<path d="M9 5v14m6-14v14" stroke-width="3"/>'),stop:dockSvg('<rect x="7" y="7" width="10" height="10" rx="1"/>'),chevron:dockSvg('<path d="m6 9 6 6 6-6"/>')};
-function dockQuickIds(){return [...new Set([...soundPrefs.favorites,...['ocean','fire','wind','rain']])].filter(id=>FOCUS_SOUNDS.some(x=>x.id===id)).slice(0,3);}
-function dockLibraryMarkup(){return FOCUS_SOUNDS.map(x=>'<div class="focus-sound-card" data-sound-card="'+x.id+'"><button type="button" class="focus-sound-play" data-sound-play="'+x.id+'" aria-pressed="false"><span class="focus-sound-icon">'+x.icon+'</span><span><span class="focus-sound-name">'+dockT(x.id)+'</span><span class="focus-sound-state" data-sound-state="'+x.id+'">'+dockT('play')+'</span></span></button><button type="button" class="focus-sound-fav" data-sound-fav="'+x.id+'" aria-label="'+dockT('fav')+': '+dockT(x.id)+'">☆</button></div>').join('');}
+function dockQuickIds(){return [...new Set([...soundPrefs.favorites,...['ocean','fire','wind','rain']])].filter(id=>availableFocusSounds().some(x=>x.id===id)).slice(0,3);}
+function dockLibraryMarkup(){return availableFocusSounds().map(x=>'<div class="focus-sound-card" data-sound-card="'+x.id+'"><button type="button" class="focus-sound-play" data-sound-play="'+x.id+'" aria-pressed="false"><span class="focus-sound-icon">'+x.icon+'</span><span><span class="focus-sound-name">'+dockT(x.id)+'</span><span class="focus-sound-state" data-sound-state="'+x.id+'">'+dockT('play')+'</span></span></button><button type="button" class="focus-sound-fav" data-sound-fav="'+x.id+'" aria-label="'+dockT('fav')+': '+dockT(x.id)+'">☆</button></div>').join('');}
 function soundDockMarkup(){return '<div class="vsd" data-viro-no-translate><div class="vsd-head"><h3>'+dockIcons.head+dockT('title')+'</h3><button type="button" class="vsd-iconbtn" data-dock-settings aria-label="'+dockT('settings')+'" aria-expanded="false">'+dockIcons.gear+'</button></div><div class="vsd-main"><span class="vsd-active-icon" data-dock-icon>'+dockIcons.head+'</span><div class="vsd-main-copy"><strong data-dock-name>'+dockT('idle')+'</strong><small data-dock-state>'+dockT('ready')+'</small></div><button type="button" class="vsd-iconbtn" data-sound-stop aria-label="'+dockT('stop')+'" hidden>'+dockIcons.stop+'</button><button type="button" class="vsd-toggle" data-dock-toggle aria-label="'+dockT('play')+'">'+dockIcons.play+'</button></div><label class="vsd-volume">'+dockT('volume')+'<input type="range" min="0" max="1" step="0.01" value="'+soundPrefs.volume+'" data-sound-volume aria-label="'+dockT('volume')+'"><output data-dock-volume></output></label><div class="vsd-quick" data-dock-quick></div><button type="button" class="vsd-library-toggle" data-dock-library aria-expanded="false"><span data-dock-library-label>'+dockT('all')+'</span>'+dockIcons.chevron+'</button><div data-dock-library-panel hidden class="focus-sounds-grid">'+dockLibraryMarkup()+'</div><div class="focus-sounds-settings" data-dock-settings-panel hidden><label>'+dockT('when')+' <select data-sound-pause><option value="pause">'+dockT('pauseSounds')+'</option><option value="continue">'+dockT('keep')+'</option></select></label><label><input type="checkbox" data-sound-stop-end> '+dockT('end')+'</label></div><p class="focus-sounds-status" data-sound-status aria-live="polite"></p></div>';}
 function dockMixPlaying(){return !dockManualPaused&&!pausedByFocus&&[...playingSounds.values()].some(r=>!r.audio.paused||r.started)||(!dockManualPaused&&!pausedByFocus&&pendingSounds.size>0);}
 function updateSoundDock(root){
@@ -3376,11 +3378,11 @@ function toggleDockMix(){
 }
 window.viroSoundDockLanguageChanged=()=>{const el=$('personalFocusSounds');if(el?.dataset.viroSoundDock==='true'){el.innerHTML=soundDockMarkup();updateSoundPanels();}};
 
-function soundMarkup(){return `<div class="focus-sounds-head"><div><h3>Focus Sounds / Ambient Sounds</h3><p>Choose one sound or blend two. Generated locally in your browser; no external audio files.</p></div><span class="focus-sounds-now" data-sound-now>No sound playing</span></div><div class="focus-sounds-controls"><label class="focus-sounds-volume">Volume <input type="range" min="0" max="1" step="0.01" value="${soundPrefs.volume}" data-sound-volume aria-label="Ambient sound volume"></label><button type="button" class="focus-sounds-stop" data-sound-stop>Stop All Sounds</button></div><div class="focus-sounds-grid">${FOCUS_SOUNDS.map(s=>`<div class="focus-sound-card" data-sound-card="${s.id}"><button type="button" class="focus-sound-play" data-sound-play="${s.id}" aria-pressed="false"><span class="focus-sound-icon">${s.icon}</span><span><span class="focus-sound-name">${s.name}</span><span class="focus-sound-state" data-sound-state="${s.id}">Play</span></span></button><button type="button" class="focus-sound-fav ${soundPrefs.favorites.includes(s.id)?'active':''}" data-sound-fav="${s.id}" aria-label="Toggle favorite" aria-pressed="${soundPrefs.favorites.includes(s.id)}">${soundPrefs.favorites.includes(s.id)?'★':'☆'}</button></div>`).join('')}</div><div class="focus-sounds-settings"><label>When Focus pauses <select data-sound-pause><option value="pause" ${soundPrefs.pauseBehavior==='pause'?'selected':''}>Pause sounds</option><option value="continue" ${soundPrefs.pauseBehavior==='continue'?'selected':''}>Keep sounds playing</option></select></label><label><input type="checkbox" data-sound-stop-end ${soundPrefs.stopOnEnd?'checked':''}> Stop sounds when Focus ends</label></div><p class="focus-sounds-status" data-sound-status aria-live="polite">Ready. Up to two sounds can play together.</p>`;}
+function soundMarkup(){return `<div class="focus-sounds-head"><div><h3>Focus Sounds / Ambient Sounds</h3><p>Choose one sound or blend two. Generated locally in your browser; no external audio files.</p></div><span class="focus-sounds-now" data-sound-now>No sound playing</span></div><div class="focus-sounds-controls"><label class="focus-sounds-volume">Volume <input type="range" min="0" max="1" step="0.01" value="${soundPrefs.volume}" data-sound-volume aria-label="Ambient sound volume"></label><button type="button" class="focus-sounds-stop" data-sound-stop>Stop All Sounds</button></div><div class="focus-sounds-grid">${availableFocusSounds().map(s=>`<div class="focus-sound-card" data-sound-card="${s.id}"><button type="button" class="focus-sound-play" data-sound-play="${s.id}" aria-pressed="false"><span class="focus-sound-icon">${s.icon}</span><span><span class="focus-sound-name">${s.name}</span><span class="focus-sound-state" data-sound-state="${s.id}">Play</span></span></button><button type="button" class="focus-sound-fav ${soundPrefs.favorites.includes(s.id)?'active':''}" data-sound-fav="${s.id}" aria-label="Toggle favorite" aria-pressed="${soundPrefs.favorites.includes(s.id)}">${soundPrefs.favorites.includes(s.id)?'★':'☆'}</button></div>`).join('')}</div><div class="focus-sounds-settings"><label>When Focus pauses <select data-sound-pause><option value="pause" ${soundPrefs.pauseBehavior==='pause'?'selected':''}>Pause sounds</option><option value="continue" ${soundPrefs.pauseBehavior==='continue'?'selected':''}>Keep sounds playing</option></select></label><label><input type="checkbox" data-sound-stop-end ${soundPrefs.stopOnEnd?'checked':''}> Stop sounds when Focus ends</label></div><p class="focus-sounds-status" data-sound-status aria-live="polite">Ready. Up to two sounds can play together.</p>`;}
 function renderSoundPanels(){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id);if(el){const dock=id==='personalFocusSounds'&&viroPreviewAccount;el.dataset.viroSoundDock=String(dock);el.innerHTML=dock?soundDockMarkup():soundMarkup();}});updateSoundPanels();}
 function updateSoundPanels(){const names=[...playingSounds.keys()].map(id=>FOCUS_SOUNDS.find(s=>s.id===id)?.name).filter(Boolean);['personalFocusSounds','roomFocusSounds'].forEach(id=>{const root=$(id);if(!root)return;const dock=root.dataset.viroSoundDock==='true';if(dock)updateSoundDock(root);root.querySelectorAll('[data-sound-now]').forEach(x=>x.innerHTML=names.length?names.map(n=>'<span>'+n+'</span>').join(' + '):'No sound playing');root.querySelectorAll('[data-sound-volume]').forEach(x=>x.value=String(soundPrefs.volume));root.querySelectorAll('[data-sound-pause]').forEach(x=>x.value=soundPrefs.pauseBehavior);root.querySelectorAll('[data-sound-stop-end]').forEach(x=>x.checked=soundPrefs.stopOnEnd);root.querySelectorAll('[data-sound-play]').forEach(btn=>{const id=btn.dataset.soundPlay,on=playingSounds.has(id);btn.setAttribute('aria-pressed',String(on));const st=root.querySelector('[data-sound-state="'+id+'"]');if(st){const off=pausedByFocus||playingSounds.get(id)?.audio.paused||!playingSounds.get(id)?.started;st.textContent=dock?dockT(on?(off?'paused':soundPrefs.volume===0?'muted':'playing'):'play'):on?(off?'Paused · Play':soundPrefs.volume===0?'Muted · Play':'Playing · Pause'):'Play';}const card=root.querySelector('[data-sound-card="'+id+'"]');if(card)card.classList.toggle('is-playing',on);});root.querySelectorAll('[data-sound-fav]').forEach(btn=>{const on=soundPrefs.favorites.includes(btn.dataset.soundFav);btn.classList.toggle('active',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',String(on));});});}
 function soundStatus(msg){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id)?.querySelector('[data-sound-status]');if(el){if(el.closest('.vsd')){const normal=['Playing','Sound paused.','All ambient sounds stopped.','Paused with Focus. Tap Play to resume.'];const errors={fr:{'You can blend up to two sounds. Stop one to choose another.':'Deux sons maximum. Arrêtez-en un pour en choisir un autre.','Audio paused by the browser. Tap Play to resume.':'Son en pause. Appuyez sur Lecture pour reprendre.','Could not start ambient audio.':'Lecture impossible. Réessayez.'},ar:{'You can blend up to two sounds. Stop one to choose another.':'يمكن تشغيل صوتين كحد أقصى. أوقف أحدهما لاختيار آخر.','Audio paused by the browser. Tap Play to resume.':'الصوت متوقف. اضغط تشغيل للاستئناف.','Could not start ambient audio.':'تعذر تشغيل الصوت. حاول مجددًا.'}};el.textContent=normal.includes(msg)?'':(errors[document.documentElement.lang]?.[msg]||msg);}else el.textContent=msg;}});}
-function bindSoundPanel(id){const root=$(id);if(!root)return;root.addEventListener('click',e=>{if(e.target.closest('[data-dock-toggle]')){toggleDockMix();return;}if(e.target.closest('[data-dock-settings]')){dockSettingsOpen=!dockSettingsOpen;updateSoundPanels();return;}if(e.target.closest('[data-dock-library]')){dockLibraryOpen=!dockLibraryOpen;updateSoundPanels();return;}const p=e.target.closest('[data-sound-play]');if(p){toggleAmbientSound(p.dataset.soundPlay);return;}const f=e.target.closest('[data-sound-fav]');if(f){const id=f.dataset.soundFav;soundPrefs.favorites=soundPrefs.favorites.includes(id)?soundPrefs.favorites.filter(x=>x!==id):[...soundPrefs.favorites,id];saveSoundPrefs();updateSoundPanels();return;}if(e.target.closest('[data-sound-stop]'))stopAllAmbientSounds(true);});root.addEventListener('input',e=>{if(!e.target.matches('[data-sound-volume]'))return;soundPrefs.volume=safeSoundVolume(e.target.value);applyAmbientVolume();updateSoundPanels();});root.addEventListener('change',e=>{if(e.target.matches('[data-sound-volume]'))saveSoundPrefs();if(e.target.matches('[data-sound-pause]')){soundPrefs.pauseBehavior=e.target.value;ambientPreviewWhilePaused=false;saveSoundPrefs();syncAmbientAudioPauseState();}if(e.target.matches('[data-sound-stop-end]')){soundPrefs.stopOnEnd=e.target.checked;saveSoundPrefs();}});}
+function bindSoundPanel(id){const root=$(id);if(!root)return;root.addEventListener('click',e=>{if(e.target.closest('[data-dock-toggle]')){toggleDockMix();return;}if(e.target.closest('[data-dock-settings]')){dockSettingsOpen=!dockSettingsOpen;updateSoundPanels();return;}if(e.target.closest('[data-dock-library]')){dockLibraryOpen=!dockLibraryOpen;updateSoundPanels();return;}const p=e.target.closest('[data-sound-play]');if(p){toggleAmbientSound(p.dataset.soundPlay);return;}const f=e.target.closest('[data-sound-fav]');if(f){const id=f.dataset.soundFav;if(!availableFocusSounds().some(s=>s.id===id))return;soundPrefs.favorites=soundPrefs.favorites.includes(id)?soundPrefs.favorites.filter(x=>x!==id):[...soundPrefs.favorites,id];saveSoundPrefs();updateSoundPanels();return;}if(e.target.closest('[data-sound-stop]'))stopAllAmbientSounds(true);});root.addEventListener('input',e=>{if(!e.target.matches('[data-sound-volume]'))return;soundPrefs.volume=safeSoundVolume(e.target.value);applyAmbientVolume();updateSoundPanels();});root.addEventListener('change',e=>{if(e.target.matches('[data-sound-volume]'))saveSoundPrefs();if(e.target.matches('[data-sound-pause]')){soundPrefs.pauseBehavior=e.target.value;ambientPreviewWhilePaused=false;saveSoundPrefs();syncAmbientAudioPauseState();}if(e.target.matches('[data-sound-stop-end]')){soundPrefs.stopOnEnd=e.target.checked;saveSoundPrefs();}});}
 bindSoundPanel('personalFocusSounds');bindSoundPanel('roomFocusSounds');
 // Generate the existing sound waveforms into a small in-memory PCM WAV.
 // Native HTML audio is the actual playback path, not a Web Audio graph.
@@ -3394,7 +3396,8 @@ function trimAmbientMediaCache(){
 }
 function getAmbientMediaUrl(id){
  if(ambientMediaUrls.has(id))return ambientMediaUrls.get(id);
- const q=soundConfig[id],sr=AMBIENT_SAMPLE_RATE,buffer=getSoundBuffer(ambientBufferFactory,id),samples=buffer.getChannelData(0),n=samples.length;
+ const variant=id==='thunder'&&viroPreviewAccount?'thunder-close':id;
+ const q=soundConfig[variant],sr=AMBIENT_SAMPLE_RATE,buffer=getSoundBuffer(ambientBufferFactory,variant),samples=buffer.getChannelData(0),n=samples.length;
  // Apply the same filter character and slow modulation as the previous engine.
  const omega=2*Math.PI*Math.min(q[1],sr*.47)/sr,cos=Math.cos(omega),alpha=Math.sin(omega)/(2*q[2]);
  const den=1+alpha,b0=(q[0]==='bandpass'?alpha:(1-cos)/2)/den,b1=(q[0]==='bandpass'?0:1-cos)/den,b2=(q[0]==='bandpass'?-alpha:(1-cos)/2)/den,a1=-2*cos/den,a2=(1-alpha)/den;
@@ -3412,7 +3415,7 @@ function getAmbientMediaUrl(id){
  tag(0,'RIFF');view.setUint32(4,36+n*2,true);tag(8,'WAVE');tag(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sr,true);view.setUint32(28,sr*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);tag(36,'data');view.setUint32(40,n*2,true);
  for(let k=0;k<n;k++){const amplitude=Math.max(-.6,Math.min(.6,filtered[k]*normalization));view.setInt16(44+k*2,Math.round(amplitude*32767),true);}
  const url=URL.createObjectURL(new Blob([wave],{type:'audio/wav'}));
- ambientMediaUrls.set(id,url);soundBuffers.delete(id);trimAmbientMediaCache();return url;
+ ambientMediaUrls.set(id,url);soundBuffers.delete(variant);trimAmbientMediaCache();return url;
 }
 function currentFocusIsPaused(){
  const p=data.focusSession,room=!!window.viroRoomFocusActive,rs=window.viroRoomSessionStatus;
@@ -3438,6 +3441,28 @@ function getSoundBuffer(ctx,id){
   for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*.018;
   for(let k=0;k<320;k++){const st=Math.floor(Math.random()*(n-sr*.025)),d=Math.floor(sr*(.006+Math.random()*.035)),amp=.12+Math.random()*.32;for(let j=0;j<d&&st+j<n;j++){const env=Math.exp(-j/(d*.28));a[st+j]+=(Math.random()*2-1)*amp*env;}}
   for(let k=0;k<38;k++){const st=Math.floor(Math.random()*(n-sr*.08)),d=Math.floor(sr*(.025+Math.random()*.08)),freq=650+Math.random()*1100;for(let j=0;j<d&&st+j<n;j++){const x=j/d;a[st+j]+=Math.sin(2*Math.PI*freq*j/sr)*Math.exp(-x*7)*.035;}}
+ }else if(id==='thunder-close'){
+  // A close lightning thunderclap: short, broad crack followed by irregular rolling noise.
+  // Low rain bed, gently limited by the existing PCM peak/RMS guard; no downloaded media.
+  let rainLow=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;rainLow+=.035*(w-rainLow);a[i]=.016*w+.038*rainLow;}
+  const strikes=[1.65,12.6,25.1,38.4,50.2];
+  for(let k=0;k<strikes.length;k++){
+   const st=Math.floor(sr*strikes[k]),d=Math.floor(sr*(5.3+Math.random()*2.4)),level=.72+Math.random()*.25;
+   let rumble=0,body=0,edge=0,previous=0;
+   for(let j=0;j<d&&st+j<n;j++){
+    const t=j/sr,w=Math.random()*2-1;
+    rumble+=.014*(w-rumble);body+=.10*(w-body);edge+=.46*(w-edge);
+    const crackAttack=Math.min(1,t/.009),crack=crackAttack*Math.exp(-t*12);
+    const snap=(edge-previous)*2.1+body*.72;previous=edge;
+    const burst1=Math.exp(-Math.pow((t-.16)/.074,2))*.41;
+    const burst2=Math.exp(-Math.pow((t-.52)/.17,2))*.31;
+    const burst3=Math.exp(-Math.pow((t-1.18)/.32,2))*.23;
+    const rollAttack=Math.min(1,t/.13),tail=Math.pow(Math.max(0,1-t/(d/sr)),2.15);
+    const rolling=(.65+.22*Math.sin(2*Math.PI*1.38*t+k)+.10*Math.sin(2*Math.PI*2.73*t))*rollAttack*tail;
+    a[st+j]+=level*(snap*.65*crack+(body*.75+edge*.22)*(burst1+burst2+burst3)+(rumble*2.6+body*.32)*rolling);
+   }
+  }
  }else if(id==='thunder'){
   for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*.018;
   for(let k=0;k<7;k++){const st=Math.floor(Math.random()*(n-sr*9)),d=Math.floor(sr*(4+Math.random()*5)),f1=38+Math.random()*24,f2=65+Math.random()*35,phase=Math.random()*Math.PI*2;for(let j=0;j<d&&st+j<n;j++){const x=j/d,attack=Math.min(1,x*8),env=attack*Math.pow(1-x,1.7);const rumble=(Math.sin(2*Math.PI*f1*j/sr+phase)+.55*Math.sin(2*Math.PI*f2*j/sr+phase*.7))*.10;a[st+j]+=env*(rumble+(Math.random()*2-1)*.12);}}
@@ -3448,7 +3473,7 @@ function getSoundBuffer(ctx,id){
  }
  const loop=makeSeamlessLoopBuffer(ctx,b);soundBuffers.set(id,loop);return loop;
 }
-const soundConfig={rain:['bandpass',1700,.65,.58,.11,.17],ocean:['lowpass',850,.4,.72,.23,.085],birds:['lowpass',6200,.3,.65,.025,.25],coffee:['lowpass',1250,.45,.65,.035,.12],fire:['lowpass',1900,.5,.75,.055,.3],white:['lowpass',9500,.2,.49,.015,.2],brown:['lowpass',750,.5,.58,.025,.12],wind:['lowpass',520,.45,.75,.16,.07],thunder:['lowpass',420,.6,.78,.14,.045]};
+const soundConfig={rain:['bandpass',1700,.65,.58,.11,.17],ocean:['lowpass',850,.4,.72,.23,.085],birds:['lowpass',6200,.3,.65,.025,.25],coffee:['lowpass',1250,.45,.65,.035,.12],fire:['lowpass',1900,.5,.75,.055,.3],white:['lowpass',9500,.2,.49,.015,.2],brown:['lowpass',750,.5,.58,.025,.12],wind:['lowpass',520,.45,.75,.16,.07],thunder:['lowpass',420,.6,.78,.14,.045],'thunder-close':['lowpass',3200,.70,.76,.015,.06]};
 function resumeAmbientMedia(id,record){
  if(playingSounds.get(id)!==record)return Promise.resolve(false);
  record.audio.muted=false;applyAmbientVolume();
@@ -3467,7 +3492,7 @@ function resumeAmbientMedia(id,record){
  });
 }
 function toggleAmbientSound(id){
- if(!soundConfig[id]||pendingSounds.has(id))return;
+ if(!soundConfig[id]||pendingSounds.has(id)||!availableFocusSounds().some(s=>s.id===id))return;
  dockManualPaused=false;
  const old=playingSounds.get(id);
  if(old){
@@ -3761,7 +3786,7 @@ function switchStudyUser(userId,previewEnabled=false){
  window.viroCloseStreakExport?.();
  const dockPreviewChanged=viroPreviewAccount!==nextPreview;
  pilotAlarmDispose();viroClockConfigure(nextPreview);viroPreviewAccount=nextPreview;
- if(dockPreviewChanged){dockLibraryOpen=false;dockSettingsOpen=false;dockManualPaused=false;renderSoundPanels();}
+ if(dockPreviewChanged){stopAmbientSound('white');stopAmbientSound('thunder');const oldThunder=ambientMediaUrls.get('thunder');if(oldThunder){URL.revokeObjectURL(oldThunder);ambientMediaUrls.delete('thunder');}soundBuffers.delete('thunder');soundBuffers.delete('thunder-close');dockLibraryOpen=false;dockSettingsOpen=false;dockManualPaused=false;renderSoundPanels();}
  document.documentElement.dataset.viroPreview=String(nextPreview);
  if(dockPreviewChanged){const manifest=document.querySelector('link[rel="manifest"]');if(manifest)manifest.href=nextPreview?'./manifest-foxus-pilot.json':'./manifest.json';const appTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(appTitle)appTitle.content=nextPreview?'Foxus':'Study Viro';document.title=nextPreview?'Foxus':'Study with Viro';window.foxusPwaManifestChanged?.();}
  if(nextPreview)window.viroRenderFocusLogo?.();
@@ -6659,7 +6684,7 @@ function vsiInit(uid){
  for(const id of ['vsiChatAvatar','vsiChatStatus','vsiChatMute','vsiChatPin','vsiJumpLatest'])$auth(id).hidden=true;
  for(const id of ['vsiSearchPanel','vsiRequestsPanel'])$auth(id).hidden=!!next;
  $auth('vsiFriendSearch').value='';$auth('vsiRequestCount').hidden=true;$auth('vsiRequestCount').textContent='0';
- $auth('vsiAddToggle').setAttribute('aria-expanded','false');$auth('vsiRequestsToggle').setAttribute('aria-expanded','false');
+ $auth('vsiAddToggle').setAttribute('aria-expanded','false');$auth('vsiRequestsToggle').setAttribute('aria-expanded','false');$auth('vsiBackToFriends').hidden=true;vsiBackLanguage();
  $auth('vsiChatAvatar').replaceChildren();$auth('vsiChatAvatar').removeAttribute('data-friend-id');
  document.querySelectorAll('[data-vsi-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vsiFilter==='all')));
  if(!next)$auth('vsiNoMatch').hidden=true;
@@ -6671,8 +6696,19 @@ function vsiRequestCount(count){
 function vsiTogglePanel(kind){
  if(!vsiEnabled())return;
  const isAdd=kind==='add',panel=$auth(isAdd?'vsiSearchPanel':'vsiRequestsPanel'),other=$auth(isAdd?'vsiRequestsPanel':'vsiSearchPanel'),button=$auth(isAdd?'vsiAddToggle':'vsiRequestsToggle'),otherButton=$auth(isAdd?'vsiRequestsToggle':'vsiAddToggle');
- const open=panel.hidden;panel.hidden=!open;other.hidden=true;button.setAttribute('aria-expanded',String(open));otherButton.setAttribute('aria-expanded','false');
- if(isAdd&&open)$auth('friendSearchInput').focus({preventScroll:true});
+ const open=panel.hidden;panel.hidden=!open;other.hidden=true;button.setAttribute('aria-expanded',String(open));otherButton.setAttribute('aria-expanded','false');$auth('vsiBackToFriends').hidden=!open;
+ if(isAdd&&open)$auth('friendSearchInput').focus({preventScroll:true});else if(open)$auth('vsiBackToFriends').focus({preventScroll:true});
+}
+function vsiBackLanguage(){
+ const lang=document.documentElement.lang;
+ const labels=({en:['Back','Back to friends'],fr:['Retour','Retour aux amis'],ar:['رجوع','العودة إلى الأصدقاء']})[lang]||['Back','Back to friends'];
+ $auth('vsiBackLabel').textContent=labels[0];$auth('vsiBackToFriends').setAttribute('aria-label',labels[1]);$auth('vsiBackToFriends').title=labels[1];
+}
+function vsiBackToFriends(){
+ if(!vsiEnabled())return;
+ const returnTo=!$auth('vsiSearchPanel').hidden?'vsiAddToggle':'vsiRequestsToggle';
+ for(const [p,b] of [['vsiSearchPanel','vsiAddToggle'],['vsiRequestsPanel','vsiRequestsToggle']]){$auth(p).hidden=true;$auth(b).setAttribute('aria-expanded','false');}
+ $auth('vsiBackToFriends').hidden=true;$auth(returnTo).focus({preventScroll:true});
 }
 function vsiButton(label,handler){
  const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',handler);return b;
@@ -6773,6 +6809,7 @@ async function vsiSendDirectMessage(){
 }
 $auth('vsiAddToggle').addEventListener('click',()=>vsiTogglePanel('add'));
 $auth('vsiRequestsToggle').addEventListener('click',()=>vsiTogglePanel('requests'));
+$auth('vsiBackToFriends').addEventListener('click',vsiBackToFriends);
 $auth('vsiFriendSearch').addEventListener('input',vsiRefreshRows);
 document.querySelectorAll('[data-vsi-filter]').forEach(b=>b.addEventListener('click',()=>{if(!vsiEnabled())return;vsiFilter=b.dataset.vsiFilter;vsiCloseMenus();vsiRefreshRows();}));
 $auth('vsiChatPin').addEventListener('click',()=>vsiToggleSetting('pin',activeDirectFriend?.user_id));
@@ -6781,7 +6818,7 @@ $auth('friendChatMessages').addEventListener('scroll',vsiUpdateJump,{passive:tru
 $auth('vsiJumpLatest').addEventListener('click',()=>{if(vsiEnabled()){const box=$auth('friendChatMessages');box.scrollTop=box.scrollHeight;vsiUpdateJump();}});
 $auth('friendChatInput').addEventListener('input',vsiCaptureDraft);
 document.addEventListener('click',event=>{if(vsiEnabled()&&!event.target.closest('.vsi-row-menu,.vsi-row-menu-button'))vsiCloseMenus();});
-window.viroSplitInboxLanguageChanged=()=>{if(vsiEnabled()){vsiRefreshRows();vsiUpdateHeader();if(directHistory?.loaded)renderDirectHistory(directHistory,false);}};
+window.viroSplitInboxLanguageChanged=()=>{if(vsiEnabled()){vsiBackLanguage();vsiRefreshRows();vsiUpdateHeader();if(directHistory?.loaded)renderDirectHistory(directHistory,false);}};
 
 async function actionHandler(action,userId,button,username){if(!currentUser||button.disabled)return;
  if(action==='remove'){

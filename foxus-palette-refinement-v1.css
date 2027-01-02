@@ -1,0 +1,277 @@
+/* Foxus pilot palette refinement: semantic roles, no new external assets. */
+html[data-viro-preview="true"][data-viro-theme="original"] {
+  --viro-theme-canvas:#F5EFE7;
+  --viro-theme-paper:#FFFEFA;
+  --viro-theme-ink:#3D3029;
+  --viro-theme-muted:#6B5C51;
+  --viro-theme-border:#E4D2C0;
+  --viro-theme-accent:#F47735;
+  --viro-theme-secondary:#789B83;
+  --viro-theme-subtle:#F4E9DD;
+  --viro-theme-strongSurface:#EBDBCA;
+  --viro-theme-accentSoft:#FCE8D6;
+  --viro-theme-accentTint:#F7D9BE;
+  --viro-theme-accentLine:#DCAA82;
+  --viro-theme-accentText:#98431B;
+  --viro-theme-accentDepth:#91421D;
+  --viro-theme-secondarySoft:#E4EDE2;
+  --viro-theme-secondaryTint:#D5E5D5;
+  --viro-theme-secondaryLine:#ABC3AE;
+  --viro-theme-secondaryText:#3C6149;
+  --viro-theme-secondaryDepth:#405E49;
+  --viro-preview-action-ink:#FFFEFA;
+  --viro-preview-accent-action:#B14F22;
+  --viro-preview-secondary-action:#4D7058;
+  --viro-theme-onFill:#3D3029;
+  --viro-theme-inverse:#3D3029;
+  --viro-theme-onInverse:#FFFEFA;
+  --viro-theme-shadow:#594333;
+  --viro-theme-dangerText:#98431B;
+  --viro-theme-dangerFill:#F47735;
+  --viro-theme-dangerSoft:#FCE8D6;
+  --viro-theme-dangerLine:#DCAA82;
+  --viro-theme-successText:#3C6149;
+  --viro-theme-successFill:#789B83;
+  --viro-theme-successSoft:#E4EDE2;
+  --viro-theme-unreadSoft:#E4EDE2;
+  --viro-theme-unreadEdge:#789B83;
+  --viro-theme-unreadBadge:#4D7058;
+  --viro-theme-unreadBadgeText:#FFFEFA;
+  --viro-theme-dashboardAccent:#F5C49B;
+  --viro-theme-dashboardSecondary:#D5E5D5;
+  --viro-theme-dashboardNeutral:#FFFEFA;
+  --viro-theme-dashboardInk:#3D3029;
+  --viro-theme-dashboardMuted:#6B5C51;
+  --viro-theme-highlightInk:#3D3029;
+  --viro-theme-timerFace:#FFFEFA;
+  --viro-theme-timerInk:#3D3029;
+  --viro-theme-timerCaption:#6B5C51;
+  --viro-theme-timerTrack:#D5E5D5;
+  --viro-theme-selectArrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%233C6149' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* Keep the user's chosen green for unread announcements. Dark green copy is readable. */
+  --viro-announcement-alert-ink:#1B2E22;
+  --viro-announcement-alert-muted:#1B2E22;
+  --viro-announcement-alert-action:#FFFEFA;
+  --viro-announcement-alert-action-text:#36533D;
+  --viro-announcement-alert-badge:#FFFEFA;
+  --viro-announcement-alert-badge-text:#36533D;
+  color-scheme:light;
+}
+html[data-viro-preview="true"][data-viro-theme="lavender-calm"] {
+  --viro-theme-subtle:#F0EAF4;
+  --viro-theme-strongSurface:#E9E0EF;
+  --viro-theme-accentSoft:#F5E5E2;
+  --viro-theme-accentTint:#EED5CE;
+  --viro-theme-accentLine:#CFA99E;
+  --viro-theme-accentText:#78564E;
+  --viro-theme-secondarySoft:#ECE5F3;
+  --viro-theme-secondaryTint:#E2D7EC;
+  --viro-theme-secondaryLine:#C6B9D6;
+  --viro-theme-secondaryText:#615576;
+  --viro-theme-muted:#675D72;
+  --viro-preview-accent-action:#865C50;
+  --viro-preview-secondary-action:#6B607F;
+  --viro-preview-action-ink:#FFFCFF;
+}
+html[data-viro-preview="true"][data-viro-theme="blue-hour"] {
+  --viro-theme-subtle:#EAF0F6;
+  --viro-theme-strongSurface:#DFE8F1;
+  --viro-theme-accentSoft:#F7E6D7;
+  --viro-theme-accentTint:#F1D8C2;
+  --viro-theme-accentLine:#D6B08F;
+  --viro-theme-accentText:#7B563A;
+  --viro-theme-secondarySoft:#E1EAF3;
+  --viro-theme-secondaryTint:#D2E0EE;
+  --viro-theme-secondaryLine:#AFC2D6;
+  --viro-theme-secondaryText:#485F7A;
+  --viro-theme-muted:#536276;
+  --viro-preview-accent-action:#895B37;
+  --viro-preview-secondary-action:#4D6787;
+  --viro-preview-action-ink:#FDFEFF;
+}
+html[data-viro-preview="true"][data-viro-theme="cozy-library"] {
+  --viro-theme-subtle:#F2E9DD;
+  --viro-theme-strongSurface:#E9DAC8;
+  --viro-theme-accentSoft:#F0E1D2;
+  --viro-theme-accentTint:#E8D0B9;
+  --viro-theme-accentLine:#C9A88A;
+  --viro-theme-accentText:#744C33;
+  --viro-theme-secondarySoft:#E8E9DA;
+  --viro-theme-secondaryTint:#DADFC9;
+  --viro-theme-secondaryLine:#B8BDA0;
+  --viro-theme-secondaryText:#545B40;
+  --viro-theme-muted:#665B52;
+  --viro-preview-accent-action:#825838;
+  --viro-preview-secondary-action:#606849;
+  --viro-preview-action-ink:#FCF8F1;
+}
+html[data-viro-preview="true"][data-viro-theme="rose-milk"] {
+  --viro-theme-subtle:#F8E9EF;
+  --viro-theme-strongSurface:#F0DCE5;
+  --viro-theme-accentSoft:#F7E2EA;
+  --viro-theme-accentTint:#F0D2DE;
+  --viro-theme-accentLine:#DCA8BD;
+  --viro-theme-accentText:#864D61;
+  --viro-theme-secondarySoft:#F0E3E8;
+  --viro-theme-secondaryTint:#E8D5DE;
+  --viro-theme-secondaryLine:#D3B5C2;
+  --viro-theme-secondaryText:#6E5260;
+  --viro-theme-muted:#705D66;
+  --viro-preview-accent-action:#8D5368;
+  --viro-preview-secondary-action:#785B68;
+  --viro-preview-action-ink:#FFFAFC;
+}
+html[data-viro-preview="true"][data-viro-theme="midnight-blue"] {
+  --viro-theme-subtle:#35455C;
+  --viro-theme-strongSurface:#40526C;
+  --viro-theme-accentSoft:#49434A;
+  --viro-theme-accentTint:#51464A;
+  --viro-theme-accentLine:#94775D;
+  --viro-theme-secondarySoft:#394B63;
+  --viro-theme-secondaryTint:#425773;
+  --viro-theme-secondaryLine:#637C9C;
+  --viro-preview-accent-action:#D9A67B;
+  --viro-preview-secondary-action:#98B2D3;
+  --viro-preview-action-ink:#202B3C;
+}
+html[data-viro-preview="true"][data-viro-theme="plum-dusk"] {
+  --viro-theme-subtle:#4C4155;
+  --viro-theme-strongSurface:#594A63;
+  --viro-theme-accentSoft:#59454C;
+  --viro-theme-accentTint:#664E54;
+  --viro-theme-accentLine:#99736F;
+  --viro-theme-secondarySoft:#51465F;
+  --viro-theme-secondaryTint:#5D506D;
+  --viro-theme-secondaryLine:#837093;
+  --viro-preview-accent-action:#D9A293;
+  --viro-preview-secondary-action:#B4A2CE;
+  --viro-preview-action-ink:#302833;
+}
+html[data-viro-preview="true"][data-viro-theme="berry-night"] {
+  --viro-theme-subtle:#55405E;
+  --viro-theme-strongSurface:#634B6D;
+  --viro-theme-accentSoft:#61435B;
+  --viro-theme-accentTint:#6C4A65;
+  --viro-theme-accentLine:#A06D92;
+  --viro-theme-secondarySoft:#554264;
+  --viro-theme-secondaryTint:#604D73;
+  --viro-theme-secondaryLine:#886DA2;
+  --viro-preview-accent-action:#D69ABA;
+  --viro-preview-secondary-action:#BBA2D1;
+  --viro-preview-action-ink:#36263B;
+}
+html[data-viro-preview="true"][data-viro-theme] {
+  /* Older Profile, Friends & Rankings referenced an undefined --viro-theme-bg. */
+  --viro-theme-bg:var(--viro-theme-subtle);
+  --viro-theme-buttonFill:var(--viro-preview-accent-action);
+  --viro-theme-buttonText:var(--viro-preview-action-ink);
+  --viro-theme-secondaryButtonFill:var(--viro-preview-secondary-action);
+  --viro-theme-secondaryButtonText:var(--viro-preview-action-ink);
+  --viro-theme-shadow-a80:var(--viro-theme-shadow-a88);
+  --viro-theme-shadow-ae0:var(--viro-theme-shadow-a99);
+  --viro-theme-shadow-a80:color-mix(in srgb,var(--viro-theme-shadow) 50%,transparent);
+  --viro-theme-shadow-ae0:color-mix(in srgb,var(--viro-theme-shadow) 88%,transparent);
+  --viro-theme-successText:var(--viro-theme-secondaryText);
+  --viro-theme-successSoft:var(--viro-theme-secondarySoft);
+  --viro-theme-dangerText:var(--viro-theme-accentText);
+  --viro-theme-dangerSoft:var(--viro-theme-accentSoft);
+  --viro-theme-dangerLine:var(--viro-theme-accentLine);
+}
+/* Preserve the exact original palette in every older component, including alpha tokens. */
+html[data-viro-preview="true"][data-viro-theme="original"] {
+  --viro-theme-paper-aee:#FFFEFAee;--viro-theme-border-a99:#E4D2C099;--viro-theme-border-a9c:#E4D2C09c;
+  --viro-theme-onFill-a88:#3D302988;--viro-theme-secondary-a10:#789B8310;--viro-theme-accent-a0d:#F477350d;
+  --viro-theme-shadow-a12:#59433312;--viro-theme-shadow-a24:#59433324;--viro-theme-shadow-a18:#59433318;--viro-theme-shadow-a20:#59433320;
+  --viro-theme-shadow-a88:#59433388;--viro-theme-shadow-a26:#59433326;--viro-theme-shadow-a99:#59433399;--viro-theme-shadow-a77:#59433377;
+  --viro-theme-shadow-a22:#59433322;--viro-theme-shadow-a33:#59433333;--viro-theme-shadow-a0b:#5943330b;--viro-theme-shadow-a08:#59433308;
+  --viro-theme-shadow-a38:#59433338;--viro-theme-shadow-a70:#59433370;--viro-theme-shadow-a1b:#5943331b;--viro-theme-shadow-a2b:#5943332b;
+  --viro-theme-shadow-ab8:#594333b8;--viro-theme-shadow-a55:#59433355;--viro-theme-shadow-a10:#59433310;--viro-theme-shadow-a0d:#5943330d;
+  --viro-theme-shadow-a35:#59433335;--viro-theme-shadow-a1c:#5943331c;--viro-theme-shadow-a45:#59433345;--viro-theme-shadow-a30:#59433330;
+  --viro-theme-shadow-a0c:#5943330c;--viro-theme-shadow-a1a:#5943331a;--viro-theme-shadow-a80:#59433380;--viro-theme-shadow-ae0:#594333e0;
+}
+/* Guided Flow previously had its own Original palette. Align it with the complete root palette. */
+html[data-viro-preview="true"][data-viro-theme="original"] #viroGuidedFlow{
+  --viro-theme-paper:inherit;--viro-theme-ink:inherit;--viro-theme-border:inherit;
+  --viro-theme-accent:inherit;--viro-theme-secondary:inherit;--viro-theme-accentSoft:inherit;
+  --viro-theme-accentTint:inherit;--viro-theme-accentLine:inherit;--viro-theme-accentText:inherit;
+  --viro-theme-secondarySoft:inherit;--viro-theme-secondaryTint:inherit;--viro-theme-secondaryLine:inherit;
+  --viro-theme-secondaryText:inherit;--viro-theme-muted:inherit;--viro-theme-subtle:inherit;--viro-theme-onFill:inherit;
+}
+/* A small number of consistent, clearly selected surfaces; avoid painting the entire screen orange. */
+html[data-viro-preview="true"][data-viro-theme] #vhsFocusTabs,
+html[data-viro-preview="true"][data-viro-theme] #viroPilotProfile .vpp-tabs {
+  background:var(--viro-theme-secondarySoft);
+  border-color:var(--viro-theme-secondaryLine);
+}
+html[data-viro-preview="true"][data-viro-theme] #vhsFocusTabs button:not([aria-pressed="true"]){
+  background:var(--viro-theme-paper);
+  color:var(--viro-theme-ink);
+}
+html[data-viro-preview="true"][data-viro-theme] #vhsFocusTabs button[aria-pressed="true"],
+html[data-viro-preview="true"][data-viro-theme] #viroPilotProfile .vpp-tabs button[aria-pressed="true"] {
+  background:var(--viro-theme-secondaryButtonFill);
+  color:var(--viro-theme-secondaryButtonText);
+  border-color:var(--viro-theme-secondaryButtonFill);
+}
+html[data-viro-preview="true"][data-viro-theme] #bottomNav button[aria-current="page"] {
+  background:var(--viro-theme-accentSoft);
+  color:var(--viro-theme-accentText);
+}
+html[data-viro-preview="true"][data-viro-theme] #viroPilotProfile .vpp-shortcuts button,
+html[data-viro-preview="true"][data-viro-theme] #viroPilotProfile .profile-metrics .profile-metric {
+  background:var(--viro-theme-subtle);
+  border:1px solid var(--viro-theme-border);
+}
+html[data-viro-preview="true"][data-viro-theme] #viroPilotProfile #vppTotalSlot .profile-metric {
+  background:var(--viro-theme-accentSoft);
+  border:1px solid var(--viro-theme-accentLine);
+}
+html[data-viro-preview="true"][data-viro-theme] #vsiToolbar .vsi-add {
+  background:var(--viro-theme-buttonFill);
+  color:var(--viro-theme-buttonText);
+  border-color:var(--viro-theme-buttonFill);
+}
+html[data-viro-preview="true"][data-viro-theme] #vsiToolbar button[aria-expanded="true"]{
+  background:var(--viro-theme-accentSoft);
+  color:var(--viro-theme-accentText);
+  border-color:var(--viro-theme-accentLine);
+}
+html[data-viro-preview="true"][data-viro-theme] #vsiSearchPanel,
+html[data-viro-preview="true"][data-viro-theme] #vsiRequestsPanel .community-card {
+  background:var(--viro-theme-paper);
+  border-color:var(--viro-theme-border);
+}
+html[data-viro-preview="true"][data-viro-theme] #vsiSearchPanel input,
+html[data-viro-preview="true"][data-viro-theme] #vsiFriendSearch {
+  background:var(--viro-theme-subtle);
+  color:var(--viro-theme-ink);
+  border-color:var(--viro-theme-border);
+}
+html[data-viro-preview="true"][data-viro-theme] #vsiSearchPanel input::placeholder,
+html[data-viro-preview="true"][data-viro-theme] #vsiFriendSearch::placeholder {color:var(--viro-theme-muted);opacity:1}
+html[data-viro-preview="true"][data-viro-theme] #vsiSearchPanel .community-search button {
+  background:var(--viro-theme-buttonFill);
+  color:var(--viro-theme-buttonText);
+  border-color:var(--viro-theme-buttonFill);
+}
+/* Back arrow only appears while requests or Add Friend is expanded. */
+#vsiBackToFriends[hidden]{display:none!important}
+html[data-viro-preview="true"] .vsi-toolbar-heading{display:flex;align-items:center;gap:9px;min-width:0}
+html[data-viro-preview="true"][data-viro-theme] #vsiBackToFriends{
+  min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;padding:7px 9px;border-radius:10px;background:var(--viro-theme-secondarySoft);
+  color:var(--viro-theme-secondaryText);border:1px solid var(--viro-theme-secondaryLine);
+  font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap
+}
+html[data-viro-preview="true"] #vsiBackToFriends .vsi-back-arrow{font:650 20px/1 system-ui}
+html[dir="rtl"] #vsiBackToFriends .vsi-back-arrow{transform:scaleX(-1)}
+html[data-viro-preview="true"] #vsiBackToFriends:focus-visible{
+  outline:2px solid var(--viro-theme-secondaryText);outline-offset:2px
+}
+@media(max-width:420px){html[data-viro-preview="true"] .vsi-toolbar-heading{gap:5px}html[data-viro-preview="true"] #vsiBackToFriends{padding:7px}}
+/* Pods shipped with a second local Original palette; remove its pale fallback. */
+html[data-viro-preview="true"][data-viro-theme="original"] #fpRoot{
+  --viro-theme-secondarySoft:inherit;--viro-theme-secondaryLine:inherit;--viro-theme-secondaryText:inherit;
+  --viro-theme-accentSoft:inherit;--viro-theme-accentLine:inherit;--viro-theme-accentText:inherit;
+  --viro-theme-accent:inherit;--viro-theme-secondary:inherit;--viro-theme-subtle:inherit;--viro-theme-shadow-a12:inherit;
+}
