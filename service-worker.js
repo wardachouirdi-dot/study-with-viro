@@ -1,9 +1,9 @@
 /* Offline app shell. Never cache Supabase requests or user data. */
-const CACHE_NAME = "study-with-viro-v18-savvda-pilot";
+const CACHE_NAME = "study-with-viro-v19-foxus-brand";
 const MODULE_CACHE = CACHE_NAME + "-modules";
 const SCOPE = new URL(self.registration.scope);
 const resolve = path => new URL(path, SCOPE).href;
-const SHELL = ["./index.html", "./manifest.json", "./manifest-foxus-pilot.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./foxus-pods-shared-v2.css", "./foxus-pods-shared-v3.js", "./foxus-release-pilot-v5.js", "./foxus-guide-v1.js", "./foxus-palette-refinement-v2.css"];
+const SHELL = ["./index.html", "./manifest.json", "./manifest-foxus-pilot.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./foxus-app-icon-192-v1.png", "./foxus-app-icon-512-v1.png", "./foxus-maskable-512-v1.png", "./foxus-apple-touch-v1.png", "./foxus-pods-shared-v2.css", "./foxus-pods-shared-v3.js", "./foxus-release-pilot-v5.js", "./foxus-guide-v1.js", "./foxus-palette-refinement-v2.css"];
 const STATIC_URLS = new Set(SHELL.slice(1).map(resolve));
 const INDEX = resolve("./index.html");
 const ROOT = resolve("./");

@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff8f2">
 <link rel="manifest" href="./manifest.json">
-<script>
-(function(){
- try{const m=JSON.parse(localStorage.getItem('foxus-offline-account-v1')||'null');if(m?.version===1&&m.preview===true&&['144a1669-c757-45b1-b1fe-c41c70de2eec','7af8edaa-f514-43ef-9b6b-00a81b77a4c1','35193d37-6bc2-4799-8e91-806d894e5b61','b4ee7762-6b94-49ef-9ad5-0d4c2dff4167'].includes(m.uid))document.querySelector('link[rel="manifest"]').href='./manifest-foxus-pilot.json';}catch(_){}
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();if(window.foxusPwaHandlePrompt)window.foxusPwaHandlePrompt(event);else window.foxusEarlyInstallPrompt=event;});
-})();
-</script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,6 +12,28 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Study with Viro</title>
+<script>
+(function(){
+ const root=document.documentElement;
+ const manifest=()=>document.querySelector('link[rel="manifest"]');
+ const pilotManifest=()=>manifest()?.getAttribute('href')==='./manifest-foxus-pilot.json';
+ window.foxusSetPwaBrand=function(preview){
+  const href=preview?'./manifest-foxus-pilot.json':'./manifest.json',m=manifest(),changed=m&&m.getAttribute('href')!==href;
+  if(changed)m.setAttribute('href',href);
+  const icon=document.querySelector('link[rel="icon"]');
+  if(icon){const src=preview?'./foxus-app-icon-192-v1.png':'./icon.svg';if(icon.getAttribute('href')!==src){icon.setAttribute('type',preview?'image/png':'image/svg+xml');icon.setAttribute('href',src);}}
+  const apple=document.querySelector('link[rel="apple-touch-icon"]');
+  if(apple){const src=preview?'./foxus-apple-touch-v1.png':'./apple-touch-icon.png';if(apple.getAttribute('href')!==src)apple.setAttribute('href',src);}
+  const title=document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if(title)title.content=preview?'Foxus':'Study Viro';
+  document.title=preview?'Foxus':'Study with Viro';
+  if(changed)window.foxusPwaManifestChanged?.();
+ };
+ try{const m=JSON.parse(localStorage.getItem('foxus-offline-account-v1')||'null');window.foxusSetPwaBrand(m?.version===1&&m.preview===true&&['144a1669-c757-45b1-b1fe-c41c70de2eec','7af8edaa-f514-43ef-9b6b-00a81b77a4c1','35193d37-6bc2-4799-8e91-806d894e5b61','b4ee7762-6b94-49ef-9ad5-0d4c2dff4167'].includes(m.uid));}catch(_){}
+ // Never present a legacy manifest's native install prompt as Foxus.
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();if(!pilotManifest())return;if(window.foxusPwaHandlePrompt)window.foxusPwaHandlePrompt(event);else window.foxusEarlyInstallPrompt=event;});
+})();
+</script>
 <script>(function(){try{const key=localStorage.getItem('viro_theme');if(["original","lavender-calm","blue-hour","cozy-library","midnight-blue","plum-dusk","rose-milk","berry-night"].includes(key)&&key!=='original')document.documentElement.dataset.viroTheme=key;else document.documentElement.dataset.viroTheme='original';}catch(e){document.documentElement.dataset.viroTheme='original';}})();</script>
 <style>
 :root{--bg:var(--viro-theme-canvas,#f3f4f0);--paper:var(--viro-theme-paper,#fffefa);--ink:var(--viro-theme-ink,#343a36);--muted:var(--viro-theme-muted,#777f78);--pink:var(--viro-theme-accent,#e8b88f);--pink2:var(--viro-theme-accentSoft,#f2d9c2);--peach:var(--viro-theme-accentSoft,#f5e8dc);--orange:var(--viro-theme-accent,#e7bd98);--coral:var(--viro-theme-accent,#dca77d);--line:var(--viro-theme-border,#dfe3dc);--shadow:0 12px 32px var(--viro-theme-shadow-a12,#34423812)}
@@ -2157,7 +2173,7 @@ html[data-viro-preview="true"] #viroPwaInstall:not([hidden]),html[data-viro-prev
  <button id="viroPwaUpdate" class="viro-pwa-action" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.5 6M20 4v7h-7"/></svg><span id="viroPwaUpdateLabel">Update app</span></button>
 </div>
 <dialog id="viroPwaDialog" class="viro-pwa-dialog" data-viro-no-translate aria-labelledby="viroPwaTitle">
- <img src="./apple-touch-icon.png" alt="" width="54" height="54"><h2 id="viroPwaTitle">Install Study with Viro</h2>
+ <img id="viroPwaIcon" src="./apple-touch-icon.png" alt="" width="54" height="54"><h2 id="viroPwaTitle">Install Study with Viro</h2>
  <ol id="viroPwaSteps"></ol>
  <button id="viroPwaClose" type="button" class="viro-pwa-action">Close</button>
 </dialog>
@@ -3801,7 +3817,7 @@ function switchStudyUser(userId,previewEnabled=false){
  pilotAlarmDispose();viroClockConfigure(nextPreview);viroPreviewAccount=nextPreview;
  if(dockPreviewChanged){stopAmbientSound('white');stopAmbientSound('thunder');const oldThunder=ambientMediaUrls.get('thunder');if(oldThunder){URL.revokeObjectURL(oldThunder);ambientMediaUrls.delete('thunder');}soundBuffers.delete('thunder');soundBuffers.delete('thunder-close');dockLibraryOpen=false;dockSettingsOpen=false;dockManualPaused=false;renderSoundPanels();}
  document.documentElement.dataset.viroPreview=String(nextPreview);
- if(dockPreviewChanged){const manifest=document.querySelector('link[rel="manifest"]');if(manifest)manifest.href=nextPreview?'./manifest-foxus-pilot.json':'./manifest.json';const appTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(appTitle)appTitle.content=nextPreview?'Foxus':'Study Viro';document.title=nextPreview?'Foxus':'Study with Viro';window.foxusPwaManifestChanged?.();}
+ window.foxusSetPwaBrand?.(nextPreview);
  if(nextPreview)window.viroRenderFocusLogo?.();
  $('focusPanel').removeAttribute('data-viro-focus-state');
  streakCalendarMonth=null;selectedStatsDay=null;save();activeStorageKey=key;
@@ -4827,7 +4843,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
  function draw(){
   const t=lang(),offline=offlineNow(),available=updateAvailable();
   // Initial bootstrap may have selected a saved pilot manifest; restore the default for an actual signed-out account.
-  if(root.dataset.viroAuthGate==="guest"&&!window.viroPreviewEnabled?.()){const m=document.querySelector('link[rel="manifest"]');if(m?.getAttribute('href')!=="./manifest.json")m?.setAttribute('href','./manifest.json');}
+  if(root.dataset.viroAuthGate==="guest"&&!window.viroPreviewEnabled?.())window.foxusSetPwaBrand?.(false);
   install.hidden=!pilot()||standalone()||installedHere||offline;install.disabled=installing;
   update.hidden=!available||offline;update.disabled=updating;
   const names=({en:["Install Foxus","Update"],fr:["Installer Foxus","Mettre à jour"],ar:["تثبيت Foxus","تحديث"]})[root.lang]||["Install Foxus","Update"];
@@ -4836,7 +4852,9 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   syncUpdateWatch();
   byId("viroPwaOffline").textContent=offline&&navigator.onLine!==false?t.reconnecting:t.offline;byId("viroPwaOffline").hidden=!offline;
   const status=byId("viroPwaStatus");status.textContent=t[statusKey]||"";status.hidden=!statusKey;
-  byId("viroPwaTitle").textContent=window.viroPreviewEnabled?.()?t.title.replace("Study with Viro","Foxus"):t.title;byId("viroPwaClose").textContent=t.close;
+  const preview=window.viroPreviewEnabled?.()===true,icon=byId("viroPwaIcon"),iconSrc=preview?"./foxus-apple-touch-v1.png":"./apple-touch-icon.png";
+  if(icon.getAttribute("src")!==iconSrc)icon.setAttribute("src",iconSrc);
+  byId("viroPwaTitle").textContent=preview?t.title.replace("Study with Viro","Foxus"):t.title;byId("viroPwaClose").textContent=t.close;
   strip.hidden=install.hidden&&update.hidden&&!offline&&!statusKey;
   if(dialog.open)drawSteps();
  }
@@ -4867,8 +4885,8 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
    showInstallHelp();
   }finally{installing=false;draw();}
  });
- // The two manifests have the same PWA identity (id/start_url/scope). Retain a genuine prompt across the pilot manifest switch.
- window.foxusPwaManifestChanged=()=>{draw();};
+ // Keep PWA identity stable, but discard a Foxus prompt on return to the legacy manifest.
+ window.foxusPwaManifestChanged=()=>{if(document.querySelector('link[rel="manifest"]')?.getAttribute('href')!=='./manifest-foxus-pilot.json'){promptEvent=null;window.foxusEarlyInstallPrompt=null;}draw();};
  window.foxusPwaInstalled=()=>standalone()||installedHere;
  window.foxusPwaInstallInfo=()=>({platform:platform(),steps:lang()[platform()]});
  window.foxusInstallApp=()=>{if(pilot()&&!standalone()&&!installedHere&&!offlineNow())install.click();};
