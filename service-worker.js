@@ -1,5 +1,5 @@
 /* Offline app shell. Never cache Supabase requests or user data. */
-const CACHE_NAME = "study-with-viro-v14-original-palette";
+const CACHE_NAME = "study-with-viro-v15-install-update";
 const MODULE_CACHE = CACHE_NAME + "-modules";
 const SCOPE = new URL(self.registration.scope);
 const resolve = path => new URL(path, SCOPE).href;

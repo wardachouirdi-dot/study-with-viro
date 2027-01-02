@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff8f2">
 <link rel="manifest" href="./manifest.json">
+<script>
+(function(){
+ try{const m=JSON.parse(localStorage.getItem('foxus-offline-account-v1')||'null');if(m?.version===1&&m.preview===true&&['144a1669-c757-45b1-b1fe-c41c70de2eec','7af8edaa-f514-43ef-9b6b-00a81b77a4c1'].includes(m.uid))document.querySelector('link[rel="manifest"]').href='./manifest-foxus-pilot.json';}catch(_){}
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();if(window.foxusPwaHandlePrompt)window.foxusPwaHandlePrompt(event);else window.foxusEarlyInstallPrompt=event;});
+})();
+</script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2089,6 +2095,13 @@ html[data-foxus-offline="true"] #viroPwaStrip:not([hidden]){border-color:var(--v
 html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondaryText,var(--ink));font-weight:700}
 </style>
 <link rel="stylesheet" href="./foxus-palette-refinement-v2.css">
+<style id="foxus-pwa-actions-pilot">
+html[data-viro-preview="true"] #viroPwaStrip{margin:-1px 0 13px;justify-content:flex-end;gap:7px}
+html[data-viro-preview="true"] #viroPwaInstall{background:var(--viro-theme-secondarySoft);border-color:var(--viro-theme-secondaryLine);color:var(--viro-theme-secondaryText)}
+html[data-viro-preview="true"] #viroPwaUpdate{background:var(--viro-theme-buttonFill);border-color:var(--viro-theme-buttonFill);color:var(--viro-theme-buttonText)}
+html[data-viro-preview="true"] #viroPwaInstall svg,html[data-viro-preview="true"] #viroPwaUpdate svg{color:currentColor}
+html[data-viro-preview="true"] #viroPwaInstall:not([hidden]),html[data-viro-preview="true"] #viroPwaUpdate:not([hidden]){min-height:38px}
+</style>
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -4786,19 +4799,41 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   fr:{install:"Installer l’application",update:"Mise à jour disponible",title:"Installer Study with Viro",close:"Fermer",offline:"Mode hors ligne · Accueil et profil. Les modifications sont enregistrées sur cet appareil.",reconnecting:"Reconnexion · tes modifications restent sur cet appareil jusqu’à leur synchronisation.",busy:"Mise à jour…",finish:"Termine ta session de concentration avant la mise à jour.",failed:"La mise à jour a échoué. Réessaie.",ios:["Ouvre le site dans Safari.","Appuie sur Partager, puis Sur l’écran d’accueil.","Active Ouvrir comme app web si proposé, puis Ajouter."],android:["Ouvre le site dans Chrome.","Ouvre le menu du navigateur (⋮).","Choisis Installer l’application ou Ajouter à l’écran d’accueil, puis confirme."],desktop:["Ouvre le site dans Chrome ou Edge.","Ouvre le menu ou utilise l’icône d’installation dans la barre d’adresse.","Choisis Installer la page en tant qu’application (Chrome) ou Applications → Installer ce site (Edge)."],other:["Ouvre le site dans un navigateur compatible.","Sur iPhone, utilise Safari ; sur Android ou ordinateur, Chrome ou Edge."]},
   ar:{install:"تثبيت التطبيق",update:"تحديث متاح",title:"تثبيت Study with Viro",close:"إغلاق",offline:"وضع عدم الاتصال · الرئيسية والملف الشخصي. تُحفظ التغييرات على هذا الجهاز.",reconnecting:"جارٍ إعادة الاتصال · تبقى تغييراتك على هذا الجهاز حتى المزامنة.",busy:"جارٍ التحديث…",finish:"أنهِ جلسة التركيز قبل تحديث التطبيق.",failed:"تعذر إكمال التحديث. حاول مجددًا.",ios:["افتح الموقع في Safari.","اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.","فعّل الفتح كتطبيق ويب إن ظهر، ثم اضغط إضافة."],android:["افتح الموقع في Chrome.","افتح قائمة المتصفح (⋮).","اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية ثم أكّد."],desktop:["افتح الموقع في Chrome أو Edge.","افتح قائمة المتصفح أو اضغط أيقونة التثبيت في شريط العنوان.","اختر تثبيت الصفحة كتطبيق (Chrome) أو التطبيقات ← تثبيت هذا الموقع (Edge)."],other:["افتح الموقع في متصفح يدعم تثبيت تطبيقات الويب.","على iPhone استخدم Safari، وعلى Android أو الحاسوب Chrome أو Edge."]}
  };
- const VIRO_PWA_INSTALL_ENABLED=false; // Keep the in-site install launch hidden until explicitly enabled.
- let promptEvent=null,installedHere=false,registration=null,reloadAvailable=false,updating=false,requestedUpdate=false,updateTimeout=null,statusKey="";
+ const root=document.documentElement,installKey="foxus-pwa-installed-v1";
+ const pilot=()=>window.viroPreviewEnabled?.()===true&&root.dataset.viroAuthGate==="member";
+ let promptEvent=window.foxusEarlyInstallPrompt||null,installedHere=false,installing=false,registration=null,reloadAvailable=false,updating=false,requestedUpdate=false,updateTimeout=null,statusKey="";
+ window.foxusEarlyInstallPrompt=null;
+ try{installedHere=localStorage.getItem(installKey)==="1"&&!promptEvent;}catch(_){}
+ let lastCheck=0,checkingUpdate=false,updateInterval=null;
+ const offlineNow=()=>navigator.onLine===false||!!window.foxusOffline?.localOnly();
+ function markInstalled(){installedHere=true;promptEvent=null;try{localStorage.setItem(installKey,"1");}catch(_){}if(dialog.open)dialog.close();draw();window.foxusReleaseLanguageChanged?.();}
+ function markInstallOffered(event){promptEvent=event;installedHere=false;try{localStorage.removeItem(installKey);}catch(_){}draw();}
+ function updateAvailable(){return !!(registration?.waiting&&(registration.active||navigator.serviceWorker?.controller))||reloadAvailable;}
+ function activeFocus(){return !!(window.viroHasActiveLocalFocus?.()||window.viroRoomFocusActive);}
+ function checkForUpdate(){
+  if(!pilot()||offlineNow()||document.visibilityState!=="visible"||!registration||checkingUpdate||updating||updateAvailable()||Date.now()-lastCheck<5*60000)return;
+  lastCheck=Date.now();checkingUpdate=true;
+  Promise.resolve().then(()=>registration.update()).catch(()=>{}).finally(()=>{checkingUpdate=false;draw();});
+ }
+ function syncUpdateWatch(){
+  if(pilot()&&registration&&typeof registration.update==="function"){if(updateInterval===null)updateInterval=setInterval(checkForUpdate,10*60000);}
+  else if(updateInterval!==null){clearInterval(updateInterval);updateInterval=null;}
+ }
  const lang=()=>phrases[document.documentElement.lang]||phrases.en;
  const modes=["standalone","fullscreen","minimal-ui"].map(mode=>matchMedia("(display-mode: "+mode+")"));
  const standalone=()=>navigator.standalone===true||modes.some(m=>m.matches);
  const platform=()=>/iPad|iPhone|iPod/i.test(navigator.userAgent)||(/Mac/i.test(navigator.platform||"")&&navigator.maxTouchPoints>1)?"ios":/Android/i.test(navigator.userAgent)?"android":/Chrome|Chromium|Edg|CriOS/i.test(navigator.userAgent)?"desktop":"other";
  function drawSteps(){const steps=byId("viroPwaSteps");steps.replaceChildren();for(const line of lang()[platform()]){const li=document.createElement("li");li.textContent=line;steps.append(li);}}
  function draw(){
-  const t=lang(),offline=navigator.onLine===false||window.foxusOffline?.localOnly(),available=!!registration?.waiting||reloadAvailable;
-  install.hidden=!VIRO_PWA_INSTALL_ENABLED||standalone()||installedHere;
+  const t=lang(),offline=offlineNow(),available=updateAvailable();
+  // Initial bootstrap may have selected a saved pilot manifest; restore the default for an actual signed-out account.
+  if(root.dataset.viroAuthGate==="guest"&&!window.viroPreviewEnabled?.()){const m=document.querySelector('link[rel="manifest"]');if(m?.getAttribute('href')!=="./manifest.json")m?.setAttribute('href','./manifest.json');}
+  install.hidden=!pilot()||standalone()||installedHere||offline;install.disabled=installing;
   update.hidden=!available||offline;update.disabled=updating;
-  byId("viroPwaInstallLabel").textContent=t.install;
-  byId("viroPwaUpdateLabel").textContent=updating?t.busy:t.update;
+  const names=({en:["Install Foxus","Update"],fr:["Installer Foxus","Mettre à jour"],ar:["تثبيت Foxus","تحديث"]})[root.lang]||["Install Foxus","Update"];
+  byId("viroPwaInstallLabel").textContent=names[0];install.title=names[0];install.setAttribute("aria-label",names[0]);
+  byId("viroPwaUpdateLabel").textContent=updating?t.busy:pilot()?names[1]:t.update;update.title=t.update;update.setAttribute("aria-label",updating?t.busy:t.update);
+  syncUpdateWatch();
   byId("viroPwaOffline").textContent=offline&&navigator.onLine!==false?t.reconnecting:t.offline;byId("viroPwaOffline").hidden=!offline;
   const status=byId("viroPwaStatus");status.textContent=t[statusKey]||"";status.hidden=!statusKey;
   byId("viroPwaTitle").textContent=window.viroPreviewEnabled?.()?t.title.replace("Study with Viro","Foxus"):t.title;byId("viroPwaClose").textContent=t.close;
@@ -4806,45 +4841,64 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   if(dialog.open)drawSteps();
  }
  window.viroPwaLanguageChanged=draw;
- window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();promptEvent=event;draw();});
- window.addEventListener("appinstalled",()=>{installedHere=true;promptEvent=null;if(dialog.open)dialog.close();draw();});
+ window.foxusPwaHandlePrompt=markInstallOffered;
+ window.addEventListener("appinstalled",markInstalled);
+ if(standalone()){installedHere=true;try{localStorage.setItem(installKey,"1");}catch(_){}}
+ else if(promptEvent){try{localStorage.removeItem(installKey);}catch(_){}}
+ new MutationObserver(()=>{draw();checkForUpdate();}).observe(root,{attributes:true,attributeFilter:["data-viro-auth-gate","data-viro-preview"]});
  for(const mode of modes){if(mode.addEventListener)mode.addEventListener("change",draw);else if(mode.addListener)mode.addListener(draw);}
- install.addEventListener("click",async()=>{
-  if(!VIRO_PWA_INSTALL_ENABLED&&!window.viroPreviewEnabled?.())return;
-  if(promptEvent){const p=promptEvent;promptEvent=null;try{await p.prompt();const result=await p.userChoice;if(result?.outcome==="accepted")installedHere=true;draw();return;}catch(_){/* Fall back to browser-specific steps. */}}
+ function showInstallHelp(){
   drawSteps();
   if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}
   else window.alert(lang()[platform()].join("\n"));
+ }
+ install.addEventListener("click",async()=>{
+  if(!pilot()||standalone()||installedHere||installing||offlineNow())return;
+  // Call the browser installation API directly inside this trusted click. No file download, fake prompt or automatic installation.
+  installing=true;draw();
+  try{
+   if(promptEvent){
+    const p=promptEvent;promptEvent=null;
+    try{await p.prompt();const result=await p.userChoice;if(result?.outcome==="accepted")markInstalled();return;}catch(_){showInstallHelp();return;}
+   }
+   if(typeof navigator.install==="function"){
+    try{await navigator.install();markInstalled();return;}catch(error){if(error?.name==="AbortError"||error?.name==="NotAllowedError")return;}
+   }
+   showInstallHelp();
+  }finally{installing=false;draw();}
  });
- window.foxusPwaManifestChanged=()=>{promptEvent=null;draw();};
+ // The two manifests have the same PWA identity (id/start_url/scope). Retain a genuine prompt across the pilot manifest switch.
+ window.foxusPwaManifestChanged=()=>{draw();};
  window.foxusPwaInstalled=()=>standalone()||installedHere;
  window.foxusPwaInstallInfo=()=>({platform:platform(),steps:lang()[platform()]});
- window.foxusInstallApp=()=>{if(window.viroPreviewEnabled?.()&&!standalone()&&!installedHere&&navigator.onLine!==false)install.click();};
+ window.foxusInstallApp=()=>{if(pilot()&&!standalone()&&!installedHere&&!offlineNow())install.click();};
  byId("viroPwaClose").addEventListener("click",()=>dialog.close());
  dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
- for(const name of ["online","offline"])window.addEventListener(name,draw);
+ for(const name of ["online","offline"])window.addEventListener(name,()=>{draw();if(name==="online")checkForUpdate();});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){draw();checkForUpdate();}});
+ window.addEventListener("focus",()=>{draw();checkForUpdate();});
  if("serviceWorker" in navigator){
   let hadController=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-   if(requestedUpdate){clearTimeout(updateTimeout);location.reload();return;}
+   if(requestedUpdate){clearTimeout(updateTimeout);requestedUpdate=false;updating=false;if(!activeFocus()){location.reload();return;}reloadAvailable=true;statusKey="finish";draw();return;}
    if(hadController)reloadAvailable=true;
    hadController=!!navigator.serviceWorker.controller;draw();
   });
   const watch=worker=>{if(!worker)return;worker.addEventListener("statechange",()=>{if(worker.state==="installed"||worker.state==="activated"||worker.state==="redundant")draw();});};
   window.addEventListener("load",()=>{
    navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>{
-    registration=reg;watch(reg.installing);reg.addEventListener("updatefound",()=>watch(reg.installing));draw();
-    // Registration itself checks the worker. No interval or forced reload.
+    registration=reg;lastCheck=Date.now();watch(reg.installing);reg.addEventListener("updatefound",()=>watch(reg.installing));draw();
+    // Registration checks once; pilot-only visible/online checks fetch only the GitHub Pages service-worker file.
    }).catch(error=>console.warn("PWA registration unavailable:",error));
   });
   update.addEventListener("click",()=>{
-   if(updating)return;
-   if(window.viroHasActiveLocalFocus?.()||window.viroRoomFocusActive){statusKey="finish";draw();return;}
+   if(updating||offlineNow()||!updateAvailable())return;
+   if(activeFocus()){statusKey="finish";draw();return;}
    statusKey="";
    if(registration?.waiting){
     updating=true;requestedUpdate=true;draw();
-    registration.waiting.postMessage({type:"VIRO_ACTIVATE_UPDATE"});
-    updateTimeout=setTimeout(()=>{requestedUpdate=false;updating=false;statusKey="failed";draw();},12000);
+    try{registration.waiting.postMessage({type:"VIRO_ACTIVATE_UPDATE"});}catch(_){requestedUpdate=false;updating=false;statusKey="failed";draw();return;}
+    updateTimeout=setTimeout(()=>{requestedUpdate=false;updating=false;statusKey="failed";draw();},20000);
    }else if(reloadAvailable){location.reload();}
    else draw();
   });
