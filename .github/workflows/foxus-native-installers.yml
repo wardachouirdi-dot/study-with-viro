@@ -1,0 +1,108 @@
+name: Foxus native installer builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'native/**'
+      - '.github/workflows/foxus-native-installers.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Build Android package
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          mkdir -p native/android/app/src/main/res/mipmap-xxxhdpi dist/android
+          cp foxus-app-icon-192-v1.png native/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          gradle --project-dir native/android --no-daemon :app:assembleRelease :app:lintRelease
+          cp native/android/app/build/outputs/apk/release/app-release-unsigned.apk dist/android/Foxus-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging dist/android/Foxus-unsigned.apk
+      - name: Sign only when the owner's release key is configured
+        shell: bash
+        env:
+          FOXUS_ANDROID_KEYSTORE_B64: ${{ secrets.FOXUS_ANDROID_KEYSTORE_B64 }}
+          FOXUS_ANDROID_STORE_PASSWORD: ${{ secrets.FOXUS_ANDROID_STORE_PASSWORD }}
+          FOXUS_ANDROID_KEY_ALIAS: ${{ secrets.FOXUS_ANDROID_KEY_ALIAS }}
+          FOXUS_ANDROID_KEY_PASSWORD: ${{ secrets.FOXUS_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FOXUS_ANDROID_KEYSTORE_B64" ]; then
+            echo "Unsigned Android build only: not installable or suitable for public distribution."
+            exit 0
+          fi
+          : "${FOXUS_ANDROID_STORE_PASSWORD:?Missing keystore password}"
+          : "${FOXUS_ANDROID_KEY_ALIAS:?Missing key alias}"
+          : "${FOXUS_ANDROID_KEY_PASSWORD:?Missing key password}"
+          keystore="$(mktemp "$RUNNER_TEMP/foxus-keystore.XXXXXX")"
+          aligned="$(mktemp "$RUNNER_TEMP/foxus-aligned.XXXXXX.apk")"
+          trap 'rm -f "$keystore" "$aligned"' EXIT
+          chmod 600 "$keystore"
+          printf '%s' "$FOXUS_ANDROID_KEYSTORE_B64" | base64 --decode > "$keystore"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -f 4 dist/android/Foxus-unsigned.apk "$aligned"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$FOXUS_ANDROID_KEY_ALIAS" --ks-pass env:FOXUS_ANDROID_STORE_PASSWORD --key-pass env:FOXUS_ANDROID_KEY_PASSWORD --out dist/android/Foxus.apk "$aligned"
+          "$tools/apksigner" verify --verbose --print-certs dist/android/Foxus.apk
+          rm dist/android/Foxus-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Foxus-Android-build
+          path: dist/android/*.apk
+          if-no-files-found: error
+          retention-days: 7
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Windows launcher and installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force native/windows/build, dist/windows | Out-Null
+          & magick foxus-app-icon-512-v1.png -define 'icon:auto-resize=256,128,64,48,32,16' native/windows/build/foxus.ico
+          if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (!(Test-Path $compiler)) { throw 'Windows C# compiler not found' }
+          & $compiler /nologo /target:winexe /platform:anycpu /reference:System.Windows.Forms.dll /win32icon:native/windows/build/foxus.ico /out:native/windows/build/Foxus.exe native/windows/Launcher.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed' }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) { throw 'Inno Setup not found on runner' }
+          & $iscc native/windows/Foxus.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+          $setup = (Resolve-Path 'dist/windows/Foxus-Setup-unsigned.exe').Path
+          $testDir = Join-Path $env:RUNNER_TEMP 'Foxus-install-smoke-test'
+          $run = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',("/DIR=`"$testDir`""),'/TASKS=') -Wait -PassThru
+          if ($run.ExitCode -ne 0 -or !(Test-Path (Join-Path $testDir 'Foxus.exe'))) { throw 'Installer smoke test failed' }
+          $uninstall = Get-ChildItem $testDir -Filter 'unins*.exe' | Select-Object -First 1
+          if (!$uninstall) { throw 'Uninstaller missing' }
+          $run = Start-Process -FilePath $uninstall.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($run.ExitCode -ne 0 -or (Test-Path (Join-Path $testDir 'Foxus.exe'))) { throw 'Uninstall smoke test failed' }
+      - name: Mark unsigned Windows artifact as test-only
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature 'dist/windows/Foxus-Setup-unsigned.exe'
+          Write-Host "Windows installer signing status: $($sig.Status). Test artifact only. Do not publish as production installer without trusted signing and device validation."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Foxus-Windows-test-build
+          path: dist/windows/Foxus-Setup-unsigned.exe
+          if-no-files-found: error
+          retention-days: 7

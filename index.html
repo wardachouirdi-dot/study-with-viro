@@ -4816,6 +4816,22 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   ar:{install:"تثبيت التطبيق",update:"تحديث متاح",title:"تثبيت Study with Viro",close:"إغلاق",offline:"وضع عدم الاتصال · الرئيسية والملف الشخصي. تُحفظ التغييرات على هذا الجهاز.",reconnecting:"جارٍ إعادة الاتصال · تبقى تغييراتك على هذا الجهاز حتى المزامنة.",busy:"جارٍ التحديث…",finish:"أنهِ جلسة التركيز قبل تحديث التطبيق.",failed:"تعذر إكمال التحديث. حاول مجددًا.",ios:["افتح الموقع في Safari.","اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.","فعّل الفتح كتطبيق ويب إن ظهر، ثم اضغط إضافة."],android:["افتح الموقع في Chrome.","افتح قائمة المتصفح (⋮).","اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية ثم أكّد."],desktop:["افتح الموقع في Chrome أو Edge.","افتح قائمة المتصفح أو اضغط أيقونة التثبيت في شريط العنوان.","اختر تثبيت الصفحة كتطبيق (Chrome) أو التطبيقات ← تثبيت هذا الموقع (Edge)."],other:["افتح الموقع في متصفح يدعم تثبيت تطبيقات الويب.","على iPhone استخدم Safari، وعلى Android أو الحاسوب Chrome أو Edge."]}
  };
  const root=document.documentElement,installKey="foxus-pwa-installed-v1";
+ // Enable each file only after the actual installer has been built, signed and device-tested.
+ const FOXUS_NATIVE_RELEASES=Object.freeze({android:false,windows:false});
+ function nativeInstallerFor(nav){
+  const ua=nav.userAgent||"",platform=nav.userAgentData?.platform||nav.platform||"";
+  if(/iPad|iPhone|iPod/i.test(ua)||(/Mac/i.test(platform)&&nav.maxTouchPoints>1))return null;
+  if(/Android/i.test(ua+" "+platform)&&FOXUS_NATIVE_RELEASES.android)return {path:"./downloads/Foxus.apk",name:"Foxus.apk"};
+  if(/Windows|Win32|Win64/i.test(ua+" "+platform)&&FOXUS_NATIVE_RELEASES.windows)return {path:"./downloads/Foxus-Setup.exe",name:"Foxus-Setup.exe"};
+  return null;
+ }
+ let nativeSession=false;
+ try{
+  // Wrapper presence changes only the install UI, never authentication/authorization.
+  const launch=location.hash.match(/^#foxus-native=(android|windows)$/);
+  if(launch){nativeSession=true;sessionStorage.setItem("foxus-native-session-v1",launch[1]);history.replaceState(history.state,document.title,location.pathname+location.search);}
+  else nativeSession=/^(android|windows)$/.test(sessionStorage.getItem("foxus-native-session-v1")||"");
+ }catch(_){}
  const pilot=()=>window.viroPreviewEnabled?.()===true&&root.dataset.viroAuthGate==="member";
  let promptEvent=window.foxusEarlyInstallPrompt||null,installedHere=false,installing=false,registration=null,reloadAvailable=false,updating=false,requestedUpdate=false,updateTimeout=null,statusKey="";
  window.foxusEarlyInstallPrompt=null;
@@ -4844,7 +4860,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   const t=lang(),offline=offlineNow(),available=updateAvailable();
   // Initial bootstrap may have selected a saved pilot manifest; restore the default for an actual signed-out account.
   if(root.dataset.viroAuthGate==="guest"&&!window.viroPreviewEnabled?.())window.foxusSetPwaBrand?.(false);
-  install.hidden=!pilot()||standalone()||installedHere||offline;install.disabled=installing;
+  install.hidden=!pilot()||standalone()||nativeSession||installedHere||offline;install.disabled=installing;
   update.hidden=!available||offline;update.disabled=updating;
   const names=({en:["Install Foxus","Update"],fr:["Installer Foxus","Mettre à jour"],ar:["تثبيت Foxus","تحديث"]})[root.lang]||["Install Foxus","Update"];
   byId("viroPwaInstallLabel").textContent=names[0];install.title=names[0];install.setAttribute("aria-label",names[0]);
@@ -4871,8 +4887,15 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   else window.alert(lang()[platform()].join("\n"));
  }
  install.addEventListener("click",async()=>{
-  if(!pilot()||standalone()||installedHere||installing||offlineNow())return;
-  // Call the browser installation API directly inside this trusted click. No file download, fake prompt or automatic installation.
+  if(!pilot()||standalone()||nativeSession||installedHere||installing||offlineNow())return;
+  // Real APK/EXE downloads are offered only when the platform's verified release exists.
+  const file=nativeInstallerFor(navigator);
+  if(file){
+   const link=document.createElement("a");link.href=file.path;link.download=file.name;link.hidden=true;
+   document.body.append(link);try{link.click();}finally{link.remove();}
+   return; // Downloading is not proof that the app was installed.
+  }
+  // Otherwise keep the real browser PWA installation path and trusted click.
   installing=true;draw();
   try{
    if(promptEvent){
@@ -4887,9 +4910,9 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
  });
  // Keep PWA identity stable, but discard a Foxus prompt on return to the legacy manifest.
  window.foxusPwaManifestChanged=()=>{if(document.querySelector('link[rel="manifest"]')?.getAttribute('href')!=='./manifest-foxus-pilot.json'){promptEvent=null;window.foxusEarlyInstallPrompt=null;}draw();};
- window.foxusPwaInstalled=()=>standalone()||installedHere;
+ window.foxusPwaInstalled=()=>standalone()||nativeSession||installedHere;
  window.foxusPwaInstallInfo=()=>({platform:platform(),steps:lang()[platform()]});
- window.foxusInstallApp=()=>{if(pilot()&&!standalone()&&!installedHere&&!offlineNow())install.click();};
+ window.foxusInstallApp=()=>{if(pilot()&&!standalone()&&!nativeSession&&!installedHere&&!offlineNow())install.click();};
  byId("viroPwaClose").addEventListener("click",()=>dialog.close());
  dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
  for(const name of ["online","offline"])window.addEventListener(name,()=>{draw();if(name==="online")checkForUpdate();});
