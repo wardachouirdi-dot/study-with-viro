@@ -1846,7 +1846,7 @@ html[data-viro-preview="true"] #friendChatStatus{font-size:11px;margin:0}
 <style id="vrlRankingPilotStyles">
 /* Foxus pilot ranking: clean live table, podium only for completed periods. */
 #vrlHeading,#vrlPodium{display:none}
-#vrlClosedDayNotice[hidden],#leaderboardList[hidden]{display:none!important}
+#vrlClosedDayNotice[hidden],#vrlRankingReminder[hidden],#leaderboardList[hidden]{display:none!important}
 #vrlClosedDayNotice{display:block;margin:10px 0 12px;padding:16px 15px;border-radius:13px;background:var(--viro-theme-secondarySoft,var(--paper));color:var(--viro-theme-secondaryText,var(--ink));font-size:13px;font-weight:750;line-height:1.55;border:1px solid var(--viro-theme-secondaryLine,var(--line));text-align:center}
 #vrlRankingReminder{margin:10px 0 16px;padding:11px 13px;border-inline-start:3px solid var(--viro-theme-accent,var(--orange));border-radius:8px;background:var(--viro-theme-accentSoft,var(--paper));color:var(--viro-theme-accentText,var(--ink));font-size:12px;line-height:1.6}
 #vrlHeading[hidden],#vrlPodium[hidden],#leaderboardCurrent[hidden]{display:none!important}
@@ -2864,7 +2864,7 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
      <button id="leaderboardNext" type="button" aria-label="Next period">→</button>
      <span class="leaderboard-range" id="leaderboardRange"></span>
     </div>
-    <p id="vrlRankingReminder" data-viro-no-translate>Rankings do not define your progress. What matters is staying focused and getting things done during your study time.</p>
+    <p id="vrlRankingReminder" data-viro-no-translate hidden>Rankings do not define your progress. What matters is staying focused and getting things done during your study time.</p>
     <p id="vrlClosedDayNotice" data-viro-no-translate role="status" hidden>Daily rankings are published after the study day ends.</p>
     <div id="vrlPodium" hidden></div>
     <div id="leaderboardCurrent" class="leaderboard-current">Your position will appear here.</div>
@@ -6721,7 +6721,7 @@ function updateLeaderboardDateControls(){
  if(next){next.hidden=false;next.disabled=periodRange.endKey>=today;next.title=labels.next;next.setAttribute('aria-label',labels.next);}
  const copy=closedRankingCopy(activeLeaderboardPeriod),notice=$auth('vrlClosedDayNotice'),reminder=$auth('vrlRankingReminder');
  if(notice){notice.textContent=copy[activeLeaderboardPeriod];notice.hidden=periodRange.endKey<today;}
- if(reminder&&reminder.textContent!==copy.reminder)reminder.textContent=copy.reminder;
+ if(reminder){if(reminder.textContent!==copy.reminder)reminder.textContent=copy.reminder;reminder.hidden=periodRange.endKey<today;}
 }
 function shiftLeaderboardPeriod(direction){
  let current=leaderboardDateObject(activeLeaderboardDate||getClientStudyDay());
