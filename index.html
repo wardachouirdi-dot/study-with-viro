@@ -372,6 +372,8 @@ body{background:linear-gradient(180deg,var(--viro-theme-accentSoft,#FFF8F0) 0%,v
 .owner-badge-crown{font-size:11px;line-height:1;flex-shrink:0}
 /* Official support identity — compact, accessible, and independent of network state. */
 .viro-support-badge{display:inline-flex;align-items:center;gap:4px;margin-inline-start:5px;padding:2px 6px;border:1px solid #2563eb;border-radius:999px;background:#eaf2ff;color:#184ca9;font:750 10px/1.25 system-ui,sans-serif;vertical-align:middle;white-space:nowrap;max-width:100%;box-sizing:border-box}
+.viro-support-avatar-icon{display:grid;place-items:center;width:100%;height:100%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#f2f7ff,#dce9ff);color:#2563eb;flex:none}
+.viro-support-avatar-icon svg{display:block;width:57%;height:57%;max-width:46px;max-height:46px}
 .viro-support-check{display:inline-grid;place-items:center;width:13px;height:13px;flex:none;border-radius:50%;background:#2563eb;color:#fff;font:900 10px/1 system-ui,sans-serif}
 .viro-support-description{display:block;margin-top:4px;color:var(--viro-theme-muted,#687789);font:500 10px/1.4 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}
 .profile-heading .viro-support-description{font-size:12px}
@@ -5161,7 +5163,13 @@ async function loadVisibleAvatar(img,url){
  }else if(result.direct)img.src=url;
  else img.dispatchEvent(new Event('error'));
 }
-function mountAvatar(box,raw,username,alt=''){
+function mountAvatar(box,raw,username,alt='',userId=null){
+ if(userId===VIRO_SUPPORT_ID){
+  box.replaceChildren();
+  const icon=document.createElement('span');icon.className='viro-support-avatar-icon';icon.setAttribute('aria-hidden','true');
+  icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="11" width="4" height="8" rx="2"/><rect x="17" y="11" width="4" height="8" rx="2"/><path d="M21 17v1a4 4 0 0 1-4 4h-4"/><path d="M11 22h2"/></svg>';
+  box.append(icon);return;
+ }
  const initial=(username||'?').trim().slice(0,1).toUpperCase()||'?';
  box.textContent=initial;
  if(!raw)return;
@@ -5183,7 +5191,7 @@ function mountAvatar(box,raw,username,alt=''){
  queueMicrotask(()=>{for(const element of avatarObserved.keys())if(!element.isConnected){avatarObserver.unobserve(element);avatarObserved.delete(element);}});
 }
 function renderProfileAvatar(url,username='V'){
- mountAvatar($auth('profileAvatar'),url,username,'Profile picture');
+ mountAvatar($auth('profileAvatar'),url,username,'Profile picture',currentUser?.id);
 }
 function renderProfileStats(){
  if(!currentUser)return;const x=window.viroGetProfileStats?.()||{};
@@ -6186,7 +6194,7 @@ function avatarMarkup(url,name){const initial=safeText((name||'?').slice(0,1).to
 function makeUserRow(user,actionLabel,action,extra=''){
  const row=document.createElement('div');row.className='community-user';
  const avatar=document.createElement('div');avatar.className='community-avatar';
- mountAvatar(avatar,user.avatar_url,user.username);
+ mountAvatar(avatar,user.avatar_url,user.username,'',user.user_id);
  const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=user.username||'Student';if(user.user_id===VIRO_SUPPORT_ID)name.classList.add('viro-support-with-description');appendOwnerBadge(name,user.user_id);if(extra==='Online'||extra==='Offline'){const badge=document.createElement('span');badge.className='friend-unread-badge';badge.dataset.friendId=user.user_id;badge.hidden=true;name.appendChild(badge);}const sub=document.createElement('small');sub.textContent=extra;copy.append(name,sub);row.append(avatar,copy);
  if(actionLabel && action){const btn=document.createElement('button');btn.type='button';btn.className='community-action danger';btn.textContent=actionLabel;btn.addEventListener('click',()=>actionHandler(action,user.user_id,btn,user.username));row.appendChild(btn);}
  if(extra==='Online'||extra==='Offline'){
@@ -6314,7 +6322,7 @@ function vsiUpdateHeader(){
  for(const key of ['vsiChatAvatar','vsiChatStatus','vsiChatMute','vsiChatPin'])$auth(key).hidden=!visible;
  if(!visible){$auth('vsiJumpLatest').hidden=true;return;}
  const row=[...$auth('friendsList').querySelectorAll('.vsi-friend-row')].find(el=>el.dataset.friendId===id),av=$auth('vsiChatAvatar');
- if(av.dataset.friendId!==id){av.replaceChildren();av.dataset.friendId=id;const source=row?.querySelector('.community-avatar');if(source)av.append(source.cloneNode(true));else av.textContent=String(p.username||'F').charAt(0).toUpperCase();}
+ if(av.dataset.friendId!==id){av.replaceChildren();av.dataset.friendId=id;const source=row?.querySelector('.community-avatar');if(id===VIRO_SUPPORT_ID)mountAvatar(av,p.avatar_url,p.username,'',id);else if(source)av.append(source.cloneNode(true));else av.textContent=String(p.username||'F').charAt(0).toUpperCase();}
  const online=row?row.dataset.friendOnline==='1':!!p.is_online;
  const status=$auth('vsiChatStatus');status.replaceChildren();const dot=document.createElement('span');dot.className='presence-dot'+(online?' online':'');status.append(dot,document.createTextNode(vsiTr(online?'Online':'Offline')));
  const pin=$auth('vsiChatPin'),mute=$auth('vsiChatMute');
@@ -6566,7 +6574,7 @@ function vrlRender(entry){
   for(const place of [2,1,3]){
    const u=leaders.find(x=>Number(x.rank)===place);if(!u)continue;
    const card=vrlLabel('div','vrl-podium-item','');card.dataset.rank=String(place);
-   const avatar=vrlLabel('div','community-avatar','');mountAvatar(avatar,u.avatar_url,u.username);
+   const avatar=vrlLabel('div','community-avatar','');mountAvatar(avatar,u.avatar_url,u.username,'',u.user_id);
    card.append(vrlLabel('span','vrl-podium-rank',({1:'🥇',2:'🥈',3:'🥉'})[place]+' #'+place),avatar,vrlName(u),vrlLabel('div','leaderboard-hours',formatDuration(u.total_ms)));podium.append(card);
   }
  }
@@ -6575,7 +6583,7 @@ function vrlRender(entry){
   const header=vrlLabel('div','vrl-table-head','');header.append(vrlLabel('span','','Rank'),vrlLabel('span','','Student'),vrlLabel('span','','Focus time'));list.append(header);
   for(const u of rest){
    const row=vrlLabel('div','leaderboard-row'+(vrlOwn(u)?' me':''),'');
-   const rank=vrlLabel('div','leaderboard-rank','#'+u.rank),avatar=vrlLabel('div','community-avatar','');mountAvatar(avatar,u.avatar_url,u.username);
+   const rank=vrlLabel('div','leaderboard-rank','#'+u.rank),avatar=vrlLabel('div','community-avatar','');mountAvatar(avatar,u.avatar_url,u.username,'',u.user_id);
    const copy=vrlLabel('div','community-user-copy','');copy.append(vrlName(u));
    row.append(rank,avatar,copy,vrlLabel('div','leaderboard-hours',formatDuration(u.total_ms)));list.append(row);
   }
@@ -6589,7 +6597,7 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$au
  else if(profileRow?.show_on_leaderboard===false)current.textContent='You are hidden from the public leaderboard. Change this in Profile privacy settings.';
  else current.textContent='Your position is not ranked yet. Complete and sync a focus session to appear.';
  if(!rows?.length){list.innerHTML='<div class="community-empty">No focus sessions have been recorded for this period yet.</div>';return;}
- rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';mountAvatar(avatar,u.avatar_url,u.username);const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');if(u.user_id===VIRO_ADMIN_ID)name.classList.add('leaderboard-owner-name');appendOwnerBadge(name,u.user_id);const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
+ rows.forEach(u=>{const row=document.createElement('div');row.className='leaderboard-row'+(u.is_me?' me':'')+(u.rank<=3?' top-'+u.rank:'');const rank=document.createElement('div');rank.className='leaderboard-rank';rank.textContent=u.rank===1?'🥇 1':u.rank===2?'🥈 2':u.rank===3?'🥉 3':'#'+u.rank;const avatar=document.createElement('div');avatar.className='community-avatar';mountAvatar(avatar,u.avatar_url,u.username,'',u.user_id);const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=(u.username||'Student')+(u.is_me?' · You':'');if(u.user_id===VIRO_ADMIN_ID)name.classList.add('leaderboard-owner-name');appendOwnerBadge(name,u.user_id);const sub=document.createElement('small');sub.textContent=u.is_me?'Your account':'Focus leaderboard';copy.append(name,sub);const hours=document.createElement('div');hours.className='leaderboard-hours';hours.textContent=formatDuration(u.total_ms);row.append(rank,avatar,copy,hours);list.appendChild(row);});
 }
 let leaderboardRowsCache=[],leaderboardClientCache=new Map(),leaderboardInFlight=new Map();
 const leaderboardPageSize=20;
@@ -6765,7 +6773,7 @@ async function addCustomSubject(){if(!PERSONAL_SUBJECTS_ENABLED)return;if(!curre
 $auth('addCustomSubject').addEventListener('click',addCustomSubject);$auth('subjectStatsSelect').addEventListener('change',renderSubjectStats);document.querySelectorAll('.subject-period').forEach(b=>b.addEventListener('click',()=>{subjectPeriod=b.dataset.period;selectedStatsPeriod=b.dataset.period;document.querySelectorAll('.subject-period').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.stats-tab').forEach(x=>x.classList.toggle('active',x.dataset.period===b.dataset.period));renderSubjectStats();renderProgress();}));
 
 function roomError(id,e){phase5Msg(id,e?.message||'Something went wrong.','error');}
-function roomAvatar(url,name){const wrap=document.createElement('div');wrap.className='community-avatar';mountAvatar(wrap,url,name);return wrap;}
+function roomAvatar(url,name,userId){const wrap=document.createElement('div');wrap.className='community-avatar';mountAvatar(wrap,url,name,'',userId);return wrap;}
 async function loadRooms(){if(!currentUser||!STUDY_ROOMS_ENABLED)return;const isViroAdmin=currentUser.id===VIRO_ADMIN_ID;const {data,error}=await supabase.rpc(isViroAdmin?'viro_admin_list_rooms':'viro_list_rooms');if(error){$auth('roomsList').innerHTML='<div class="community-empty">Could not load rooms. Check the Phase 5 SQL migration.</div>';roomError('roomsMessage',error);return;}roomList=data||[];renderRooms();await loadRoomInvitations();phase5Msg('roomsMessage',`${roomList.length} room(s) available.`,'success');}
 window.viroLoadRooms=()=>{};
 function renderRooms(){const isViroAdmin=currentUser?.id===VIRO_ADMIN_ID;const list=$auth('roomsList');list.innerHTML='';if(!roomList.length){list.innerHTML='<div class="community-empty">No study rooms yet. Create one or join with a private room code.</div>';return;}roomList.forEach(r=>{const card=document.createElement('article');card.className='room-card';const title=document.createElement('h4');title.textContent=r.name;const desc=document.createElement('p');desc.textContent=r.description||'A quiet space to focus together.';const meta=document.createElement('div');meta.className='room-card-meta';const left=document.createElement('span');left.textContent=`${r.subject} · ${r.member_count} member(s)`;const right=document.createElement('span');right.className='room-visibility';right.textContent=r.visibility==='private'?'Private':'Public';meta.append(left,right);const btn=document.createElement('button');btn.className='secondary';btn.type='button';btn.textContent=r.is_member?'Open room':'Join & open';if(isViroAdmin&&!r.is_member&&r.visibility==='private'){btn.textContent='Private room · admin view';btn.disabled=true;}btn.addEventListener('click',async()=>{btn.disabled=true;try{if(!r.is_member){const {error}=await supabase.rpc('viro_join_public_room',{p_room_id:r.room_id});if(error)throw error;}await openRoom(r.room_id);}catch(e){phase5Msg('roomsMessage',e.message,'error');}finally{btn.disabled=false;}});card.append(title,desc,meta,btn);if(isViroAdmin||r.is_owner){
@@ -6932,7 +6940,7 @@ async function loadRoomDetail(){
  members.forEach(u=>{
   const row=document.createElement('div');
   row.className='room-member-row';
-  row.appendChild(roomAvatar(u.avatar_url,u.username));
+  row.appendChild(roomAvatar(u.avatar_url,u.username,u.user_id));
   const copy=document.createElement('div');
   const name=document.createElement('strong');
   name.textContent=u.username;appendOwnerBadge(name,u.user_id);
