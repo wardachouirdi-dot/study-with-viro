@@ -1395,10 +1395,6 @@ html[data-viro-preview="true"] #focusPanel #startNextSession:disabled{opacity:.5
 #viroGuidedFlow .viro-guided-card-back:before{content:"";position:absolute;inset:5px;border:1px solid currentColor;border-radius:7px;opacity:.65}
 #viroGuidedFlow .viro-guided-card-back span{font-size:25px;font-weight:900}
 #viroGuidedFlow .viro-guided-first-card-text{font-size:12px;line-height:1.45;color:var(--muted);font-weight:650}
-#viroGuidedFlow .viro-guided-mini-goal{padding:11px 0;border-top:1px solid var(--viro-theme-border,var(--line));border-bottom:1px solid var(--viro-theme-border,var(--line))}
-#viroGuidedFlow .viro-guided-mini-goal-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-weight:700}
-#viroGuidedFlow .viro-guided-mini-track{height:6px;background:var(--viro-theme-accentSoft,var(--bg));border-radius:20px;overflow:hidden;margin-top:8px}
-#viroGuidedFlow #viroGuidedMiniFill{display:block;width:0;height:100%;border-radius:20px;background:var(--viro-theme-secondary);transition:width .3s}
 #viroGuidedFlow #result{margin:0;padding:12px;text-align:start;max-width:none;border-radius:13px;box-shadow:none}
 #viroGuidedFlow #result .result-num{display:inline-block;vertical-align:middle;font-size:39px;letter-spacing:-1px;line-height:1.05;margin:6px 8px 3px 0}
 #viroGuidedFlow #result .result-title{display:inline;font-size:13px;font-weight:750}
@@ -2293,7 +2289,6 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
   <div class="viro-guided-grid">
    <div id="viroGuidedStage"></div>
    <aside id="viroGuidedCards" aria-label="Your cards">
-    <div class="viro-guided-mini-goal"><div class="viro-guided-mini-goal-label"><span>Daily goal progress</span><strong id="viroGuidedMiniPercent">0%</strong></div><div class="viro-guided-mini-track" role="progressbar" aria-label="Daily goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="viroGuidedMiniFill"></span></div></div>
    </aside>
   </div>
  </section>
@@ -3580,13 +3575,9 @@ function viroGuidedMount(enabled){
  viroGuidedSetStep(viroGuidedActive()?'focus':'draw');
  viroGuidedRenderTone();
 }
-function viroGuidedUpdateGoal(hours,percent){
+function viroGuidedUpdateGoal(hours){
  if(!viroPreviewAccount)return;
- const p=Math.min(100,Math.max(0,Number(percent)||0));
  $('viroGuidedTarget').textContent=hours+'h';
- $('viroGuidedMiniPercent').textContent=p+'%';
- $('viroGuidedMiniFill').style.width=p+'%';
- $('viroGuidedMiniFill').parentElement.setAttribute('aria-valuenow',String(p));
 }
 function viroGuidedArrive(){
  if(!viroPreviewAccount)return;
@@ -4278,7 +4269,7 @@ function renderProgress(){
  $('goalCardTotal').textContent=goalHours+'h';
  $('homeGoalDays').textContent=String(completedGoalCount(t,goals));
  const goalPercent=!hasGoal?0:goalHours===0?100:Math.min(100,Math.round(v/goal*1000)/10);
- if(viroPreviewAccount)viroGuidedUpdateGoal(goalHours,goalPercent);
+ if(viroPreviewAccount)viroGuidedUpdateGoal(goalHours);
  $('homeGoalPercent').textContent=goalPercent+'%';
  $('homeGoalProgress').setAttribute('aria-valuenow',String(goalPercent));
  $('goalCardBreakdown').textContent=goalHours?`${(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).map(x=>(x.isSpecial?'+':'')+x.value+'h').join(' + ')} = ${goalHours}h total`:hasGoal?'0h target · Daily Goal completed automatically.':"Draw cards to build today’s target.";
