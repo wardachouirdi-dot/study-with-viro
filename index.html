@@ -4833,6 +4833,17 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   else nativeSession=/^(android|windows)$/.test(sessionStorage.getItem("foxus-native-session-v1")||"");
  }catch(_){}
  const pilot=()=>window.viroPreviewEnabled?.()===true&&root.dataset.viroAuthGate==="member";
+ // The test APK option is deliberately shown only to the ezzahi pilot account on Android.
+ const ezzahiApk=document.createElement("button");
+ ezzahiApk.type="button";ezzahiApk.id="foxusEzzahiApkInstall";ezzahiApk.className=install.className;
+ ezzahiApk.hidden=true;ezzahiApk.textContent="Install APK (Test)";
+ install.insertAdjacentElement("afterend",ezzahiApk);
+ ezzahiApk.addEventListener("click",()=>{
+  if(!pilot()||!window.foxusEzzahiApkPilot?.()||!/Android/i.test(navigator.userAgent)||navigator.onLine===false)return;
+  // Download only: Android requires the user to open the APK and approve installation.
+  const link=document.createElement("a");link.href="./downloads/Foxus-test.apk";link.download="Foxus-test.apk";
+  document.body.append(link);link.click();link.remove();
+ });
  let promptEvent=window.foxusEarlyInstallPrompt||null,installedHere=false,installing=false,registration=null,reloadAvailable=false,updating=false,requestedUpdate=false,updateTimeout=null,statusKey="";
  window.foxusEarlyInstallPrompt=null;
  try{installedHere=localStorage.getItem(installKey)==="1"&&!promptEvent;}catch(_){}
@@ -4861,7 +4872,9 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   // Initial bootstrap may have selected a saved pilot manifest; restore the default for an actual signed-out account.
   if(root.dataset.viroAuthGate==="guest"&&!window.viroPreviewEnabled?.())window.foxusSetPwaBrand?.(false);
   install.hidden=!pilot()||standalone()||nativeSession||installedHere||offline;install.disabled=installing;
-  update.hidden=!available||offline;update.disabled=updating;
+  update.hidden=!pilot()||!available||offline;update.disabled=updating;
+  ezzahiApk.hidden=!pilot()||!window.foxusEzzahiApkPilot?.()||!/Android/i.test(navigator.userAgent)||offline;
+  ezzahiApk.textContent=({ar:"تثبيت APK تجريبي",fr:"Installer APK (test)",en:"Install APK (Test)"})[root.lang]||"Install APK (Test)";
   const names=({en:["Install Foxus","Update"],fr:["Installer Foxus","Mettre à jour"],ar:["تثبيت Foxus","تحديث"]})[root.lang]||["Install Foxus","Update"];
   byId("viroPwaInstallLabel").textContent=names[0];install.title=names[0];install.setAttribute("aria-label",names[0]);
   byId("viroPwaUpdateLabel").textContent=updating?t.busy:pilot()?names[1]:t.update;update.title=t.update;update.setAttribute("aria-label",updating?t.busy:t.update);
@@ -4871,7 +4884,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   const preview=window.viroPreviewEnabled?.()===true,icon=byId("viroPwaIcon"),iconSrc=preview?"./foxus-apple-touch-v1.png":"./apple-touch-icon.png";
   if(icon.getAttribute("src")!==iconSrc)icon.setAttribute("src",iconSrc);
   byId("viroPwaTitle").textContent=preview?t.title.replace("Study with Viro","Foxus"):t.title;byId("viroPwaClose").textContent=t.close;
-  strip.hidden=install.hidden&&update.hidden&&!offline&&!statusKey;
+  strip.hidden=install.hidden&&update.hidden&&ezzahiApk.hidden&&!offline&&!statusKey;
   if(dialog.open)drawSteps();
  }
  window.viroPwaLanguageChanged=draw;
@@ -6406,6 +6419,8 @@ const FOXUS_VERIFIED_ADMIN_ID='7af8edaa-f514-43ef-9b6b-00a81b77a4c1';
 // New experimental UI is restricted to explicitly selected authenticated accounts.
 const VIRO_PREVIEW_ALL_USERS=false;
 const FOXUS_TESTER_ID='35193d37-6bc2-4799-8e91-806d894e5b61';
+// Temporary Android APK pilot: account-scoped UI, not a private file permission.
+window.foxusEzzahiApkPilot=()=>currentUser?.id===FOXUS_TESTER_ID;
 const FOXUS_SECOND_TESTER_ID='b4ee7762-6b94-49ef-9ad5-0d4c2dff4167';
 const foxusPilotUser=id=>id===VIRO_ADMIN_ID||id===FOXUS_VERIFIED_ADMIN_ID||id===FOXUS_TESTER_ID||id===FOXUS_SECOND_TESTER_ID;
 
