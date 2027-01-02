@@ -2968,7 +2968,7 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
     </div>
     <div class="fp-round-actions"><button id="fpRoundStart" type="button" class="fp-btn fp-primary" data-fp-text="sharedStart">Start shared timer</button><button id="fpRoundPause" type="button" class="fp-btn" data-fp-text="sharedPause" hidden>Pause shared timer</button><button id="fpRoundResume" type="button" class="fp-btn fp-primary" data-fp-text="sharedResume" hidden>Resume shared timer</button><button id="fpRoundEnd" type="button" class="fp-btn fp-accent" data-fp-text="roundEnd" hidden>End shared timer</button></div>
    </div>
-   <div id="fpJoinFocus" class="fp-join-focus" hidden><button id="fpUseRemaining" class="fp-btn fp-primary" type="button" data-fp-text="joinFocus" hidden>Join focus</button><small data-fp-text="personalHint">Time is saved only for your actual focus session.</small></div>
+   <div id="fpJoinFocus" class="fp-join-focus" hidden><button id="fpUseRemaining" class="fp-btn fp-primary" type="button" data-fp-text="joinFocus" hidden>Start focus</button><small data-fp-text="personalHint">Time is saved only for your actual focus session.</small></div>
    <div id="fpOwnFocus" class="fp-own-focus" hidden><div class="fp-row"><div class="fp-own-status"><span class="fp-own-dot" aria-hidden="true"></span><strong id="fpPersonalStatus"></strong></div><strong id="fpPersonalTime" dir="ltr">00:00:00</strong></div><div class="fp-own-actions"><button id="fpPause" type="button" class="fp-btn" data-fp-text="myPause" hidden>Pause my focus</button><button id="fpResume" type="button" class="fp-btn fp-primary" data-fp-text="myResume" hidden>Resume my focus</button><button id="fpEnd" type="button" class="fp-btn fp-accent" data-fp-text="myEnd" hidden>End my focus</button></div></div>
   </section>
   <section class="fp-card"><div class="fp-row"><div><h3 id="fpPodName"></h3><small id="fpPodSubject"></small></div><button id="fpRefreshInside" class="fp-btn" type="button" data-fp-text="refresh">Refresh</button></div><div class="fp-row"><small id="fpMemberCount"></small><button id="fpLeave" class="fp-btn fp-accent" type="button" data-fp-text="leave">Leave Pod</button></div><div id="fpMembers" class="fp-seat-grid"></div>
@@ -3204,8 +3204,8 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
   finally{if(token===generation){syncing=false;render();if(ok&&dirtyRows().length)schedule();}}
  }
  function resolveConflicts(keep){if(!keep&&!confirm(t('remoteConfirm')))return;mutate(()=>conflictRows().forEach(r=>{const remote=r.conflict.remote;if(keep){r.version=remote?.version||0;r.last_op=remote?.last_op||null;r.op_id=id();r.conflict=null;r.dirty=true;}else if(remote)state.rows[r.task_id]=remote;else delete state.rows[r.task_id];}));}
- function openDrawer(){if(!overlay.hidden)return;previousFocus=document.activeElement;overlay.hidden=false;const inline=overlay.dataset.vhsInline==='true';if(!inline){document.body.classList.add('viro-todo-open');drawer.focus();}else document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','true');openOnce=true;render();if(SYNC_ENABLED&&uid&&send&&(!lastPull||Date.now()-lastPull>PULL_TTL||lastError)&&(!lastError||Date.now()-lastAttempt>PULL_TTL)&&Date.now()-lastAttempt>=10000)runSync(true,false);else schedule();}
- function closeDrawer(restore=true){if(overlay.hidden)return;overlay.hidden=true;document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','false');if(restore){if(overlay.dataset.vhsInline==='true')window.viroHomeSelectFocus?.();else previousFocus?.focus?.();}schedule();}
+ function openDrawer(){if(!overlay.hidden)return;previousFocus=document.activeElement;overlay.hidden=false;const inline=overlay.dataset.vhsInline==='true';if(!inline){document.body.classList.add('viro-todo-open');drawer.focus();}else document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','true');const touring=window.foxusTourActive?.()===true;if(!touring)openOnce=true;render();if(touring)return;if(SYNC_ENABLED&&uid&&send&&(!lastPull||Date.now()-lastPull>PULL_TTL||lastError)&&(!lastError||Date.now()-lastAttempt>PULL_TTL)&&Date.now()-lastAttempt>=10000)runSync(true,false);else schedule();}
+ function closeDrawer(restore=true){if(overlay.hidden)return;overlay.hidden=true;document.body.classList.remove('viro-todo-open');trigger.setAttribute('aria-expanded','false');if(restore){if(overlay.dataset.vhsInline==='true')window.viroHomeSelectFocus?.();else previousFocus?.focus?.();}if(!window.foxusTourActive?.())schedule();}
  function languageChanged(){document.querySelectorAll('[data-todo-text]').forEach(el=>{if(el.id==='viroTodoFormTitle'&&editing)el.textContent=t('editTask');else el.textContent=t(el.dataset.todoText);});document.querySelectorAll('[data-todo-placeholder]').forEach(el=>el.placeholder=t(el.dataset.todoPlaceholder));document.querySelectorAll('[data-todo-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.todoAria)));$('viroTodoTabs').setAttribute('aria-label',t('filter'));$('viroTodoProgress').setAttribute('aria-label',t('progress'));render();}
  window.viroTodoSetAccount=(newId,sender)=>{const next=newId||null,hadSender=!!send;send=sender;if(next===uid){if(!hadSender&&send&&uid&&navigator.onLine!==false&&(openOnce||dirtyRows().length))runSync(openOnce,false);return;}generation++;clearTimer();uid=next;storageKey=keyFor(uid);state=read(storageKey);lastPull=0;lastAttempt=0;lastError='';syncing=false;storageError=false;filter='today';completedExpanded=false;$('viroTodoPriorityFilter').value='';closeForm();openOnce=!overlay.hidden;render();if(uid&&SYNC_ENABLED&&send&&navigator.onLine!==false&&(openOnce||dirtyRows().length))runSync(openOnce,false);};
  window.viroTodoLanguageChanged=languageChanged;window.viroTodoPageChanged=page=>{if(page!=='home')closeDrawer(false);};window.viroTodoHomeInline=open=>{if(open)openDrawer();else closeDrawer(false);};
@@ -3224,7 +3224,7 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
 
 <script>
 (function(){
- window.viroSwitchTab=function(page){
+ window.viroSwitchTab=function(page,releaseTour=false){
   const valid=['home','community','leaderboard','rooms','profile'];
   if(!valid.includes(page))return;
   if(window.foxusOffline?.localOnly()&&page!=='home'&&page!=='profile'){window.foxusOffline.requestReconnect(page);return;}
@@ -3246,12 +3246,12 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
   const ft=document.getElementById('friendsTab'),lt=document.getElementById('leaderboardTab');
   if(friends&&board){friends.hidden=page==='leaderboard';board.hidden=page!=='leaderboard';}
   if(ft&&lt){ft.classList.toggle('active',page!=='leaderboard');lt.classList.toggle('active',page==='leaderboard');}
-  if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}
+  if(page==='community'&&!releaseTour){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}
   window.viroHomePageChanged?.(page);
-  window.foxusPodsPageChanged?.(page);
+  window.foxusPodsPageChanged?.(releaseTour?'home':page);
   window.scrollTo({top:0,behavior:'instant'});
   
-  if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
+  if(page==='leaderboard'&&!releaseTour&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
  };
  document.querySelectorAll('#bottomNav button').forEach(btn=>btn.addEventListener('click',()=>window.viroSwitchTab(btn.dataset.page)));
  window.viroSwitchTab('home');
@@ -3282,6 +3282,7 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
  }
  function choose(next,nextSub='focus',scroll=true){if(!enabled)return;section=next;sub=nextSub;closeMenu();syncView(next==='focus'&&nextSub==='tasks');if(scroll)window.scrollTo({top:0,behavior:'instant'});}
  window.viroHomeSelectFocus=()=>choose('focus','focus',false);
+ window.foxusTourSelectHome=sub=>{if(['focus','tasks','goal'].includes(sub))choose('focus',sub,false);else if(['stats','streak'].includes(sub))choose(sub,'focus',false);};
  window.viroHomeSidebarMount=(next,key)=>{
   if(enabled===!!next)return;
   closeMenu();window.viroTodoHomeInline?.(false);enabled=!!next;section='focus';sub='focus';
@@ -3762,6 +3763,7 @@ function switchStudyUser(userId,previewEnabled=false){
  pilotAlarmDispose();viroClockConfigure(nextPreview);viroPreviewAccount=nextPreview;
  if(dockPreviewChanged){dockLibraryOpen=false;dockSettingsOpen=false;dockManualPaused=false;renderSoundPanels();}
  document.documentElement.dataset.viroPreview=String(nextPreview);
+ if(dockPreviewChanged){const manifest=document.querySelector('link[rel="manifest"]');if(manifest)manifest.href=nextPreview?'./manifest-foxus-pilot.json':'./manifest.json';const appTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(appTitle)appTitle.content=nextPreview?'Foxus':'Study Viro';document.title=nextPreview?'Foxus':'Study with Viro';window.foxusPwaManifestChanged?.();}
  if(nextPreview)window.viroRenderFocusLogo?.();
  $('focusPanel').removeAttribute('data-viro-focus-state');
  streakCalendarMonth=null;selectedStatsDay=null;save();activeStorageKey=key;
@@ -4774,7 +4776,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   byId("viroPwaUpdateLabel").textContent=updating?t.busy:t.update;
   byId("viroPwaOffline").textContent=offline&&navigator.onLine!==false?t.reconnecting:t.offline;byId("viroPwaOffline").hidden=!offline;
   const status=byId("viroPwaStatus");status.textContent=t[statusKey]||"";status.hidden=!statusKey;
-  byId("viroPwaTitle").textContent=t.title;byId("viroPwaClose").textContent=t.close;
+  byId("viroPwaTitle").textContent=window.viroPreviewEnabled?.()?t.title.replace("Study with Viro","Foxus"):t.title;byId("viroPwaClose").textContent=t.close;
   strip.hidden=install.hidden&&update.hidden&&!offline&&!statusKey;
   if(dialog.open)drawSteps();
  }
@@ -4783,12 +4785,16 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
  window.addEventListener("appinstalled",()=>{installedHere=true;promptEvent=null;if(dialog.open)dialog.close();draw();});
  for(const mode of modes){if(mode.addEventListener)mode.addEventListener("change",draw);else if(mode.addListener)mode.addListener(draw);}
  install.addEventListener("click",async()=>{
-  if(!VIRO_PWA_INSTALL_ENABLED)return;
+  if(!VIRO_PWA_INSTALL_ENABLED&&!window.viroPreviewEnabled?.())return;
   if(promptEvent){const p=promptEvent;promptEvent=null;try{await p.prompt();const result=await p.userChoice;if(result?.outcome==="accepted")installedHere=true;draw();return;}catch(_){/* Fall back to browser-specific steps. */}}
   drawSteps();
   if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}
   else window.alert(lang()[platform()].join("\n"));
  });
+ window.foxusPwaManifestChanged=()=>{promptEvent=null;draw();};
+ window.foxusPwaInstalled=()=>standalone()||installedHere;
+ window.foxusPwaInstallInfo=()=>({platform:platform(),steps:lang()[platform()]});
+ window.foxusInstallApp=()=>{if(window.viroPreviewEnabled?.()&&!standalone()&&!installedHere&&navigator.onLine!==false)install.click();};
  byId("viroPwaClose").addEventListener("click",()=>dialog.close());
  dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
  for(const name of ["online","offline"])window.addEventListener(name,draw);
@@ -5108,7 +5114,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged','foxusPodsTranslate','viroLeaderboardLanguageChanged','foxusOfflineLanguageChanged','viroSoundDockLanguageChanged']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged','foxusPodsTranslate','viroLeaderboardLanguageChanged','foxusOfflineLanguageChanged','viroSoundDockLanguageChanged','foxusReleaseLanguageChanged']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -5173,7 +5179,8 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  };
  window.viroPilotProfilePref=name=>enabled()?prefs[name]:undefined;
  function mount(on,accountKey){
-  if(on&&active)return;
+  if(on&&active&&key===accountKey+'_profile_preferences_v1')return;
+  if(on&&active)mount(false,'');
   if(!on){
    if(!active)return;
    root.hidden=true;active=false;key='';setMotion();
@@ -5260,7 +5267,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  new MutationObserver(()=>{if(enabled())syncSelectors();}).observe(doc,{attributes:true,attributeFilter:['data-viro-theme']});
 })();
 </script>
-<script src="./foxus-pods-shared-v2.js"></script>
+<script src="./foxus-pods-shared-v3.js"></script>
 <script id="foxus-offline-home">
 (function(){
  const root=document.documentElement,markerKey='foxus-offline-account-v1',uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -5378,11 +5385,12 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   if(!mode||!localAccount||read()?.uid===localAccount)return;
   locked=true;cloudAccount=null;localAccount=null;renderedIdentity='';avatarLoad++;closeReconnect();$('profileContent').hidden=true;$('profileDisplayName').textContent='Student';$('profileEmail').textContent='';$('profileAvatar').textContent='?';$('achievementGrid').replaceChildren();
   window.viroSwitchStudyUser?.(null,false);window.viroTodoSetAccount?.(null,null);
-  window.foxusPodsMount?.(null,false);window.viroSetAuthGate?.('unavailable');draw();
+  window.foxusPodsMount?.(null,false);window.foxusReleasePilot?.mount(null,null);window.viroSetAuthGate?.('unavailable');draw();
  });
  if(navigator.onLine===false)showCached();
 })();
 </script>
+<script src="./foxus-release-pilot-v1.js"></script>
 <script type="module">
 async function bootFoxusCloud(createClient){
 
@@ -6276,13 +6284,14 @@ const VIRO_SUPPORT_ID='225fc2be-352c-4242-93a9-85113aef0d21';
 const FOXUS_VERIFIED_ADMIN_ID='7af8edaa-f514-43ef-9b6b-00a81b77a4c1';
 // New experimental UI is restricted to the authenticated owner until explicitly released.
 const VIRO_PREVIEW_ALL_USERS=false;
+const foxusPilotUser=id=>id===VIRO_ADMIN_ID||id===FOXUS_VERIFIED_ADMIN_ID;
 
 /* New Pods API bridge – no legacy Rooms RPC or global subscription. Keep pilot gate independent. */
 window.foxusPodsTransport={
- async call(action,args){const id=currentUser?.id;if(id!==VIRO_ADMIN_ID)throw Error('PODS_NOT_ENABLED');const {data,error}=await supabase.rpc('foxus_pods_action',{p_action:action,p_args:args||{}});if(error)throw error;if(currentUser?.id!==id)throw Error('Account changed');return data;},
- async flush(){const id=currentUser?.id;if(id===VIRO_ADMIN_ID&&cloudReady&&(window.viroGetPendingFocusSessions?.()||[]).length)await flushFocusOutbox(id);},
+ async call(action,args){const id=currentUser?.id;if(!foxusPilotUser(id))throw Error('PODS_NOT_ENABLED');const {data,error}=await supabase.rpc('foxus_pods_action',{p_action:action,p_args:args||{}});if(error)throw error;if(currentUser?.id!==id)throw Error('Account changed');return data;},
+ async flush(){const id=currentUser?.id;if(foxusPilotUser(id)&&cloudReady&&(window.viroGetPendingFocusSessions?.()||[]).length)await flushFocusOutbox(id);},
  subscribe(id,receive,reconnected){
-  if(currentUser?.id!==VIRO_ADMIN_ID)return ()=>{};
+  if(!foxusPilotUser(currentUser?.id))return ()=>{};
   let wasConnected=false,closed=false;
   const channel=supabase.channel('foxus-pod-round-'+id+'-'+crypto.randomUUID()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'foxus_pod_rounds_v1',filter:'pod_id=eq.'+id},event=>{if(!closed&&event.new?.pod_id===id)receive(event.new);}).subscribe(state=>{if(closed)return;if(state==='SUBSCRIBED'){if(wasConnected)reconnected();wasConnected=true;}});
   return ()=>{closed=true;supabase.removeChannel(channel);};
@@ -7547,7 +7556,11 @@ async function renderAuth(user){
   window.viroSetAuthGate?.(newId?(authMode==='recovery'?'recovery':'checking'):'guest');
  }
  currentUser=nextUser;
- if(newId&&authMode!=='recovery')window.foxusOffline?.authenticated(newId,VIRO_PREVIEW_ALL_USERS||newId===VIRO_ADMIN_ID);else if(!newId)window.foxusOffline?.signedOut();
+ window.foxusReleasePilot?.mount(authMode==='recovery'?null:newId,{
+  async submit(payload){if(currentUser?.id!==VIRO_ADMIN_ID||navigator.onLine===false||window.foxusOffline?.localOnly())throw Error('Review unavailable');const {error}=await supabase.from('foxus_release_reviews_v1').insert(payload);if(error)throw error;},
+  async load(){if(currentUser?.id!==FOXUS_VERIFIED_ADMIN_ID||navigator.onLine===false||window.foxusOffline?.localOnly())throw Error('Reviews unavailable');const {data,error}=await supabase.from('foxus_release_reviews_v1').select('user_id,rating,features,comment,created_at').eq('release_version','foxus-2027-01-v1').order('created_at',{ascending:false}).limit(100);if(error)throw error;return data||[];}
+ });
+ if(newId&&authMode!=='recovery')window.foxusOffline?.authenticated(newId,VIRO_PREVIEW_ALL_USERS||foxusPilotUser(newId));else if(!newId)window.foxusOffline?.signedOut();
  if(oldId!==newId){const count=$auth('vrlParticipantCount');if(count){count.replaceChildren();count.hidden=true;}resetMonthlyStarForAccount();}
  window.viroTodoSetAccount?.(newId,async(account,changes,pull)=>{if(currentUser?.id!==account)throw new Error('Account changed');const {data,error}=await supabase.rpc('viro_todo_sync',{p_account:account,p_changes:changes,p_pull:pull});if(error)throw error;return data;});
  $auth('authUser').textContent=currentUser?currentUser.email:'';$auth('authUser').title=currentUser?currentUser.email:'';$auth('authButtonLabel').textContent=currentUser?'Log out':'Log in';$auth('authButton').setAttribute('aria-label',currentUser?'Log out':'Log in');$auth('authButton').title=currentUser?'Log out':'Log in';$auth('notificationsButton').hidden=!currentUser;$auth('announcementsButton').hidden=false;if(!currentUser){$auth('announcementsPanel').hidden=true;$auth('announcementPopup').hidden=true;announcementRows=[];announcementReadMap.clear();$auth('announcementBadge').hidden=true;$auth('announcementsButton').classList.remove('has-unread-announcement');$auth('announcementBanner').classList.remove('unread');}if(!currentUser){$auth('notificationsPanel').hidden=true;notificationRows=[];knownNotificationIds.clear();notificationFirstLoad=false;renderNotifications();}
@@ -7555,8 +7568,8 @@ async function renderAuth(user){
  initializedAuth=true;
  const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){usernameReviewAccountChanged(oldId);profileRow=null;profileRetryAt=0;}
  if(oldId!==newId){resetSupportReports();if(oldId)try{sessionStorage.removeItem('viro-friend-cache-v1-'+oldId);}catch(e){}directHistory=null;announcementReadMap.clear();reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
- window.viroSwitchStudyUser(newId,!!newId&&(VIRO_PREVIEW_ALL_USERS||newId===VIRO_ADMIN_ID));
- window.foxusPodsMount?.(newId,newId===VIRO_ADMIN_ID);
+ window.viroSwitchStudyUser(newId,!!newId&&(VIRO_PREVIEW_ALL_USERS||foxusPilotUser(newId)));
+ window.foxusPodsMount?.(newId,foxusPilotUser(newId));
  vsiInit(newId);
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
@@ -7576,7 +7589,7 @@ async function renderAuth(user){
  try{for(const [name,run] of tasks){
   if(generation!==authGeneration||navigator.onLine===false||window.foxusOffline?.localOnly())return;
   try{await run();}catch(error){console.error('Independent app section failed ('+name+'):',error);}
- }}finally{if(generation===authGeneration)authInitializingUid=null;}
+ }}finally{if(generation===authGeneration){authInitializingUid=null;if(newId===VIRO_ADMIN_ID&&authMode!=='recovery')window.foxusReleasePilot?.auto();}}
 }
 $auth('roomsJump').addEventListener('click',()=>window.viroSwitchTab('rooms'));
 $auth('profileJump').addEventListener('click',()=>window.viroSwitchTab('profile'));
