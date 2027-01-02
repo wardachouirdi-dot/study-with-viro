@@ -1970,40 +1970,50 @@ html[data-viro-theme="original"] #vhsFocusTabs{background:#e4eee5;border-color:#
 </style>
 
 <style id="vwrWeeklyRhythmStyles">
-/* Weekly Rhythm preview: the same seven saved daily totals, no network activity. */
+/* Pilot Weekly Dashboard A — existing saved weekly totals, no extra reads. */
 #vwrTotalLabel[hidden],#vwrStrip[hidden],#vwrSummary[hidden]{display:none!important}
-html[data-viro-preview="true"] .home-statistics.vwr-rhythm{display:flex;flex-direction:column;gap:12px}
+html[data-viro-preview="true"] .home-statistics.vwr-rhythm{
+ --vwr-paper:var(--viro-theme-paper,#FFFEFA);--vwr-ink:var(--viro-theme-ink,#343A36);--vwr-muted:var(--viro-theme-muted,#68766D);
+ --vwr-secondary:var(--viro-theme-secondary,#789B83);--vwr-secondary-soft:var(--viro-theme-secondarySoft,#E4EEE5);--vwr-secondary-text:var(--viro-theme-secondaryText,#4D7058);--vwr-secondary-line:var(--viro-theme-secondaryLine,#DCE7D9);
+ --vwr-accent:var(--viro-theme-accent,#F47735);--vwr-accent-soft:var(--viro-theme-accentSoft,#F5E8DC);--vwr-accent-text:var(--viro-theme-accentText,#B14F22);--vwr-accent-line:var(--viro-theme-accentLine,#EADBCD);--vwr-line:var(--viro-theme-border,#D6D7D3);
+ display:flex;flex-direction:column;gap:16px;padding:20px;background:var(--vwr-paper);border-color:var(--vwr-accent-line);border-radius:24px;min-width:0
+}
 html[data-viro-preview="true"] .vwr-rhythm .home-block-heading{order:0;margin-bottom:0}
 html[data-viro-preview="true"] .vwr-rhythm .stats-tabs{order:1;margin:0}
-html[data-viro-preview="true"] .vwr-rhythm>.stats-week-controls{order:2;margin:0;background:var(--viro-theme-subtle);border-color:var(--viro-theme-secondaryLine,var(--line))}
-html[data-viro-preview="true"] .vwr-rhythm>.stats-week-controls button{background:var(--paper);color:var(--ink)}
-html[data-viro-preview="true"] .vwr-rhythm #homeStatsTotal{order:3;display:block;padding:18px 16px;margin:0;background:var(--viro-theme-secondarySoft);border:1px solid var(--viro-theme-secondaryLine,var(--line));border-radius:18px;color:var(--viro-theme-secondaryText)}
-html[data-viro-preview="true"] .vwr-rhythm #vwrTotalLabel{font-size:12px;font-weight:750;color:var(--viro-theme-secondaryText);margin:0 0 5px}
-html[data-viro-preview="true"] .vwr-rhythm #periodTotal{font-size:clamp(26px,5vw,36px);font-weight:850;line-height:1.2;color:var(--viro-theme-secondaryText);font-variant-numeric:tabular-nums}
+html[data-viro-preview="true"] .vwr-rhythm>.stats-week-controls{order:2;margin:0;padding:0;background:transparent;border:0;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:8px;align-items:center}
+html[data-viro-preview="true"] .vwr-rhythm>.stats-week-controls button{background:var(--vwr-secondary-soft);color:var(--vwr-secondary-text);border:1px solid var(--vwr-secondary-line);width:36px;height:36px;min-height:36px;padding:0;font-size:0;display:grid;place-items:center;border-radius:10px}
+html[data-viro-preview="true"] .vwr-rhythm #statsWeekPrev:before,html[data-viro-preview="true"] .vwr-rhythm #statsWeekNext:before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+html[data-viro-preview="true"] .vwr-rhythm #statsWeekNext:before{transform:rotate(225deg)}
+html[dir="rtl"][data-viro-preview="true"] .vwr-rhythm #statsWeekPrev:before{transform:rotate(225deg)}
+html[dir="rtl"][data-viro-preview="true"] .vwr-rhythm #statsWeekNext:before{transform:rotate(45deg)}
+html[data-viro-preview="true"] .vwr-rhythm #statsWeekLabel{color:var(--vwr-secondary-text);font-size:13px;font-weight:750;line-height:1.3}
+html[data-viro-preview="true"] .vwr-rhythm #homeStatsTotal{order:3;display:block;padding:19px 17px;margin:0;background:var(--vwr-secondary-soft);border:1px solid var(--vwr-secondary-line);border-radius:18px;color:var(--vwr-secondary-text)}
+html[data-viro-preview="true"] .vwr-rhythm #vwrTotalLabel{font-size:12px;font-weight:750;color:var(--vwr-secondary-text);margin:0 0 5px}
+html[data-viro-preview="true"] .vwr-rhythm #periodTotal{font-size:clamp(29px,6vw,40px);font-weight:850;line-height:1.15;color:var(--vwr-secondary-text);font-variant-numeric:tabular-nums;letter-spacing:-.8px}
 html[data-viro-preview="true"] .vwr-rhythm #periodCaption{display:none}
-#vwrStrip{display:flex;gap:4px;height:12px;overflow:hidden;background:var(--viro-theme-subtle);border-radius:10px;margin-top:14px}
-#vwrStrip .vwr-segment{min-width:0;flex-basis:0;flex-shrink:1;margin:0;background:var(--viro-theme-secondary);border-radius:5px}
-#vwrStrip .vwr-segment:nth-child(even){background:var(--viro-theme-secondaryLine)}
-#vwrStrip .vwr-segment.vwr-best{background:var(--viro-theme-accent)}
+html[data-viro-preview="true"] .vwr-rhythm #vwrStrip{display:flex;gap:4px;height:9px;overflow:hidden;background:var(--vwr-secondary-line);border-radius:20px;margin-top:15px}
+html[data-viro-preview="true"] .vwr-rhythm #vwrStrip .vwr-segment{min-width:0;flex-basis:0;flex-shrink:1;margin:0;background:var(--vwr-secondary);border-radius:20px}
+html[data-viro-preview="true"] .vwr-rhythm #vwrStrip .vwr-segment.vwr-best{background:var(--vwr-accent)}
 html[data-viro-preview="true"] .vwr-rhythm #activityTitle{display:none}
-html[data-viro-preview="true"] .vwr-rhythm #activityChart{order:4;height:auto;align-items:stretch;padding:0;gap:clamp(3px,1vw,9px);margin:4px 0}
-.vwr-day{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
-.vwr-day-name{color:var(--muted);font-size:clamp(9px,2.6vw,12px);font-weight:750;overflow-wrap:anywhere;line-height:1.2}
-.vwr-day-tile{display:grid;place-items:center;width:100%;min-height:43px;border-radius:10px;border:1px solid var(--viro-theme-secondaryLine,var(--line));background:var(--viro-theme-subtle);color:var(--muted)}
-.vwr-day[data-level="low"] .vwr-day-tile{background:var(--viro-theme-secondarySoft);color:var(--viro-theme-secondaryText)}
-.vwr-day[data-level="medium"] .vwr-day-tile{background:var(--viro-theme-secondaryLine);color:var(--viro-theme-secondaryText)}
-.vwr-day[data-level="high"] .vwr-day-tile{background:var(--viro-theme-secondary);color:var(--viro-theme-onFill)}
-.vwr-day[data-level="best"] .vwr-day-tile{background:var(--viro-theme-accentSoft);color:var(--viro-theme-accentText);border-color:var(--viro-theme-accentLine)}
-.vwr-day[data-level="future"] .vwr-day-tile{background:transparent;border-style:dashed}
-.vwr-day-tile svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.vwr-day-time{font-size:clamp(10px,2.6vw,13px);font-weight:800;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
-#vwrSummary{order:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.vwr-metric{padding:13px;border:1px solid var(--viro-theme-secondaryLine,var(--line));background:var(--viro-theme-subtle);color:var(--viro-theme-secondaryText);border-radius:14px;min-width:0}
-.vwr-metric.vwr-accent{background:var(--viro-theme-accentSoft);color:var(--viro-theme-accentText);border-color:var(--viro-theme-accentLine)}
-.vwr-metric small{font-size:11px;font-weight:750;display:block}
-.vwr-metric strong{display:block;font-size:clamp(19px,4vw,25px);line-height:1.25;font-variant-numeric:tabular-nums;margin-top:5px}
-#vwrBestWeekday{display:block;font-size:11px;font-weight:650;margin-top:3px}
-@media(max-width:420px){html[data-viro-preview="true"] .vwr-rhythm{padding:14px 10px}.vwr-day-tile{min-height:38px;border-radius:8px}.vwr-day-tile svg{width:15px;height:15px}.vwr-metric{padding:11px 8px}}
+html[data-viro-preview="true"] .vwr-rhythm #activityChart{order:4;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:auto;align-items:end;gap:clamp(3px,1vw,10px);padding:4px 0;margin:0;min-width:0}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-day{display:grid;grid-template-rows:2.6em minmax(0,1fr) auto;align-items:end;justify-items:center;gap:6px;min-width:0;text-align:center}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-day-time{font-size:clamp(10px,2.5vw,13px);font-weight:800;color:var(--vwr-ink);line-height:1.2;font-variant-numeric:tabular-nums;text-align:center;max-width:100%;overflow-wrap:anywhere}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-bar-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:clamp(102px,23vw,150px);min-width:0}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-bar{display:block;width:66%;max-width:46px;min-width:8px;height:var(--vwr-bar-height,0%);min-height:4px;background:var(--vwr-secondary);border-radius:8px}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-day[data-level="best"] .vwr-bar{background:var(--vwr-accent)}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-day:is([data-level="zero"],[data-level="future"]) .vwr-bar{height:4px;min-height:4px;background:var(--vwr-line);border-radius:5px}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-day-name{font-size:clamp(10px,2.7vw,13px);font-weight:650;color:var(--vwr-secondary-text);line-height:1.25;max-width:100%;overflow-wrap:anywhere;text-align:center}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-day[data-today="true"] .vwr-day-name{font-weight:850;text-decoration:underline;text-decoration-color:var(--vwr-accent);text-underline-offset:4px;text-decoration-thickness:2px}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-day[data-level="future"] :is(.vwr-day-name,.vwr-day-time){color:var(--vwr-muted)}
+html[data-viro-preview="true"] .vwr-rhythm #vwrSummary{order:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-metric{padding:14px 13px;border:1px solid var(--vwr-secondary-line);background:var(--vwr-secondary-soft);color:var(--vwr-secondary-text);border-radius:15px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-metric.vwr-accent{background:var(--vwr-accent-soft);color:var(--vwr-accent-text);border-color:var(--vwr-accent-line)}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-metric small{font-size:12px;font-weight:750;line-height:1.35;display:block;color:inherit}
+html[data-viro-preview="true"] .vwr-rhythm .vwr-metric strong{display:block;color:inherit;font-size:clamp(20px,4.8vw,27px);line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+html[data-viro-preview="true"] .vwr-rhythm #vwrBestWeekday{font-size:inherit;font-weight:inherit;color:inherit}
+html[data-viro-preview="true"] .vwr-rhythm #vwrBestWeekday:not([hidden]):before{content:" · "}
+html[data-viro-preview="true"] .vwr-rhythm #vpsSaveActions #vpsSavePeriod{color:var(--vwr-secondary-text);background:var(--vwr-secondary-soft);border-color:var(--vwr-secondary-line);min-height:38px}
+@media(max-width:420px){html[data-viro-preview="true"] .home-statistics.vwr-rhythm{padding:14px 10px;gap:13px}html[data-viro-preview="true"] .vwr-rhythm .vwr-metric{padding:11px 9px}html[data-viro-preview="true"] .vwr-rhythm #statsWeekLabel{font-size:11px}html[data-viro-preview="true"] .vwr-rhythm .vwr-day{gap:4px}html[data-viro-preview="true"] .vwr-rhythm .vwr-day-time{font-size:10px}}
 </style>
 
 <style id="vppAvatarChooserStyles">
@@ -2412,7 +2422,7 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
   </div>
   <div class="stats-week-controls"><button id="statsWeekPrev" type="button">← Previous week</button><strong id="statsWeekLabel">This week</strong><button id="statsWeekNext" type="button" disabled>Next week →</button></div>
   <div class="activity-title" id="activityTitle">Daily activity · this week</div><div class="activity-chart" id="activityChart"></div>
-   <div id="vwrSummary" data-viro-no-translate hidden><div class="vwr-metric"><small id="vwrAvgLabel">Daily average</small><strong id="vwrAverage">0m</strong></div><div class="vwr-metric vwr-accent"><small id="vwrBestLabel">Best day</small><strong id="vwrBestTime">—</strong><span id="vwrBestWeekday" hidden></span></div></div>
+   <div id="vwrSummary" data-viro-no-translate hidden><div class="vwr-metric vwr-accent"><small><span id="vwrBestLabel">Best day</span><span id="vwrBestWeekday" hidden></span></small><strong id="vwrBestTime">—</strong></div><div class="vwr-metric"><small id="vwrAvgLabel">Daily average</small><strong id="vwrAverage">0m</strong></div></div>
    <div id="statsMonthPanel" hidden>
     <div class="stats-week-controls"><button id="statsMonthPrev" type="button" aria-label="Previous month">‹</button><strong id="statsMonthLabel"></strong><button id="statsMonthNext" type="button" aria-label="Next month" disabled>›</button></div>
     <div class="activity-title">Monthly activity</div>
@@ -2605,7 +2615,10 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
    return {...common,date:txt('statsDailyDate'),total:txt('statsDailyTotal'),count:txt('statsDailyCount'),countLabel:txt('statsDailyCountLabel'),rows,heading:txt('statsDailyHeading'),note:visible('statsDailyOverlap')?txt('statsDailyOverlap'):'',empty:txt('statsDailyEmpty')};
   }
   if(type==='weekly'){
-   const days=[...$('activityChart').querySelectorAll('.vwr-day')].map(el=>({label:text(el,'.vwr-day-name'),value:text(el,'.vwr-day-time'),level:el.dataset.level||'zero'}));
+   const weeklyStyles=getComputedStyle($('homeStatsTotal').closest('.vwr-rhythm'));
+   const weeklyTokens={paper:'paper',ink:'ink',muted:'muted',secondary:'secondary',secondaryText:'secondary-text',secondarySoft:'secondary-soft',secondaryLine:'secondary-line',accent:'accent',accentText:'accent-text',accentSoft:'accent-soft',accentLine:'accent-line',line:'line'};
+   for(const [key,token] of Object.entries(weeklyTokens)){const value=weeklyStyles.getPropertyValue('--vwr-'+token).trim();if(value)p[key]=value;}
+   const days=[...$('activityChart').querySelectorAll('.vwr-day')].map(el=>({label:text(el,'.vwr-day-name'),value:text(el,'.vwr-day-time'),level:el.dataset.level||'zero',ratio:Math.max(0,Math.min(1,Number(el.dataset.ratio)||0)),today:el.dataset.today==='true'}));
    const segments=[...$('vwrStrip').querySelectorAll('.vwr-segment')].map(el=>({weight:Number(el.style.flexGrow)||0,best:el.classList.contains('vwr-best')}));
    if(days.length!==7)return null;
    return {...common,date:txt('statsWeekLabel'),total:txt('periodTotal'),days,segments,average:txt('vwrAverage'),best:txt('vwrBestTime'),bestDay:txt('vwrBestWeekday')};
@@ -2649,21 +2662,22 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
    const sx=left+22,sw=width-44,y=420,sh=13,positive=s.segments.filter(x=>x.weight>0),sum=positive.reduce((a,x)=>a+x.weight,0);
    rounded(ctx,sx,y,sw,sh,6,p.subtle);
    let cursor=rtl?sx+sw:sx;
-   positive.forEach((seg,i)=>{const w=(sw-Math.max(0,positive.length-1)*4)*seg.weight/sum;const x=rtl?cursor-w:cursor;if(w>0)rounded(ctx,x,y,w,sh,4,seg.best?p.accent:i%2?p.secondaryLine:p.secondary);cursor+=rtl?-(w+4):w+4;});
+   positive.forEach((seg,i)=>{const w=(sw-Math.max(0,positive.length-1)*4)*seg.weight/sum;const x=rtl?cursor-w:cursor;if(w>0)rounded(ctx,x,y,w,sh,4,seg.best?p.accent:p.secondary);cursor+=rtl?-(w+4):w+4;});
    const gap=8,cw=(width-6*gap)/7;
    s.days.forEach((d,i)=>{
     const col=rtl?6-i:i,x=left+col*(cw+gap),cx=x+cw/2;
-    fit(ctx,d.label,cx,503,cw-2,26,p.muted,700,15);
-    rounded(ctx,x,534,cw,104,19,d.level==='future'?p.paper:dayFill(d.level),d.level==='best'?p.accentLine:p.secondaryLine,2);
-    fit(ctx,d.level==='best'?'★':['zero','future'].includes(d.level)?'—':'✓',cx,586,cw-16,42,dayInk(d.level),750,20);
-    fit(ctx,d.value,cx,680,cw-2,30,p.ink,800,18);
+    fit(ctx,d.value,cx,502,cw-2,26,p.ink,800,15);
+    const bh=Math.max(6,Math.round(142*d.ratio)),bw=cw*.64;
+    rounded(ctx,cx-bw/2,674-bh,bw,bh,Math.min(13,bh/2),d.level==='best'?p.accent:d.ratio>0?p.secondary:p.line);
+    fit(ctx,d.label,cx,705,cw-2,27,d.today?p.accentText:p.secondaryText,d.today?850:650,16);
+    if(d.today)rounded(ctx,cx-18,725,36,4,2,p.accent);
    });
    const gap2=20,cw2=(width-gap2)/2;
-   [{label:strings.average,value:s.average,sub:''},{label:strings.best,value:s.best,sub:s.bestDay}].forEach((m,i)=>{
+   [{label:strings.best,value:s.best,sub:s.bestDay},{label:strings.average,value:s.average,sub:''}].forEach((m,i)=>{
     const col=rtl?1-i:i,x=left+col*(cw2+gap2),cx=x+cw2/2;
-    rounded(ctx,x,742,cw2,225,27,i?p.accentSoft:p.subtle,i?p.accentLine:p.secondaryLine,2);
-    fit(ctx,m.label,cx,790,cw2-35,29,i?p.accentText:p.secondaryText,700,20);
-    fit(ctx,m.value,cx,860,cw2-35,55,i?p.accentText:p.secondaryText,850,25);
+    rounded(ctx,x,752,cw2,215,27,i?p.secondarySoft:p.accentSoft,i?p.secondaryLine:p.accentLine,2);
+    fit(ctx,m.label,cx,790,cw2-35,29,i?p.secondaryText:p.accentText,700,20);
+    fit(ctx,m.value,cx,860,cw2-35,55,i?p.secondaryText:p.accentText,850,25);
     if(m.sub)fit(ctx,m.sub,cx,925,cw2-30,25,p.muted,600,18);
    });
   }else{
@@ -4220,35 +4234,37 @@ window.viroStatExportPeriodKey=type=>{
 
 let viroWeeklyRhythmData=null;
 function viroWeeklyRhythmModel(keys,totals,today){
- const days=keys.map(key=>({key,future:key>today,ms:key>today?0:Math.max(0,Number(totals[key])||0)}));
+ const days=keys.map(key=>({key,today:key===today,future:key>today,ms:key>today?0:Math.max(0,Number(totals[key])||0)}));
  const eligible=days.filter(d=>!d.future),total=eligible.reduce((s,d)=>s+d.ms,0),best=eligible.reduce((b,d)=>d.ms>(b?.ms||0)?d:b,null);
  return {days,total,average:eligible.length?total/eligible.length:0,best};
 }
-function viroWeeklyRhythmDuration(ms,lang){
+function viroWeeklyRhythmDuration(ms,lang,full=false){
  const minutes=Math.max(0,Math.round(ms/60000)),h=Math.floor(minutes/60),m=minutes%60;
- return lang==='ar'?(h?h+'س'+(m?m+'د':''):m+'د'):(h?h+'h'+(m?String(m).padStart(2,'0'):''):m+'m');
+ if(lang==='ar')return full?h+'س '+String(m).padStart(2,'0')+'د':h?h+'س'+(m?' '+m+'د':''):m?m+'د':'0س';
+ return full?h+'h '+String(m).padStart(2,'0')+'m':h?h+'h'+(m?' '+String(m).padStart(2,'0')+'m':''):m?m+'m':'0h';
 }
 function viroRenderWeeklyRhythm(model){
  viroWeeklyRhythmData=model;
  const lang=['en','fr','ar'].includes(document.documentElement.lang)?document.documentElement.lang:'en';
- const labels={en:['Weekly focus','Daily average','Best day','No focus yet','Not reached','Average per elapsed day, including days without focus'],fr:['Focus de la semaine','Moyenne quotidienne','Meilleur jour','Aucun focus','Jour à venir','Moyenne des jours déjà écoulés, y compris les jours sans focus'],ar:['تركيز الأسبوع','المعدل اليومي','أفضل يوم','لا وقت تركيز','يوم قادم','المعدل لكل يوم مرّ من الأسبوع، بما في ذلك الأيام دون تركيز']}[lang];
- const duration=ms=>viroWeeklyRhythmDuration(ms,lang),dayName=(key,long=false)=>keyDate(key).toLocaleDateString(lang,{weekday:long?'long':'short'});
+ const labels={en:['Total focus time','Daily average','Best day','No focus yet','Not reached','Average per elapsed day, including days without focus','Today'],fr:['Temps de concentration total','Moyenne quotidienne','Meilleur jour','Aucun focus','Jour à venir','Moyenne des jours déjà écoulés, y compris les jours sans focus','Aujourd’hui'],ar:['إجمالي وقت التركيز','المعدل اليومي','أفضل يوم','لا وقت تركيز','يوم قادم','المعدل لكل يوم مرّ من الأسبوع، بما في ذلك الأيام دون تركيز','اليوم']}[lang];
+ const duration=(ms,full=false)=>viroWeeklyRhythmDuration(ms,lang,full),dayName=(key,long=false)=>keyDate(key).toLocaleDateString(lang,{weekday:long?'long':'short'});
  const chart=$('activityChart'),strip=$('vwrStrip');
- $('vwrTotalLabel').textContent=labels[0];$('periodTotal').textContent=duration(model.total);
- $('vwrAvgLabel').textContent=labels[1];$('vwrAverage').textContent=duration(model.average);$('vwrAverage').parentElement.title=labels[5];
- $('vwrBestLabel').textContent=labels[2];$('vwrBestTime').textContent=model.best?duration(model.best.ms):'—';$('vwrBestWeekday').hidden=!model.best;$('vwrBestWeekday').textContent=model.best?dayName(model.best.key,true):'';
+ $('vwrTotalLabel').textContent=labels[0];$('periodTotal').textContent=duration(model.total,true);
+ $('vwrAvgLabel').textContent=labels[1];$('vwrAverage').textContent=duration(model.average,true);$('vwrAverage').parentElement.title=labels[5];
+ $('vwrBestLabel').textContent=labels[2];$('vwrBestTime').textContent=model.best?duration(model.best.ms,true):'—';$('vwrBestWeekday').hidden=!model.best;$('vwrBestWeekday').textContent=model.best?dayName(model.best.key,true):'';
  const names=['اثن','ثلا','أرب','خمي','جمع','سبت','أحد'];
- const symbols={best:'<path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9Z"/>',focus:'<path d="m5 12 4 4 10-10"/>',zero:'<path d="M8 12h8"/>'};
  const max=model.best?.ms||1;
  strip.replaceChildren();chart.replaceChildren();
  for(const [i,d] of model.days.entries()){
   const isBest=model.best?.key===d.key;
   if(d.ms>0){const segment=document.createElement('span');segment.className='vwr-segment'+(isBest?' vwr-best':'');segment.style.flexGrow=String(d.ms/model.total);strip.appendChild(segment);}
-  const el=document.createElement('div');el.className='vwr-day';el.dataset.level=d.future?'future':!d.ms?'zero':isBest?'best':d.ms/max>=.72?'high':d.ms/max>=.4?'medium':'low';
+  const el=document.createElement('div');el.className='vwr-day';el.dataset.level=d.future?'future':!d.ms?'zero':isBest?'best':'active';el.dataset.today=String(d.today);el.dataset.ratio=String(d.future?0:d.ms/max);
+  if(d.today)el.setAttribute('aria-current','date');
   const day=document.createElement('span');day.className='vwr-day-name';day.textContent=lang==='ar'?names[i]:dayName(d.key);
-  const tile=document.createElement('span');tile.className='vwr-day-tile';tile.setAttribute('aria-hidden','true');tile.innerHTML='<svg viewBox="0 0 24 24">'+(isBest?symbols.best:d.ms?symbols.focus:symbols.zero)+'</svg>';
+  const track=document.createElement('span');track.className='vwr-bar-track';track.setAttribute('aria-hidden','true');
+  const bar=document.createElement('span');bar.className='vwr-bar';bar.style.setProperty('--vwr-bar-height',(Number(el.dataset.ratio)*100)+'%');track.append(bar);
   const value=document.createElement('strong');value.className='vwr-day-time';value.textContent=d.future?'—':duration(d.ms);
-  el.title=dayName(d.key,true)+' · '+(d.future?labels[4]:d.ms?duration(d.ms):labels[3]);el.setAttribute('aria-label',el.title);el.append(day,tile,value);chart.appendChild(el);
+  el.title=dayName(d.key,true)+(d.today?' · '+labels[6]:'')+' · '+(d.future?labels[4]:d.ms?duration(d.ms):labels[3]);el.setAttribute('aria-label',el.title);el.append(value,track,day);chart.appendChild(el);
  }
 }
 window.viroWeeklyRhythmLanguageChanged=()=>{if(viroPreviewAccount&&selectedStatsPeriod==='weekly'&&viroWeeklyRhythmData)viroRenderWeeklyRhythm(viroWeeklyRhythmData);};
