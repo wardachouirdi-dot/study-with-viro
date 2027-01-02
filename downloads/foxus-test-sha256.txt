@@ -1,0 +1,2 @@
+d3b3790ec35a7a9cf6fc74bef3b9ccd993f2411fe77b95ba1aa31e7ca2b66fdc  Foxus-test.apk
+4c30b0e1d577f94607237e5bbad315cba5f60520ce7222e6dfe04616ee12642d  Foxus-Setup-test.exe
