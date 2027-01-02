@@ -370,6 +370,14 @@ body{background:linear-gradient(180deg,var(--viro-theme-accentSoft,#FFF8F0) 0%,v
 /* Owner identity is decorative only, tied to the existing official account ID. */
 .owner-badge{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-inline-start:5px;padding:2px 6px;border:1px solid var(--viro-theme-accentLine,#e8c88c);border-radius:999px;background:var(--viro-theme-accentSoft,#fff0d2);color:var(--viro-theme-accentText,#805218);font:800 10px/1.25 system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;max-width:100%;box-sizing:border-box}
 .owner-badge-crown{font-size:11px;line-height:1;flex-shrink:0}
+/* Official support identity — compact, accessible, and independent of network state. */
+.viro-support-badge{display:inline-flex;align-items:center;gap:4px;margin-inline-start:5px;padding:2px 6px;border:1px solid #2563eb;border-radius:999px;background:#eaf2ff;color:#184ca9;font:750 10px/1.25 system-ui,sans-serif;vertical-align:middle;white-space:nowrap;max-width:100%;box-sizing:border-box}
+.viro-support-check{display:inline-grid;place-items:center;width:13px;height:13px;flex:none;border-radius:50%;background:#2563eb;color:#fff;font:900 10px/1 system-ui,sans-serif}
+.viro-support-description{display:block;margin-top:4px;color:var(--viro-theme-muted,#687789);font:500 10px/1.4 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere}
+.profile-heading .viro-support-description{font-size:12px}
+.community-user-copy strong.viro-support-with-description{white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+@media(max-width:500px){.viro-support-badge{padding:2px 5px;font-size:9px}.viro-support-description{font-size:10px}}
+
 .profile-heading h2 .owner-badge{margin-inline-start:7px;padding:3px 7px;font-size:11px}
 .community-user-copy small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
 .presence-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--viro-theme-strongSurface,#aeb8b0);vertical-align:1px}
@@ -4869,7 +4877,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -5864,6 +5872,7 @@ document.addEventListener('click',e=>{
 
 
 const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
+const VIRO_SUPPORT_ID='225fc2be-352c-4242-93a9-85113aef0d21';
 // New experimental UI is restricted to the authenticated owner until explicitly released.
 const VIRO_PREVIEW_ALL_USERS=false;
 
@@ -5951,9 +5960,36 @@ $auth('viroMonthlyStarConfirm').addEventListener('click',async()=>{
 monthlyStarDialog.addEventListener('cancel',event=>{if(monthlyStarBusy)event.preventDefault();});
 $auth('viroUsernameReview').addEventListener('close',()=>maybeShowMonthlyStar());
 
-// Reuse the existing official account ID; a username alone never grants the badge.
+// Account badges are matched by immutable account ID, never by display name.
+const supportBadgeCopy={
+ en:{label:'Support',description:'Official Study with Viro support account'},
+ fr:{label:'Support',description:'Compte officiel d’assistance Study with Viro'},
+ ar:{label:'الدعم',description:'حساب الدعم الرسمي لـ Study with Viro'}
+};
+function supportBadgeLocale(){return supportBadgeCopy[document.documentElement.lang]||supportBadgeCopy.en;}
+function translateSupportBadges(){
+ const copy=supportBadgeLocale();
+ document.querySelectorAll('.viro-support-badge').forEach(badge=>{
+  badge.title=copy.description;badge.setAttribute('aria-label',copy.description);
+  const label=badge.querySelector('.viro-support-label');if(label&&label.textContent!==copy.label)label.textContent=copy.label;
+ });
+ document.querySelectorAll('.viro-support-description').forEach(el=>{if(el.textContent!==copy.description)el.textContent=copy.description;});
+}
+window.viroSupportLanguageChanged=translateSupportBadges;
+function appendSupportBadge(target,userId){
+ if(!target||userId!==VIRO_SUPPORT_ID||target.querySelector('.viro-support-badge'))return;
+ const copy=supportBadgeLocale();
+ const badge=document.createElement('span');badge.className='viro-support-badge';badge.title=copy.description;badge.setAttribute('aria-label',copy.description);badge.setAttribute('data-viro-no-translate','');
+ const mark=document.createElement('span');mark.className='viro-support-check';mark.setAttribute('aria-hidden','true');mark.textContent='✓';
+ const label=document.createElement('span');label.className='viro-support-label';label.textContent=copy.label;
+ badge.append(mark,label);target.append(badge);
+ if(target.id==='profileDisplayName'||target.id==='friendChatTitle'||(target.closest('.community-user-copy')&&!target.closest('.leaderboard-row'))||target.classList.contains('viro-support-with-description')){
+  const desc=document.createElement('span');desc.className='viro-support-description';desc.setAttribute('data-viro-no-translate','');desc.textContent=copy.description;target.append(desc);
+ }
+}
 function appendOwnerBadge(target,userId){
  appendMonthlyStar(target,userId);
+ appendSupportBadge(target,userId);
  if(!target||userId!==VIRO_ADMIN_ID||target.querySelector('.owner-badge'))return;
  const badge=document.createElement('span');badge.className='owner-badge';badge.title='Site owner';badge.setAttribute('aria-label','Site owner');
  const crown=document.createElement('span');crown.className='owner-badge-crown';crown.setAttribute('aria-hidden','true');crown.textContent='👑';
@@ -6151,7 +6187,7 @@ function makeUserRow(user,actionLabel,action,extra=''){
  const row=document.createElement('div');row.className='community-user';
  const avatar=document.createElement('div');avatar.className='community-avatar';
  mountAvatar(avatar,user.avatar_url,user.username);
- const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=user.username||'Student';appendOwnerBadge(name,user.user_id);if(extra==='Online'||extra==='Offline'){const badge=document.createElement('span');badge.className='friend-unread-badge';badge.dataset.friendId=user.user_id;badge.hidden=true;name.appendChild(badge);}const sub=document.createElement('small');sub.textContent=extra;copy.append(name,sub);row.append(avatar,copy);
+ const copy=document.createElement('div');copy.className='community-user-copy';const name=document.createElement('strong');name.textContent=user.username||'Student';if(user.user_id===VIRO_SUPPORT_ID)name.classList.add('viro-support-with-description');appendOwnerBadge(name,user.user_id);if(extra==='Online'||extra==='Offline'){const badge=document.createElement('span');badge.className='friend-unread-badge';badge.dataset.friendId=user.user_id;badge.hidden=true;name.appendChild(badge);}const sub=document.createElement('small');sub.textContent=extra;copy.append(name,sub);row.append(avatar,copy);
  if(actionLabel && action){const btn=document.createElement('button');btn.type='button';btn.className='community-action danger';btn.textContent=actionLabel;btn.addEventListener('click',()=>actionHandler(action,user.user_id,btn,user.username));row.appendChild(btn);}
  if(extra==='Online'||extra==='Offline'){
   const actions=document.createElement('div');actions.className='friend-row-actions';
