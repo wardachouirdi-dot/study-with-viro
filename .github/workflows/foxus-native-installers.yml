@@ -9,7 +9,7 @@ on:
       - '.github/workflows/foxus-native-installers.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -57,6 +57,21 @@ jobs:
           path: dist/test/Foxus-test.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Publish temporary Foxus Test APK for the ezzahi pilot
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Temporary pilot download. Not a production signed release.
+          mkdir -p downloads
+          cp dist/test/Foxus-test.apk downloads/Foxus-test.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/Foxus-test.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish temporary Foxus Test APK for ezzahi pilot [skip ci]"
+            git push origin HEAD:main
+          fi
       - name: Sign only when the owner's release key is configured
         shell: bash
         env:
