@@ -1952,6 +1952,16 @@ body.vhs-menu-open{overflow:hidden}
  #vhsFocusTabs button{padding:8px 14px}
 }
 @media(prefers-reduced-motion:reduce){#vhsSidebar,#vhsLauncher,#vhsFocusTabs button{transition:none!important}}
+/* Focus Space: visible tabs using each selected palette. */
+#vhsFocusTabs{width:min(100%,520px);gap:4px;background:var(--viro-theme-secondarySoft,var(--paper));border-color:var(--viro-theme-secondary,var(--viro-preview-secondary-action));box-shadow:0 5px 16px var(--viro-theme-shadow-a12,#34423812)}
+#vhsFocusTabs button{flex:1;min-width:0;padding:9px 10px;line-height:1.2;background:var(--viro-theme-paper,var(--paper));color:var(--ink);border-color:var(--viro-theme-secondaryLine,var(--line))}
+#vhsFocusTabs button[aria-pressed="true"],#vhsReturnFocus,#vhsLauncher,#vhsSidebar nav button[aria-current="true"]{background:var(--viro-theme-secondaryButtonFill,var(--viro-preview-secondary-action));color:var(--viro-theme-secondaryButtonText,var(--viro-preview-action-ink));border-color:var(--viro-theme-secondaryButtonFill,var(--viro-preview-secondary-action))}
+#vhsSidebar nav button[aria-current="true"] svg:last-child{color:inherit}
+#vhsFocusTabs button svg{flex:none}
+html[data-viro-theme="rose-milk"] #vhsFocusTabs{background:var(--viro-theme-secondaryTint)}
+html[data-viro-theme="original"] #vhsFocusTabs{background:#e4eee5;border-color:#789B83}
+@media(max-width:650px){#vhsFocusTabs button{padding:9px 5px;font-size:11px;gap:4px;min-height:42px}#vhsFocusTabs button svg{width:15px;height:15px}}
+@media(max-width:365px){#vhsFocusTabs button svg{display:none}#vhsFocusTabs button{font-size:10px}}
 </style>
 
 <style id="vwrWeeklyRhythmStyles">
@@ -2009,7 +2019,7 @@ html[data-viro-preview="true"] #vpsSaveActions .streak-export-btn{min-width:120p
 html[data-viro-preview="true"] .vwr-rhythm #vpsSaveActions{order:6;margin-top:0}
 html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
 </style>
-<link rel="stylesheet" href="./foxus-pods.css">
+<link rel="stylesheet" href="./foxus-pods-clock3h.css">
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -2082,12 +2092,10 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
  const foxusClamp=x=>Math.max(0,Math.min(1,x));
  function copyFoxusClockBrand(){
   if(root.dataset.viroPreview!=='true'||!foxusBrand?.classList.contains('foxus-ready'))return;
-  const clockBrand=document.getElementById('viroClockLogo'),mark=document.getElementById('viroClockMark');
-  if(!clockBrand||!mark)return;
-  try{
-   const ctx=mark.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,mark.width,mark.height);ctx.drawImage(foxusMark,0,0,mark.width,mark.height);
-   clockBrand.classList.add('foxus-ready');
-  }catch(e){}
+  for(const [brandId,markId] of [['viroClockLogo','viroClockMark'],['fpPersonalLogo','fpPersonalMark'],['fpSharedLogo','fpSharedMark']]){
+   const clockBrand=document.getElementById(brandId),mark=document.getElementById(markId);if(!clockBrand||!mark)continue;
+   try{const ctx=mark.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,mark.width,mark.height);ctx.drawImage(foxusMark,0,0,mark.width,mark.height);clockBrand.classList.add('foxus-ready');}catch(e){}
+  }
  }
  window.viroRenderFocusLogo=copyFoxusClockBrand;
  function renderFoxusBrand(key){
@@ -2244,6 +2252,7 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
   <div id="vhsFocusTabs" role="group" aria-label="Focus Space" data-vhs-label="focus">
     <button type="button" data-vhs-sub="focus" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span data-vhs-en="Focus" data-vhs-fr="Focus" data-vhs-ar="التركيز">Focus</span></button>
     <button type="button" data-vhs-sub="tasks" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 9 1.5 1.5 2-2M13 10h4M8 15h3M13 15h4"/></svg><span data-vhs-en="My Tasks" data-vhs-fr="Mes tâches" data-vhs-ar="مهامي">My Tasks</span></button>
+    <button type="button" data-vhs-sub="goal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span data-vhs-en="Daily Goal" data-vhs-fr="Objectif quotidien" data-vhs-ar="الهدف اليومي">Daily Goal</span></button>
   </div>
   <button id="vhsReturnFocus" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span data-vhs-en="Back to focus" data-vhs-fr="Retour au focus" data-vhs-ar="العودة للتركيز">Back to focus</span></button>
  </div>
@@ -2251,7 +2260,7 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
  <aside id="vhsSidebar" role="dialog" aria-modal="true" aria-labelledby="vhsMenuTitle" data-viro-no-translate hidden>
   <header><h2 id="vhsMenuTitle" data-vhs-en="Home" data-vhs-fr="Accueil" data-vhs-ar="الرئيسية">Home</h2><button type="button" id="vhsClose" aria-label="Close menu" data-vhs-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
   <nav aria-label="Home sections" data-vhs-label="menu"><button type="button" data-vhs-section="focus" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2M9 2h6"/></svg><span data-vhs-en="Focus Space" data-vhs-fr="Espace focus" data-vhs-ar="مساحة التركيز">Focus Space</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-<button type="button" data-vhs-section="goal" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span data-vhs-en="Daily Goal" data-vhs-fr="Objectif quotidien" data-vhs-ar="الهدف اليومي">Daily Goal</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+
 <button type="button" data-vhs-section="stats" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17M8 15v-4M13 15V6M18 15V9"/></svg><span data-vhs-en="Statistics" data-vhs-fr="Statistiques" data-vhs-ar="الإحصائيات">Statistics</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
 <button type="button" data-vhs-section="streak" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 5 6 6 6 12a6 6 0 1 1-12 0c0-3 2-5 3-7 0 3 2 4 3 1 1-2 0-4 0-6Z"/></svg><span data-vhs-en="Study Streak" data-vhs-fr="Série d’étude" data-vhs-ar="سلسلة الاستمرارية">Study Streak</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
 <button type="button" data-vhs-section="rules" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2Zm0 15h14M9 7h6M9 11h6"/></svg><span data-vhs-en="Game Rules" data-vhs-fr="Règles du jeu" data-vhs-ar="قواعد اللعبة">Game Rules</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></nav>
@@ -2331,7 +2340,7 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
     <option value="120">2 hours</option>
     <option value="custom">Custom duration</option>
    </select>
-   <input id="customDuration" type="number" min="1" max="720" placeholder="Enter minutes" style="display:none">
+   <input id="customDuration" type="number" min="1" max="180" placeholder="Enter minutes" style="display:none">
    <div id="viroGuidedDurationChoices" hidden>
     <div class="viro-choice-header"><div class="viro-choice-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Focus duration</span></div><strong id="viroGuidedDurationTotal">—</strong></div>
     <div class="viro-duration-options" role="group" aria-label="Focus duration">
@@ -2345,11 +2354,11 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
     <div id="viroGuidedCustomDuration" hidden>
      <div class="viro-custom-heading">Custom duration</div>
      <div class="viro-custom-time">
-      <div class="viro-custom-unit"><label for="viroGuidedHours">Hours</label><div class="viro-custom-stepper"><button type="button" data-guided-stepper="hours" data-delta="-1" aria-label="Decrease hours">−</button><input type="number" id="viroGuidedHours" min="0" max="12" step="1" inputmode="numeric" value="1"><button type="button" data-guided-stepper="hours" data-delta="1" aria-label="Increase hours">+</button></div></div>
+      <div class="viro-custom-unit"><label for="viroGuidedHours">Hours</label><div class="viro-custom-stepper"><button type="button" data-guided-stepper="hours" data-delta="-1" aria-label="Decrease hours">−</button><input type="number" id="viroGuidedHours" min="0" max="3" step="1" inputmode="numeric" value="1"><button type="button" data-guided-stepper="hours" data-delta="1" aria-label="Increase hours">+</button></div></div>
       <span class="viro-custom-colon" aria-hidden="true">:</span>
       <div class="viro-custom-unit"><label for="viroGuidedMinutes">Minutes</label><div class="viro-custom-stepper"><button type="button" data-guided-stepper="minutes" data-delta="-1" aria-label="Decrease minutes">−</button><input type="number" id="viroGuidedMinutes" min="0" max="59" step="1" inputmode="numeric" value="0"><button type="button" data-guided-stepper="minutes" data-delta="1" aria-label="Increase minutes">+</button></div></div>
      </div>
-     <p id="viroGuidedDurationError" role="status" hidden>Choose a duration from 1 minute to 12 hours.</p>
+     <p id="viroGuidedDurationError" role="status" hidden>Choose a duration from 1 minute to 3 hours.</p>
     </div>
    </div>
   </div>
@@ -2880,12 +2889,12 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
    <div id="fpPrivateCode" class="fp-code" hidden><span id="fpCodeValue" dir="ltr"></span><button id="fpCopy" class="fp-btn" type="button" data-fp-text="copy">Copy code</button></div>
    <form id="fpInviteForm" class="fp-inline-form"><input id="fpInviteName" required maxlength="20" autocomplete="off" data-fp-placeholder="username" placeholder="Friend username" data-fp-aria="username" aria-label="Friend username"><button class="fp-btn" type="submit" data-fp-text="invite">Invite a friend</button></form>
   </section>
-  <section class="fp-card fp-focus-card"><h3 data-fp-text="personal">My focus session</h3><div class="fp-clock"><div class="fp-clock-face"><strong id="fpPersonalTime" dir="ltr">00:00:00</strong><small id="fpPersonalStatus" data-fp-text="ready">Ready to focus</small></div></div><div class="fp-timer-actions">
-   <label><span data-fp-text="minutes">Minutes</span><input id="fpDuration" type="number" min="1" max="720" step="1" value="25" inputmode="numeric"></label>
+  <section class="fp-card fp-focus-card"><h3 data-fp-text="personal">My focus session</h3><div class="fp-clock-wrap" id="fpPersonalClock" data-viro-focus-state="ready"><div class="timer-ring fp-ring" id="fpPersonalRing" style="--progress:0deg"><div class="viro-clock-ticks" aria-hidden="true"></div><div class="viro-clock-sweep" aria-hidden="true"></div><div id="fpPersonalLogo" class="viro-clock-logo" role="img" aria-label="Foxus"><canvas id="fpPersonalMark" class="viro-clock-mark" width="180" height="180" aria-hidden="true"></canvas></div><div class="timer-inner" aria-hidden="true"><div class="timer-time" id="fpPersonalTime" dir="ltr">00:00:00</div><div class="timer-caption" id="fpPersonalStatus" data-fp-text="ready">Ready to focus</div></div></div></div><div class="fp-timer-actions">
+   <label><span data-fp-text="minutes">Minutes</span><input id="fpDuration" type="number" min="1" max="180" step="1" value="25" inputmode="numeric"></label>
    <button id="fpStart" type="button" class="fp-btn fp-primary" data-fp-text="start">Start</button><button id="fpPause" type="button" class="fp-btn" data-fp-text="pause" hidden>Pause</button><button id="fpResume" type="button" class="fp-btn fp-primary" data-fp-text="resume" hidden>Resume</button><button id="fpEnd" type="button" class="fp-btn fp-accent" data-fp-text="end" hidden>End session</button>
   </div><small data-fp-text="personalHint">Time is saved only for your actual focus session.</small></section>
-  <section class="fp-card fp-shared"><div class="fp-row"><h3 data-fp-text="shared">Shared timer</h3><small id="fpRoundStatus"></small></div><strong id="fpSharedTime" dir="ltr">00:00:00</strong><p data-fp-text="sharedNote">A shared countdown for coordination. Your own focus time still counts independently.</p>
-   <div id="fpRoundControls" class="fp-timer-actions" hidden><label><span data-fp-text="minutes">Minutes</span><input id="fpRoundMinutes" type="number" min="1" max="720" step="1" value="25" inputmode="numeric"></label><button id="fpRoundStart" type="button" class="fp-btn fp-primary" data-fp-text="start">Start</button><button id="fpRoundPause" type="button" class="fp-btn" data-fp-text="pause" hidden>Pause</button><button id="fpRoundResume" type="button" class="fp-btn" data-fp-text="resume" hidden>Resume</button><button id="fpRoundEnd" type="button" class="fp-btn fp-accent" data-fp-text="roundEnd" hidden>End shared timer</button></div>
+  <section class="fp-card fp-shared"><div class="fp-row"><h3 data-fp-text="shared">Shared timer</h3><small id="fpRoundStatus"></small></div><div class="fp-clock-wrap" id="fpSharedClock" data-viro-focus-state="ready"><div class="timer-ring fp-ring" id="fpSharedRing" style="--progress:0deg"><div class="viro-clock-ticks" aria-hidden="true"></div><div class="viro-clock-sweep" aria-hidden="true"></div><div id="fpSharedLogo" class="viro-clock-logo" role="img" aria-label="Foxus"><canvas id="fpSharedMark" class="viro-clock-mark" width="180" height="180" aria-hidden="true"></canvas></div><div class="timer-inner" aria-hidden="true"><div class="timer-time" id="fpSharedTime" dir="ltr">00:00:00</div><div class="timer-caption" data-fp-text="phase">Shared countdown</div></div></div></div><p data-fp-text="sharedNote">A shared countdown for coordination. Your own focus time still counts independently.</p>
+   <div id="fpRoundControls" class="fp-timer-actions" hidden><label><span data-fp-text="minutes">Minutes</span><input id="fpRoundMinutes" type="number" min="1" max="180" step="1" value="25" inputmode="numeric"></label><button id="fpRoundStart" type="button" class="fp-btn fp-primary" data-fp-text="start">Start</button><button id="fpRoundPause" type="button" class="fp-btn" data-fp-text="pause" hidden>Pause</button><button id="fpRoundResume" type="button" class="fp-btn" data-fp-text="resume" hidden>Resume</button><button id="fpRoundEnd" type="button" class="fp-btn fp-accent" data-fp-text="roundEnd" hidden>End shared timer</button></div>
    <button id="fpUseRemaining" class="fp-btn" type="button" data-fp-text="useRemaining" hidden>Focus with remaining time</button>
   </section>
   <section class="fp-card fp-chat"><div class="fp-row"><h3 data-fp-text="chat">Pod chat</h3><button id="fpOlder" type="button" class="fp-btn" data-fp-text="older" hidden>Older messages</button></div><p id="fpNoMessages" data-fp-text="noMessages">No messages yet.</p><div id="fpMessages" aria-live="off"></div><form id="fpChatForm" class="fp-inline-form"><textarea id="fpChatInput" rows="1" required maxlength="500" data-fp-placeholder="chatPlaceholder" placeholder="Write a message" data-fp-aria="message" aria-label="Message"></textarea><button class="fp-btn fp-primary" type="submit" data-fp-text="send">Send</button></form></section>
@@ -3181,9 +3190,9 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
  function openMenu(){if(!enabled||document.body.dataset.activePage!=='home')return;menu.hidden=false;backdrop.hidden=false;launcher.setAttribute('aria-expanded','true');document.body.classList.add('vhs-menu-open');(sections.find(b=>b.dataset.vhsSection===section)||el('vhsClose')).focus();}
  function syncView(openTasks=false){
   if(!enabled)return;
-  const inFocus=section==='focus',showTasks=inFocus&&sub==='tasks',showFocus=inFocus&&!showTasks;
-  focusNodes.forEach(n=>active(n,showFocus));active(progress,!!blocks[section]);
-  Object.entries(blocks).forEach(([k,node])=>active(node,section===k));
+  const inFocus=section==='focus',showTasks=inFocus&&sub==='tasks',showGoal=inFocus&&sub==='goal',showFocus=inFocus&&sub==='focus';
+  focusNodes.forEach(n=>active(n,showFocus));active(progress,showGoal||!!blocks[section]);
+  Object.entries(blocks).forEach(([k,node])=>active(node,k==='goal'?showGoal:section===k));
   focusTabs.hidden=!inFocus;returnFocus.hidden=inFocus;tasks.hidden=!showTasks;rulesSlot.hidden=section!=='rules';
   if(section==='rules')rules.open=true;
   sections.forEach(b=>b.setAttribute('aria-current',String(b.dataset.vhsSection===section)));
@@ -3473,12 +3482,12 @@ function viroGuidedDurationMinutes(){
  const hs=$('viroGuidedHours').value.trim(),ms=$('viroGuidedMinutes').value.trim();
  if(!hs||!ms)return NaN;
  const hours=Number(hs),minutes=Number(ms),sum=hours*60+minutes;
- if(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||hours>12||minutes<0||minutes>59||sum<1||sum>720)return NaN;
+ if(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||hours>3||minutes<0||minutes>59||sum<1||sum>180)return NaN;
  return sum;
 }
 function viroGuidedRenderDuration(){
- const select=$('focusDuration'),custom=select.value==='custom',minutes=viroGuidedDurationMinutes();
- const valid=Number.isInteger(minutes)&&minutes>=1&&minutes<=720;
+ const select=$('focusDuration'),custom=select.value==='custom';const hi=$('viroGuidedHours'),mi=$('viroGuidedMinutes');mi.max=Number(hi.value)>=3?'0':'59';if(Number(hi.value)===3&&Number(mi.value)>0)mi.value='0';const minutes=viroGuidedDurationMinutes();
+ const valid=Number.isInteger(minutes)&&minutes>=1&&minutes<=180;
  $('viroGuidedCustomDuration').hidden=!custom;
  $('viroGuidedDurationError').hidden=!custom||valid;
  $('customDuration').style.display='none';
@@ -3495,7 +3504,7 @@ $('viroGuidedDurationChoices').querySelectorAll('[data-guided-duration]').forEac
 $('viroGuidedDurationChoices').querySelectorAll('[data-guided-stepper]').forEach(button=>button.addEventListener('click',()=>{
  if(!viroPreviewAccount||viroGuidedActive())return;
  const isHours=button.dataset.guidedStepper==='hours',input=$(isHours?'viroGuidedHours':'viroGuidedMinutes');
- const n=Number(input.value),max=isHours?12:59;
+ const n=Number(input.value),max=isHours?3:(Number($('viroGuidedHours').value)>=3?0:59);
  input.value=String(Math.min(max,Math.max(0,(Number.isFinite(n)?Math.trunc(n):0)+Number(button.dataset.delta))));
  viroClockRefreshDuration();
 }));
@@ -3611,7 +3620,7 @@ function viroClockConfigure(enabled){
 function viroClockRefreshDuration(){
  if(!viroPreviewAccount||$('focusPanel').dataset.viroFocusState!=='ready')return;
  const minutes=viroGuidedRenderDuration();
- const valid=Number.isInteger(minutes)&&minutes>=1&&minutes<=720;
+ const valid=Number.isInteger(minutes)&&minutes>=1&&minutes<=180;
  $('startNextSession').disabled=!valid;$('plannedTime').textContent=valid?formatDuration(minutes*60000):'—';
 }
 function viroClockReady(){
@@ -3878,9 +3887,10 @@ async function startFocusSession(fromNextPicker=false,podOptions=null){
   :(durationSelect?Number(durationSelect.value):60);
  if(!fromNextPicker&&durationSelect&&durationSelect.value==='custom')durationMinutes=viroPreviewAccount?viroGuidedDurationMinutes():Number(customInput.value);
  if(podId)durationMinutes=Number(podOptions.durationMinutes);
- if(!Number.isFinite(durationMinutes)||durationMinutes<1||durationMinutes>720||(viroPreviewAccount&&!Number.isInteger(durationMinutes))){
-  $('focusMessage').textContent='Choose a duration between 1 and 720 minutes.';
-  return;
+ if(fromNextPicker)durationMinutes=Math.min(180,durationMinutes);
+ if(!Number.isInteger(durationMinutes)||durationMinutes<1||durationMinutes>180){
+  const message='Choose a duration between 1 and 180 minutes.';$('focusMessage').textContent=message;window.foxusLastFocusError=message;
+  return false;
  }
  let sid=crypto.randomUUID();
  if(viroPreviewAccount&&window.foxusPodsReserveFocus){
@@ -3908,7 +3918,7 @@ async function startFocusSession(fromNextPicker=false,podOptions=null){
  if(!podId)$('focusPanel').scrollIntoView({behavior:'smooth',block:'start'});
  window.foxusPodsTick?.();return true;
 }
-window.foxusPodFocusState=()=>{const s=data.focusSession;if(!s)return null;return {sessionId:s.sessionId,podId:s.podId||null,status:s.status,remaining:Math.max(0,(Number(s.plannedMs)||Number(s.plannedHours)*3600000)-Math.min(Number(s.plannedMs)||Number(s.plannedHours)*3600000,sessionElapsed(s)))};};
+window.foxusPodFocusState=()=>{const s=data.focusSession;if(!s)return null;const planned=Math.max(0,Number(s.plannedMs)||Number(s.plannedHours)*3600000),remaining=Math.max(0,planned-Math.min(planned,sessionElapsed(s)));return {sessionId:s.sessionId,podId:s.podId||null,status:s.status,planned,remaining};};
 window.foxusStartPodFocus=(podId,durationMinutes)=>startFocusSession(false,{podId,durationMinutes});
 window.foxusPausePodFocus=podId=>{if(data.focusSession?.podId===podId){pauseFocus();window.foxusPodsTick?.();}};
 window.foxusResumePodFocus=podId=>{if(data.focusSession?.podId===podId){resumeFocus();window.foxusPodsTick?.();}};
@@ -4711,7 +4721,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   "Loading your friends…":"Chargement de tes amis…","Loading requests…":"Chargement des demandes…","Loading your synced study data…":"Chargement de tes données synchronisées…",
   "Completed today":"Terminé aujourd’hui","Waiting for cards":"En attente de cartes","Goal completed":"Objectif atteint","Daily progress":"Progression du jour",
   "Accept":"Accepter","Decline":"Refuser","Pending":"En attente","Wants to connect":"Souhaite se connecter","Remove friend":"Supprimer l’ami","Remove":"Supprimer","Remove friend?":"Supprimer cet ami ?","Are you sure you want to remove {username} from your friends list?":"Veux-tu vraiment supprimer {username} de ta liste d’amis ?","Send request":"Envoyer une demande",
-  "Choose a duration between 1 and 720 minutes.":"Choisis une durée entre 1 et 720 minutes.",
+  "Choose a duration between 1 and 180 minutes.":"Choisis une durée entre 1 et 180 minutes.",
   "The timer is running. Pauses are not counted.":"Le minuteur fonctionne. Les pauses ne sont pas comptées.",
   "The timer is paused. No time is being counted.":"Le minuteur est en pause. Aucun temps n’est comptabilisé.",
   "Your planned time is over. You can keep studying; extra time still counts.":"La durée prévue est écoulée. Tu peux continuer : le temps supplémentaire sera comptabilisé.",
@@ -4729,7 +4739,7 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
   "Loading your friends…":"جارٍ تحميل أصدقائك…","Loading requests…":"جارٍ تحميل الطلبات…","Loading your synced study data…":"جارٍ تحميل بياناتك المتزامنة…",
   "Completed today":"اكتمل اليوم","Waiting for cards":"في انتظار البطاقات","Goal completed":"اكتمل الهدف","Daily progress":"التقدم اليومي",
   "Accept":"قبول","Decline":"رفض","Pending":"قيد الانتظار","Wants to connect":"يرغب في التواصل","Remove friend":"إزالة الصديق","Remove":"إزالة","Remove friend?":"إزالة صديق؟","Are you sure you want to remove {username} from your friends list?":"هل أنت متأكد من أنك تريد إزالة {username} من قائمة أصدقائك؟","Send request":"إرسال طلب",
-  "Choose a duration between 1 and 720 minutes.":"اختر مدة بين دقيقة واحدة و720 دقيقة.",
+  "Choose a duration between 1 and 180 minutes.":"اختر مدة بين دقيقة واحدة و180 دقيقة.",
   "The timer is running. Pauses are not counted.":"المؤقت يعمل. لا يتم احتساب فترات التوقف.",
   "The timer is paused. No time is being counted.":"المؤقت متوقف مؤقتاً. لا يتم احتساب الوقت حالياً.",
   "Your planned time is over. You can keep studying; extra time still counts.":"انتهت المدة المحددة. يمكنك مواصلة الدراسة وسيتم احتساب الوقت الإضافي.",
@@ -4904,7 +4914,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  }
 
  const previewAliases={"اختر بطاقتك":"Choose your card","Number cards · بطاقات الأرقام":"Number cards","YOUR CARDS TODAY · بطاقات اليوم":"YOUR CARDS TODAY","Start draw · ابدأ السحب":"Start draw","YOUR RESULT · نتيجتك":"YOUR RESULT","4 ساعات من التركيز":"4 hours of focus","Choose a new session duration · اختر مدة جديدة":"Choose a new session duration","Special cards · البطاقات الإضافية":"Special cards","2 draws every 8 hours · جوج سحبات كل 8 ساعات":"2 draws every 8 hours","اسحب بطاقة سرية، واكتشف واش +2 أو +4":"Draw a secret card and see whether you get +2 or +4","2 draws available · جوج سحبات متاحتين":"2 draws available","Daily goal · الهدف اليومي":"Daily goal","Statistics · الإحصائيات":"Statistics","Subjects · المواد الدراسية":"Subjects","Profile · الملف الشخصي":"Profile","Achievements · الإنجازات":"Achievements","Study Rooms · غرف الدراسة":"Study Rooms","Game rules · قواعد اللعبة":"Game rules","1. Regular draw · السحب العادي":"1. Regular draw","2. Redraw · إعادة السحب":"2. Redraw","3. Secret cards · البطاقات السرية":"3. Secret cards","4. Daily Goal · الهدف اليومي":"4. Daily Goal","5. Weekly & monthly leaders · أبطال الأسبوع والشهر":"5. Weekly & monthly leaders","Redraw · أعد السحب":"Redraw","Recent daily activity · آخر 7 أيام":"Recent daily activity","Start new session · ابدأ جلسة جديدة":"Start new session","Start session · ابدأ الدراسة":"Start session","Shuffling the cards… يتم خلط البطاقات":"Shuffling the cards…","Choose a card · اختر بطاقة":"Choose a card","Pick one card to reveal your hours · اختر بطاقة لاكتشاف ساعاتك":"Pick one card to reveal your hours","Drawing again… إعادة السحب":"Drawing again…","No more redraws · انتهت إعادة السحب":"No more redraws","Shuffling the secret cards… يتم خلط البطاقات السرية":"Shuffling the secret cards…","Choose your focus session · اختر مدة التركيز":"Choose your focus session","Start session · ابدأ جلسة جديدة":"Start new session","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات.":"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements."};
- const previewLabels={"Today's focus time will be included after the study day ends.":["Le temps de concentration d’aujourd’hui sera ajouté après la fin de la journée d’étude.","سيُضاف وقت التركيز لليوم بعد انتهاء اليوم الدراسي."],"Ranking begins after the first study day ends.":["Le classement commence après la fin de la première journée d’étude.","يبدأ الترتيب بعد انتهاء اليوم الدراسي الأول."],"Participants":["Participants","مشارك"],"Your position":["Ta position","ترتيبك"],"Focus time":["Temps de concentration","وقت التركيز"],"Student":["Étudiant","طالب"],"Rank":["Rang","المركز"],"Could not load the leaderboard. Please try again later.":["Impossible de charger le classement. Réessaie plus tard.","تعذر تحميل الترتيب. حاول مجدداً لاحقاً."],"Could not load more rankings. Please try again later.":["Impossible de charger plus de résultats. Réessaie plus tard.","تعذر تحميل المزيد من النتائج. حاول مجدداً لاحقاً."],"Search friends":["Rechercher des amis","البحث في الأصدقاء"],"Unread":["Non lus","غير المقروءة"],"Online":["En ligne","متصل"],"Offline":["Hors ligne","غير متصل"],"All":["Tous","الكل"],"Friend requests":["Demandes d’amis","طلبات الصداقة"],"+ Add friend":["+ Ajouter un ami","+ إضافة صديق"],"Choose a friend":["Choisir un ami","اختر صديقاً"],"Select a conversation to start chatting.":["Sélectionne une conversation pour discuter.","اختر محادثة لبدء الدردشة."],"No matching friends.":["Aucun ami correspondant.","لا يوجد أصدقاء مطابقون."],"Friend options":["Options de l’ami","خيارات الصديق"],"Pin friend":["Épingler l’ami","تثبيت الصديق"],"Unpin friend":["Désépingler l’ami","إلغاء تثبيت الصديق"],"Mute conversation":["Mettre en sourdine","كتم المحادثة"],"Unmute conversation":["Réactiver les notifications","إلغاء كتم المحادثة"],"Remove friend":["Supprimer l’ami","إزالة الصديق"],"Pinned":["Épinglé","مثبت"],"Muted":["En sourdine","مكتوم"],"Jump to latest message":["Aller au dernier message","انتقل إلى آخر رسالة"],"Today":["Aujourd’hui","اليوم"],"Yesterday":["Hier","أمس"],"Sent":["Envoyé","تم الإرسال"],"Read":["Lu","تمت القراءة"],"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 12 hours.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose a duration between 1 and 720 minutes.":["Choisis une durée de 1 minute à 12 heures.","اختر مدة من دقيقة واحدة إلى 12 ساعة."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
+ const previewLabels={"Today's focus time will be included after the study day ends.":["Le temps de concentration d’aujourd’hui sera ajouté après la fin de la journée d’étude.","سيُضاف وقت التركيز لليوم بعد انتهاء اليوم الدراسي."],"Ranking begins after the first study day ends.":["Le classement commence après la fin de la première journée d’étude.","يبدأ الترتيب بعد انتهاء اليوم الدراسي الأول."],"Participants":["Participants","مشارك"],"Your position":["Ta position","ترتيبك"],"Focus time":["Temps de concentration","وقت التركيز"],"Student":["Étudiant","طالب"],"Rank":["Rang","المركز"],"Could not load the leaderboard. Please try again later.":["Impossible de charger le classement. Réessaie plus tard.","تعذر تحميل الترتيب. حاول مجدداً لاحقاً."],"Could not load more rankings. Please try again later.":["Impossible de charger plus de résultats. Réessaie plus tard.","تعذر تحميل المزيد من النتائج. حاول مجدداً لاحقاً."],"Search friends":["Rechercher des amis","البحث في الأصدقاء"],"Unread":["Non lus","غير المقروءة"],"Online":["En ligne","متصل"],"Offline":["Hors ligne","غير متصل"],"All":["Tous","الكل"],"Friend requests":["Demandes d’amis","طلبات الصداقة"],"+ Add friend":["+ Ajouter un ami","+ إضافة صديق"],"Choose a friend":["Choisir un ami","اختر صديقاً"],"Select a conversation to start chatting.":["Sélectionne une conversation pour discuter.","اختر محادثة لبدء الدردشة."],"No matching friends.":["Aucun ami correspondant.","لا يوجد أصدقاء مطابقون."],"Friend options":["Options de l’ami","خيارات الصديق"],"Pin friend":["Épingler l’ami","تثبيت الصديق"],"Unpin friend":["Désépingler l’ami","إلغاء تثبيت الصديق"],"Mute conversation":["Mettre en sourdine","كتم المحادثة"],"Unmute conversation":["Réactiver les notifications","إلغاء كتم المحادثة"],"Remove friend":["Supprimer l’ami","إزالة الصديق"],"Pinned":["Épinglé","مثبت"],"Muted":["En sourdine","مكتوم"],"Jump to latest message":["Aller au dernier message","انتقل إلى آخر رسالة"],"Today":["Aujourd’hui","اليوم"],"Yesterday":["Hier","أمس"],"Sent":["Envoyé","تم الإرسال"],"Read":["Lu","تمت القراءة"],"Connection unavailable. Check your internet connection and try again later.":["Connexion indisponible. Vérifie ta connexion Internet et réessaie plus tard.","الاتصال غير متاح. تحقق من اتصالك بالإنترنت وحاول مرة أخرى لاحقاً."],"Could not load friends. Please try again later.":["Impossible de charger les amis. Réessaie plus tard.","تعذر تحميل الأصدقاء. حاول مرة أخرى لاحقاً."],"Could not search for users. Please try again later.":["Impossible de rechercher des utilisateurs. Réessaie plus tard.","تعذر البحث عن المستخدمين. حاول مرة أخرى لاحقاً."],"Could not complete this request. Please try again later.":["Impossible de terminer cette action. Réessaie plus tard.","تعذر إكمال هذا الإجراء. حاول مرة أخرى لاحقاً."],"Could not load the conversation. Please try again later.":["Impossible de charger la conversation. Réessaie plus tard.","تعذر تحميل المحادثة. حاول مرة أخرى لاحقاً."],"Message delivery could not be confirmed. Please try again later.":["L’envoi du message n’a pas pu être confirmé. Réessaie plus tard.","تعذر تأكيد إرسال الرسالة. حاول مرة أخرى لاحقاً."],"Temporarily unavailable.":["Temporairement indisponible.","غير متاح مؤقتاً."],"Number cards":["Cartes numérotées","بطاقات الأرقام"],"YOUR CARDS TODAY":["VOS CARTES DU JOUR","بطاقاتك اليوم"],"Start draw":["Lancer le tirage","ابدأ السحب"],"YOUR RESULT":["TON RÉSULTAT","نتيجتك"],"Choose a new session duration":["Choisir la durée de la prochaine session","اختر مدة الجلسة القادمة"],"Daily goal":["Objectif quotidien","الهدف اليومي"],"Statistics":["Statistiques","الإحصائيات"],"Recent daily activity":["Activité récente · 7 derniers jours","النشاط اليومي · آخر 7 أيام"],"Special cards":["Cartes spéciales","البطاقات الإضافية"],"2 draws every 8 hours":["2 tirages toutes les 8 heures","سحبتان كل 8 ساعات"],"2 draws available":["2 tirages disponibles","سحبتان متاحتان"],"Subjects":["Matières","المواد الدراسية"],"Profile":["Profil","الملف الشخصي"],"Achievements":["Succès","الإنجازات"],"Study Rooms":["Salles d’étude","غرف الدراسة"],"Start new session":["Démarrer une nouvelle session","ابدأ جلسة جديدة"],"Start session":["Démarrer la session","ابدأ الجلسة"],"Shuffling the cards…":["Mélange des cartes…","جارٍ خلط البطاقات…"],"Choose a card":["Choisis une carte","اختر بطاقة"],"Pick one card to reveal your hours":["Choisis une carte pour découvrir tes heures","اختر بطاقة لاكتشاف عدد ساعاتك"],"Drawing again…":["Nouveau tirage…","إعادة السحب…"],"No more redraws":["Plus aucun nouveau tirage","لا توجد إعادة سحب أخرى"],"Shuffling the secret cards…":["Mélange des cartes secrètes…","جارٍ خلط البطاقات السرية…"],"Focus duration":["Durée de concentration","مدة التركيز"],"Hours":["Heures","ساعات"],"Minutes":["Minutes","دقائق"],"min":["min","د"],"hour":["heure","ساعة"],"hours":["heures","ساعات"],"h:min":["h:min","س:د"],"Custom":["Personnalisée","مخصص"],"Focus":["Concentration","التركيز"],"CARD":["CARTE","بطاقة"],"Decrease hours":["Réduire les heures","إنقاص الساعات"],"Increase hours":["Augmenter les heures","زيادة الساعات"],"Decrease minutes":["Réduire les minutes","إنقاص الدقائق"],"Increase minutes":["Augmenter les minutes","زيادة الدقائق"],"Choose a duration from 1 minute to 3 hours.":["Choisis une durée de 1 minute à 3 heures.","اختر مدة من دقيقة واحدة إلى 3 ساعات."],"Choose a duration between 1 and 180 minutes.":["Choisis une durée de 1 minute à 3 heures.","اختر مدة من دقيقة واحدة إلى 3 ساعات."],"Choose your focus session":["Choisis ta durée de concentration","اختر مدة التركيز"],"Study rooms are temporarily paused for maintenance to reduce server load. Existing rooms and focus session history are saved. We will re-enable this feature after improvements.":["Les salles sont temporairement suspendues pour maintenance afin de réduire la charge du serveur. Les salles existantes et l’historique des sessions sont conservés. La fonctionnalité sera réactivée après les améliorations.","غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات."]};
  function previewDurationUnits(value,lang){
   if(lang==='en')return value;
   return value.replace(/(\d+)\s*H\b/gi,(_,n)=>n+(lang==='ar'?' س':' h')).replace(/(\d+)\s*MIN\b/gi,(_,n)=>n+(lang==='ar'?' د':' min'));
@@ -5111,7 +5121,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  new MutationObserver(()=>{if(enabled())syncSelectors();}).observe(doc,{attributes:true,attributeFilter:['data-viro-theme']});
 })();
 </script>
-<script src="./foxus-pods.js"></script>
+<script src="./foxus-pods-clock3h.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
