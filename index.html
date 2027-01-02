@@ -2032,6 +2032,11 @@ html[data-viro-preview="true"] .vwr-rhythm #vpsSaveActions{order:6;margin-top:0}
 html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
 </style>
 <link rel="stylesheet" href="./foxus-pods-shared-v2.css">
+<style id="foxusRoomMotivationStyles">
+#fpRoot .fp-shared>.fp-motivation{margin:0 auto 9px;font-size:11px;font-weight:500;color:var(--muted);line-height:1.45;text-align:center}
+#fpRoot .fp-motivation [lang]{display:none}
+html[lang="en"] #fpRoot .fp-motivation [lang="en"],html[lang="fr"] #fpRoot .fp-motivation [lang="fr"],html[lang="ar"] #fpRoot .fp-motivation [lang="ar"]{display:inline}
+</style>
 <style id="foxusOfflineStyles">
 html[data-foxus-offline="true"] #bottomNav,
 html[data-foxus-offline="true"] #notificationsButton,
@@ -2880,7 +2885,7 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
      <button id="leaderboardNext" type="button" aria-label="Next period">→</button>
      <span class="leaderboard-range" id="leaderboardRange"></span>
     </div>
-    <p id="vrlRankingReminder" data-viro-no-translate hidden>Rankings do not define your progress. What matters is staying focused and getting things done during your study time.</p>
+    <p id="vrlRankingReminder" data-viro-no-translate hidden>Rankings do not define your progress. What matters is what you accomplish during your focus time.</p>
     <p id="vrlClosedDayNotice" data-viro-no-translate role="status" hidden>Daily rankings are published after the study day ends.</p>
     <div id="vrlPodium" hidden></div>
     <div id="leaderboardCurrent" class="leaderboard-current">Your position will appear here.</div>
@@ -2917,7 +2922,7 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
   <div class="fp-row fp-page-controls"><button id="fpPrev" class="fp-btn" type="button" data-fp-text="prev" disabled>Previous</button><button id="fpNext" class="fp-btn" type="button" data-fp-text="next" disabled>Next</button></div>
  </div>
  <div id="fpInside" class="fp-stack" hidden>
-  <section class="fp-card fp-shared"><div class="fp-row"><h3 data-fp-text="shared">Shared timer</h3><small id="fpRoundStatus"></small></div><div class="fp-clock-wrap" id="fpSharedClock" data-viro-focus-state="ready"><div class="timer-ring fp-ring" id="fpSharedRing" style="--progress:0deg"><div class="viro-clock-ticks" aria-hidden="true"></div><div class="viro-clock-sweep" aria-hidden="true"></div><div id="fpSharedLogo" class="viro-clock-logo" role="img" aria-label="Foxus"><canvas id="fpSharedMark" class="viro-clock-mark" width="180" height="180" aria-hidden="true"></canvas></div><div class="timer-inner" aria-hidden="true"><div class="timer-time" id="fpSharedTime" dir="ltr">00:00:00</div><div class="timer-caption" data-fp-text="phase">Shared countdown</div></div></div></div><p data-fp-text="sharedNote">A shared countdown for coordination. Your own focus time still counts independently.</p>
+  <section class="fp-card fp-shared"><div class="fp-row"><h3 data-fp-text="shared">Shared timer</h3><small id="fpRoundStatus"></small></div><div class="fp-clock-wrap" id="fpSharedClock" data-viro-focus-state="ready"><div class="timer-ring fp-ring" id="fpSharedRing" style="--progress:0deg"><div class="viro-clock-ticks" aria-hidden="true"></div><div class="viro-clock-sweep" aria-hidden="true"></div><div id="fpSharedLogo" class="viro-clock-logo" role="img" aria-label="Foxus"><canvas id="fpSharedMark" class="viro-clock-mark" width="180" height="180" aria-hidden="true"></canvas></div><div class="timer-inner" aria-hidden="true"><div class="timer-time" id="fpSharedTime" dir="ltr">00:00:00</div><div class="timer-caption" data-fp-text="phase">Shared countdown</div></div></div></div><p class="fp-motivation" data-viro-no-translate><span lang="en">Focus together, at your own pace.</span><span lang="fr">Concentrez-vous ensemble, à votre rythme.</span><span lang="ar">ركّزوا معًا، كلٌّ بإيقاعه.</span></p>
    <div id="fpRoundControls" hidden>
     <div id="fpRoundSetup" class="fp-round-setup"><div class="fp-row"><strong data-fp-text="durationTitle">Focus duration</strong><span id="fpRoundTotal" class="fp-duration-summary" dir="ltr">25 min</span></div>
      <div class="fp-duration-grid" role="group" data-fp-aria="durationTitle" aria-label="Focus duration"><button type="button" class="fp-duration-option" data-fp-duration="25" aria-pressed="true"><strong>25</strong><small data-fp-text="minShort"></small></button><button type="button" class="fp-duration-option" data-fp-duration="50" aria-pressed="false"><strong>50</strong><small data-fp-text="minShort"></small></button><button type="button" class="fp-duration-option" data-fp-duration="60" aria-pressed="false"><strong>1</strong><small data-fp-text="hour"></small></button><button type="button" class="fp-duration-option" data-fp-duration="90" aria-pressed="false"><strong>1:30</strong><small data-fp-text="hourMin"></small></button><button type="button" class="fp-duration-option" data-fp-duration="120" aria-pressed="false"><strong>2</strong><small data-fp-text="hours"></small></button><button type="button" class="fp-duration-option" data-fp-duration="custom" aria-pressed="false"><strong>+</strong><small data-fp-text="custom"></small></button></div>
@@ -6783,9 +6788,9 @@ function vrlPeriodRequest(period,date,today=getClientStudyDay()){
 function closedRankingCopy(period){
  const lang=document.documentElement.lang;
  const copy={
-  en:{reminder:'Rankings do not define your progress. What matters is staying focused and getting things done during your study time.',daily:'Daily rankings are published after the study day ends (02:00 Morocco time).',weekly:'Weekly rankings are published after the full week ends (Monday at 02:00 Morocco time).',monthly:'Monthly rankings are published after the full month ends (the 1st at 02:00 Morocco time).'},
-  fr:{reminder:'Le classement ne définit pas tes progrès. L’essentiel est de rester concentré et d’accomplir tes tâches pendant ton temps d’étude.',daily:'Le classement quotidien est publié après la fin de la journée d’étude (02 h 00, heure du Maroc).',weekly:'Le classement hebdomadaire est publié après la fin de la semaine (lundi à 02 h 00, heure du Maroc).',monthly:'Le classement mensuel est publié après la fin du mois (le 1er à 02 h 00, heure du Maroc).'},
-  ar:{reminder:'الترتيب لا يحدد مدى تقدمك. الأهم أن تركز وتنجز مهامك خلال ساعات الدراسة التي تسجلها.',daily:'يُعرض الترتيب اليومي بعد انتهاء اليوم الدراسي (الساعة 02:00 بتوقيت المغرب).',weekly:'يُعرض الترتيب الأسبوعي بعد انتهاء الأسبوع كاملاً (الاثنين الساعة 02:00 بتوقيت المغرب).',monthly:'يُعرض الترتيب الشهري بعد انتهاء الشهر كاملاً (اليوم الأول من الشهر التالي، الساعة 02:00 بتوقيت المغرب).'}
+  en:{reminder:'Rankings do not define your progress. What matters is what you accomplish during your focus time.',daily:'Daily rankings are published after the study day ends (02:00 Morocco time).',weekly:'Weekly rankings are published after the full week ends (Monday at 02:00 Morocco time).',monthly:'Monthly rankings are published after the full month ends (the 1st at 02:00 Morocco time).'},
+  fr:{reminder:'Le classement ne définit pas tes progrès. Ce qui compte, c’est ce que tu accomplis pendant ton temps de concentration.',daily:'Le classement quotidien est publié après la fin de la journée d’étude (02 h 00, heure du Maroc).',weekly:'Le classement hebdomadaire est publié après la fin de la semaine (lundi à 02 h 00, heure du Maroc).',monthly:'Le classement mensuel est publié après la fin du mois (le 1er à 02 h 00, heure du Maroc).'},
+  ar:{reminder:'الترتيب لا يحدد مدى تقدمك. الأهم هو ما تنجزه خلال وقت تركيزك.',daily:'يُعرض الترتيب اليومي بعد انتهاء اليوم الدراسي (الساعة 02:00 بتوقيت المغرب).',weekly:'يُعرض الترتيب الأسبوعي بعد انتهاء الأسبوع كاملاً (الاثنين الساعة 02:00 بتوقيت المغرب).',monthly:'يُعرض الترتيب الشهري بعد انتهاء الشهر كاملاً (اليوم الأول من الشهر التالي، الساعة 02:00 بتوقيت المغرب).'}
  };
  return (copy[lang]||copy.en);
 }
