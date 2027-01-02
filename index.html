@@ -2009,6 +2009,7 @@ html[data-viro-preview="true"] #vpsSaveActions .streak-export-btn{min-width:120p
 html[data-viro-preview="true"] .vwr-rhythm #vpsSaveActions{order:6;margin-top:0}
 html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
 </style>
+<link rel="stylesheet" href="./foxus-pods.css">
 </head>
 <body data-active-page="home">
 <div class="page">
@@ -2858,6 +2859,41 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
   <p class="room-maintenance-copy rooms-maintenance-fr" lang="fr">Les salles d’étude sont temporairement indisponibles pendant une opération de maintenance visant à réduire la charge du serveur. Vos salles existantes et votre historique de concentration sont conservés. Cette fonctionnalité sera réactivée après les améliorations.</p>
   <p class="room-maintenance-copy rooms-maintenance-ar" lang="ar" dir="rtl">غرف الدراسة متوقفة مؤقتاً للصيانة وتقليل الضغط على الخادم. الغرف الموجودة وسجل جلسات التركيز محفوظان. سنعيد تفعيل هذه الميزة بعد الانتهاء من التحسينات.</p>
  </div>
+ 
+<!-- Focus Pods: new, owner-only pilot. The legacy Rooms section remains disabled below. -->
+<div id="fpRoot" data-viro-no-translate hidden>
+ <div class="fp-header"><h2 id="fpTitle" data-fp-text="title">Focus Pods</h2><span class="fp-capacity" data-fp-aria="capacity" aria-label="Maximum 6 members">6 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5v1"/></svg></span></div>
+ <p id="fpStatus" role="status" aria-live="polite"></p><p id="fpLoading" data-fp-text="load">Loading…</p>
+ <div id="fpLobby" class="fp-stack">
+  <details class="fp-card fp-create"><summary><span data-fp-text="create">Create Pod</span><span aria-hidden="true">＋</span></summary>
+   <form id="fpCreateForm" class="fp-form"><label><span data-fp-text="name">Pod name</span><input id="fpName" required minlength="3" maxlength="48" data-fp-placeholder="name" placeholder="Pod name"></label><label><span data-fp-text="subject">Subject (optional)</span><input id="fpSubject" maxlength="32" data-fp-placeholder="subject" placeholder="Subject (optional)"></label>
+   <select id="fpVisibility" data-fp-aria="visibility" aria-label="Visibility"><option value="public" data-fp-text="public">Public</option><option value="private" data-fp-text="private">Private</option></select><button class="fp-btn fp-primary" data-fp-text="create" type="submit">Create Pod</button></form>
+  </details>
+  <form id="fpCodeForm" class="fp-card fp-inline-form"><input id="fpJoinCode" required maxlength="12" minlength="12" autocomplete="off" autocapitalize="characters" data-fp-placeholder="privateCode" placeholder="Join with a code" data-fp-aria="privateCode" aria-label="Private code"><button class="fp-btn fp-primary" type="submit" data-fp-text="join">Join</button></form>
+  <section class="fp-card" id="fpInvitationsBlock" hidden><h3 data-fp-text="invites">Invitations</h3><div id="fpInvitations" class="fp-stack"></div></section>
+  <div class="fp-row"><h3 data-fp-text="rooms">Available Pods</h3><button id="fpRefresh" type="button" class="fp-btn" data-fp-text="refresh">Refresh</button></div>
+  <div id="fpRooms" class="fp-room-grid"></div><p id="fpNoRooms" data-fp-text="noRooms" hidden>No public Pods yet.</p>
+  <div class="fp-row fp-page-controls"><button id="fpPrev" class="fp-btn" type="button" data-fp-text="prev" disabled>Previous</button><button id="fpNext" class="fp-btn" type="button" data-fp-text="next" disabled>Next</button></div>
+ </div>
+ <div id="fpInside" class="fp-stack" hidden>
+  <section class="fp-card"><div class="fp-row"><div><h3 id="fpPodName"></h3><small id="fpPodSubject"></small></div><button id="fpRefreshInside" class="fp-btn" type="button" data-fp-text="refresh">Refresh</button></div><div class="fp-row"><small id="fpMemberCount"></small><button id="fpLeave" class="fp-btn fp-accent" type="button" data-fp-text="leave">Leave Pod</button></div><div id="fpMembers" class="fp-seat-grid"></div>
+   <div id="fpPrivateCode" class="fp-code" hidden><span id="fpCodeValue" dir="ltr"></span><button id="fpCopy" class="fp-btn" type="button" data-fp-text="copy">Copy code</button></div>
+   <form id="fpInviteForm" class="fp-inline-form"><input id="fpInviteName" required maxlength="20" autocomplete="off" data-fp-placeholder="username" placeholder="Friend username" data-fp-aria="username" aria-label="Friend username"><button class="fp-btn" type="submit" data-fp-text="invite">Invite a friend</button></form>
+  </section>
+  <section class="fp-card fp-focus-card"><h3 data-fp-text="personal">My focus session</h3><div class="fp-clock"><div class="fp-clock-face"><strong id="fpPersonalTime" dir="ltr">00:00:00</strong><small id="fpPersonalStatus" data-fp-text="ready">Ready to focus</small></div></div><div class="fp-timer-actions">
+   <label><span data-fp-text="minutes">Minutes</span><input id="fpDuration" type="number" min="1" max="720" step="1" value="25" inputmode="numeric"></label>
+   <button id="fpStart" type="button" class="fp-btn fp-primary" data-fp-text="start">Start</button><button id="fpPause" type="button" class="fp-btn" data-fp-text="pause" hidden>Pause</button><button id="fpResume" type="button" class="fp-btn fp-primary" data-fp-text="resume" hidden>Resume</button><button id="fpEnd" type="button" class="fp-btn fp-accent" data-fp-text="end" hidden>End session</button>
+  </div><small data-fp-text="personalHint">Time is saved only for your actual focus session.</small></section>
+  <section class="fp-card fp-shared"><div class="fp-row"><h3 data-fp-text="shared">Shared timer</h3><small id="fpRoundStatus"></small></div><strong id="fpSharedTime" dir="ltr">00:00:00</strong><p data-fp-text="sharedNote">A shared countdown for coordination. Your own focus time still counts independently.</p>
+   <div id="fpRoundControls" class="fp-timer-actions" hidden><label><span data-fp-text="minutes">Minutes</span><input id="fpRoundMinutes" type="number" min="1" max="720" step="1" value="25" inputmode="numeric"></label><button id="fpRoundStart" type="button" class="fp-btn fp-primary" data-fp-text="start">Start</button><button id="fpRoundPause" type="button" class="fp-btn" data-fp-text="pause" hidden>Pause</button><button id="fpRoundResume" type="button" class="fp-btn" data-fp-text="resume" hidden>Resume</button><button id="fpRoundEnd" type="button" class="fp-btn fp-accent" data-fp-text="roundEnd" hidden>End shared timer</button></div>
+   <button id="fpUseRemaining" class="fp-btn" type="button" data-fp-text="useRemaining" hidden>Focus with remaining time</button>
+  </section>
+  <section class="fp-card fp-chat"><div class="fp-row"><h3 data-fp-text="chat">Pod chat</h3><button id="fpOlder" type="button" class="fp-btn" data-fp-text="older" hidden>Older messages</button></div><p id="fpNoMessages" data-fp-text="noMessages">No messages yet.</p><div id="fpMessages" aria-live="off"></div><form id="fpChatForm" class="fp-inline-form"><textarea id="fpChatInput" rows="1" required maxlength="500" data-fp-placeholder="chatPlaceholder" placeholder="Write a message" data-fp-aria="message" aria-label="Message"></textarea><button class="fp-btn fp-primary" type="submit" data-fp-text="send">Send</button></form></section>
+ </div>
+ <dialog id="fpConfirm" aria-labelledby="fpConfirmTitle"><h3 id="fpConfirmTitle"></h3><p id="fpConfirmBody"></p><div class="fp-row"><button id="fpConfirmNo" type="button" class="fp-btn"></button><button id="fpConfirmYes" type="button" class="fp-btn fp-primary"></button></div></dialog>
+</div>
+
+<!-- LEGACY ROOMS: dormant reference, preserved for existing history and compatibility; STUDY_ROOMS_ENABLED remains false. -->
  <div id="roomsSignedOut" class="profile-signed-out">Log in to create or join study rooms.</div>
  <div id="roomsContent" hidden>
   <div id="roomsBrowseView">
@@ -3122,6 +3158,7 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
   if(ft&&lt){ft.classList.toggle('active',page!=='leaderboard');lt.classList.toggle('active',page==='leaderboard');}
   if(page==='community'){window.viroMarkSectionNotificationsRead?.('friends');window.viroLoadFriends?.();}
   window.viroHomePageChanged?.(page);
+  window.foxusPodsPageChanged?.(page);
   window.scrollTo({top:0,behavior:'instant'});
   
   if(page==='leaderboard'&&typeof window.viroLoadLeaderboard==='function')window.viroLoadLeaderboard();
@@ -3777,6 +3814,7 @@ function finishFocus(reason='manual'){
  if(viroPreviewAccount){viroClockCancelLaunch();s.pilotAlarmPending=finalReason==='planned-complete'&&s.pilotAlarmTone!=='off';}
  data.sessionHistory=Array.isArray(data.sessionHistory)?data.sessionHistory:[];
  const completed={sessionId:s.sessionId||crypto.randomUUID(),startedAt:s.startedAt,endedAt:end,plannedHours:s.plannedHours,plannedMinutes:Math.round(s.plannedHours*60),actualMs:s.accumulatedMs,reason:finalReason,studyDay:s.studyDay,subjectName:s.subjectName||'Other',focusSegments:(s.focusSegments||[]).map(x=>x.unsegmentedMs?({unsegmentedMs:x.unsegmentedMs}):({startedAt:x.startedAt,endedAt:x.endedAt||end}))};
+ if(s.podId)completed.podId=s.podId;
  s.sessionId=completed.sessionId;data.sessionHistory.push(completed);queueFocusSessionForSync(completed);data.focusSession=s;save();stopFocusCloudHeartbeat();notifyCloudChange('session',completed);renderProgress();window.viroRenderSubjectStats?.();
  if(focusTick){clearInterval(focusTick);focusTick=null;}
  renderFocus();
@@ -3794,6 +3832,7 @@ function finishFocus(reason='manual'){
  maybeStopSoundsAfterFocusEnd();syncAmbientAudioPauseState();
  if(viroPreviewAccount&&pilotAlarmPending())pilotAlarmPresent();
  else if(viroPreviewAccount)pilotAlarmDispose();
+ window.foxusPodsTick?.();return completed;
 }
 function showRoomFocusBlockedToast(){
  let toast=document.getElementById('roomFocusBlockedToast');
@@ -3808,7 +3847,13 @@ function showRoomFocusBlockedToast(){
  toast._hideTimer=setTimeout(()=>{toast.hidden=true;toast.style.display='none';},5000);
  const inline=document.getElementById('roomFocusBlockNotice');if(inline)inline.hidden=false;
 }
-function startFocusSession(fromNextPicker=false){
+let foxusFocusStartBusy=false;
+async function startFocusSession(fromNextPicker=false,podOptions=null){
+ const podId=podOptions?.podId||null;
+ window.foxusLastFocusError='';
+ if(foxusFocusStartBusy)return false;
+ if(podId&&(!viroPreviewAccount||window.foxusPodsMembershipId?.()!==podId))return false;
+ if(!podId&&viroPreviewAccount&&window.foxusPodsMembershipId?.()){const message=window.foxusPodsErrorText?.(new Error('PODS_SESSION_CONTEXT'))||'Leave the Pod before starting personal focus.'; $('focusMessage').textContent=message;window.foxusLastFocusError=message;return false;}
  if(viroPreviewAccount){
   if(pilotAlarmPending()){pilotAlarmPresent();$('viroPilotAlarmStop').focus();return;}
   if(data.focusSession&&['running','paused'].includes(data.focusSession.status))return;
@@ -3832,13 +3877,24 @@ function startFocusSession(fromNextPicker=false){
   ?Math.round(Number(previousSession?.plannedMs||((Number(previousSession?.plannedHours)||1)*3600000))/60000)
   :(durationSelect?Number(durationSelect.value):60);
  if(!fromNextPicker&&durationSelect&&durationSelect.value==='custom')durationMinutes=viroPreviewAccount?viroGuidedDurationMinutes():Number(customInput.value);
+ if(podId)durationMinutes=Number(podOptions.durationMinutes);
  if(!Number.isFinite(durationMinutes)||durationMinutes<1||durationMinutes>720||(viroPreviewAccount&&!Number.isInteger(durationMinutes))){
   $('focusMessage').textContent='Choose a duration between 1 and 720 minutes.';
   return;
  }
+ let sid=crypto.randomUUID();
+ if(viroPreviewAccount&&window.foxusPodsReserveFocus){
+  const reservation=data.foxusPendingReservation;if(reservation&&reservation.podId===podId&&reservation.sessionId)sid=reservation.sessionId;
+  data.foxusPendingReservation={podId,sessionId:sid};save();
+  const accountKey=activeStorageKey;foxusFocusStartBusy=true;
+  try{await window.foxusPodsReserveFocus(sid,podId);if(activeStorageKey!==accountKey||data.focusSession&&['running','paused'].includes(data.focusSession.status))return false;}
+  catch(error){if(activeStorageKey===accountKey){window.foxusLastFocusError=window.foxusPodsErrorText?.(error)||'Could not start focus. Try again later.';$('focusMessage').textContent=window.foxusLastFocusError;}return false;}
+  finally{foxusFocusStartBusy=false;}
+  delete data.foxusPendingReservation;
+ }
  if(viroPreviewAccount&&viroGuidedTone()!=='off')pilotAlarmPrime();
  const now=Date.now();
- const s={sessionId:crypto.randomUUID(),startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:'Other'};
+ const s={sessionId:sid,startedAt:now,lastResumedAt:now,accumulatedMs:0,focusSegments:[{startedAt:now,endedAt:null}],plannedHours:durationMinutes/60,plannedMs:durationMinutes*60000,cutoffAt:getStudyDayCutoff(now),status:'running',studyDay:localStudyDayKey(now),subjectName:'Other',...(podId?{podId}:{})};
  if(viroPreviewAccount)s.pilotAlarmTone=viroGuidedTone();
  data.focusSession=s;save();startFocusCloudHeartbeat();
  $('startNextSession').hidden=true;
@@ -3849,8 +3905,15 @@ function startFocusSession(fromNextPicker=false){
  focusTick=setInterval(renderFocus,1000);
  if(viroPreviewAccount)viroClockAnimateStart();
  renderFocus();syncAmbientAudioPauseState();
- $('focusPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ if(!podId)$('focusPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ window.foxusPodsTick?.();return true;
 }
+window.foxusPodFocusState=()=>{const s=data.focusSession;if(!s)return null;return {sessionId:s.sessionId,podId:s.podId||null,status:s.status,remaining:Math.max(0,(Number(s.plannedMs)||Number(s.plannedHours)*3600000)-Math.min(Number(s.plannedMs)||Number(s.plannedHours)*3600000,sessionElapsed(s)))};};
+window.foxusStartPodFocus=(podId,durationMinutes)=>startFocusSession(false,{podId,durationMinutes});
+window.foxusPausePodFocus=podId=>{if(data.focusSession?.podId===podId){pauseFocus();window.foxusPodsTick?.();}};
+window.foxusResumePodFocus=podId=>{if(data.focusSession?.podId===podId){resumeFocus();window.foxusPodsTick?.();}};
+window.foxusEndPodFocus=podId=>data.focusSession?.podId===podId?finishFocus('manual'):null;
+window.foxusFinishCurrentFocus=()=>finishFocus('manual');
 function pauseFocus(){
  const s=data.focusSession;if(!s||s.status!=='running')return;
  const now=Date.now(),plannedMs=Number(s.plannedMs)||((Number(s.plannedHours)||0)*3600000);
@@ -4334,7 +4397,7 @@ function reveal(n,kind='normal'){
  startBtn.hidden=false;
  startBtn.style.display='inline-flex';
  startBtn.textContent='Start session · ابدأ الدراسة';
- startBtn.onclick=()=>startFocusSession(false);
+ startBtn.onclick=()=>startFocusSession(false).catch(()=>{$('focusMessage').textContent='Could not start the session. Try again later.';});
  actions.appendChild(startBtn);
  }
  selected=null;
@@ -4400,10 +4463,10 @@ $('specialDraw').onclick=special;
 $('pauseFocus').onclick=pauseFocus;
 $('resumeFocus').onclick=resumeFocus;
 $('endFocus').onclick=()=>finishFocus('manual');
-$('startNextSession').onclick=()=>{
+$('startNextSession').onclick=async()=>{
  const button=$('startNextSession');
  try{
-  startFocusSession(false);
+  await startFocusSession(false);
  }catch(error){
   console.error('Could not start a new focus session',error);
   $('focusMessage').textContent='Could not start the session. Please reload the page and try again.';
@@ -4896,7 +4959,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged','foxusPodsTranslate']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -5048,6 +5111,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  new MutationObserver(()=>{if(enabled())syncSelectors();}).observe(doc,{attributes:true,attributeFilter:['data-viro-theme']});
 })();
 </script>
+<script src="./foxus-pods.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -5949,6 +6013,19 @@ const VIRO_SUPPORT_ID='225fc2be-352c-4242-93a9-85113aef0d21';
 // New experimental UI is restricted to the authenticated owner until explicitly released.
 const VIRO_PREVIEW_ALL_USERS=false;
 
+/* New Pods API bridge – no legacy Rooms RPC or global subscription. Keep pilot gate independent. */
+window.foxusPodsTransport={
+ async call(action,args){const id=currentUser?.id;if(id!==VIRO_ADMIN_ID)throw Error('PODS_NOT_ENABLED');const {data,error}=await supabase.rpc('foxus_pods_action',{p_action:action,p_args:args||{}});if(error)throw error;if(currentUser?.id!==id)throw Error('Account changed');return data;},
+ async flush(){const id=currentUser?.id;if(id===VIRO_ADMIN_ID&&cloudReady&&(window.viroGetPendingFocusSessions?.()||[]).length)await flushFocusOutbox(id);},
+ subscribe(id,receive,reconnected){
+  if(currentUser?.id!==VIRO_ADMIN_ID)return ()=>{};
+  let wasConnected=false,closed=false;
+  const channel=supabase.channel('foxus-pod-round-'+id+'-'+crypto.randomUUID()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'foxus_pod_rounds_v1',filter:'pod_id=eq.'+id},event=>{if(!closed&&event.new?.pod_id===id)receive(event.new);}).subscribe(state=>{if(closed)return;if(state==='SUBSCRIBED'){if(wasConnected)reconnected();wasConnected=true;}});
+  return ()=>{closed=true;supabase.removeChannel(channel);};
+ }
+};
+
+
 
 /* Awards are server-assigned from completed monthly ranking snapshots.
    The public badge map is shared by existing profile/leaderboard/friends/chat
@@ -6819,6 +6896,7 @@ $auth('leaderboardJump').addEventListener('click',()=>window.viroSwitchTab('lead
 // Phase 5 · Subjects, Study Rooms and server-timed group sessions
 // PERSONAL SUBJECTS TEMPORARY SWITCH: set to true to restore personal subject selection and statistics.
 const PERSONAL_SUBJECTS_ENABLED=false;
+// LEGACY ROOMS V1 (archived reference; do not enable old polling/heartbeat). New Focus Pods uses its own API and UI.
 const STUDY_ROOMS_ENABLED=false;
 window.viroPersonalSubjectsEnabled=PERSONAL_SUBJECTS_ENABLED;
 const DEFAULT_SUBJECTS=['Mathematics','Programming','Languages','Physics','Other'];
@@ -7225,6 +7303,7 @@ async function renderAuth(user){
  const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){usernameReviewAccountChanged(oldId);profileRow=null;profileRetryAt=0;}
  if(oldId!==newId){resetSupportReports();if(oldId)try{sessionStorage.removeItem('viro-friend-cache-v1-'+oldId);}catch(e){}directHistory=null;announcementReadMap.clear();reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId,!!newId&&(VIRO_PREVIEW_ALL_USERS||newId===VIRO_ADMIN_ID));
+ window.foxusPodsMount?.(newId,newId===VIRO_ADMIN_ID);
  vsiInit(newId);
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
  $auth('profileContent').hidden=!currentUser;$auth('profileSignedOut').hidden=!!currentUser;
