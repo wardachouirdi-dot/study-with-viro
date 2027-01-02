@@ -2037,8 +2037,44 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
 #fpRoot .fp-motivation [lang]{display:none}
 html[lang="en"] #fpRoot .fp-motivation [lang="en"],html[lang="fr"] #fpRoot .fp-motivation [lang="fr"],html[lang="ar"] #fpRoot .fp-motivation [lang="ar"]{display:inline}
 </style>
+<style id="viroSoundDockStyles">
+#personalFocusSounds[data-viro-sound-dock="true"]{width:min(100%,460px);max-width:460px;margin:15px auto 5px;padding:14px;border:1px solid var(--line);background:var(--paper);border-radius:18px;box-shadow:0 8px 24px var(--viro-theme-shadow-a12);text-align:start}
+#personalFocusSounds .vsd{display:grid;gap:10px;color:var(--ink)}
+#personalFocusSounds .vsd [hidden]{display:none!important}
+#personalFocusSounds .vsd button{font-family:inherit;cursor:pointer;box-shadow:none;min-width:0}
+.vsd-head,.vsd-main,.vsd-volume{display:flex;align-items:center;gap:9px}
+.vsd-head h3{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:850;color:var(--ink);flex:1}
+.vsd-head h3 svg{color:var(--viro-theme-secondaryText);width:17px;height:17px}
+.vsd-iconbtn{display:grid;place-items:center;width:32px;height:32px;padding:0!important;border:1px solid var(--viro-theme-secondaryLine)!important;border-radius:11px;background:var(--viro-theme-secondarySoft)!important;color:var(--viro-theme-secondaryText)!important;flex:none}
+.vsd-iconbtn svg,.vsd-toggle svg{width:17px;height:17px;display:block}
+.vsd-main{background:var(--viro-theme-secondarySoft);border:1px solid var(--viro-theme-secondaryLine);padding:10px;border-radius:13px;min-width:0}
+.vsd-active-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:var(--paper);color:var(--viro-theme-secondaryText);font-size:22px;flex:none}
+.vsd-active-icon svg{width:22px;height:22px;display:block}
+.vsd-main-copy{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.vsd-main-copy strong{font-size:13px;line-height:1.25;color:var(--ink)}
+.vsd-main-copy small{color:var(--viro-theme-secondaryText);font-size:10px}
+.vsd-toggle{display:grid;place-items:center;width:38px;height:38px;border:0!important;border-radius:50%;background:var(--viro-theme-secondaryButtonFill)!important;color:var(--viro-theme-secondaryButtonText)!important;flex:none;padding:0!important}
+.vsd-volume{font-size:11px;font-weight:700;color:var(--muted);padding:0 2px;min-width:0}
+.vsd-volume input{flex:1;width:0;min-width:0;accent-color:var(--viro-theme-secondaryButtonFill);margin:0}
+.vsd-volume output{min-width:32px;text-align:end;font-variant-numeric:tabular-nums}
+.vsd-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vsd .vsd-quick-btn{display:grid;place-items:center;gap:4px;border:1px solid var(--line)!important;background:var(--paper)!important;color:var(--ink)!important;border-radius:12px;padding:8px 4px;font-size:10px;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+.vsd-quick-btn span:first-child{font-size:19px;line-height:1.2}
+.vsd .vsd-quick-btn[aria-pressed="true"]{background:var(--viro-theme-accentSoft)!important;border-color:var(--viro-theme-accentLine)!important;color:var(--viro-theme-accentText)!important}
+.vsd-library-toggle{display:flex;justify-content:center;align-items:center;gap:5px;border:0!important;background:transparent!important;color:var(--viro-theme-secondaryText)!important;font-size:11px;font-weight:850;padding:5px!important}
+.vsd-library-toggle svg{width:13px;height:13px}
+.vsd-library-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.vsd .focus-sounds-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.vsd .focus-sound-card{padding:8px}
+.vsd .focus-sound-card.is-playing{background:var(--viro-theme-secondarySoft);border-color:var(--viro-theme-secondaryLine)}
+.vsd .focus-sounds-settings{margin:0;padding:10px 0 0;display:grid;gap:9px}
+.vsd .focus-sounds-status{margin:0;min-height:0;font-size:10px;line-height:1.35}
+.vsd .focus-sounds-status:empty{display:none}
+.vsd button:focus-visible,.vsd input:focus-visible,.vsd select:focus-visible{outline:2px solid var(--viro-theme-accentText);outline-offset:2px}
+@media(max-width:400px){#personalFocusSounds[data-viro-sound-dock="true"]{padding:10px}.vsd-main{padding:8px}.vsd-quick{gap:5px}.vsd .focus-sound-card{padding:6px}}
+</style>
 <style id="foxusOfflineStyles">
-html[data-foxus-offline="true"] #bottomNav,
+#foxusOfflineDialog{width:min(90vw,340px);padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);text-align:start}#foxusOfflineDialog::backdrop{background:var(--viro-theme-shadow-a45,var(--viro-theme-shadow-a12))}#foxusOfflineDialog h3{font-size:17px;margin:0 0 9px;color:var(--ink)}#foxusOfflineDialog p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 16px}#foxusOfflineDialogActions{display:flex;gap:8px;justify-content:flex-end}#foxusOfflineDialog button{padding:9px 13px;border:1px solid var(--viro-theme-secondaryLine);background:var(--viro-theme-secondarySoft);color:var(--viro-theme-secondaryText);border-radius:10px;font:inherit;font-weight:750;cursor:pointer}#foxusOfflineDialogRetry{background:var(--viro-theme-secondaryButtonFill)!important;color:var(--viro-theme-secondaryButtonText)!important}#foxusOfflineDialog [hidden]{display:none!important}html[data-foxus-offline="true"] #profilePanel .profile-form input,html[data-foxus-offline="true"] #profilePanel .privacy-controls input{pointer-events:none;opacity:.7}html[data-foxus-offline="true"] #guestImportBox{display:none!important}
 html[data-foxus-offline="true"] #notificationsButton,
 html[data-foxus-offline="true"] #announcementsButton,
 html[data-foxus-offline="true"] #authButton,
@@ -2048,7 +2084,7 @@ html[data-foxus-offline="true"] #announcementPopup,
 html[data-foxus-offline="true"] #announcementBanner,
 html[data-foxus-offline="true"] #viroPwaUpdate,
 html[data-foxus-offline="true"] #viroTodoSync,
-html[data-foxus-offline="true"] [data-nav-page]:not([data-nav-page="home"]){display:none!important}
+html[data-foxus-offline="true"] [data-nav-page]:not([data-nav-page="home"]):not([data-nav-page="profile"]){display:none!important}
 html[data-foxus-offline="true"] #viroPwaStrip:not([hidden]){border-color:var(--viro-theme-secondaryLine,var(--line));background:var(--viro-theme-secondarySoft,var(--paper));color:var(--viro-theme-secondaryText,var(--ink))}
 html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondaryText,var(--ink));font-weight:700}
 </style>
@@ -3046,6 +3082,7 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
  <button type="button" data-page="rooms"><span class="nav-icon" aria-hidden="true">♧</span><span>Rooms</span><span class="section-unread-badge" id="roomsNavUnreadBadge" hidden>0</span></button>
  <button type="button" data-page="profile"><span class="nav-icon" aria-hidden="true">◉</span><span>Profile</span></button>
 </nav>
+<dialog id="foxusOfflineDialog" data-viro-no-translate aria-labelledby="foxusOfflineDialogTitle"><h3 id="foxusOfflineDialogTitle">Reconnect</h3><p id="foxusOfflineDialogMessage">Reconnect to the internet to use this feature.</p><div id="foxusOfflineDialogActions"><button type="button" id="foxusOfflineDialogClose">OK</button><button type="button" id="foxusOfflineDialogRetry" hidden>Reconnect</button></div></dialog>
 <script>
 (function todoApp(){
  const SYNC_ENABLED=true, MAX_TASKS=500, AUTO_DELAY=45000,AUTO_GAP=90000,PULL_TTL=300000;
@@ -3190,7 +3227,8 @@ html[data-foxus-offline="true"] #viroPwaOffline{color:var(--viro-theme-secondary
  window.viroSwitchTab=function(page){
   const valid=['home','community','leaderboard','rooms','profile'];
   if(!valid.includes(page))return;
-  if(window.foxusOffline?.localOnly()&&page!=='home')page='home';
+  if(window.foxusOffline?.localOnly()&&page!=='home'&&page!=='profile'){window.foxusOffline.requestReconnect(page);return;}
+  if(page==='profile'&&window.foxusOffline?.localOnly())window.foxusOffline.renderProfile();
   document.body.dataset.activePage=page;
   window.viroTodoPageChanged?.(page);
   if(page!=='home')window.viroCloseStreakExport?.();
@@ -3302,13 +3340,46 @@ function applyAmbientVolume(){const volume=safeSoundVolume(soundPrefs.volume)*(p
 const soundSnapshot=()=>({favorites:[...soundPrefs.favorites],volume:soundPrefs.volume,pause_behavior:soundPrefs.pauseBehavior,stop_on_end:soundPrefs.stopOnEnd});
 function saveSoundPrefs(){try{localStorage.setItem(soundPrefsKey,JSON.stringify(soundSnapshot()));}catch(e){}window.dispatchEvent(new CustomEvent('viro:sound-preferences-change',{detail:soundSnapshot()}));}
 function setSoundPrefs(p,local=true){soundPrefs={favorites:Array.isArray(p?.favorites)?p.favorites.filter(x=>FOCUS_SOUNDS.some(s=>s.id===x)):[],volume:safeSoundVolume(p?.volume),pauseBehavior:(p?.pause_behavior||p?.pauseBehavior)==='continue'?'continue':'pause',stopOnEnd:p?.stop_on_end===false||p?.stopOnEnd===false?false:true};if(local)try{localStorage.setItem(soundPrefsKey,JSON.stringify(soundSnapshot()));}catch(e){}applyAmbientVolume();renderSoundPanels();syncAmbientAudioPauseState();}
-function setSoundUser(uid){const nextKey='viroFocusSounds_'+(uid||'guest');if(soundUserInitialized&&nextKey===soundPrefsKey)return;soundUserInitialized=true;stopAllAmbientSounds(false);soundPrefsKey=nextKey;let p={};try{p=JSON.parse(localStorage.getItem(soundPrefsKey)||'{}')||{};}catch(e){}setSoundPrefs(p,false);}
+function setSoundUser(uid){const nextKey='viroFocusSounds_'+(uid||'guest');if(soundUserInitialized&&nextKey===soundPrefsKey)return;soundUserInitialized=true;dockLibraryOpen=false;dockSettingsOpen=false;stopAllAmbientSounds(false);soundPrefsKey=nextKey;let p={};try{p=JSON.parse(localStorage.getItem(soundPrefsKey)||'{}')||{};}catch(e){}setSoundPrefs(p,false);}
 window.viroSetSoundUser=setSoundUser;window.viroApplySoundPreferences=p=>setSoundPrefs(p,true);window.viroGetSoundPreferences=soundSnapshot;
+
+let dockLibraryOpen=false,dockSettingsOpen=false,dockManualPaused=false;
+const dockWords={
+ en:{title:'Focus Sounds',settings:'Sound settings',idle:'No sound playing',ready:'Choose a sound',playing:'Now playing',paused:'Paused',muted:'Muted',loading:'Loading…',volume:'Volume',stop:'Stop all',all:'All sounds',hide:'Hide sounds',play:'Play',pause:'Pause',fav:'Toggle favorite',when:'When focus pauses',pauseSounds:'Pause sounds',keep:'Keep sounds playing',end:'Stop sounds when focus ends',rain:'Rain',ocean:'Ocean Waves',birds:'Forest Birds',coffee:'Coffee Shop',fire:'Fireplace',white:'White Noise',brown:'Brown Noise',wind:'Wind',thunder:'Thunderstorm'},
+ fr:{title:'Sons de concentration',settings:'Réglages audio',idle:'Aucun son en cours',ready:'Choisir un son',playing:'En cours',paused:'En pause',muted:'Muet',loading:'Chargement…',volume:'Volume',stop:'Tout arrêter',all:'Tous les sons',hide:'Masquer les sons',play:'Lire',pause:'Pause',fav:'Basculer le favori',when:'Quand le focus est en pause',pauseSounds:'Mettre les sons en pause',keep:'Continuer les sons',end:'Arrêter les sons à la fin du focus',rain:'Pluie',ocean:'Vagues',birds:'Oiseaux',coffee:'Café',fire:'Feu de cheminée',white:'Bruit blanc',brown:'Bruit brun',wind:'Vent',thunder:'Orage'},
+ ar:{title:'أصوات التركيز',settings:'إعدادات الصوت',idle:'لا يوجد صوت مشغّل',ready:'اختر صوتًا',playing:'قيد التشغيل',paused:'متوقف مؤقتًا',muted:'مكتوم',loading:'جارٍ التحميل…',volume:'الصوت',stop:'إيقاف الكل',all:'كل الأصوات',hide:'إخفاء الأصوات',play:'تشغيل',pause:'إيقاف مؤقت',fav:'تبديل المفضلة',when:'عند إيقاف التركيز مؤقتًا',pauseSounds:'إيقاف الأصوات مؤقتًا',keep:'استمرار تشغيل الأصوات',end:'إيقاف الأصوات عند انتهاء التركيز',rain:'المطر',ocean:'أمواج البحر',birds:'طيور الغابة',coffee:'المقهى',fire:'المدفأة',white:'ضوضاء بيضاء',brown:'ضوضاء بنية',wind:'الرياح',thunder:'عاصفة رعدية'}
+};
+const dockT=k=>(dockWords[document.documentElement.lang]||dockWords.en)[k]||k;
+const dockSvg=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+const dockIcons={head:dockSvg('<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/>'),gear:dockSvg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'),play:dockSvg('<path fill="currentColor" stroke="none" d="M8 5l12 7-12 7z"/>'),pause:dockSvg('<path d="M9 5v14m6-14v14" stroke-width="3"/>'),stop:dockSvg('<rect x="7" y="7" width="10" height="10" rx="1"/>'),chevron:dockSvg('<path d="m6 9 6 6 6-6"/>')};
+function dockQuickIds(){return [...new Set([...soundPrefs.favorites,...['ocean','fire','wind','rain']])].filter(id=>FOCUS_SOUNDS.some(x=>x.id===id)).slice(0,3);}
+function dockLibraryMarkup(){return FOCUS_SOUNDS.map(x=>'<div class="focus-sound-card" data-sound-card="'+x.id+'"><button type="button" class="focus-sound-play" data-sound-play="'+x.id+'" aria-pressed="false"><span class="focus-sound-icon">'+x.icon+'</span><span><span class="focus-sound-name">'+dockT(x.id)+'</span><span class="focus-sound-state" data-sound-state="'+x.id+'">'+dockT('play')+'</span></span></button><button type="button" class="focus-sound-fav" data-sound-fav="'+x.id+'" aria-label="'+dockT('fav')+': '+dockT(x.id)+'">☆</button></div>').join('');}
+function soundDockMarkup(){return '<div class="vsd" data-viro-no-translate><div class="vsd-head"><h3>'+dockIcons.head+dockT('title')+'</h3><button type="button" class="vsd-iconbtn" data-dock-settings aria-label="'+dockT('settings')+'" aria-expanded="false">'+dockIcons.gear+'</button></div><div class="vsd-main"><span class="vsd-active-icon" data-dock-icon>'+dockIcons.head+'</span><div class="vsd-main-copy"><strong data-dock-name>'+dockT('idle')+'</strong><small data-dock-state>'+dockT('ready')+'</small></div><button type="button" class="vsd-iconbtn" data-sound-stop aria-label="'+dockT('stop')+'" hidden>'+dockIcons.stop+'</button><button type="button" class="vsd-toggle" data-dock-toggle aria-label="'+dockT('play')+'">'+dockIcons.play+'</button></div><label class="vsd-volume">'+dockT('volume')+'<input type="range" min="0" max="1" step="0.01" value="'+soundPrefs.volume+'" data-sound-volume aria-label="'+dockT('volume')+'"><output data-dock-volume></output></label><div class="vsd-quick" data-dock-quick></div><button type="button" class="vsd-library-toggle" data-dock-library aria-expanded="false"><span data-dock-library-label>'+dockT('all')+'</span>'+dockIcons.chevron+'</button><div data-dock-library-panel hidden class="focus-sounds-grid">'+dockLibraryMarkup()+'</div><div class="focus-sounds-settings" data-dock-settings-panel hidden><label>'+dockT('when')+' <select data-sound-pause><option value="pause">'+dockT('pauseSounds')+'</option><option value="continue">'+dockT('keep')+'</option></select></label><label><input type="checkbox" data-sound-stop-end> '+dockT('end')+'</label></div><p class="focus-sounds-status" data-sound-status aria-live="polite"></p></div>';}
+function dockMixPlaying(){return !dockManualPaused&&!pausedByFocus&&[...playingSounds.values()].some(r=>!r.audio.paused||r.started)||(!dockManualPaused&&!pausedByFocus&&pendingSounds.size>0);}
+function updateSoundDock(root){
+ const quick=root.querySelector('[data-dock-quick]');if(!quick)return;
+ const ids=dockQuickIds(),key=ids.join(',');
+ if(quick.dataset.ids!==key){quick.dataset.ids=key;quick.innerHTML=ids.map(id=>{const x=FOCUS_SOUNDS.find(y=>y.id===id);return '<button type="button" class="vsd-quick-btn" data-sound-play="'+id+'" aria-pressed="false"><span>'+x.icon+'</span><span>'+dockT(id)+'</span></button>';}).join('');}
+ const selected=[...playingSounds.keys()],on=dockMixPlaying(),state=selected.length?(on?(soundPrefs.volume===0?'muted':[...playingSounds.values()].some(r=>r.started&&!r.audio.paused)?'playing':'loading'):'paused'):'ready';
+ const set=(sel,v)=>{const el=root.querySelector(sel);if(el&&el.textContent!==v)el.textContent=v;};
+ set('[data-dock-name]',selected.length?selected.map(dockT).join(' + '):dockT('idle'));set('[data-dock-state]',dockT(state));set('[data-dock-volume]',Math.round(soundPrefs.volume*100)+'%');
+ const icon=root.querySelector('[data-dock-icon]'),iconKey=selected.join(',');if(icon.dataset.ids!==iconKey){icon.dataset.ids=iconKey;icon.innerHTML=selected.length?FOCUS_SOUNDS.find(x=>x.id===selected[0]).icon:dockIcons.head;}
+ const toggle=root.querySelector('[data-dock-toggle]'),action=on?'pause':'play';if(toggle.dataset.action!==action){toggle.dataset.action=action;toggle.innerHTML=dockIcons[action];}toggle.setAttribute('aria-label',dockT(action));root.querySelector('[data-sound-stop]').hidden=!selected.length;
+ root.querySelector('[data-dock-library]').setAttribute('aria-expanded',String(dockLibraryOpen));root.querySelector('[data-dock-library-panel]').hidden=!dockLibraryOpen;set('[data-dock-library-label]',dockT(dockLibraryOpen?'hide':'all'));
+ root.querySelector('[data-dock-settings]').setAttribute('aria-expanded',String(dockSettingsOpen));root.querySelector('[data-dock-settings-panel]').hidden=!dockSettingsOpen;
+}
+function toggleDockMix(){
+ if(!playingSounds.size){dockManualPaused=false;toggleAmbientSound(dockQuickIds().find(id=>soundPrefs.favorites.includes(id))||'rain');return;}
+ if(dockMixPlaying()){dockManualPaused=true;for(const r of playingSounds.values()){r.audio.pause();r.started=false;}updateSoundPanels();return;}
+ dockManualPaused=false;const wasPaused=pausedByFocus;unmuteAmbientOnPlay();if(!wasPaused)for(const [id,r] of playingSounds)resumeAmbientMedia(id,r);updateSoundPanels();
+}
+window.viroSoundDockLanguageChanged=()=>{const el=$('personalFocusSounds');if(el?.dataset.viroSoundDock==='true'){el.innerHTML=soundDockMarkup();updateSoundPanels();}};
+
 function soundMarkup(){return `<div class="focus-sounds-head"><div><h3>Focus Sounds / Ambient Sounds</h3><p>Choose one sound or blend two. Generated locally in your browser; no external audio files.</p></div><span class="focus-sounds-now" data-sound-now>No sound playing</span></div><div class="focus-sounds-controls"><label class="focus-sounds-volume">Volume <input type="range" min="0" max="1" step="0.01" value="${soundPrefs.volume}" data-sound-volume aria-label="Ambient sound volume"></label><button type="button" class="focus-sounds-stop" data-sound-stop>Stop All Sounds</button></div><div class="focus-sounds-grid">${FOCUS_SOUNDS.map(s=>`<div class="focus-sound-card" data-sound-card="${s.id}"><button type="button" class="focus-sound-play" data-sound-play="${s.id}" aria-pressed="false"><span class="focus-sound-icon">${s.icon}</span><span><span class="focus-sound-name">${s.name}</span><span class="focus-sound-state" data-sound-state="${s.id}">Play</span></span></button><button type="button" class="focus-sound-fav ${soundPrefs.favorites.includes(s.id)?'active':''}" data-sound-fav="${s.id}" aria-label="Toggle favorite" aria-pressed="${soundPrefs.favorites.includes(s.id)}">${soundPrefs.favorites.includes(s.id)?'★':'☆'}</button></div>`).join('')}</div><div class="focus-sounds-settings"><label>When Focus pauses <select data-sound-pause><option value="pause" ${soundPrefs.pauseBehavior==='pause'?'selected':''}>Pause sounds</option><option value="continue" ${soundPrefs.pauseBehavior==='continue'?'selected':''}>Keep sounds playing</option></select></label><label><input type="checkbox" data-sound-stop-end ${soundPrefs.stopOnEnd?'checked':''}> Stop sounds when Focus ends</label></div><p class="focus-sounds-status" data-sound-status aria-live="polite">Ready. Up to two sounds can play together.</p>`;}
-function renderSoundPanels(){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id);if(el)el.innerHTML=soundMarkup();});updateSoundPanels();}
-function updateSoundPanels(){const names=[...playingSounds.keys()].map(id=>FOCUS_SOUNDS.find(s=>s.id===id)?.name).filter(Boolean);['personalFocusSounds','roomFocusSounds'].forEach(id=>{const root=$(id);if(!root)return;root.querySelectorAll('[data-sound-now]').forEach(x=>x.innerHTML=names.length?names.map(n=>'<span>'+n+'</span>').join(' + '):'No sound playing');root.querySelectorAll('[data-sound-volume]').forEach(x=>x.value=String(soundPrefs.volume));root.querySelectorAll('[data-sound-pause]').forEach(x=>x.value=soundPrefs.pauseBehavior);root.querySelectorAll('[data-sound-stop-end]').forEach(x=>x.checked=soundPrefs.stopOnEnd);root.querySelectorAll('[data-sound-play]').forEach(btn=>{const id=btn.dataset.soundPlay,on=playingSounds.has(id);btn.setAttribute('aria-pressed',String(on));const st=root.querySelector('[data-sound-state="'+id+'"]');if(st)st.textContent=on?(pausedByFocus||playingSounds.get(id)?.audio.paused||!playingSounds.get(id)?.started?'Paused · Play':soundPrefs.volume===0?'Muted · Play':'Playing · Pause'):'Play';const card=root.querySelector('[data-sound-card="'+id+'"]');if(card)card.classList.toggle('is-playing',on);});root.querySelectorAll('[data-sound-fav]').forEach(btn=>{const on=soundPrefs.favorites.includes(btn.dataset.soundFav);btn.classList.toggle('active',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',String(on));});});}
-function soundStatus(msg){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id)?.querySelector('[data-sound-status]');if(el)el.textContent=msg;});}
-function bindSoundPanel(id){const root=$(id);if(!root)return;root.addEventListener('click',e=>{const p=e.target.closest('[data-sound-play]');if(p){toggleAmbientSound(p.dataset.soundPlay);return;}const f=e.target.closest('[data-sound-fav]');if(f){const id=f.dataset.soundFav;soundPrefs.favorites=soundPrefs.favorites.includes(id)?soundPrefs.favorites.filter(x=>x!==id):[...soundPrefs.favorites,id];saveSoundPrefs();updateSoundPanels();return;}if(e.target.closest('[data-sound-stop]'))stopAllAmbientSounds(true);});root.addEventListener('input',e=>{if(!e.target.matches('[data-sound-volume]'))return;soundPrefs.volume=safeSoundVolume(e.target.value);applyAmbientVolume();updateSoundPanels();});root.addEventListener('change',e=>{if(e.target.matches('[data-sound-volume]'))saveSoundPrefs();if(e.target.matches('[data-sound-pause]')){soundPrefs.pauseBehavior=e.target.value;ambientPreviewWhilePaused=false;saveSoundPrefs();syncAmbientAudioPauseState();}if(e.target.matches('[data-sound-stop-end]')){soundPrefs.stopOnEnd=e.target.checked;saveSoundPrefs();}});}
+function renderSoundPanels(){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id);if(el){const dock=id==='personalFocusSounds'&&viroPreviewAccount;el.dataset.viroSoundDock=String(dock);el.innerHTML=dock?soundDockMarkup():soundMarkup();}});updateSoundPanels();}
+function updateSoundPanels(){const names=[...playingSounds.keys()].map(id=>FOCUS_SOUNDS.find(s=>s.id===id)?.name).filter(Boolean);['personalFocusSounds','roomFocusSounds'].forEach(id=>{const root=$(id);if(!root)return;const dock=root.dataset.viroSoundDock==='true';if(dock)updateSoundDock(root);root.querySelectorAll('[data-sound-now]').forEach(x=>x.innerHTML=names.length?names.map(n=>'<span>'+n+'</span>').join(' + '):'No sound playing');root.querySelectorAll('[data-sound-volume]').forEach(x=>x.value=String(soundPrefs.volume));root.querySelectorAll('[data-sound-pause]').forEach(x=>x.value=soundPrefs.pauseBehavior);root.querySelectorAll('[data-sound-stop-end]').forEach(x=>x.checked=soundPrefs.stopOnEnd);root.querySelectorAll('[data-sound-play]').forEach(btn=>{const id=btn.dataset.soundPlay,on=playingSounds.has(id);btn.setAttribute('aria-pressed',String(on));const st=root.querySelector('[data-sound-state="'+id+'"]');if(st){const off=pausedByFocus||playingSounds.get(id)?.audio.paused||!playingSounds.get(id)?.started;st.textContent=dock?dockT(on?(off?'paused':soundPrefs.volume===0?'muted':'playing'):'play'):on?(off?'Paused · Play':soundPrefs.volume===0?'Muted · Play':'Playing · Pause'):'Play';}const card=root.querySelector('[data-sound-card="'+id+'"]');if(card)card.classList.toggle('is-playing',on);});root.querySelectorAll('[data-sound-fav]').forEach(btn=>{const on=soundPrefs.favorites.includes(btn.dataset.soundFav);btn.classList.toggle('active',on);btn.textContent=on?'★':'☆';btn.setAttribute('aria-pressed',String(on));});});}
+function soundStatus(msg){['personalFocusSounds','roomFocusSounds'].forEach(id=>{const el=$(id)?.querySelector('[data-sound-status]');if(el){if(el.closest('.vsd')){const normal=['Playing','Sound paused.','All ambient sounds stopped.','Paused with Focus. Tap Play to resume.'];const errors={fr:{'You can blend up to two sounds. Stop one to choose another.':'Deux sons maximum. Arrêtez-en un pour en choisir un autre.','Audio paused by the browser. Tap Play to resume.':'Son en pause. Appuyez sur Lecture pour reprendre.','Could not start ambient audio.':'Lecture impossible. Réessayez.'},ar:{'You can blend up to two sounds. Stop one to choose another.':'يمكن تشغيل صوتين كحد أقصى. أوقف أحدهما لاختيار آخر.','Audio paused by the browser. Tap Play to resume.':'الصوت متوقف. اضغط تشغيل للاستئناف.','Could not start ambient audio.':'تعذر تشغيل الصوت. حاول مجددًا.'}};el.textContent=normal.includes(msg)?'':(errors[document.documentElement.lang]?.[msg]||msg);}else el.textContent=msg;}});}
+function bindSoundPanel(id){const root=$(id);if(!root)return;root.addEventListener('click',e=>{if(e.target.closest('[data-dock-toggle]')){toggleDockMix();return;}if(e.target.closest('[data-dock-settings]')){dockSettingsOpen=!dockSettingsOpen;updateSoundPanels();return;}if(e.target.closest('[data-dock-library]')){dockLibraryOpen=!dockLibraryOpen;updateSoundPanels();return;}const p=e.target.closest('[data-sound-play]');if(p){toggleAmbientSound(p.dataset.soundPlay);return;}const f=e.target.closest('[data-sound-fav]');if(f){const id=f.dataset.soundFav;soundPrefs.favorites=soundPrefs.favorites.includes(id)?soundPrefs.favorites.filter(x=>x!==id):[...soundPrefs.favorites,id];saveSoundPrefs();updateSoundPanels();return;}if(e.target.closest('[data-sound-stop]'))stopAllAmbientSounds(true);});root.addEventListener('input',e=>{if(!e.target.matches('[data-sound-volume]'))return;soundPrefs.volume=safeSoundVolume(e.target.value);applyAmbientVolume();updateSoundPanels();});root.addEventListener('change',e=>{if(e.target.matches('[data-sound-volume]'))saveSoundPrefs();if(e.target.matches('[data-sound-pause]')){soundPrefs.pauseBehavior=e.target.value;ambientPreviewWhilePaused=false;saveSoundPrefs();syncAmbientAudioPauseState();}if(e.target.matches('[data-sound-stop-end]')){soundPrefs.stopOnEnd=e.target.checked;saveSoundPrefs();}});}
 bindSoundPanel('personalFocusSounds');bindSoundPanel('roomFocusSounds');
 // Generate the existing sound waveforms into a small in-memory PCM WAV.
 // Native HTML audio is the actual playback path, not a Web Audio graph.
@@ -3385,17 +3456,18 @@ function resumeAmbientMedia(id,record){
  try{playResult=record.audio.play();}catch(e){playResult=Promise.reject(e);}
  return Promise.resolve(playResult).then(()=>{
   if(playingSounds.get(id)!==record)return false;
-  if(pausedByFocus){record.audio.pause();return false;}
+  if(pausedByFocus||dockManualPaused){record.audio.pause();return false;}
   record.started=!record.audio.paused;updateSoundPanels();
   if(record.started)soundStatus('Playing');
   return record.started;
  }).catch(e=>{
-  if(playingSounds.get(id)===record&&!pausedByFocus){record.started=false;updateSoundPanels();soundStatus(e?.name==='NotAllowedError'?'Audio paused by the browser. Tap Play to resume.':'Could not start ambient audio.');}
+  if(playingSounds.get(id)===record&&!pausedByFocus&&!dockManualPaused){record.started=false;updateSoundPanels();soundStatus(e?.name==='NotAllowedError'?'Audio paused by the browser. Tap Play to resume.':'Could not start ambient audio.');}
   return false;
  });
 }
 function toggleAmbientSound(id){
  if(!soundConfig[id]||pendingSounds.has(id))return;
+ dockManualPaused=false;
  const old=playingSounds.get(id);
  if(old){
   if(old.started&&!old.audio.paused&&!pausedByFocus&&soundPrefs.volume>0){stopAmbientSound(id);soundStatus('Sound paused.');return;}
@@ -3410,8 +3482,8 @@ function toggleAmbientSound(id){
   audio.loop=true;audio.preload='auto';audio.playsInline=true;audio.setAttribute('playsinline','');audio.setAttribute('aria-hidden','true');audio.hidden=true;audio.muted=false;
   record={audio,started:false};playingSounds.set(id,record);document.body.appendChild(audio);audio.src=url;
   const current=()=>playingSounds.get(id)===record&&generation===soundGeneration;
-  audio.addEventListener('playing',()=>{if(!current())return;if(pausedByFocus){audio.pause();return;}record.started=true;updateSoundPanels();soundStatus('Playing');});
-  audio.addEventListener('pause',()=>{if(!current())return;record.started=false;updateSoundPanels();if(!pausedByFocus)soundStatus('Audio paused by the browser. Tap Play to resume.');});
+  audio.addEventListener('playing',()=>{if(!current())return;if(pausedByFocus||dockManualPaused){audio.pause();return;}record.started=true;updateSoundPanels();soundStatus('Playing');});
+  audio.addEventListener('pause',()=>{if(!current())return;record.started=false;updateSoundPanels();if(!pausedByFocus&&!dockManualPaused)soundStatus('Audio paused by the browser. Tap Play to resume.');});
   audio.addEventListener('error',()=>{if(!current())return;record.started=false;updateSoundPanels();soundStatus('Could not start ambient audio.');});
   updateSoundPanels();resumeAmbientMedia(id,record).finally(()=>{if(pendingSounds.get(id)===request)pendingSounds.delete(id);});
  }catch(e){
@@ -3427,7 +3499,7 @@ function stopAmbientSound(id){
  applyAmbientVolume();trimAmbientMediaCache();updateSoundPanels();
 }
 function stopAllAmbientSounds(show=true){
- soundGeneration++;pendingSounds.clear();[...playingSounds.keys()].forEach(stopAmbientSound);pausedByFocus=false;ambientPreviewWhilePaused=false;
+ dockManualPaused=false;soundGeneration++;pendingSounds.clear();[...playingSounds.keys()].forEach(stopAmbientSound);pausedByFocus=false;ambientPreviewWhilePaused=false;
  if(show)soundStatus('All ambient sounds stopped.');updateSoundPanels();
 }
 function syncAmbientAudioPauseState(){
@@ -3436,7 +3508,7 @@ function syncAmbientAudioPauseState(){
  const changed=pausedByFocus!==should;pausedByFocus=should;applyAmbientVolume();
  if(!playingSounds.size)return;
  if(should){for(const record of playingSounds.values()){record.audio.pause();record.started=false;}updateSoundPanels();if(changed)soundStatus('Paused with Focus. Tap Play to resume.');}
- else if(changed){for(const [id,record] of playingSounds)resumeAmbientMedia(id,record);}
+ else if(changed&&!dockManualPaused){for(const [id,record] of playingSounds)resumeAmbientMedia(id,record);}
  else updateSoundPanels();
 }
 function maybeStopSoundsAfterFocusEnd(){if(!soundPrefs.stopOnEnd)return;const p=data.focusSession,personal=!!p&&['running','paused'].includes(p.status),room=!!window.viroRoomFocusActive;if(!personal&&!room&&(playingSounds.size||pendingSounds.size))stopAllAmbientSounds(true);}
@@ -3686,7 +3758,9 @@ function switchStudyUser(userId,previewEnabled=false){
  const nextPreview=!!userId&&previewEnabled===true;
  if(key===activeStorageKey&&viroPreviewAccount===nextPreview)return;
  window.viroCloseStreakExport?.();
+ const dockPreviewChanged=viroPreviewAccount!==nextPreview;
  pilotAlarmDispose();viroClockConfigure(nextPreview);viroPreviewAccount=nextPreview;
+ if(dockPreviewChanged){dockLibraryOpen=false;dockSettingsOpen=false;dockManualPaused=false;renderSoundPanels();}
  document.documentElement.dataset.viroPreview=String(nextPreview);
  if(nextPreview)window.viroRenderFocusLogo?.();
  $('focusPanel').removeAttribute('data-viro-focus-state');
@@ -4681,9 +4755,9 @@ renderTakenCards();buildDeck();update();restoreFocus();renderProgress();setInter
  const byId=id=>document.getElementById(id);
  const strip=byId("viroPwaStrip"),install=byId("viroPwaInstall"),update=byId("viroPwaUpdate"),dialog=byId("viroPwaDialog");
  const phrases={
-  en:{install:"Install app",update:"Update available",title:"Install Study with Viro",close:"Close",offline:"Offline mode · Home only. Changes are saved on this device.",reconnecting:"Reconnecting · your changes stay on this device until synced.",busy:"Updating…",finish:"Finish your focus session before updating.",failed:"Update could not finish. Try again.",ios:["Open this site in Safari.","Tap Share, then Add to Home Screen.","Enable Open as Web App if shown, then tap Add."],android:["Open this site in Chrome.","Open the browser menu (⋮).","Choose Install app or Add to Home screen, then confirm."],desktop:["Open this site in Chrome or Edge.","Open the browser menu or use the install icon in the address bar.","Choose Install page as app (Chrome) or Apps → Install this site as an app (Edge)."],other:["Open this site in a browser that supports web app installation.","On iPhone use Safari; on Android or desktop use Chrome or Edge."]},
-  fr:{install:"Installer l’application",update:"Mise à jour disponible",title:"Installer Study with Viro",close:"Fermer",offline:"Mode hors ligne · Accueil uniquement. Les modifications sont enregistrées sur cet appareil.",reconnecting:"Reconnexion · tes modifications restent sur cet appareil jusqu’à leur synchronisation.",busy:"Mise à jour…",finish:"Termine ta session de concentration avant la mise à jour.",failed:"La mise à jour a échoué. Réessaie.",ios:["Ouvre le site dans Safari.","Appuie sur Partager, puis Sur l’écran d’accueil.","Active Ouvrir comme app web si proposé, puis Ajouter."],android:["Ouvre le site dans Chrome.","Ouvre le menu du navigateur (⋮).","Choisis Installer l’application ou Ajouter à l’écran d’accueil, puis confirme."],desktop:["Ouvre le site dans Chrome ou Edge.","Ouvre le menu ou utilise l’icône d’installation dans la barre d’adresse.","Choisis Installer la page en tant qu’application (Chrome) ou Applications → Installer ce site (Edge)."],other:["Ouvre le site dans un navigateur compatible.","Sur iPhone, utilise Safari ; sur Android ou ordinateur, Chrome ou Edge."]},
-  ar:{install:"تثبيت التطبيق",update:"تحديث متاح",title:"تثبيت Study with Viro",close:"إغلاق",offline:"وضع عدم الاتصال · الصفحة الرئيسية فقط. تُحفظ التغييرات على هذا الجهاز.",reconnecting:"جارٍ إعادة الاتصال · تبقى تغييراتك على هذا الجهاز حتى المزامنة.",busy:"جارٍ التحديث…",finish:"أنهِ جلسة التركيز قبل تحديث التطبيق.",failed:"تعذر إكمال التحديث. حاول مجددًا.",ios:["افتح الموقع في Safari.","اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.","فعّل الفتح كتطبيق ويب إن ظهر، ثم اضغط إضافة."],android:["افتح الموقع في Chrome.","افتح قائمة المتصفح (⋮).","اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية ثم أكّد."],desktop:["افتح الموقع في Chrome أو Edge.","افتح قائمة المتصفح أو اضغط أيقونة التثبيت في شريط العنوان.","اختر تثبيت الصفحة كتطبيق (Chrome) أو التطبيقات ← تثبيت هذا الموقع (Edge)."],other:["افتح الموقع في متصفح يدعم تثبيت تطبيقات الويب.","على iPhone استخدم Safari، وعلى Android أو الحاسوب Chrome أو Edge."]}
+  en:{install:"Install app",update:"Update available",title:"Install Study with Viro",close:"Close",offline:"Offline mode · Home & Profile. Changes are saved on this device.",reconnecting:"Reconnecting · your changes stay on this device until synced.",busy:"Updating…",finish:"Finish your focus session before updating.",failed:"Update could not finish. Try again.",ios:["Open this site in Safari.","Tap Share, then Add to Home Screen.","Enable Open as Web App if shown, then tap Add."],android:["Open this site in Chrome.","Open the browser menu (⋮).","Choose Install app or Add to Home screen, then confirm."],desktop:["Open this site in Chrome or Edge.","Open the browser menu or use the install icon in the address bar.","Choose Install page as app (Chrome) or Apps → Install this site as an app (Edge)."],other:["Open this site in a browser that supports web app installation.","On iPhone use Safari; on Android or desktop use Chrome or Edge."]},
+  fr:{install:"Installer l’application",update:"Mise à jour disponible",title:"Installer Study with Viro",close:"Fermer",offline:"Mode hors ligne · Accueil et profil. Les modifications sont enregistrées sur cet appareil.",reconnecting:"Reconnexion · tes modifications restent sur cet appareil jusqu’à leur synchronisation.",busy:"Mise à jour…",finish:"Termine ta session de concentration avant la mise à jour.",failed:"La mise à jour a échoué. Réessaie.",ios:["Ouvre le site dans Safari.","Appuie sur Partager, puis Sur l’écran d’accueil.","Active Ouvrir comme app web si proposé, puis Ajouter."],android:["Ouvre le site dans Chrome.","Ouvre le menu du navigateur (⋮).","Choisis Installer l’application ou Ajouter à l’écran d’accueil, puis confirme."],desktop:["Ouvre le site dans Chrome ou Edge.","Ouvre le menu ou utilise l’icône d’installation dans la barre d’adresse.","Choisis Installer la page en tant qu’application (Chrome) ou Applications → Installer ce site (Edge)."],other:["Ouvre le site dans un navigateur compatible.","Sur iPhone, utilise Safari ; sur Android ou ordinateur, Chrome ou Edge."]},
+  ar:{install:"تثبيت التطبيق",update:"تحديث متاح",title:"تثبيت Study with Viro",close:"إغلاق",offline:"وضع عدم الاتصال · الرئيسية والملف الشخصي. تُحفظ التغييرات على هذا الجهاز.",reconnecting:"جارٍ إعادة الاتصال · تبقى تغييراتك على هذا الجهاز حتى المزامنة.",busy:"جارٍ التحديث…",finish:"أنهِ جلسة التركيز قبل تحديث التطبيق.",failed:"تعذر إكمال التحديث. حاول مجددًا.",ios:["افتح الموقع في Safari.","اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.","فعّل الفتح كتطبيق ويب إن ظهر، ثم اضغط إضافة."],android:["افتح الموقع في Chrome.","افتح قائمة المتصفح (⋮).","اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية ثم أكّد."],desktop:["افتح الموقع في Chrome أو Edge.","افتح قائمة المتصفح أو اضغط أيقونة التثبيت في شريط العنوان.","اختر تثبيت الصفحة كتطبيق (Chrome) أو التطبيقات ← تثبيت هذا الموقع (Edge)."],other:["افتح الموقع في متصفح يدعم تثبيت تطبيقات الويب.","على iPhone استخدم Safari، وعلى Android أو الحاسوب Chrome أو Edge."]}
  };
  const VIRO_PWA_INSTALL_ENABLED=false; // Keep the in-site install launch hidden until explicitly enabled.
  let promptEvent=null,installedHere=false,registration=null,reloadAvailable=false,updating=false,requestedUpdate=false,updateTimeout=null,statusKey="";
@@ -5034,7 +5108,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged','foxusPodsTranslate','viroLeaderboardLanguageChanged','foxusOfflineLanguageChanged']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged','foxusPodsTranslate','viroLeaderboardLanguageChanged','foxusOfflineLanguageChanged','viroSoundDockLanguageChanged']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -5191,20 +5265,78 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
 (function(){
  const root=document.documentElement,markerKey='foxus-offline-account-v1',uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
  let mode=false,cloudAccount=null,localAccount=null,locked=false;
+ const achievementDefinitions=[
+ {key:'first_focus',icon:'🎯',name:'First Focus Session',description:'Complete your first focus session.',condition:'1 completed focus session'},
+ {key:'focus_10h',icon:'⏱️',name:'10 Focus Hours',description:'Accumulate 10 hours of actual focus time.',condition:'10 total focus hours'},
+ {key:'focus_50h',icon:'🔥',name:'50 Focus Hours',description:'Accumulate 50 hours of actual focus time.',condition:'50 total focus hours'},
+ {key:'focus_100h',icon:'💎',name:'100 Focus Hours',description:'Accumulate 100 hours of actual focus time.',condition:'100 total focus hours'},
+ {key:'streak_7',icon:'🌱',name:'7 Days Streak',description:'Study at least 1 hour per day for 7 consecutive days.',condition:'7 consecutive days with at least 1 focus hour'},
+ {key:'streak_30',icon:'🏆',name:'30 Days Streak',description:'Study at least 1 hour per day for 30 consecutive days.',condition:'30 consecutive days with at least 1 focus hour'},
+ {key:'consistency_30',icon:'📅',name:'Consistency Master',description:'Reach your daily goal on 30 different days.',condition:'30 goal-completed days in total'},
+ {key:'dedicated_scholar',icon:'🏛️',name:'Dedicated Scholar',description:'Accumulate at least 10 hours of actual focus time in 12 different weeks.',condition:'12 weeks with at least 10 focus hours'},
+ {key:'focus_warrior',icon:'⚔️',name:'Focus Warrior',description:'Complete 250 focus sessions with at least 25 minutes of actual focus each.',condition:'250 sessions of at least 25 focus minutes'},
+ {key:'streak_60',icon:'🔥',name:'60 Days Streak',description:'Study at least 1 hour per day for 60 consecutive days.',condition:'60 consecutive days with at least 1 focus hour'},
+ {key:'focus_500h',icon:'💠',name:'500 Focus Hours',description:'Accumulate 500 hours of actual focus time.',condition:'500 total focus hours'},
+ {key:'journey_90',icon:'📆',name:'90-Day Journey',description:'Study at least 1 hour on 90 different days.',condition:'90 days with at least 1 focus hour'}
+];
+ const $=id=>document.getElementById(id),snapKey=uid=>'foxus-offline-profile-v1:'+uid;
+ const locale=()=>({en:{title:'Reconnect',message:'Reconnect to the internet to use this feature.',edit:'Reconnect to edit your profile.',ok:'OK',profile:'Offline · Saved profile',uncached:'Offline · Profile details are available after your next connection.',ach:'unlocked',unknown:'—'},fr:{title:'Reconnexion',message:'Reconnectez-vous à Internet pour utiliser cette fonction.',edit:'Reconnectez-vous pour modifier votre profil.',ok:'OK',profile:'Hors ligne · Profil enregistré',uncached:'Hors ligne · Les informations du profil seront disponibles après votre prochaine connexion.',ach:'débloqués',unknown:'—'},ar:{title:'إعادة الاتصال',message:'اتصل بالإنترنت لاستخدام هذه الخاصية.',edit:'اتصل بالإنترنت لتعديل ملفك الشخصي.',ok:'حسنًا',profile:'دون اتصال · الملف المحفوظ',uncached:'دون اتصال · ستتوفر معلومات الملف بعد اتصالك القادم.',ach:'تم فتحها',unknown:'—'}}[root.lang]||{title:'Reconnect',message:'Reconnect to the internet to use this feature.',edit:'Reconnect to edit your profile.',ok:'OK',profile:'Offline · Saved profile',uncached:'Offline · Profile details are available after your next connection.',ach:'unlocked',unknown:'—'});
+ let dialogReason='',renderedIdentity='',avatarLoad=0;
+ function readSnapshot(uid){try{const value=JSON.parse(localStorage.getItem(snapKey(uid))||'null');return value?.uid===uid?value:null;}catch(_){return null;}}
+ function saveSnapshot(uid,changes){if(!uuid.test(uid||'')||uid!==cloudAccount||mode||navigator.onLine===false)return;try{const old=readSnapshot(uid)||{uid};const next={...old,...changes,uid};const serialized=JSON.stringify(next);if(JSON.stringify(old)!==serialized)localStorage.setItem(snapKey(uid),serialized);}catch(_){}}
+ function rememberProfile(uid,row,user){if(!row||row.user_id!==uid||user?.id!==uid)return;saveSnapshot(uid,{identity:{username:String(row.username||''),email:String(user.email||''),createdAt:user.created_at||row.created_at||null,avatar:String(row.avatar_url||''),leaderboard:row.show_on_leaderboard!==false,requests:row.allow_friend_requests!==false}});}
+ function rememberAchievements(uid,rows){saveSnapshot(uid,{achievements:(Array.isArray(rows)?rows:[]).filter(x=>achievementDefinitions.some(a=>a.key===x.achievement_key)).map(x=>({achievement_key:x.achievement_key,unlocked_at:x.unlocked_at}))});}
+ function rememberStar(uid,star){saveSnapshot(uid,{star:!!star});}
+ function dialogText(){const t=locale(),el=$('foxusOfflineDialog');$('foxusOfflineDialogTitle').textContent=t.title;$('foxusOfflineDialogMessage').textContent=dialogReason==='edit'?t.edit:t.message;$('foxusOfflineDialogClose').textContent=t.ok;$('foxusOfflineDialogRetry').textContent=t.title;$('foxusOfflineDialogRetry').hidden=navigator.onLine===false;}
+ function requestReconnect(reason){if(!mode)return;dialogReason=reason;dialogText();const el=$('foxusOfflineDialog');if(!el.open){try{el.showModal();}catch(_){el.setAttribute('open','');}}}
+ function closeReconnect(){const el=$('foxusOfflineDialog');if(el?.open){try{el.close();}catch(_){el.removeAttribute('open');}}}
+ async function showAvatar(id,identity){
+  const box=$('profileAvatar'),token=++avatarLoad,initial=(identity?.username||'?').trim().slice(0,1).toUpperCase()||'?';box.textContent=initial;
+  try{if(!identity?.avatar||!window.caches)return;const url=new URL(identity.avatar);if(url.origin!=='https://tmccfpowaxdfqxvdatat.supabase.co'||url.pathname!=='/storage/v1/object/public/viro-avatars/'+id+'/avatar.jpg'||!/^([?]v=\d+)?$/.test(url.search))return;
+   const response=await (await caches.open('viro-public-avatars-v1')).match(url.href);if(!response)return;const blob=await response.blob();if(!mode||localAccount!==id||token!==avatarLoad||!blob.size)return;
+   const img=document.createElement('img'),src=URL.createObjectURL(blob);img.alt='Profile picture';img.onload=()=>URL.revokeObjectURL(src);img.onerror=()=>{URL.revokeObjectURL(src);if(box.contains(img))box.textContent=initial;};box.replaceChildren(img);img.src=src;
+  }catch(_){}
+ }
+ function renderProfile(){
+  if(!mode||!localAccount||locked)return;
+  const uid=localAccount,snap=readSnapshot(uid),identity=snap?.identity||null,t=locale(),x=window.viroGetProfileStats?.()||{};
+  $('profileContent').hidden=false;$('profileSignedOut').hidden=true;$('guestImportBox').hidden=true;
+  $('profileStatus').textContent=identity?t.profile:t.uncached;$('profileStatus').setAttribute('data-viro-no-translate','');
+  const identityKey=uid+JSON.stringify(identity)+String(snap?.star);
+  if(renderedIdentity!==identityKey){
+   renderedIdentity=identityKey;
+   $('profileUsername').value=identity?.username||'';$('profileDisplayName').textContent=identity?.username||'Student';$('profileEmail').textContent=identity?.email||'';$('profileJoined').textContent=identity?.createdAt?new Date(identity.createdAt).toLocaleDateString():'—';$('privacyLeaderboard').checked=identity?.leaderboard!==false;$('privacyRequests').checked=identity?.requests!==false;
+   if(snap?.star){const star=document.createElement('span');star.className='viro-monthly-star-badge';star.textContent='★';$('profileDisplayName').append(star);}
+   if(uid==='144a1669-c757-45b1-b1fe-c41c70de2eec'){const badge=document.createElement('span');badge.className='owner-badge';badge.textContent='👑 Owner';$('profileDisplayName').append(badge);}
+   showAvatar(uid,identity);
+  }
+  $('profileHours').textContent=typeof formatDuration==='function'?formatDuration(x.totalMs):Math.floor((x.totalMs||0)/3600000)+'h';$('profileGoalDays').textContent=String(x.goalDays||0);$('profileCurrentStreak').textContent=(x.currentStreak||0)+' days';$('profileLongestStreak').textContent=(x.longestStreak||0)+' days';
+  window.viroPilotProfileStats?.(x);
+  const rows=Array.isArray(snap?.achievements)?snap.achievements:[],known=Array.isArray(snap?.achievements),byKey=new Map(rows.map(a=>[a.achievement_key,a]));const grid=$('achievementGrid');grid.replaceChildren();
+  $('achievementCount').textContent=known?rows.length+' / '+achievementDefinitions.length+' '+t.ach:'— / '+achievementDefinitions.length;
+  for(const a of achievementDefinitions){const record=byKey.get(a.key),card=document.createElement('article'),icon=document.createElement('div'),copy=document.createElement('div'),title=document.createElement('strong'),desc=document.createElement('p'),meta=document.createElement('small');card.className='achievement-card'+(record?' unlocked':'');icon.className='achievement-icon';icon.textContent=a.icon;copy.className='achievement-copy';title.textContent=a.name;desc.textContent=a.description;meta.textContent=record?'Unlocked · '+new Date(record.unlocked_at).toLocaleDateString():known?'Locked · '+a.condition:a.condition;copy.append(title,desc,meta);card.append(icon,copy);grid.append(card);}
+  window.viroPilotProfileAchievements?.(achievementDefinitions,rows);window.viroRefreshPreviewTranslations?.();
+ }
+ const cloudEditSelector='#vppEditToggle,#vppSavePrivacy,#profileUsername,#profileAvatarFile,#vppAvatarChoose,#saveProfile,#uploadAvatar,#privacyLeaderboard,#privacyRequests,#importGuestData,#avatarCropApply';
+ document.addEventListener('click',e=>{if(!mode)return;const target=e.target.closest(cloudEditSelector+',.profile-field,.privacy-controls label');if(target){e.preventDefault();e.stopImmediatePropagation();requestReconnect('edit');}},true);
+ document.addEventListener('keydown',e=>{if(mode&&e.target.matches?.(cloudEditSelector)&&!['Tab','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' ')requestReconnect('edit');}},true);
+ $('foxusOfflineDialogClose').addEventListener('click',closeReconnect);
+ $('foxusOfflineDialogRetry').addEventListener('click',()=>{closeReconnect();if(navigator.onLine!==false)window.foxusRetryConnection?.();});
  const read=()=>{try{const m=JSON.parse(localStorage.getItem(markerKey)||'null');return m&&uuid.test(m.uid)&&m.version===1?m:null;}catch(_){return null;}};
  const remember=(uid,preview)=>{if(!uuid.test(uid||''))return;try{const old=read();if(old?.uid!==uid||old.preview!==!!preview)localStorage.setItem(markerKey,JSON.stringify({uid,preview:!!preview,version:1}));}catch(_){}};
- const draw=()=>{root.dataset.foxusOffline=String(mode);window.viroPwaLanguageChanged?.();window.viroAuthGateLanguageChanged?.();const retry=document.getElementById('foxusOfflineRetry');if(retry){retry.hidden=!mode||navigator.onLine===false;retry.textContent=({en:'Reconnect',fr:'Reconnecter',ar:'إعادة الاتصال'}[root.lang]||'Reconnect');}};
+ const draw=()=>{const wasOffline=root.dataset.foxusOffline==='true';root.dataset.foxusOffline=String(mode);$('profileUsername').readOnly=mode;if(!mode){closeReconnect();renderedIdentity='';avatarLoad++;$('profileStatus').removeAttribute('data-viro-no-translate');if(wasOffline&&cloudAccount)$('profileStatus').textContent=window.viroTranslate?.('Profile loaded')||'Profile loaded';}else {dialogText();if(document.body.dataset.activePage==='profile')renderProfile();}window.viroPwaLanguageChanged?.();window.viroAuthGateLanguageChanged?.();const retry=document.getElementById('foxusOfflineRetry');if(retry){retry.hidden=!mode||navigator.onLine===false;retry.textContent=({en:'Reconnect',fr:'Reconnecter',ar:'إعادة الاتصال'}[root.lang]||'Reconnect');}};
  function closeCloudUI(){
   for(const id of ['notificationsPanel','announcementsPanel','announcementPopup','friendChatPanel']){const node=document.getElementById(id);if(node)node.hidden=true;}
   const monthly=document.getElementById('viroMonthlyStarDialog');if(monthly?.open)monthly.close();
-  window.viroSwitchTab?.('home');
+  const edit=$('vppEdit');if(edit)edit.hidden=true;$('vppEditToggle')?.setAttribute('aria-expanded','false');const crop=$('avatarCropModal');if(crop?.open)crop.close();else crop?.classList.remove('open');
+  if(document.body.dataset.activePage!=='profile')window.viroSwitchTab?.('home');else renderProfile();
  }
  function showCached(){
   mode=true;draw();
   const m=locked?null:read();
   if(!m){window.viroSetAuthGate?.('unavailable');return false;}
   if(localAccount!==m.uid){
-   window.viroSwitchStudyUser?.(m.uid,m.preview);
+   renderedIdentity='';avatarLoad++;window.viroSwitchStudyUser?.(m.uid,m.preview);
    // No Supabase client, token or sender is created by the local account marker.
    window.viroTodoSetAccount?.(m.uid,null);
    localAccount=m.uid;
@@ -5224,7 +5356,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   if(mode)closeCloudUI();
  }
  function signedOut(){
-  try{localStorage.removeItem(markerKey);}catch(_){}
+  try{const last=read();if(last)localStorage.removeItem(snapKey(last.uid));localStorage.removeItem(markerKey);}catch(_){}
   cloudAccount=null;localAccount=null;locked=false;mode=navigator.onLine===false;draw();
  }
  function onOffline(){
@@ -5236,7 +5368,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   if(cloudAccount){mode=false;draw();}
   else if(mode)draw();
  }
- window.foxusOffline={localOnly:()=>mode,showCached,authenticated,signedOut,hasPodBlock,hasCached:()=>!!read(),cloudAccount:()=>cloudAccount,draw};window.foxusOfflineLanguageChanged=draw;
+ window.foxusOffline={localOnly:()=>mode,showCached,authenticated,signedOut,hasPodBlock,hasCached:()=>!!read(),cloudAccount:()=>cloudAccount,draw,requestReconnect,renderProfile,rememberProfile,rememberAchievements,rememberStar,achievementDefinitions};window.foxusOfflineLanguageChanged=draw;
  document.getElementById('foxusOfflineRetry')?.addEventListener('click',()=>window.foxusRetryConnection?.());
  window.addEventListener('offline',onOffline);
  window.addEventListener('online',onOnline);
@@ -5244,7 +5376,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  window.addEventListener('storage',event=>{
   if(event.key!==markerKey&&event.key!==null)return;
   if(!mode||!localAccount||read()?.uid===localAccount)return;
-  locked=true;cloudAccount=null;localAccount=null;
+  locked=true;cloudAccount=null;localAccount=null;renderedIdentity='';avatarLoad++;closeReconnect();$('profileContent').hidden=true;$('profileDisplayName').textContent='Student';$('profileEmail').textContent='';$('profileAvatar').textContent='?';$('achievementGrid').replaceChildren();
   window.viroSwitchStudyUser?.(null,false);window.viroTodoSetAccount?.(null,null);
   window.foxusPodsMount?.(null,false);window.viroSetAuthGate?.('unavailable');draw();
  });
@@ -5262,23 +5394,10 @@ const $auth = id => document.getElementById(id);
 let authMode = 'login';
 let currentUser = null, cloudReady=false, cardSyncReady=false, cloudQueue=Promise.resolve(), authGeneration=0, initializedAuth=false, authInitializingUid=null;
 let profileLoadInFlight=null,profileRetryAt=0;
-window.addEventListener('viro:sound-preferences-change',e=>{if(!currentUser)return;const p=e.detail||{};supabase.from('viro_focus_sound_preferences').upsert({user_id:currentUser.id,favorites:p.favorites||[],volume:p.volume??.55,pause_behavior:p.pause_behavior||'pause',stop_on_end:p.stop_on_end!==false,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.warn('Focus Sounds preference sync failed:',error.message);});});
+window.addEventListener('viro:sound-preferences-change',e=>{if(!currentUser||navigator.onLine===false||window.foxusOffline?.localOnly())return;const p=e.detail||{};supabase.from('viro_focus_sound_preferences').upsert({user_id:currentUser.id,favorites:p.favorites||[],volume:p.volume??.55,pause_behavior:p.pause_behavior||'pause',stop_on_end:p.stop_on_end!==false,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.warn('Focus Sounds preference sync failed:',error.message);});});
 async function loadFocusSoundPreferences(uid){if(!uid)return;const {data,error}=await supabase.from('viro_focus_sound_preferences').select('favorites,volume,pause_behavior,stop_on_end').eq('user_id',uid).maybeSingle();if(error){console.warn('Could not load Focus Sounds preferences:',error.message);return;}if(currentUser?.id!==uid)return;if(data)window.viroApplySoundPreferences(data);else{const p=window.viroGetSoundPreferences();const {error:e}=await supabase.from('viro_focus_sound_preferences').upsert({user_id:uid,favorites:p.favorites,volume:p.volume,pause_behavior:p.pause_behavior,stop_on_end:p.stop_on_end},{onConflict:'user_id'});if(e)console.warn('Could not initialize Focus Sounds preferences:',e.message);}}
 let profileRow=null, achievementRows=[];
-const ACHIEVEMENTS=[
- {key:'first_focus',icon:'🎯',name:'First Focus Session',description:'Complete your first focus session.',condition:'1 completed focus session'},
- {key:'focus_10h',icon:'⏱️',name:'10 Focus Hours',description:'Accumulate 10 hours of actual focus time.',condition:'10 total focus hours'},
- {key:'focus_50h',icon:'🔥',name:'50 Focus Hours',description:'Accumulate 50 hours of actual focus time.',condition:'50 total focus hours'},
- {key:'focus_100h',icon:'💎',name:'100 Focus Hours',description:'Accumulate 100 hours of actual focus time.',condition:'100 total focus hours'},
- {key:'streak_7',icon:'🌱',name:'7 Days Streak',description:'Study at least 1 hour per day for 7 consecutive days.',condition:'7 consecutive days with at least 1 focus hour'},
- {key:'streak_30',icon:'🏆',name:'30 Days Streak',description:'Study at least 1 hour per day for 30 consecutive days.',condition:'30 consecutive days with at least 1 focus hour'},
- {key:'consistency_30',icon:'📅',name:'Consistency Master',description:'Reach your daily goal on 30 different days.',condition:'30 goal-completed days in total'},
- {key:'dedicated_scholar',icon:'🏛️',name:'Dedicated Scholar',description:'Accumulate at least 10 hours of actual focus time in 12 different weeks.',condition:'12 weeks with at least 10 focus hours'},
- {key:'focus_warrior',icon:'⚔️',name:'Focus Warrior',description:'Complete 250 focus sessions with at least 25 minutes of actual focus each.',condition:'250 sessions of at least 25 focus minutes'},
- {key:'streak_60',icon:'🔥',name:'60 Days Streak',description:'Study at least 1 hour per day for 60 consecutive days.',condition:'60 consecutive days with at least 1 focus hour'},
- {key:'focus_500h',icon:'💠',name:'500 Focus Hours',description:'Accumulate 500 hours of actual focus time.',condition:'500 total focus hours'},
- {key:'journey_90',icon:'📆',name:'90-Day Journey',description:'Study at least 1 hour on 90 different days.',condition:'90 days with at least 1 focus hour'}
-];
+const ACHIEVEMENTS=window.foxusOffline.achievementDefinitions;
 function profileMessage(text,success=false){$auth('profileStatus').textContent=text;$auth('profileStatus').style.color=success?'var(--viro-theme-successText,#287568)':'var(--viro-theme-muted,#687789)';}
 function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // Bounded cache only for public project avatars, never private API responses.
@@ -5447,7 +5566,7 @@ async function refreshAchievements(uid,generation=authGeneration){
  // Reuse the RPC response rather than re-reading the same achievement rows.
  const {data,error}=await supabase.rpc('viro_refresh_achievements_v2');
  if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;
- achievementRows=data||[];renderAchievements();
+ achievementRows=data||[];window.foxusOffline.rememberAchievements(uid,achievementRows);renderAchievements();
  const pending=achievementRows.filter(x=>!x.notified_at&&ACHIEVEMENTS.some(a=>a.key===x.achievement_key));
  if(!pending.length)return;
  // Claim all new badges together, with a conditional update to avoid duplicate toasts across tabs.
@@ -5629,7 +5748,7 @@ function loadProfile(user,generation=authGeneration){
    if(!row)throw new Error('Could not create your profile. Please try again.');
   }
   if(!stillCurrent())return null;
-  profileRow=row;profileRetryAt=0;
+  profileRow=row;profileRetryAt=0;window.foxusOffline.rememberProfile(uid,row,user);
   $auth('profileUsername').value=row.username||'';
   $auth('privacyLeaderboard').checked=row.show_on_leaderboard!==false;
   $auth('privacyRequests').checked=row.allow_friend_requests!==false;
@@ -5887,6 +6006,7 @@ window.addEventListener('pagehide',()=>{
 });
 
 async function saveProfile(){
+ if(navigator.onLine===false||window.foxusOffline?.localOnly()){window.foxusOffline?.requestReconnect('edit');return;}
  const user=currentUser,uid=user?.id,generation=authGeneration;if(!uid)return;
  const username=$auth('profileUsername').value.trim(),button=$auth('saveProfile');
  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){profileMessage('Use 3–20 letters, numbers, or underscores.');return;}
@@ -5899,7 +6019,7 @@ async function saveProfile(){
   const changes={show_on_leaderboard:visibility,allow_friend_requests:requests,updated_at:new Date().toISOString()};if(username!==profileRow?.username)changes.username=username;
   const {data,error}=await supabase.from('viro_profiles').update(changes).eq('user_id',uid).select(PROFILE_FIELDS).single();
   if(error)throw error;if(currentUser?.id!==uid||generation!==authGeneration)return;
-  profileRow=data;if(!data.username_review_pending)closeUsernameReview();$auth('profileUsername').value=data.username;$auth('privacyLeaderboard').checked=visibility;$auth('privacyRequests').checked=requests;
+  profileRow=data;window.foxusOffline.rememberProfile(uid,data,user);if(!data.username_review_pending)closeUsernameReview();$auth('profileUsername').value=data.username;$auth('privacyLeaderboard').checked=visibility;$auth('privacyRequests').checked=requests;
   $auth('profileDisplayName').textContent=data.username;appendOwnerBadge($auth('profileDisplayName'),uid);renderProfileAvatar(profileRow.avatar_url,data.username);
   profileMessage('Profile and privacy settings saved',true);invalidateCommunityReads('friends');leaderboardClientCache.clear();
   if(communityViewVisible('friendsView'))await loadFriends();if(communityViewVisible('leaderboardView'))await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
@@ -5939,6 +6059,7 @@ function closeAvatarCrop(){
  avatarCropImage=null;
 }
 async function uploadAvatar(){
+ if(navigator.onLine===false||window.foxusOffline?.localOnly()){window.foxusOffline?.requestReconnect('edit');return;}
  if(!currentUser)return;
  if(!avatarCropImage){$auth('profileAvatarFile').click();return;}
  const button=$auth('avatarCropApply');button.disabled=true;button.textContent='Uploading…';
@@ -5953,7 +6074,7 @@ async function uploadAvatar(){
   const {error:uploadError}=await supabase.storage.from('viro-avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'2592000'});if(uploadError)throw uploadError;
   const {data:publicData}=supabase.storage.from('viro-avatars').getPublicUrl(path);const avatarUrl=publicData.publicUrl+'?v='+Date.now();
   const {data,error}=await supabase.from('viro_profiles').update({avatar_url:avatarUrl,updated_at:new Date().toISOString()}).eq('user_id',currentUser.id).select(PROFILE_FIELDS).single();if(error)throw error;
-  profileRow=data;leaderboardClientCache.clear();invalidateCommunityReads('friends');const cacheUrl=publicAvatarUrl(avatarUrl);if(cacheUrl)await storeAvatarBlob(cacheUrl,blob);renderProfileAvatar(avatarUrl,profileRow.username);profileMessage('Profile picture updated',true);$auth('profileAvatarFile').value='';closeAvatarCrop();
+  profileRow=data;window.foxusOffline.rememberProfile(currentUser?.id,data,currentUser);leaderboardClientCache.clear();invalidateCommunityReads('friends');const cacheUrl=publicAvatarUrl(avatarUrl);if(cacheUrl)await storeAvatarBlob(cacheUrl,blob);renderProfileAvatar(avatarUrl,profileRow.username);profileMessage('Profile picture updated',true);$auth('profileAvatarFile').value='';closeAvatarCrop();
  }catch(e){profileMessage('Upload failed: '+e.message);}
  finally{button.disabled=false;button.textContent='Apply & upload';}
 }
@@ -6188,7 +6309,7 @@ function appendMonthlyStar(target,userId){
  if(existing)return;
  const badge=document.createElement('span');badge.className='viro-monthly-star-badge';badge.textContent='★';badge.setAttribute('data-viro-no-translate','');badge.title=monthlyStarLocale().badge;badge.setAttribute('aria-label',monthlyStarLocale().badge);target.append(badge);
 }
-function renderMonthlyStarBadges(){document.querySelectorAll('[data-viro-monthly-star-user]').forEach(el=>appendMonthlyStar(el,el.dataset.viroMonthlyStarUser));}
+function renderMonthlyStarBadges(){if(currentUser)window.foxusOffline.rememberStar(currentUser.id,monthlyStarWinners.has(currentUser.id));document.querySelectorAll('[data-viro-monthly-star-user]').forEach(el=>appendMonthlyStar(el,el.dataset.viroMonthlyStarUser));}
 function monthlyStarStatus(key=''){monthlyStarStatusKey=key;const el=$auth('viroMonthlyStarStatus');el.hidden=!key;el.textContent=key?monthlyStarLocale()[key]:'';}
 function translateMonthlyStar(){
  const t=monthlyStarLocale(),username=profileRow&&currentUser&&profileRow.user_id===currentUser.id?(profileRow.username||'Student'):'Student',lang=document.documentElement.lang||'en';
