@@ -1845,9 +1845,10 @@ html[data-viro-preview="true"] #friendChatStatus{font-size:11px;margin:0}
 </style>
 <style id="vrlRankingPilotStyles">
 /* Foxus pilot ranking: clean live table, podium only for completed periods. */
-#vrlHeading,#vrlPodium,#vrlClosedDayNotice{display:none}
-#vrlClosedDayNotice[hidden]{display:none!important}
-html[data-viro-preview="true"] #vrlClosedDayNotice{display:block;margin:2px 0 12px;padding:9px 12px;border-radius:9px;background:var(--rl-bg);color:var(--rl-muted);font-size:12px;line-height:1.5;border:1px solid var(--rl-line)}
+#vrlHeading,#vrlPodium{display:none}
+#vrlClosedDayNotice[hidden],#leaderboardList[hidden]{display:none!important}
+#vrlClosedDayNotice{display:block;margin:10px 0 12px;padding:16px 15px;border-radius:13px;background:var(--viro-theme-secondarySoft,var(--paper));color:var(--viro-theme-secondaryText,var(--ink));font-size:13px;font-weight:750;line-height:1.55;border:1px solid var(--viro-theme-secondaryLine,var(--line));text-align:center}
+#vrlRankingReminder{margin:10px 0 16px;padding:11px 13px;border-inline-start:3px solid var(--viro-theme-accent,var(--orange));border-radius:8px;background:var(--viro-theme-accentSoft,var(--paper));color:var(--viro-theme-accentText,var(--ink));font-size:12px;line-height:1.6}
 #vrlHeading[hidden],#vrlPodium[hidden],#leaderboardCurrent[hidden]{display:none!important}
 html[data-viro-preview="true"] body[data-active-page="leaderboard"] #communityPanel > .topline,
 html[data-viro-preview="true"] body[data-active-page="leaderboard"] #communityContent > .community-tabs,
@@ -2863,7 +2864,8 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
      <button id="leaderboardNext" type="button" aria-label="Next period">→</button>
      <span class="leaderboard-range" id="leaderboardRange"></span>
     </div>
-    <p id="vrlClosedDayNotice" hidden>Today\'s focus time will be included after the study day ends.</p>
+    <p id="vrlRankingReminder" data-viro-no-translate>Rankings do not define your progress. What matters is staying focused and getting things done during your study time.</p>
+    <p id="vrlClosedDayNotice" data-viro-no-translate role="status" hidden>Daily rankings are published after the study day ends.</p>
     <div id="vrlPodium" hidden></div>
     <div id="leaderboardCurrent" class="leaderboard-current">Your position will appear here.</div>
     <div class="leaderboard-list" id="leaderboardList"><div class="community-empty">Loading leaderboard…</div></div>
@@ -5010,7 +5012,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged','foxusPodsTranslate']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged','foxusPodsTranslate','viroLeaderboardLanguageChanged']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -6679,30 +6681,30 @@ function leaderboardDateKey(date){return [date.getFullYear(),String(date.getMont
 function leaderboardPeriodRange(period,todayKey=getClientStudyDay()){
  const today=leaderboardDateObject(todayKey);let start=new Date(today),end=new Date(today);
  if(period==='weekly'){
-  const mondayOffset=(today.getDay()+6)%7;start.setDate(today.getDate()-mondayOffset-(window.viroPreviewEnabled?.()?0:7));end=new Date(start);end.setDate(start.getDate()+6);
+  const mondayOffset=(today.getDay()+6)%7;start.setDate(today.getDate()-mondayOffset);end=new Date(start);end.setDate(start.getDate()+6);
  }else if(period==='monthly'){
-  const monthOffset=window.viroPreviewEnabled?.()?0:-1;
+  const monthOffset=0;
   start=new Date(today.getFullYear(),today.getMonth()+monthOffset,1);end=new Date(today.getFullYear(),today.getMonth()+monthOffset+1,0);
  }
  return {start,end,startKey:leaderboardDateKey(start),endKey:leaderboardDateKey(end),key:leaderboardDateKey(start)+'_'+leaderboardDateKey(end)};
 }
-// Each open weekly/monthly period gets a new key only at the 02:00 study-day rollover.
+// All accounts use completed periods only. Open ranges never make a leaderboard RPC.
 function vrlPeriodRequest(period,date,today=getClientStudyDay()){
- const range=leaderboardPeriodRange(period,date);
- const preview=!!window.viroPreviewEnabled?.(),long=period==='weekly'||period==='monthly';
- const open=preview&&long&&range.endKey>=today;
- let rpcPeriod=period,rpcDate=date,key=period+':'+range.key,empty=false;
- if(preview&&long){
-  if(open){
-   rpcPeriod=period+'_current';rpcDate=today;key+=':through:'+today;
-   empty=today===range.startKey;
-  }else{
-   // Legacy endpoint expects the following period as its anchor.
-   const anchor=new Date(range.end);anchor.setDate(anchor.getDate()+1);rpcDate=leaderboardDateKey(anchor);
-   key+=':final';
-  }
+ const range=leaderboardPeriodRange(period,date),open=range.endKey>=today;
+ let rpcDate=date;
+ if(period==='weekly'||period==='monthly'){
+  const anchor=new Date(range.end);anchor.setDate(anchor.getDate()+1);rpcDate=leaderboardDateKey(anchor);
  }
- return {range,key,rpcPeriod,rpcDate,open,empty};
+ return {range,key:period+':'+range.key+(open?':waiting':':final'),rpcPeriod:period,rpcDate,open};
+}
+function closedRankingCopy(period){
+ const lang=document.documentElement.lang;
+ const copy={
+  en:{reminder:'Rankings do not define your progress. What matters is staying focused and getting things done during your study time.',daily:'Daily rankings are published after the study day ends (02:00 Morocco time).',weekly:'Weekly rankings are published after the full week ends (Monday at 02:00 Morocco time).',monthly:'Monthly rankings are published after the full month ends (the 1st at 02:00 Morocco time).'},
+  fr:{reminder:'Le classement ne définit pas tes progrès. L’essentiel est de rester concentré et d’accomplir tes tâches pendant ton temps d’étude.',daily:'Le classement quotidien est publié après la fin de la journée d’étude (02 h 00, heure du Maroc).',weekly:'Le classement hebdomadaire est publié après la fin de la semaine (lundi à 02 h 00, heure du Maroc).',monthly:'Le classement mensuel est publié après la fin du mois (le 1er à 02 h 00, heure du Maroc).'},
+  ar:{reminder:'الترتيب لا يحدد مدى تقدمك. الأهم أن تركز وتنجز مهامك خلال ساعات الدراسة التي تسجلها.',daily:'يُعرض الترتيب اليومي بعد انتهاء اليوم الدراسي (الساعة 02:00 بتوقيت المغرب).',weekly:'يُعرض الترتيب الأسبوعي بعد انتهاء الأسبوع كاملاً (الاثنين الساعة 02:00 بتوقيت المغرب).',monthly:'يُعرض الترتيب الشهري بعد انتهاء الشهر كاملاً (اليوم الأول من الشهر التالي، الساعة 02:00 بتوقيت المغرب).'}
+ };
+ return (copy[lang]||copy.en);
 }
 function updateLeaderboardDateControls(){
  const input=$auth('leaderboardDate'),prev=$auth('leaderboardPrev'),next=$auth('leaderboardNext'),label=$auth('leaderboardDateLabel'),range=$auth('leaderboardRange');if(!input||!range)return;
@@ -6716,12 +6718,14 @@ function updateLeaderboardDateControls(){
  else if(activeLeaderboardPeriod==='weekly')range.textContent=labels.weekly+' · '+fmt(periodRange.start,{day:'numeric',month:'short'})+' – '+fmt(periodRange.end);
  else range.textContent=labels.monthly+' · '+fmt(periodRange.start,{month:'long',year:'numeric'});
  if(prev){prev.hidden=false;prev.disabled=false;prev.title=labels.previous;prev.setAttribute('aria-label',labels.previous);}
- if(next){next.hidden=false;next.disabled=window.viroPreviewEnabled?.()?periodRange.endKey>=today:activeLeaderboardDate>=today;next.title=labels.next;next.setAttribute('aria-label',labels.next);}
- const notice=$auth('vrlClosedDayNotice');if(notice)notice.hidden=!(window.viroPreviewEnabled?.()&&activeLeaderboardPeriod!=='daily'&&periodRange.endKey>=today);
+ if(next){next.hidden=false;next.disabled=periodRange.endKey>=today;next.title=labels.next;next.setAttribute('aria-label',labels.next);}
+ const copy=closedRankingCopy(activeLeaderboardPeriod),notice=$auth('vrlClosedDayNotice'),reminder=$auth('vrlRankingReminder');
+ if(notice){notice.textContent=copy[activeLeaderboardPeriod];notice.hidden=periodRange.endKey<today;}
+ if(reminder&&reminder.textContent!==copy.reminder)reminder.textContent=copy.reminder;
 }
 function shiftLeaderboardPeriod(direction){
  let current=leaderboardDateObject(activeLeaderboardDate||getClientStudyDay());
- if(window.viroPreviewEnabled?.()&&activeLeaderboardPeriod!=='daily')current=new Date(leaderboardPeriodRange(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay()).start);
+ if(activeLeaderboardPeriod!=='daily')current=new Date(leaderboardPeriodRange(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay()).start);
  if(activeLeaderboardPeriod==='daily')current.setDate(current.getDate()+direction);
  else if(activeLeaderboardPeriod==='weekly')current.setDate(current.getDate()+(7*direction));
  else {const shifted=new Date(current.getFullYear(),current.getMonth()+direction,1);current.setTime(shifted.getTime());}
@@ -6780,7 +6784,7 @@ function vrlRender(entry){
    const copy=vrlLabel('div','community-user-copy','');copy.append(vrlName(u));
    row.append(rank,avatar,copy,vrlLabel('div','leaderboard-hours',formatDuration(u.total_ms)));list.append(row);
   }
- }else if(!leaders.length)list.append(vrlLabel('div','community-empty',vrlPeriodRequest(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay()).empty?'Ranking begins after the first study day ends.':'No focus sessions have been recorded for this period yet.'));
+ }else if(!leaders.length)list.append(vrlLabel('div','community-empty','No focus sessions have been recorded for this period yet.'));
 }
 function vrlError(more,legacy){
  if(!vrlEnabled())return legacy;
@@ -6795,7 +6799,7 @@ function renderLeaderboard(rows){const list=$auth('leaderboardList'),current=$au
 let leaderboardRowsCache=[],leaderboardClientCache=new Map(),leaderboardInFlight=new Map();
 const leaderboardPageSize=20;
 function displayLeaderboardEntry(entry,key){
- leaderboardRowsCache=entry.rows;if(vrlEnabled()){vrlRender(entry);$auth('leaderboardView').dataset.vrlKey=key;}else{$auth('vrlHeading').hidden=true;$auth('vrlPodium').hidden=true;delete $auth('leaderboardView').dataset.vrlMode;delete $auth('leaderboardView').dataset.vrlKey;$auth('vrlClosedDayNotice').hidden=true;renderLeaderboard(entry.rows);}
+ $auth('leaderboardList').hidden=false;leaderboardRowsCache=entry.rows;if(vrlEnabled()){vrlRender(entry);$auth('leaderboardView').dataset.vrlKey=key;}else{$auth('vrlHeading').hidden=true;$auth('vrlPodium').hidden=true;delete $auth('leaderboardView').dataset.vrlMode;delete $auth('leaderboardView').dataset.vrlKey;renderLeaderboard(entry.rows);}
  if(entry.offset<vrlPageLimit(entry)){
   const button=document.createElement('button');button.type='button';button.className='community-action secondary';button.style.cssText='display:block;margin:14px auto 0;';
   const lang=document.documentElement.lang;button.textContent=lang==='ar'?'عرض المزيد':lang==='fr'?'Afficher plus':'Show more';
@@ -6804,10 +6808,9 @@ function displayLeaderboardEntry(entry,key){
 }
 async function loadMoreLeaderboard(entry,key,button){
  if(!currentUser||entry.busy||entry.offset>=vrlPageLimit(entry))return;
- if(activeLeaderboardPeriod==='daily'&&activeLeaderboardDate===getClientStudyDay()&&Date.now()-entry.at>=300000){await loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);return;}
  const uid=currentUser.id,generation=authGeneration,period=activeLeaderboardPeriod,date=activeLeaderboardDate,request=vrlPeriodRequest(period,date);
- if(vrlEnabled()&&request.key!==key){await loadLeaderboard(period,date);return;}
- const valid=()=>currentUser?.id===uid&&authGeneration===generation&&leaderboardClientCache.get(key)===entry&&activeLeaderboardPeriod===period&&activeLeaderboardDate===date&&(!vrlEnabled()||vrlPeriodRequest(period,date).key===key);
+ if(request.open||request.key!==key){await loadLeaderboard(period,date);return;}
+ const valid=()=>currentUser?.id===uid&&authGeneration===generation&&leaderboardClientCache.get(key)===entry&&activeLeaderboardPeriod===period&&activeLeaderboardDate===date&&vrlPeriodRequest(period,date).key===key;
  entry.busy=true;button.disabled=true;
  try{
   const {data,error}=await supabase.rpc('viro_get_leaderboard_page',{p_period:request.rpcPeriod,p_today:request.rpcDate,p_offset:entry.offset});
@@ -6822,33 +6825,35 @@ async function loadLeaderboard(period=activeLeaderboardPeriod,dateKey=activeLead
  if(!currentUser)return;
  activeLeaderboardPeriod=period;activeLeaderboardDate=dateKey||getClientStudyDay();updateLeaderboardDateControls();
  const requestedDate=activeLeaderboardDate,uid=currentUser.id,generation=authGeneration;
- const request=vrlPeriodRequest(period,requestedDate),periodRange=request.range,cacheKey=request.key,requestKey=uid+':'+generation+':'+cacheKey;
- const cached=leaderboardClientCache.get(cacheKey),closedAtRequest=periodRange.endKey<getClientStudyDay();
- const needsFinal=vrlEnabled()&&closedAtRequest&&cached?.closedAtFetch===false;
- if(vrlEnabled()){
-  $auth('vrlHeading').hidden=false;
-  if(!cached||needsFinal){$auth('vrlParticipantCount').replaceChildren();$auth('vrlParticipantCount').hidden=true;$auth('vrlPodium').hidden=true;$auth('leaderboardCurrent').hidden=true;$auth('leaderboardList').replaceChildren(vrlLabel('div','community-empty','Loading leaderboard…'));}
+ const request=vrlPeriodRequest(period,requestedDate),cacheKey=request.key,requestKey=uid+':'+generation+':'+cacheKey;
+ const view=$auth('leaderboardView'),list=$auth('leaderboardList'),current=$auth('leaderboardCurrent');
+ if(request.open){
+  // This branch is entirely local: no fetch, no snapshot read, no poll.
+  view.dataset.vrlWaitKey=cacheKey;delete view.dataset.vrlKey;delete view.dataset.vrlMode;
+  leaderboardRowsCache=[];list.replaceChildren();list.hidden=true;
+  current.replaceChildren();current.hidden=true;
+  $auth('vrlPodium').replaceChildren();$auth('vrlPodium').hidden=true;
+  $auth('vrlParticipantCount').replaceChildren();$auth('vrlParticipantCount').hidden=true;
+  $auth('vrlHeading').hidden=!vrlEnabled();communityMessage('leaderboardMessage','');return;
  }
- if(cached&&!needsFinal&&(period!=='daily'||periodRange.startKey!==getClientStudyDay()||Date.now()-cached.at<300000)){
-  displayLeaderboardEntry(cached,cacheKey);communityMessage('leaderboardMessage',vrlEnabled()?'':'Rankings use the completed saved focus time.','success');return;
- }
- if(request.empty){
-  const entry={rows:[],at:Date.now(),offset:leaderboardPageSize,total:0,busy:false,closedAtFetch:false};
-  leaderboardClientCache.set(cacheKey,entry);while(leaderboardClientCache.size>8)leaderboardClientCache.delete(leaderboardClientCache.keys().next().value);
-  displayLeaderboardEntry(entry,cacheKey);communityMessage('leaderboardMessage','');return;
- }
+ delete view.dataset.vrlWaitKey;
+ list.hidden=false;
+ const cached=leaderboardClientCache.get(cacheKey);
+ if(cached){displayLeaderboardEntry(cached,cacheKey);communityMessage('leaderboardMessage',vrlEnabled()?'':'Rankings use the completed saved focus time.','success');return;}
+ $auth('vrlHeading').hidden=!vrlEnabled();$auth('vrlParticipantCount').replaceChildren();$auth('vrlParticipantCount').hidden=true;
+ $auth('vrlPodium').hidden=true;current.hidden=true;list.replaceChildren(vrlLabel('div','community-empty','Loading leaderboard…'));
  communityMessage('leaderboardMessage','Updating rankings…');
  let pending=leaderboardInFlight.get(requestKey);
  if(!pending){pending=Promise.resolve(supabase.rpc('viro_get_leaderboard_page',{p_period:request.rpcPeriod,p_today:request.rpcDate,p_offset:0})).catch(error=>({error})).finally(()=>leaderboardInFlight.delete(requestKey));leaderboardInFlight.set(requestKey,pending);}
  const {data,error}=await pending;
- if(currentUser?.id!==uid||authGeneration!==generation||period!==activeLeaderboardPeriod||requestedDate!==activeLeaderboardDate)return;
- if(vrlEnabled()&&vrlPeriodRequest(period,requestedDate).key!==cacheKey)return;
- if(error){communityMessage('leaderboardMessage',vrlError(false,error.message),'error');if(cached)displayLeaderboardEntry(cached,cacheKey);else $auth('leaderboardList').innerHTML='<div class="community-empty">Could not load the leaderboard. Please try again later.</div>';return;}
- const rows=data||[],entry={rows,at:Date.now(),offset:leaderboardPageSize,total:Number(rows[0]?.total_count)||0,busy:false,closedAtFetch:closedAtRequest};leaderboardClientCache.set(cacheKey,entry);
+ if(currentUser?.id!==uid||authGeneration!==generation||period!==activeLeaderboardPeriod||requestedDate!==activeLeaderboardDate||vrlPeriodRequest(period,requestedDate).key!==cacheKey)return;
+ if(error){communityMessage('leaderboardMessage',vrlError(false,error.message),'error');list.replaceChildren(vrlLabel('div','community-empty','Could not load the leaderboard. Please try again later.'));return;}
+ const rows=data||[],entry={rows,at:Date.now(),offset:leaderboardPageSize,total:Number(rows[0]?.total_count)||0,busy:false,closedAtFetch:true};leaderboardClientCache.set(cacheKey,entry);
  while(leaderboardClientCache.size>8)leaderboardClientCache.delete(leaderboardClientCache.keys().next().value);
  displayLeaderboardEntry(entry,cacheKey);communityMessage('leaderboardMessage',vrlEnabled()?'':'Rankings use the completed saved focus time.','success');
 }
 window.viroLoadLeaderboard=()=>loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
+window.viroLeaderboardLanguageChanged=updateLeaderboardDateControls;
 // One presence heartbeat per five minutes across tabs on the same browser/account.
 let presenceInFlight=null,presenceUid=null,presenceLastAt=0;
 async function pingCommunityPresence(){
@@ -6890,35 +6895,13 @@ async function startCommunityPresence(){
  if(communityViewVisible('leaderboardView'))loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate||getClientStudyDay());
  presenceTimer=setInterval(pingCommunityPresence,300000);
  communityRefreshTimer=setInterval(()=>{if(currentUser&&communityViewVisible('friendsView'))loadFriends();},300000);
- // Local checks are cheap; fetch only after five minutes, only for an open live ranking.
- let lastAutoLeaderboardAttempt=0,lastAutoLongKey='';
+ // No leaderboard network polling. The local clock only notices when a viewed period closes.
  leaderboardRefreshTimer=setInterval(()=>{
-  if(!currentUser||!communityViewVisible('leaderboardView'))return;
-  const today=getClientStudyDay();
-  if(activeLeaderboardPeriod!=='daily'){
-   if(vrlEnabled()&&document.visibilityState!=='hidden'&&activeLeaderboardDate){
-    const request=vrlPeriodRequest(activeLeaderboardPeriod,activeLeaderboardDate,today);
-    // Local check only. The key changes once per study day, or once at period close.
-    if($auth('leaderboardView').dataset.vrlKey!==request.key&&lastAutoLongKey!==request.key&&Date.now()-lastAutoLeaderboardAttempt>=300000){
-     lastAutoLongKey=request.key;lastAutoLeaderboardAttempt=Date.now();loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
-    }
-   }
-   return;
-  }
-  // At rollover, request the completed day's final snapshot once; no new interval.
-  if(vrlEnabled()&&activeLeaderboardDate<today&&$auth('leaderboardView').dataset.vrlMode==='table'){
-   const closedKey='daily:'+leaderboardPeriodRange('daily',activeLeaderboardDate).key;
-   const cached=leaderboardClientCache.get(closedKey);
-   if(cached&&!cached.closedAtFetch&&Date.now()-lastAutoLeaderboardAttempt>=300000){
-    lastAutoLeaderboardAttempt=Date.now();loadLeaderboard('daily',activeLeaderboardDate);
-   }
-   return;
-  }
-  if(activeLeaderboardDate!==today)return;
-  const date=today,key='daily:'+leaderboardPeriodRange('daily',date).key,now=Date.now(),cached=leaderboardClientCache.get(key);
-  if(now-lastAutoLeaderboardAttempt<300000||(cached&&now-cached.at<300000))return;
-  lastAutoLeaderboardAttempt=now;
-  loadLeaderboard('daily',date);
+  if(!currentUser||!communityViewVisible('leaderboardView')||!activeLeaderboardDate)return;
+  const view=$auth('leaderboardView');
+  if(!view.dataset.vrlWaitKey)return;
+  const request=vrlPeriodRequest(activeLeaderboardPeriod,activeLeaderboardDate);
+  if(!request.open)loadLeaderboard(activeLeaderboardPeriod,activeLeaderboardDate);
  },30000);
  document.addEventListener('visibilitychange',onCommunityVisibility);
 }
