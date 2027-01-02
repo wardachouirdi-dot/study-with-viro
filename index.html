@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.json">
 <script>
 (function(){
- try{const m=JSON.parse(localStorage.getItem('foxus-offline-account-v1')||'null');if(m?.version===1&&m.preview===true&&['144a1669-c757-45b1-b1fe-c41c70de2eec','7af8edaa-f514-43ef-9b6b-00a81b77a4c1'].includes(m.uid))document.querySelector('link[rel="manifest"]').href='./manifest-foxus-pilot.json';}catch(_){}
+ try{const m=JSON.parse(localStorage.getItem('foxus-offline-account-v1')||'null');if(m?.version===1&&m.preview===true&&['144a1669-c757-45b1-b1fe-c41c70de2eec','7af8edaa-f514-43ef-9b6b-00a81b77a4c1','35193d37-6bc2-4799-8e91-806d894e5b61'].includes(m.uid))document.querySelector('link[rel="manifest"]').href='./manifest-foxus-pilot.json';}catch(_){}
  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();if(window.foxusPwaHandlePrompt)window.foxusPwaHandlePrompt(event);else window.foxusEarlyInstallPrompt=event;});
 })();
 </script>
@@ -5469,7 +5469,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  if(navigator.onLine===false)showCached();
 })();
 </script>
-<script src="./foxus-release-pilot-v3.js"></script>
+<script src="./foxus-release-pilot-v4.js"></script>
 <script src="./foxus-guide-v1.js"></script>
 <script type="module">
 async function bootFoxusCloud(createClient){
@@ -6362,9 +6362,10 @@ const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
 const VIRO_SUPPORT_ID='225fc2be-352c-4242-93a9-85113aef0d21';
 // Presentation-only identity; this does not grant administrative permissions.
 const FOXUS_VERIFIED_ADMIN_ID='7af8edaa-f514-43ef-9b6b-00a81b77a4c1';
-// New experimental UI is restricted to the authenticated owner until explicitly released.
+// New experimental UI is restricted to explicitly selected authenticated accounts.
 const VIRO_PREVIEW_ALL_USERS=false;
-const foxusPilotUser=id=>id===VIRO_ADMIN_ID||id===FOXUS_VERIFIED_ADMIN_ID;
+const FOXUS_TESTER_ID='35193d37-6bc2-4799-8e91-806d894e5b61';
+const foxusPilotUser=id=>id===VIRO_ADMIN_ID||id===FOXUS_VERIFIED_ADMIN_ID||id===FOXUS_TESTER_ID;
 
 /* New Pods API bridge – no legacy Rooms RPC or global subscription. Keep pilot gate independent. */
 window.foxusPodsTransport={
