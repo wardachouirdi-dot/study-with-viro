@@ -1,0 +1,52 @@
+name: Prepare Foxus Android release (no publish)
+on:
+  push:
+    branches: [foxus-release-prep-android]
+    paths:
+      - '.github/workflows/foxus-android-release-prep.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-prep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Build and inspect proper release without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -x "$tools/aapt"
+          mkdir -p native/android/app/src/main/res/mipmap-xxxhdpi dist
+          cp foxus-app-icon-192-v1.png native/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          gradle --project-dir native/android --no-daemon :app:assembleRelease :app:lintRelease
+          "$tools/zipalign" -f 4 native/android/app/build/outputs/apk/release/app-release-unsigned.apk dist/Foxus-release-aligned.apk
+          "$tools/zipalign" -c 4 dist/Foxus-release-aligned.apk
+          "$tools/aapt" dump badging dist/Foxus-release-aligned.apk | tee dist/apk-metadata.txt
+          grep -q "package: name='com.wardachouirdi.foxus' " dist/apk-metadata.txt
+          grep -q "^application-label:'Foxus'$" dist/apk-metadata.txt
+          cp "$tools/lib/apksigner.jar" dist/apksigner.jar
+          java -jar dist/apksigner.jar version
+          if [ -f "$tools/NOTICE.txt" ]; then cp "$tools/NOTICE.txt" dist/NOTICE.txt; fi
+          sha256sum dist/Foxus-release-aligned.apk dist/apksigner.jar > dist/checksums.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Foxus-Android-release-preparation
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
