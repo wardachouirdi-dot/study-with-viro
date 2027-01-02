@@ -44,9 +44,19 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
           mkdir -p native/android/app/src/main/res/mipmap-xxxhdpi dist/android
           cp foxus-app-icon-192-v1.png native/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          gradle --project-dir native/android --no-daemon :app:assembleRelease :app:lintRelease
+          gradle --project-dir native/android --no-daemon :app:assembleRelease :app:assembleDebug :app:lintRelease
           cp native/android/app/build/outputs/apk/release/app-release-unsigned.apk dist/android/Foxus-unsigned.apk
+          mkdir -p dist/test
+          cp native/android/app/build/outputs/apk/debug/app-debug.apk dist/test/Foxus-test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/test/Foxus-test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging dist/test/Foxus-test.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging dist/android/Foxus-unsigned.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Foxus-Android-test-build
+          path: dist/test/Foxus-test.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Sign only when the owner's release key is configured
         shell: bash
         env:

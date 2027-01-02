@@ -2,7 +2,7 @@
 
 The web app is still the single source of truth. These thin installers launch the existing HTTPS site in an actual browser, not an embedded WebView; the normal Google login, origin storage, backend and offline service worker are retained. Android launches a browser Custom Tab, which includes browser controls. Windows opens the user's supported default Chromium browser in app-window mode when found, or uses a regular default-browser launch. No new Supabase calls or background workers are introduced by the wrappers.
 
-The workflow **Foxus native installer builds** uses standard GitHub-hosted runners and produces Android and Windows test artifacts. It runs on changes to the native sources or on manual dispatch, not on every web update.
+The workflow **Foxus native installer builds** uses standard GitHub-hosted runners and produces Android and Windows test artifacts. A debug-signed, separately identified package com.wardachouirdi.foxus.test (Foxus Test) is provided as Foxus-test.apk for controlled device testing; never enable the public site release URL for this package. It runs on changes to the native sources or on manual dispatch, not on every web update.
 
 ## Release requirements
 
