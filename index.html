@@ -372,6 +372,16 @@ body{background:linear-gradient(180deg,var(--viro-theme-accentSoft,#FFF8F0) 0%,v
 .owner-badge-crown{font-size:11px;line-height:1;flex-shrink:0}
 /* Official support identity — compact, accessible, and independent of network state. */
 .viro-support-badge{display:inline-flex;align-items:center;gap:4px;margin-inline-start:5px;padding:2px 6px;border:1px solid #2563eb;border-radius:999px;background:#eaf2ff;color:#184ca9;font:750 10px/1.25 system-ui,sans-serif;vertical-align:middle;white-space:nowrap;max-width:100%;box-sizing:border-box}
+.foxus-support-report{box-sizing:border-box;width:min(480px,calc(100% - 26px));max-height:calc(100dvh - 30px);overflow:auto;border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--paper);color:var(--ink);box-shadow:0 20px 70px #0004}
+.foxus-support-report::backdrop{background:#18223588;backdrop-filter:blur(4px)}
+.foxus-report-head{display:flex;align-items:center;gap:12px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.foxus-report-headset{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#eaf2ff;color:#2563eb;font-size:24px;font-weight:900;flex:none}
+.foxus-report-head small,.foxus-report-title small,#foxusReportDate{display:block;color:var(--muted);font-size:11px}
+.foxus-report-title{display:flex;align-items:center;gap:12px;margin:17px 0 12px}
+.foxus-report-title>span{display:grid;place-items:center;background:#fff0df;color:#a34b09;border-radius:12px;width:43px;height:43px;flex:none;font-size:25px}
+.foxus-report-title h2{margin:2px 0;font-size:21px;line-height:1.25}.foxus-report-body{white-space:pre-line;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+#foxusReportDate{margin-top:12px}.foxus-report-actions{display:grid;gap:8px;margin-top:18px}.foxus-report-actions button{width:100%;padding:11px 14px;box-shadow:none}
+#foxusReportStatus{font-size:12px;color:var(--viro-theme-dangerText,#b84c35);margin:8px 0 0}#foxusReportStatus:empty{display:none}
 .viro-support-avatar-icon{display:grid;place-items:center;width:100%;height:100%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#f2f7ff,#dce9ff);color:#2563eb;flex:none}
 .viro-support-avatar-icon svg{display:block;width:57%;height:57%;max-width:46px;max-height:46px}
 .viro-support-check{display:inline-grid;place-items:center;width:13px;height:13px;flex:none;border-radius:50%;background:#2563eb;color:#fff;font:900 10px/1 system-ui,sans-serif}
@@ -2175,6 +2185,13 @@ html[data-viro-preview="true"] .vwr-rhythm>.stats-footnote{order:7}
  sync();fallback.hidden=true;button.hidden=false;
 })();
 </script>
+<dialog id="foxusSupportReport" class="foxus-support-report" aria-labelledby="foxusReportTitle" data-viro-no-translate>
+ <div class="foxus-report-head"><span class="foxus-report-headset" aria-hidden="true">✓</span><div><strong>foxus_support</strong><small id="foxusReportFrom"></small></div></div>
+ <div class="foxus-report-title"><span aria-hidden="true">⚠</span><div><small id="foxusReportPrivate"></small><h2 id="foxusReportTitle"></h2></div></div>
+ <div id="foxusReportBody" class="foxus-report-body"></div><small id="foxusReportDate"></small>
+ <div class="foxus-report-actions"><button type="button" id="foxusReportContact" class="secondary"></button><button type="button" class="primary" id="foxusReportConfirm"></button></div>
+ <p id="foxusReportStatus" role="status"></p>
+</dialog>
 <div class="notifications-panel" id="notificationsPanel" hidden><div class="notifications-panel-head"><strong>Notifications</strong><button type="button" id="markAllNotificationsRead">Mark all read</button></div><div class="notifications-list" id="notificationsList"><div class="community-empty">No notifications yet.</div></div></div>
 <div class="announcement-banner" id="announcementBanner" hidden>
  <span class="announcement-banner-type" id="announcementBannerType">UPDATE</span>
@@ -4879,7 +4896,7 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
   const picker=document.getElementById('languageSelect');if(picker&&picker.value!==current)picker.value=current;
   // Save the selected language even if an optional component cannot render.
   try{localStorage.setItem('viro_language',current);}catch(e){}
-  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged']){
+  for(const key of ['viroAuthGateLanguageChanged','viroUpdateLanguagePicker','viroTodoLanguageChanged','viroStreakExportLanguageChanged','viroDailyTimelineLanguageChanged','viroUsernameReviewLanguageChanged','viroMonthlyStarLanguageChanged','viroSupportLanguageChanged','viroSupportReportLanguageChanged','viroPwaLanguageChanged','viroPilotProfileTranslate','viroSplitInboxLanguageChanged','viroHomeSidebarLanguageChanged','viroWeeklyRhythmLanguageChanged']){
    try{window[key]?.();}catch(error){console.warn('Language refresh failed for '+key,error);}
   }
   translateNode(document.body);
@@ -5798,6 +5815,54 @@ function getFriendLists(){
  });
 }
 let notificationRows=[],knownNotificationIds=new Set(),notificationFirstLoad=false,notificationChannel=null;
+const SUPPORT_REPORT_PREFIX='FOXUS_REPORT_V1:';
+let supportReportCurrent=null,supportReportSeen=new Set(),supportReportBusy=false;
+const supportReportLabels={
+ en:{from:'Official Foxus support account',confirm:'Confirm receipt',contact:'Contact / add support',private:'Private account notice',error:'Could not complete the action. Please try again.'},
+ fr:{from:'Compte officiel d’assistance Foxus',confirm:'Confirmer la réception',contact:'Contacter / ajouter le support',private:'Notification privée',error:'Impossible de terminer cette action. Réessaie.'},
+ ar:{from:'حساب الدعم الرسمي لـ Foxus',confirm:'تأكيد الاستلام',contact:'تواصل مع الدعم / أضفه',private:'إشعار خاص بالحساب',error:'تعذر إتمام العملية. حاول مرة أخرى.'}
+};
+function supportReportLanguage(){return ['en','fr','ar'].includes(document.documentElement.lang)?document.documentElement.lang:'en';}
+function parseSupportReport(n){
+ if(typeof n?.message!=='string'||!n.message.startsWith(SUPPORT_REPORT_PREFIX))return null;
+ try{const data=JSON.parse(n.message.slice(SUPPORT_REPORT_PREFIX.length));return ['en','fr','ar'].every(lang=>typeof data[lang]?.title==='string'&&typeof data[lang]?.body==='string')?data:null;}catch(e){return null;}
+}
+function localizedNotificationText(n){const r=parseSupportReport(n);return r?r[supportReportLanguage()].title:n.message;}
+function renderSupportReport(){
+ if(!supportReportCurrent)return;const dialog=$auth('foxusSupportReport'),data=parseSupportReport(supportReportCurrent);if(!data)return;
+ const lang=supportReportLanguage(),copy=supportReportLabels[lang];
+ dialog.dir=lang==='ar'?'rtl':'ltr';
+ $auth('foxusReportFrom').textContent=copy.from;$auth('foxusReportPrivate').textContent=copy.private;
+ $auth('foxusReportTitle').textContent=data[lang].title;$auth('foxusReportBody').textContent=data[lang].body;
+ $auth('foxusReportConfirm').textContent=copy.confirm;$auth('foxusReportContact').textContent=copy.contact;
+ $auth('foxusReportDate').textContent=new Date(supportReportCurrent.created_at).toLocaleString(lang);
+}
+function openSupportReport(n,automatic=false){
+ if(!currentUser||!parseSupportReport(n))return;
+ const dialog=$auth('foxusSupportReport');if(automatic&&(dialog.open||supportReportSeen.has(n.notification_id)))return;
+ supportReportCurrent=n;supportReportSeen.add(n.notification_id);$auth('foxusReportStatus').textContent='';renderSupportReport();
+ if(!dialog.open)dialog.showModal();
+}
+function resetSupportReports(){const dialog=$auth('foxusSupportReport');if(dialog.open)dialog.close();supportReportCurrent=null;supportReportSeen.clear();supportReportBusy=false;}
+window.viroSupportReportLanguageChanged=()=>{renderSupportReport();renderNotifications();};
+$auth('foxusSupportReport').addEventListener('cancel',e=>{e.preventDefault();});
+$auth('foxusReportConfirm').addEventListener('click',async()=>{
+ if(!supportReportCurrent||!currentUser||supportReportBusy)return;
+ const uid=currentUser.id,n=supportReportCurrent;supportReportBusy=true;$auth('foxusReportConfirm').disabled=true;$auth('foxusReportContact').disabled=true;
+ try{if(!n.read_at){const {error}=await supabase.rpc('viro_mark_notifications_read',{p_notification_ids:[n.notification_id]});if(error)throw error;}
+ if(currentUser?.id!==uid)return;n.read_at=n.read_at||new Date().toISOString();$auth('foxusSupportReport').close();supportReportCurrent=null;invalidateCommunityReads('notifications','sectionCounts');renderNotifications();await refreshSectionNotificationCounts();
+ }catch(e){$auth('foxusReportStatus').textContent=supportReportLabels[supportReportLanguage()].error;}
+ finally{supportReportBusy=false;$auth('foxusReportConfirm').disabled=false;$auth('foxusReportContact').disabled=false;}
+});
+$auth('foxusReportContact').addEventListener('click',async()=>{
+ if(supportReportBusy||!currentUser)return;const uid=currentUser.id;supportReportBusy=true;$auth('foxusReportContact').disabled=true;$auth('foxusReportConfirm').disabled=true;
+ try{const result=await getFriendLists();if(currentUser?.id!==uid)return;if(result?.error)throw result.error;
+ const support=(result?.f?.data||[]).find(x=>x.user_id===VIRO_SUPPORT_ID);
+ $auth('foxusSupportReport').close();supportReportCurrent=null;document.querySelector('[data-page="community"]')?.click();
+ if(support){await openDirectChat(support);}else{if(vsiEnabled()&&$auth('vsiSearchPanel').hidden)vsiTogglePanel('add');$auth('friendSearchInput').value='foxus_support';await searchUsers();}
+ }catch(e){$auth('foxusReportStatus').textContent=supportReportLabels[supportReportLanguage()].error;}
+ finally{supportReportBusy=false;$auth('foxusReportConfirm').disabled=false;$auth('foxusReportContact').disabled=false;}
+});
 let sectionUnreadCounts={friends:0,rooms:0,support:0};
 function setSectionBadge(id,count){const el=$auth(id);if(!el)return;el.textContent=count>99?'99+':String(count);el.hidden=count===0;}
 function renderSectionUnreadBadges(){const friendsTotal=sectionUnreadCounts.friends+[...unreadDirectCounts.values()].reduce((sum,count)=>sum+count,0);setSectionBadge('communityUnreadBadge',friendsTotal);setSectionBadge('friendsNavUnreadBadge',friendsTotal);setSectionBadge('friendsTabUnreadBadge',friendsTotal);setSectionBadge('roomsUnreadBadge',sectionUnreadCounts.rooms);setSectionBadge('roomsNavUnreadBadge',sectionUnreadCounts.rooms);}
@@ -5836,9 +5901,9 @@ function renderNotifications(){
  if(!notificationRows.length){list.innerHTML='<div class="community-empty">No notifications yet. New completed study sessions will appear here.</div>';return;}
  notificationRows.forEach(n=>{
   const btn=document.createElement('button');btn.type='button';btn.className='notification-item'+(!n.read_at?' unread':'');
-  const msg=document.createElement('span');msg.textContent=n.message;
+  const msg=document.createElement('span');msg.textContent=localizedNotificationText(n);
   const time=document.createElement('small');time.textContent=new Date(n.created_at).toLocaleString();
-  btn.append(msg,time);btn.addEventListener('click',()=>markNotificationsRead([n.notification_id]));list.appendChild(btn);
+  btn.append(msg,time);btn.addEventListener('click',()=>parseSupportReport(n)?openSupportReport(n):markNotificationsRead([n.notification_id]));list.appendChild(btn);
  });
 }
 function showSiteNotification(message){
@@ -5853,14 +5918,14 @@ async function loadNotifications(showNew=false){
  if(error){console.warn('Could not load notifications:',error.message);return;}
  const rows=data||[];
  if(!notificationFirstLoad){
-  const unread=rows.filter(x=>!x.read_at&&(x.event_type!=='friend_request'||window.viroPilotProfilePref?.('requests')!==false));
+  const unread=rows.filter(x=>!x.read_at&&!parseSupportReport(x)&&(x.event_type!=='friend_request'||window.viroPilotProfilePref?.('requests')!==false));
   if(unread.length)showSiteNotification('While you were away: '+unread[0].message);
  }else if(showNew){
-  const fresh=rows.filter(x=>!knownNotificationIds.has(x.notification_id)&&(x.event_type!=='friend_request'||window.viroPilotProfilePref?.('requests')!==false));
+  const fresh=rows.filter(x=>!knownNotificationIds.has(x.notification_id)&&!parseSupportReport(x)&&(x.event_type!=='friend_request'||window.viroPilotProfilePref?.('requests')!==false));
   if(fresh.length)showSiteNotification(fresh[0].message);
  }
  rows.forEach(x=>knownNotificationIds.add(x.notification_id));
- notificationRows=rows;notificationFirstLoad=true;renderNotifications();
+ notificationRows=rows;notificationFirstLoad=true;renderNotifications();const unreadReport=rows.find(x=>!x.read_at&&parseSupportReport(x));if(unreadReport)openSupportReport(unreadReport,true);
 }
 async function markNotificationsRead(ids=null){
  if(!currentUser)return;const uid=currentUser.id,generation=authGeneration;
@@ -7158,7 +7223,7 @@ async function renderAuth(user){
  if(initializedAuth&&oldId===newId){if(!newId||authInitializingUid===newId)return;if(cloudReady){await retryProfileIfNeeded(nextUser,authGeneration);return;}}
  initializedAuth=true;
  const generation=++authGeneration;authInitializingUid=newId;cloudReady=false;achievementRows=[];if(oldId!==newId){usernameReviewAccountChanged(oldId);profileRow=null;profileRetryAt=0;}
- if(oldId!==newId){if(oldId)try{sessionStorage.removeItem('viro-friend-cache-v1-'+oldId);}catch(e){}directHistory=null;announcementReadMap.clear();reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
+ if(oldId!==newId){resetSupportReports();if(oldId)try{sessionStorage.removeItem('viro-friend-cache-v1-'+oldId);}catch(e){}directHistory=null;announcementReadMap.clear();reconnectRetryAt=0;reconnectRetryDelay=15000;leaderboardClientCache.clear();leaderboardRowsCache=[];window.viroRoomFocusActive=false;stopCommunityPresence();activeDirectFriend=null;unreadDirectCounts=new Map();$auth('friendChatPanel').hidden=true;if(directChatChannel){supabase.removeChannel(directChatChannel);directChatChannel=null;}closeRoom();roomList=[];$auth('roomsList').innerHTML='<div class="community-empty">Loading study rooms…</div>';$auth('friendsList').innerHTML='<div class="community-empty">Loading your friends…</div>';$auth('incomingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('outgoingRequests').innerHTML='<div class="community-empty">Loading requests…</div>';$auth('friendSearchResults').innerHTML='<div class="community-empty">Search for a username to find study partners.</div>';$auth('leaderboardList').innerHTML='<div class="community-empty">Loading leaderboard…</div>';$auth('leaderboardCurrent').textContent='Loading your position…';$auth('profileDisplayName').textContent='Student';$auth('profileEmail').textContent=currentUser?.email||'';$auth('profileUsername').value='';$auth('profileJoined').textContent='—';$auth('profileHours').textContent='0h';$auth('profileGoalDays').textContent='0';$auth('profileCurrentStreak').textContent='0 days';$auth('profileLongestStreak').textContent='0 days';renderProfileAvatar(null,'Student');}
  window.viroSwitchStudyUser(newId,!!newId&&(VIRO_PREVIEW_ALL_USERS||newId===VIRO_ADMIN_ID));
  vsiInit(newId);
  profileSubjects=[];subjectOptions();$auth('subjectStatsSelect').innerHTML='<option value="all">All subjects</option>';renderSubjectStats();
