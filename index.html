@@ -6272,6 +6272,8 @@ document.addEventListener('click',e=>{
 
 const VIRO_ADMIN_ID='144a1669-c757-45b1-b1fe-c41c70de2eec';
 const VIRO_SUPPORT_ID='225fc2be-352c-4242-93a9-85113aef0d21';
+// Presentation-only identity; this does not grant administrative permissions.
+const FOXUS_VERIFIED_ADMIN_ID='7af8edaa-f514-43ef-9b6b-00a81b77a4c1';
 // New experimental UI is restricted to the authenticated owner until explicitly released.
 const VIRO_PREVIEW_ALL_USERS=false;
 
@@ -6378,25 +6380,31 @@ const supportBadgeCopy={
  fr:{label:'Support',description:'Compte officiel d’assistance Foxus'},
  ar:{label:'الدعم',description:'حساب الدعم الرسمي لـ Foxus'}
 };
-function supportBadgeLocale(){return supportBadgeCopy[document.documentElement.lang]||supportBadgeCopy.en;}
+const foxusAdminBadgeCopy={
+ en:{label:'Verified',description:'Foxus App Admin'},
+ fr:{label:'Vérifié',description:'Foxus App Admin'},
+ ar:{label:'موثّق',description:'Foxus App Admin'}
+};
+function supportBadgeLocale(role='support'){const copies=role==='app-admin'?foxusAdminBadgeCopy:supportBadgeCopy;return copies[document.documentElement.lang]||copies.en;}
 function translateSupportBadges(){
- const copy=supportBadgeLocale();
  document.querySelectorAll('.viro-support-badge').forEach(badge=>{
+  const copy=supportBadgeLocale(badge.dataset.verifiedRole);
   badge.title=copy.description;badge.setAttribute('aria-label',copy.description);
   const label=badge.querySelector('.viro-support-label');if(label&&label.textContent!==copy.label)label.textContent=copy.label;
  });
- document.querySelectorAll('.viro-support-description').forEach(el=>{if(el.textContent!==copy.description)el.textContent=copy.description;});
+ document.querySelectorAll('.viro-support-description').forEach(el=>{const copy=supportBadgeLocale(el.dataset.verifiedRole);if(el.textContent!==copy.description)el.textContent=copy.description;});
 }
 window.viroSupportLanguageChanged=translateSupportBadges;
 function appendSupportBadge(target,userId){
- if(!target||userId!==VIRO_SUPPORT_ID||target.querySelector('.viro-support-badge'))return;
- const copy=supportBadgeLocale();
- const badge=document.createElement('span');badge.className='viro-support-badge';badge.title=copy.description;badge.setAttribute('aria-label',copy.description);badge.setAttribute('data-viro-no-translate','');
+ if(!target||(userId!==VIRO_SUPPORT_ID&&userId!==FOXUS_VERIFIED_ADMIN_ID)||target.querySelector('.viro-support-badge'))return;
+ const role=userId===FOXUS_VERIFIED_ADMIN_ID?'app-admin':'support',copy=supportBadgeLocale(role);
+ const badge=document.createElement('span');badge.className='viro-support-badge';badge.dataset.verifiedRole=role;badge.title=copy.description;badge.setAttribute('aria-label',copy.description);badge.setAttribute('data-viro-no-translate','');
  const mark=document.createElement('span');mark.className='viro-support-check';mark.setAttribute('aria-hidden','true');mark.textContent='✓';
  const label=document.createElement('span');label.className='viro-support-label';label.textContent=copy.label;
  badge.append(mark,label);target.append(badge);
- if(target.id==='profileDisplayName'||target.id==='friendChatTitle'||(target.closest('.community-user-copy')&&!target.closest('.leaderboard-row'))||target.classList.contains('viro-support-with-description')){
-  const desc=document.createElement('span');desc.className='viro-support-description';desc.setAttribute('data-viro-no-translate','');desc.textContent=copy.description;target.append(desc);
+ if((role==='app-admin'&&!target.classList.contains('friend-chat-sender'))||target.id==='profileDisplayName'||target.id==='friendChatTitle'||(target.closest('.community-user-copy')&&!target.closest('.leaderboard-row'))||target.classList.contains('viro-support-with-description')){
+  if(role==='app-admin')target.classList.add('viro-support-with-description');
+  const desc=document.createElement('span');desc.className='viro-support-description';desc.dataset.verifiedRole=role;desc.setAttribute('data-viro-no-translate','');desc.textContent=copy.description;target.append(desc);
  }
 }
 function appendOwnerBadge(target,userId){
