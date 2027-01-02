@@ -1390,6 +1390,11 @@ html[data-viro-preview="true"] #focusPanel #startNextSession:disabled{opacity:.5
 #viroGuidedFlow .taken-card.viro-guided-arrive{animation:viroGuidedArrive .45s cubic-bezier(.2,.8,.3,1) both}
 @keyframes viroGuidedArrive{from{opacity:0;transform:translateX(-28px) rotateY(90deg) scale(.85)}to{opacity:1;transform:none}}
 #viroGuidedFlow .taken-empty{width:100%;text-align:center;padding:18px 4px;font-size:12px;line-height:1.5;color:var(--muted)}
+#viroGuidedFlow .viro-guided-first-card{width:100%;display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 8px;border:1px dashed var(--viro-theme-accentLine,var(--line));background:var(--viro-theme-paper,var(--paper));border-radius:14px;text-align:center}
+#viroGuidedFlow .viro-guided-card-back{width:54px;height:78px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--viro-theme-secondaryButtonFill,var(--viro-preview-secondary-action));background:var(--viro-theme-secondarySoft,var(--peach));color:var(--viro-theme-secondaryText,var(--viro-preview-secondary-action));box-shadow:0 4px 12px var(--viro-theme-shadow-a12,#34423812);position:relative}
+#viroGuidedFlow .viro-guided-card-back:before{content:"";position:absolute;inset:5px;border:1px solid currentColor;border-radius:7px;opacity:.65}
+#viroGuidedFlow .viro-guided-card-back span{font-size:25px;font-weight:900}
+#viroGuidedFlow .viro-guided-first-card-text{font-size:12px;line-height:1.45;color:var(--muted);font-weight:650}
 #viroGuidedFlow .viro-guided-mini-goal{padding:11px 0;border-top:1px solid var(--viro-theme-border,var(--line));border-bottom:1px solid var(--viro-theme-border,var(--line))}
 #viroGuidedFlow .viro-guided-mini-goal-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-weight:700}
 #viroGuidedFlow .viro-guided-mini-track{height:6px;background:var(--viro-theme-accentSoft,var(--bg));border-radius:20px;overflow:hidden;margin-top:8px}
@@ -3475,6 +3480,8 @@ document.addEventListener('keydown',()=>{if(viroPreviewAccount&&data.focusSessio
    Restore each original location on account changes. No new cloud calls. */
 let viroGuidedMoves=[];
 function viroGuidedActive(){return !!(data.focusSession&&['running','paused'].includes(data.focusSession.status));}
+function viroGuidedHasCard(){const day=localStudyDayKey();return (data.cardHistory||[]).some(card=>cardStudyDay(card)===day);}
+function viroGuidedSyncCardGate(hasCard){if(!viroPreviewAccount)return;const next=$('viroGuidedNext');next.hidden=!hasCard;next.disabled=!hasCard||busy||viroGuidedActive();if(!hasCard&&!viroGuidedActive()&&$('viroGuidedFlow').dataset.step==='setup')viroGuidedSetStep('draw');}
 
 function viroGuidedDurationMinutes(){
  const value=$('focusDuration').value;
@@ -3525,6 +3532,7 @@ function viroGuidedRenderTone(){
 function viroGuidedSetStep(step){
  if(!viroPreviewAccount||!['draw','setup','focus'].includes(step))return;
  if(viroGuidedActive()&&step!=='focus')return;
+ if(step==='setup'&&!viroGuidedHasCard())step='draw';
  const flow=$('viroGuidedFlow');if(flow.dataset.step===step)return;
  flow.dataset.step=step;
  const stages=['draw','setup','focus'],index=stages.indexOf(step);
@@ -3554,7 +3562,7 @@ function viroGuidedMount(enabled){
   move($('cooldown'),draw,$('viroGuidedNext'));move($('toast'),draw,$('viroGuidedNext'));
  }
  flow.hidden=false;delete flow.dataset.step;
- $('viroGuidedNext').hidden=false;
+ viroGuidedSyncCardGate(viroGuidedHasCard());
  viroGuidedSetStep(viroGuidedActive()?'focus':'draw');
  viroGuidedRenderTone();
 }
@@ -3571,7 +3579,7 @@ function viroGuidedArrive(){
  $('takenCards').lastElementChild?.classList.add('viro-guided-arrive');
 }
 $('viroGuidedNext').addEventListener('click',()=>{
- if(!viroPreviewAccount||busy||viroGuidedActive())return;
+ if(!viroPreviewAccount||busy||viroGuidedActive()||!viroGuidedHasCard())return;
  viroGuidedSetStep('setup');viroClockReady();
 });
 $('viroGuidedBack').addEventListener('click',()=>{if(viroPreviewAccount&&!busy&&!viroGuidedActive())viroGuidedSetStep('draw');});
@@ -3776,7 +3784,8 @@ function renderTakenCards(){
  const wrap=$('takenCards');if(!wrap)return;wrap.innerHTML='';
  const today=localStudyDayKey();const cards=(data.cardHistory||[]).filter(x=>cardStudyDay(x)===today).sort((a,b)=>a.drawnAt-b.drawnAt);
  const total=cards.reduce((sum,x)=>sum+(Number(x.value)||0),0);const totalEl=$('takenTotal');if(totalEl)totalEl.textContent=`TOTAL: ${total}H`;
- if(!cards.length){wrap.innerHTML='<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
+ if(viroPreviewAccount)viroGuidedSyncCardGate(cards.length>0);
+ if(!cards.length){wrap.innerHTML=viroPreviewAccount?'<div class="viro-guided-first-card"><div class="viro-guided-card-back" aria-hidden="true"><span>?</span></div><span class="viro-guided-first-card-text">Draw a card to unlock session setup.</span></div>':'<div class="taken-empty">Cards you pick<br>will move here</div>';return;}
  cards.forEach(x=>{const card=document.createElement('div');card.className='taken-card'+(x.isSpecial?' special-taken':' c'+Math.min(9,Math.max(0,Math.trunc(Number(x.value)||0))));card.innerHTML=`<span>${x.isSpecial?'+':''}${Number(x.value)||0}</span>`;wrap.appendChild(card);});
 }
 function recordCardDraw(value,isSpecial=false){
@@ -3861,6 +3870,7 @@ async function startFocusSession(fromNextPicker=false,podOptions=null){
  const podId=podOptions?.podId||null;
  window.foxusLastFocusError='';
  if(foxusFocusStartBusy)return false;
+ if(!podId&&viroPreviewAccount&&!viroGuidedHasCard()&&!viroGuidedActive()){viroGuidedSetStep('draw');return false;}
  if(podId&&(!viroPreviewAccount||window.foxusPodsMembershipId?.()!==podId))return false;
  if(!podId&&viroPreviewAccount&&window.foxusPodsMembershipId?.()){const message=window.foxusPodsErrorText?.(new Error('PODS_SESSION_CONTEXT'))||'Leave the Pod before starting personal focus.'; $('focusMessage').textContent=message;window.foxusLastFocusError=message;return false;}
  if(viroPreviewAccount){
@@ -4335,7 +4345,7 @@ function play(kind){
 function format(ms){let s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':');}
 function update(){
  // Reuse the existing local timer; no new polling or network requests at the study-day cutoff.
- if(nextHomeStudyDayCutoff&&Date.now()>=nextHomeStudyDayCutoff)renderProgress();
+ if(nextHomeStudyDayCutoff&&Date.now()>=nextHomeStudyDayCutoff){if(viroPreviewAccount)renderTakenCards();renderProgress();}
  let remaining=data.nextDraw-Date.now();
  if(remaining<=0 && data.nextDraw>0 && currentResult!==null){
   currentResult=null;$('result').classList.remove('show');if(!viroPreviewAccount||$('focusPanel').dataset.viroFocusState!=='ready')$('durationPicker').hidden=true;$('resultActions').innerHTML='';
@@ -4344,7 +4354,7 @@ function update(){
  }
  $('cooldown').textContent=remaining>0?'Next regular draw: '+format(remaining):'Next regular draw: available now';
  $('start').disabled=busy||remaining>0||deckStarted;
- if(viroPreviewAccount)$('viroGuidedNext').disabled=busy||viroGuidedActive();
+ if(viroPreviewAccount)$('viroGuidedNext').disabled=$('viroGuidedNext').hidden||busy||viroGuidedActive();
  refreshSpecialWindow();
  $('specialDraw').disabled=data.specialDrawsLeft<=0||busy;
  if(data.specialDrawsLeft>0){
@@ -4848,8 +4858,8 @@ Object.assign(dictionaries.fr,{"New password":"Nouveau mot de passe","Confirm ne
  Object.assign(dictionaries.ar,{"READY FOR NEXT SESSION":"جاهز للجلسة التالية","Your focus session is complete.":"اكتملت جلسة التركيز.","Tap Play alert if the browser has blocked sound.":"اضغط على تشغيل التنبيه إذا منع المتصفح الصوت.","Play alert":"تشغيل التنبيه","Stop alarm":"إيقاف التنبيه"});
  Object.assign(dictionaries.fr,{"Choose your focus duration":"Choisis ta durée de concentration","Select duration":"Choisir une durée"});
  Object.assign(dictionaries.ar,{"Choose your focus duration":"اختر مدة التركيز","Select duration":"اختر المدة"});
- Object.assign(dictionaries.fr,{"Guided Focus":"Concentration guidée","Draw card":"Tirer une carte","Set session":"Préparer la séance","Set up session":"Préparer la séance","← Back to cards":"← Retour aux cartes","Daily goal progress":"Progression de l’objectif quotidien","Completion sound":"Son de fin","Soft Bell":"Cloche douce","Gentle Piano":"Piano doux","Off":"Désactivé","Rings until you stop it.":"Sonne jusqu’à ce que tu l’arrêtes.","Completion sound is disabled.":"Le son de fin est désactivé."});
- Object.assign(dictionaries.ar,{"Guided Focus":"تركيز موجّه","Draw card":"سحب بطاقة","Set session":"إعداد الجلسة","Set up session":"إعداد الجلسة","← Back to cards":"← العودة للبطاقات","Daily goal progress":"تقدم الهدف اليومي","Completion sound":"صوت نهاية الجلسة","Soft Bell":"جرس هادئ","Gentle Piano":"بيانو هادئ","Off":"إيقاف","Rings until you stop it.":"يستمر الصوت حتى توقفه.","Completion sound is disabled.":"صوت نهاية الجلسة معطّل."});
+ Object.assign(dictionaries.fr,{"Guided Focus":"Concentration guidée","Draw card":"Tirer une carte","Set session":"Préparer la séance","Set up session":"Préparer la séance","Draw a card to unlock session setup.":"Tire une carte pour préparer ta séance.","← Back to cards":"← Retour aux cartes","Daily goal progress":"Progression de l’objectif quotidien","Completion sound":"Son de fin","Soft Bell":"Cloche douce","Gentle Piano":"Piano doux","Off":"Désactivé","Rings until you stop it.":"Sonne jusqu’à ce que tu l’arrêtes.","Completion sound is disabled.":"Le son de fin est désactivé."});
+ Object.assign(dictionaries.ar,{"Guided Focus":"تركيز موجّه","Draw card":"سحب بطاقة","Set session":"إعداد الجلسة","Set up session":"إعداد الجلسة","Draw a card to unlock session setup.":"اسحب بطاقة لإعداد جلستك.","← Back to cards":"← العودة للبطاقات","Daily goal progress":"تقدم الهدف اليومي","Completion sound":"صوت نهاية الجلسة","Soft Bell":"جرس هادئ","Gentle Piano":"بيانو هادئ","Off":"إيقاف","Rings until you stop it.":"يستمر الصوت حتى توقفه.","Completion sound is disabled.":"صوت نهاية الجلسة معطّل."});
  const reverse={};
  Object.keys(dictionaries).forEach(lang=>{reverse[lang]={};Object.entries(dictionaries[lang]).forEach(([en,tr])=>{if(!reverse[lang][tr]||en.length<reverse[lang][tr].length)reverse[lang][tr]=en;});});
  let current='en';
